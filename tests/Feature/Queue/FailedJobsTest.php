@@ -2,7 +2,9 @@
 
 declare(strict_types=1);
 
+use Carbon\CarbonImmutable;
 use Illuminate\Queue\Failed\FileFailedJobProvider;
+use Illuminate\Queue\Failed\NullFailedJobProvider;
 use Illuminate\Support\Testing\Fakes\QueueFake;
 use Maarheeze\Compass\Alerts\Listeners\SendAlertNotifications;
 use Maarheeze\Compass\Collector\SiteReports\Jobs\InspectSite;
@@ -195,4 +197,82 @@ test('retry removes the failed job from the store', function (): void {
 
     expect($fileFailedJobProvider->find($failedJobId))
         ->toBeNull();
+});
+
+test('all leaves out a failed job whose payload names no class', function (): void {
+    $fileFailedJobProvider = new FileFailedJobProvider(sprintf('%s/%s.json', sys_get_temp_dir(), fake()->uuid()));
+    $this->app->instance('queue.failer', $fileFailedJobProvider);
+    $fileFailedJobProvider->log(
+        fake()->word(),
+        fake()->word(),
+        json_encode(['uuid' => fake()->uuid()]),
+        new RuntimeException(fake()->sentence()),
+    );
+
+    $failedJobs = $this->app->make(FailedJobs::class);
+
+    expect($failedJobs->all())
+        ->toBeEmpty();
+});
+
+test('all takes the id of a failed job that the store numbers', function (): void {
+    $failedJobId = fake()->numberBetween(1, 1000);
+    $this->app->instance('queue.failer', new class ($failedJobId) extends NullFailedJobProvider {
+        public function __construct(
+            private readonly int $failedJobId,
+        ) {
+        }
+
+        /**
+         * @return array<string, object>
+         */
+        public function all(): array
+        {
+            return [
+                (object) [
+                    'id' => $this->failedJobId,
+                    'payload' => json_encode(['displayName' => InspectSite::class]),
+                    'exception' => fake()->sentence(),
+                    'failed_at' => fake()->iso8601(),
+                ],
+            ];
+        }
+    });
+
+    $failedJobs = $this->app->make(FailedJobs::class);
+    $compassFailedJobs = $failedJobs->all();
+
+    expect($compassFailedJobs->sole()->id)
+        ->toBe((string) $failedJobId);
+});
+
+test('all takes when a failed job failed from a store that hands over a date', function (): void {
+    $failedAt = CarbonImmutable::parse(fake()->iso8601());
+    $this->app->instance('queue.failer', new class ($failedAt) extends NullFailedJobProvider {
+        public function __construct(
+            private readonly CarbonImmutable $failedAt,
+        ) {
+        }
+
+        /**
+         * @return array<string, object>
+         */
+        public function all(): array
+        {
+            return [
+                (object) [
+                    'id' => fake()->uuid(),
+                    'payload' => json_encode(['displayName' => InspectSite::class]),
+                    'exception' => fake()->sentence(),
+                    'failed_at' => $this->failedAt,
+                ],
+            ];
+        }
+    });
+
+    $failedJobs = $this->app->make(FailedJobs::class);
+    $compassFailedJobs = $failedJobs->all();
+
+    expect($compassFailedJobs->sole()->failedAt->getTimestamp())
+        ->toBe($failedAt->getTimestamp());
 });

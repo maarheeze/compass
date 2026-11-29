@@ -112,3 +112,16 @@ test('handle runs the job', function (): void {
     expect($ranCheckSiteEndpoints)
         ->toBe($checkSiteEndpoints);
 });
+
+test('handle runs a job of one subject', function (): void {
+    $inspectSite = new InspectSite(Site::factory()->create(), fake()->slug());
+    $ranInspectSite = null;
+
+    $recordRunFailure = $this->app->make(RecordRunFailure::class);
+    $recordRunFailure->handle($inspectSite, static function (InspectSite $handledInspectSite) use (&$ranInspectSite): void {
+        $ranInspectSite = $handledInspectSite;
+    });
+
+    expect($ranInspectSite)
+        ->toBe($inspectSite);
+});

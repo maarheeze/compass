@@ -81,3 +81,19 @@ test('subject is the repository', function (): void {
     expect($collectWorkflowRuns->subject())
         ->toBe($repository);
 });
+
+test('lock key is the id of the repository', function (): void {
+    $repository = Repository::factory()->create();
+
+    $collectWorkflowRuns = new CollectWorkflowRuns($repository, CarbonImmutable::parse(fake()->iso8601()));
+
+    expect($collectWorkflowRuns->lockKey())
+        ->toBe($repository->id->toString());
+});
+
+test('skips subject is false, since only collected repositories are queued', function (): void {
+    $collectWorkflowRuns = new CollectWorkflowRuns(Repository::factory()->create(), CarbonImmutable::parse(fake()->iso8601()));
+
+    expect($collectWorkflowRuns->skipsSubject())
+        ->toBeFalse();
+});

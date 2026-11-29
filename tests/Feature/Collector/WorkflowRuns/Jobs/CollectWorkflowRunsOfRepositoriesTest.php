@@ -62,3 +62,12 @@ test('handle starts the window an interval of the schedule and an hour ago', fun
     expect($batchFake->added[0]->since->getTimestamp())
         ->toBe($now->subMinutes($scheduleFrequency->minutes() + 60)->getTimestamp());
 });
+
+test('lock key is the source', function (): void {
+    $source = fake()->slug();
+
+    $collectWorkflowRunsOfRepositories = new CollectWorkflowRunsOfRepositories($source);
+
+    expect($collectWorkflowRunsOfRepositories->lockKey())
+        ->toBe($source);
+});
