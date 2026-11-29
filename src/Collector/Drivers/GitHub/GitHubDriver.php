@@ -4,10 +4,12 @@ declare(strict_types=1);
 
 namespace Maarheeze\Compass\Collector\Drivers\GitHub;
 
+use Carbon\CarbonImmutable;
 use Generator;
 use Maarheeze\Compass\Collections\CollectedIssueCollection;
 use Maarheeze\Compass\Collections\CollectedPullRequestCollection;
 use Maarheeze\Compass\Collections\CollectedRepositoryCollection;
+use Maarheeze\Compass\Collections\CollectedWorkflowRunCollection;
 use Maarheeze\Compass\Collector\CollectingFailed;
 use Maarheeze\Compass\Collector\Composer\ComposerFilesCollector;
 use Maarheeze\Compass\Collector\Dependabot\DependabotFilesCollector;
@@ -16,13 +18,15 @@ use Maarheeze\Compass\Collector\Issues\IssueTypeMapping;
 use Maarheeze\Compass\Collector\PullRequests\PullRequestsCollector;
 use Maarheeze\Compass\Collector\Repositories\RepositoriesCollector;
 use Maarheeze\Compass\Collector\RequestBudgetExhausted;
+use Maarheeze\Compass\Collector\WorkflowRuns\WorkflowRunsCollector;
 
 readonly class GitHubDriver implements
     ComposerFilesCollector,
     DependabotFilesCollector,
     IssuesCollector,
     PullRequestsCollector,
-    RepositoriesCollector
+    RepositoriesCollector,
+    WorkflowRunsCollector
 {
     public function __construct(
         private GitHubClient $gitHubClient,
@@ -41,6 +45,21 @@ readonly class GitHubDriver implements
 
         try {
             return $blobQuery->text($repositoryName, $version);
+        } catch (GitHubQueryFailed $gitHubQueryFailed) {
+            throw CollectingFailed::fromThrowable($gitHubQueryFailed);
+        }
+    }
+
+    /**
+     * @throws CollectingFailed
+     * @throws RequestBudgetExhausted
+     */
+    public function failedWorkflowRuns(string $repositoryName, CarbonImmutable $since): CollectedWorkflowRunCollection
+    {
+        $workflowRunsQuery = new WorkflowRunsQuery($this->gitHubClient, $this->organisation);
+
+        try {
+            return $workflowRunsQuery->failedWorkflowRuns($repositoryName, $since);
         } catch (GitHubQueryFailed $gitHubQueryFailed) {
             throw CollectingFailed::fromThrowable($gitHubQueryFailed);
         }

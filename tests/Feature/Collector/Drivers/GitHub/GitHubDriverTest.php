@@ -2,6 +2,7 @@
 
 declare(strict_types=1);
 
+use Carbon\CarbonImmutable;
 use Illuminate\Cache\RateLimiter;
 use Illuminate\Http\Client\Factory as HttpFactory;
 use Maarheeze\Compass\Collections\CollectedIssueCollection;
@@ -184,4 +185,56 @@ test('repositories throws collecting failed when github fails', function (): voi
         new IssueTypeMapping(new SourceConfig(fake()->slug(), [])),
     );
     iterator_to_array($gitHubDriver->repositories());
+})->throws(CollectingFailed::class);
+
+test('failed workflow runs are the failed runs github lists for the repository', function (): void {
+    $url = fake()->url();
+    $http = $this->app->make(HttpFactory::class);
+    $http->fake(['*' => HttpFactory::response([
+        'total_count' => 1,
+        'workflow_runs' => [
+            [
+                'path' => sprintf('.github/workflows/%s.yml', fake()->slug()),
+                'conclusion' => 'failure',
+                'created_at' => CarbonImmutable::parse(fake()->iso8601())->toIso8601ZuluString(),
+                'html_url' => $url,
+            ],
+        ],
+    ]),
+    ]);
+
+    $gitHubDriver = new GitHubDriver(
+        new GitHubClient(
+            $http,
+            fake()->sha1(),
+            new RequestBudget($this->app->make(RateLimiter::class), fake()->slug(), fake()->numberBetween(10, 100)),
+        ),
+        fake()->slug(),
+        new IssueTypeMapping(new SourceConfig(fake()->slug(), [])),
+    );
+    $failedWorkflowRuns = $gitHubDriver->failedWorkflowRuns(fake()->slug(), CarbonImmutable::parse(fake()->iso8601()));
+
+    $failedWorkflowRunUrls = $failedWorkflowRuns
+        ->pluck('url')
+        ->unique()
+        ->all();
+
+    expect($failedWorkflowRunUrls)
+        ->toBe([$url]);
+});
+
+test('failed workflow runs throws collecting failed when github fails', function (): void {
+    $http = $this->app->make(HttpFactory::class);
+    $http->fake(['*' => HttpFactory::response(null, 500)]);
+
+    $gitHubDriver = new GitHubDriver(
+        new GitHubClient(
+            $http,
+            fake()->sha1(),
+            new RequestBudget($this->app->make(RateLimiter::class), fake()->slug(), fake()->numberBetween(10, 100)),
+        ),
+        fake()->slug(),
+        new IssueTypeMapping(new SourceConfig(fake()->slug(), [])),
+    );
+    $gitHubDriver->failedWorkflowRuns(fake()->slug(), CarbonImmutable::parse(fake()->iso8601()));
 })->throws(CollectingFailed::class);

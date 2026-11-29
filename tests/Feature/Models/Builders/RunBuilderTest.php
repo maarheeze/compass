@@ -121,6 +121,12 @@ test('run type filter options count the runs of each collector and task in displ
                 RunTypeFilter::collectorTypeRouteParameters(CollectorType::PULL_REQUESTS),
                 null,
             ),
+            new FilterOption(
+                'Workflow runs',
+                0,
+                RunTypeFilter::collectorTypeRouteParameters(CollectorType::WORKFLOW_RUNS),
+                null,
+            ),
             new FilterOption('Sites', 2, RunTypeFilter::collectorTypeRouteParameters(CollectorType::SITES), null),
             new FilterOption(
                 'Site processes',

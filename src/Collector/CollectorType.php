@@ -10,6 +10,7 @@ use Maarheeze\Compass\Collector\Repositories\Jobs\CollectRepositories;
 use Maarheeze\Compass\Collector\SiteProcesses\Jobs\CollectSiteProcessesOfSites;
 use Maarheeze\Compass\Collector\SiteReports\Jobs\InspectSites;
 use Maarheeze\Compass\Collector\Sites\Jobs\CollectSites;
+use Maarheeze\Compass\Collector\WorkflowRuns\Jobs\CollectWorkflowRunsOfRepositories;
 use Maarheeze\Compass\View\LabelledEnum;
 use Maarheeze\Uuid\Uuid;
 
@@ -23,6 +24,7 @@ enum CollectorType: string implements LabelledEnum
     case SITE_PROCESSES = 'site_processes';
     case SITE_REPORTS = 'site_reports';
     case SITES = 'sites';
+    case WORKFLOW_RUNS = 'workflow_runs';
 
     /**
      * @return list<self>
@@ -33,6 +35,7 @@ enum CollectorType: string implements LabelledEnum
             self::REPOSITORIES,
             self::ISSUES,
             self::PULL_REQUESTS,
+            self::WORKFLOW_RUNS,
             self::SITES,
             self::SITE_PROCESSES,
             self::SITE_REPORTS,
@@ -48,6 +51,7 @@ enum CollectorType: string implements LabelledEnum
             self::SITE_PROCESSES => new CollectSiteProcessesOfSites($source),
             self::SITE_REPORTS => new InspectSites($source),
             self::SITES => new CollectSites($runId, $source),
+            self::WORKFLOW_RUNS => new CollectWorkflowRunsOfRepositories($source),
         };
     }
 
@@ -56,10 +60,15 @@ enum CollectorType: string implements LabelledEnum
         return sprintf('compass::collector-type.%s', $this->name);
     }
 
+    public function requiresSchedule(): bool
+    {
+        return $this === self::WORKFLOW_RUNS;
+    }
+
     public function scheduledPriority(): QueuePriority
     {
         return match ($this) {
-            self::REPOSITORIES, self::SITE_PROCESSES => QueuePriority::LOW,
+            self::REPOSITORIES, self::SITE_PROCESSES, self::WORKFLOW_RUNS => QueuePriority::LOW,
             self::ISSUES, self::PULL_REQUESTS, self::SITE_REPORTS, self::SITES => QueuePriority::MEDIUM,
         };
     }

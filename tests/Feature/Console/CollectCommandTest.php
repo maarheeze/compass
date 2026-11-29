@@ -9,6 +9,7 @@ use Maarheeze\Compass\Collector\CollectorType;
 use Maarheeze\Compass\Collector\Issues\Jobs\CollectIssues;
 use Maarheeze\Compass\Collector\QueuePriority;
 use Maarheeze\Compass\Collector\Runs\FinishRun;
+use Maarheeze\Compass\Collector\ScheduleFrequency;
 use Maarheeze\Compass\Console\CollectCommand;
 use Maarheeze\Compass\Models\Run;
 
@@ -16,6 +17,9 @@ test('handle starts a run of the collector of the source', function (): void {
     $this->app->instance(QueueingDispatcher::class, new BusFake($this->app->make(QueueingDispatcher::class)));
     $source = fake()->slug();
     $collectorType = fake()->randomElement(CollectorType::cases());
+    $this->setConfiguration('compass.sources', [
+        $source => ['schedule' => [$collectorType->value => fake()->randomElement(ScheduleFrequency::cases())]],
+    ]);
 
     $pendingCommand = $this->artisan(CollectCommand::class, [
         'source' => $source,
@@ -52,10 +56,15 @@ test('handle puts the run on the queue of the given priority', function (): void
     $this->app->instance(QueueingDispatcher::class, $busFake);
     $highQueue = fake()->slug();
     $this->setConfiguration('compass.high_queue', $highQueue);
+    $source = fake()->slug();
+    $collectorType = fake()->randomElement(CollectorType::cases());
+    $this->setConfiguration('compass.sources', [
+        $source => ['schedule' => [$collectorType->value => fake()->randomElement(ScheduleFrequency::cases())]],
+    ]);
 
     $pendingCommand = $this->artisan(CollectCommand::class, [
-        'source' => fake()->slug(),
-        'collector' => fake()->randomElement(CollectorType::cases())->value,
+        'source' => $source,
+        'collector' => $collectorType->value,
         '--priority' => QueuePriority::HIGH->value,
     ]);
     $pendingCommand->run();
@@ -123,6 +132,31 @@ test('handle starts no run for a collector that does not exist', function (): vo
     $pendingCommand = $this->artisan(CollectCommand::class, [
         'source' => fake()->slug(),
         'collector' => fake()->slug(),
+    ]);
+    $pendingCommand->run();
+
+    $this->assertDatabaseEmpty(Run::class);
+});
+
+test('handle refuses a collector that requires a schedule the source does not give it', function (): void {
+    $source = fake()->slug();
+    $this->setConfiguration('compass.sources', [$source => ['schedule' => []]]);
+
+    $pendingCommand = $this->artisan(CollectCommand::class, [
+        'source' => $source,
+        'collector' => CollectorType::WORKFLOW_RUNS->value,
+    ]);
+
+    $pendingCommand->assertFailed();
+});
+
+test('handle starts no run for a collector that requires a schedule the source does not give it', function (): void {
+    $source = fake()->slug();
+    $this->setConfiguration('compass.sources', [$source => ['schedule' => []]]);
+
+    $pendingCommand = $this->artisan(CollectCommand::class, [
+        'source' => $source,
+        'collector' => CollectorType::WORKFLOW_RUNS->value,
     ]);
     $pendingCommand->run();
 

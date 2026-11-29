@@ -8,16 +8,19 @@ use Illuminate\Console\Command;
 use Maarheeze\Compass\Collector\CollectorType;
 use Maarheeze\Compass\Collector\QueuePriority;
 use Maarheeze\Compass\Collector\RunRecorder;
+use Maarheeze\Compass\Collector\SourceConfigs;
 use Maarheeze\Uuid\Uuid;
 use Symfony\Component\Console\Input\InputArgument;
 use Symfony\Component\Console\Input\InputOption;
 use Webmozart\Assert\Assert;
 
+use function array_key_exists;
+
 class CollectCommand extends Command
 {
     public const string SIGNATURE = 'compass:collect';
 
-    public function handle(RunRecorder $runRecorder): int
+    public function handle(RunRecorder $runRecorder, SourceConfigs $sourceConfigs): int
     {
         $collectorType = CollectorType::tryFrom(Assert::string($this->argument('collector')));
 
@@ -35,8 +38,15 @@ class CollectCommand extends Command
             return self::FAILURE;
         }
 
-        $runId = Uuid::generate();
         $source = Assert::string($this->argument('source'));
+
+        if ($collectorType->requiresSchedule() && !$this->isScheduled($sourceConfigs, $source, $collectorType)) {
+            $this->error('The collector needs a schedule in the source.');
+
+            return self::FAILURE;
+        }
+
+        $runId = Uuid::generate();
         $job = $collectorType->job($runId, $source);
 
         $runRecorder->startCollector($runId, $source, $collectorType, $job, $queuePriority);
@@ -57,6 +67,11 @@ class CollectCommand extends Command
                 InputOption::VALUE_REQUIRED,
                 'The queue priority of the run: high, medium or low; without it, the scheduled priority of the collector',
             );
+    }
+
+    private function isScheduled(SourceConfigs $sourceConfigs, string $source, CollectorType $collectorType): bool
+    {
+        return array_key_exists($collectorType->value, $sourceConfigs->get($source)->schedule());
     }
 
     private function queuePriority(CollectorType $collectorType): ?QueuePriority

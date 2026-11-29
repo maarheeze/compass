@@ -9,4 +9,5 @@ return [
     'SITE_PROCESSES' => 'Site processes',
     'SITE_REPORTS' => 'Site reports',
     'SITES' => 'Sites',
+    'WORKFLOW_RUNS' => 'Workflow runs',
 ];
