@@ -21,6 +21,7 @@ use Maarheeze\Compass\Http\Controllers\SiteEndpointCheckController;
 use Maarheeze\Compass\Http\Controllers\SiteReportController;
 use Maarheeze\Compass\Http\Middleware\Authenticate;
 use Maarheeze\Compass\Http\Middleware\RedirectIfAuthenticated;
+use Maarheeze\Compass\Http\Middleware\RenewRememberCookie;
 use Maarheeze\Compass\Http\RouteName;
 
 Route::middleware('web')
@@ -33,7 +34,7 @@ Route::middleware('web')
             Route::get('/auth/github/callback', [GitHubController::class, 'callback'])->name(RouteName::GITHUB_CALLBACK);
         });
 
-        Route::middleware(Authenticate::class)->group(static function (): void {
+        Route::middleware([Authenticate::class, RenewRememberCookie::class])->group(static function (): void {
             Route::get('/', [DashboardController::class, 'show'])->name(RouteName::DASHBOARD);
 
             Route::prefix('/alerts/{alert}')->group(static function (): void {

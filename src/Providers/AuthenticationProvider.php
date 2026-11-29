@@ -12,6 +12,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\ServiceProvider;
 use Laravel\Socialite\Two\GithubProvider;
 use Maarheeze\Compass\Authentication\GitHubAuthentication;
+use Maarheeze\Compass\Http\Middleware\RenewRememberCookie;
 use Maarheeze\Compass\Http\RouteName;
 use Maarheeze\Compass\Models\User;
 
@@ -62,6 +63,13 @@ class AuthenticationProvider extends ServiceProvider
             ->needs('$organisation')
             ->give(static function (Application $app): string {
                 return $app->make(Repository::class)->string('compass.authentication.github.organisation');
+            });
+
+        $this->app
+            ->when(RenewRememberCookie::class)
+            ->needs('$rememberMinutes')
+            ->give(static function (Application $app): int {
+                return $app->make(Repository::class)->integer('compass.authentication.remember_minutes');
             });
     }
 }
