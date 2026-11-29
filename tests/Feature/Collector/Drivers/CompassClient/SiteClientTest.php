@@ -13,13 +13,20 @@ use Maarheeze\Compass\Collector\Drivers\CompassClient\ClientUnreachable;
 use Maarheeze\Compass\Collector\Drivers\CompassClient\SiteClient;
 use Maarheeze\Compass\Console\CollectCommand;
 use Maarheeze\Compass\Http\RouteName;
+use Maarheeze\Compass\Models\ClientSiteSettings;
 use Maarheeze\Compass\Models\Site;
 use Maarheeze\Compass\Models\SiteReport;
 use Psr\Clock\ClockInterface;
 use Symfony\Component\Clock\MockClock;
 
-test('post requests the path of the site report from its site', function (): void {
-    $siteReport = SiteReport::factory()->create(['path' => sprintf('/%s', fake()->slug())]);
+test('post requests the path of the client settings of the site and its source', function (): void {
+    $source = fake()->slug();
+    $siteReport = SiteReport::factory()->create(['source' => $source]);
+    $clientSiteSettings = ClientSiteSettings::factory()->create([
+        'site_id' => $siteReport->site_id,
+        'source' => $source,
+        'path' => sprintf('/%s', fake()->slug()),
+    ]);
     $http = $this->app->make(HttpFactory::class);
     $http->fake();
 
@@ -27,18 +34,18 @@ test('post requests the path of the site report from its site', function (): voi
         $this->app->make(CollectorSchedule::class),
         $http,
         sprintf('/%s', fake()->slug()),
-        fake()->slug(),
+        $source,
         $this->app->make(UrlGenerator::class),
     );
     $siteClient->post($siteReport, fake()->sha1());
 
-    $http->assertSent(static function (HttpRequest $request) use ($siteReport): bool {
-        return $request->url() === sprintf('%s%s', rtrim($siteReport->site->url, '/'), $siteReport->path);
+    $http->assertSent(static function (HttpRequest $request) use ($clientSiteSettings, $siteReport): bool {
+        return $request->url() === sprintf('%s%s', rtrim($siteReport->site->url, '/'), $clientSiteSettings->path);
     });
 });
 
-test('post requests the path of the source for a site report without one', function (): void {
-    $siteReport = SiteReport::factory()->create(['path' => null]);
+test('post requests the path of the source for a site without client settings', function (): void {
+    $siteReport = SiteReport::factory()->create();
     $path = sprintf('/%s', fake()->slug());
     $http = $this->app->make(HttpFactory::class);
     $http->fake();
@@ -47,7 +54,58 @@ test('post requests the path of the source for a site report without one', funct
         $this->app->make(CollectorSchedule::class),
         $http,
         $path,
-        fake()->slug(),
+        $siteReport->source,
+        $this->app->make(UrlGenerator::class),
+    );
+    $siteClient->post($siteReport, fake()->sha1());
+
+    $http->assertSent(static function (HttpRequest $request) use ($path, $siteReport): bool {
+        return $request->url() === sprintf('%s%s', rtrim($siteReport->site->url, '/'), $path);
+    });
+});
+
+test('post requests the path of the source for client settings without a path', function (): void {
+    $source = fake()->slug();
+    $siteReport = SiteReport::factory()->create(['source' => $source]);
+    ClientSiteSettings::factory()->create([
+        'site_id' => $siteReport->site_id,
+        'source' => $source,
+        'path' => null,
+    ]);
+    $path = sprintf('/%s', fake()->slug());
+    $http = $this->app->make(HttpFactory::class);
+    $http->fake();
+
+    $siteClient = new SiteClient(
+        $this->app->make(CollectorSchedule::class),
+        $http,
+        $path,
+        $source,
+        $this->app->make(UrlGenerator::class),
+    );
+    $siteClient->post($siteReport, fake()->sha1());
+
+    $http->assertSent(static function (HttpRequest $request) use ($path, $siteReport): bool {
+        return $request->url() === sprintf('%s%s', rtrim($siteReport->site->url, '/'), $path);
+    });
+});
+
+test('post leaves the client settings of another source alone', function (): void {
+    $siteReport = SiteReport::factory()->create();
+    ClientSiteSettings::factory()->create([
+        'site_id' => $siteReport->site_id,
+        'source' => fake()->unique()->slug(),
+        'path' => sprintf('/%s', fake()->slug()),
+    ]);
+    $path = sprintf('/%s', fake()->slug());
+    $http = $this->app->make(HttpFactory::class);
+    $http->fake();
+
+    $siteClient = new SiteClient(
+        $this->app->make(CollectorSchedule::class),
+        $http,
+        $path,
+        fake()->unique()->slug(),
         $this->app->make(UrlGenerator::class),
     );
     $siteClient->post($siteReport, fake()->sha1());
@@ -62,14 +120,14 @@ test('post joins a site url ending in a slash with one slash', function (): void
     $clientPath = fake()->slug();
     $siteReport = SiteReport::factory()
         ->for(Site::factory()->state(['url' => sprintf('https://%s/', $host)]))
-        ->create(['path' => sprintf('/%s', $clientPath)]);
+        ->create();
     $http = $this->app->make(HttpFactory::class);
     $http->fake();
 
     $siteClient = new SiteClient(
         $this->app->make(CollectorSchedule::class),
         $http,
-        sprintf('/%s', fake()->slug()),
+        sprintf('/%s', $clientPath),
         fake()->slug(),
         $this->app->make(UrlGenerator::class),
     );

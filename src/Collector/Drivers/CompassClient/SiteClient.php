@@ -11,6 +11,7 @@ use Illuminate\Http\Client\Response;
 use Maarheeze\Compass\Collector\CollectorSchedule;
 use Maarheeze\Compass\Collector\CollectorType;
 use Maarheeze\Compass\Http\RouteName;
+use Maarheeze\Compass\Models\ClientSiteSettings;
 use Maarheeze\Compass\Models\SiteReport;
 
 readonly class SiteClient
@@ -60,10 +61,15 @@ readonly class SiteClient
 
     private function reportPath(SiteReport $siteReport): string
     {
-        if ($siteReport->path === null) {
+        $clientSiteSettings = $siteReport->site
+            ->clientSettings()
+            ->where('source', $this->source)
+            ->first();
+
+        if (!$clientSiteSettings instanceof ClientSiteSettings || $clientSiteSettings->path === null) {
             return $this->path;
         }
 
-        return $siteReport->path;
+        return $clientSiteSettings->path;
     }
 }

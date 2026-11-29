@@ -10,7 +10,6 @@ use Maarheeze\Compass\Models\Site;
 use Maarheeze\Compass\Models\SiteReport;
 
 use function fake;
-use function sprintf;
 
 /**
  * @extends Factory<SiteReport>
@@ -37,7 +36,6 @@ class SiteReportFactory extends Factory
             'scheduler_grace_minutes' => fake()->optional()->numberBetween(1, 60),
             'scheduler_reported' => fake()->boolean(),
             'queue_driver' => fake()->optional()->randomElement(['sync', 'database', 'redis']),
-            'path' => fake()->optional()->passthrough(sprintf('/%s', fake()->slug())),
             'collected_at' => fake()->dateTime(),
         ];
     }

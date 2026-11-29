@@ -14,6 +14,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 use Maarheeze\Compass\Alerts\AlertSubject;
 use Maarheeze\Compass\Collections\AlertCheckCollection;
 use Maarheeze\Compass\Collections\AlertCollection;
+use Maarheeze\Compass\Collections\ClientSiteSettingsCollection;
 use Maarheeze\Compass\Collections\RunResultCollection;
 use Maarheeze\Compass\Collections\SiteCollection;
 use Maarheeze\Compass\Collections\SiteDomainCollection;
@@ -60,6 +61,7 @@ use Maarheeze\Uuid\Uuid;
  *
  * @property-read AlertCheckCollection $alertChecks
  * @property-read AlertCollection $alerts
+ * @property-read ClientSiteSettingsCollection $clientSettings
  * @property-read SiteDomainCollection $domains
  * @property-read SiteEndpointCheckCollection $endpointChecks
  * @property-read SiteReportCollection $reports
@@ -115,6 +117,14 @@ class Site extends Model implements AlertSubject
     public function getTable(): string
     {
         return 'compass_sites';
+    }
+
+    /**
+     * @return HasMany<ClientSiteSettings, $this>
+     */
+    public function clientSettings(): HasMany
+    {
+        return $this->hasMany(ClientSiteSettings::class);
     }
 
     /**

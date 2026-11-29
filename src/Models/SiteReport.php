@@ -31,7 +31,6 @@ use Maarheeze\Uuid\Uuid;
  * @property CarbonImmutable $created_at
  * @property Uuid $id
  * @property ?bool $maintenance_mode
- * @property ?string $path
  * @property ?string $queue_driver
  * @property ?int $scheduler_grace_minutes
  * @property ?CarbonImmutable $scheduler_last_ran_at
@@ -69,7 +68,6 @@ class SiteReport extends Model implements AlertSubject
             'app_name',
             'collected_at',
             'maintenance_mode',
-            'path',
             'queue_driver',
             'scheduler_grace_minutes',
             'scheduler_last_ran_at',
