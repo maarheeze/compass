@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 use Illuminate\Contracts\Translation\Translator;
 use Maarheeze\Compass\Http\SiteFilter;
+use Maarheeze\Compass\Models\Server;
 use Maarheeze\Compass\Models\Site;
 
 test('sites without a filter are all the sites', function (): void {
@@ -20,16 +21,16 @@ test('sites without a filter are all the sites', function (): void {
 
 test('sites on a server and a php version are the sites on both', function (): void {
     $serverName = fake()->unique()->slug();
+    $server = Server::factory()->create(['name' => $serverName]);
     $matchingSite = Site::factory()->create([
-        'server_name' => $serverName,
+        'server_id' => $server->id,
         'php_version' => 'php84',
     ]);
     Site::factory()->create([
-        'server_name' => $serverName,
+        'server_id' => $server->id,
         'php_version' => 'php83',
     ]);
     Site::factory()->create([
-        'server_name' => fake()->unique()->slug(),
         'php_version' => 'php84',
     ]);
     $siteFilter = new SiteFilter($serverName, 'php84');
@@ -51,12 +52,12 @@ test('php version filter is filtered on the php version', function (): void {
 
 test('php version filter counts only the sites on the chosen server', function (): void {
     $serverName = fake()->unique()->slug();
+    $server = Server::factory()->create(['name' => $serverName]);
     Site::factory()->create([
-        'server_name' => $serverName,
+        'server_id' => $server->id,
         'php_version' => 'php84',
     ]);
     Site::factory()->create([
-        'server_name' => fake()->unique()->slug(),
         'php_version' => 'php83',
     ]);
     $siteFilter = new SiteFilter($serverName, null);
@@ -88,11 +89,9 @@ test('server filter is filtered on the server', function (): void {
 
 test('server filter counts only the sites on the chosen php version', function (): void {
     $site = Site::factory()->create([
-        'server_name' => fake()->unique()->slug(),
         'php_version' => 'php84',
     ]);
     Site::factory()->create([
-        'server_name' => fake()->unique()->slug(),
         'php_version' => 'php83',
     ]);
     $siteFilter = new SiteFilter(null, 'php84');
@@ -100,7 +99,7 @@ test('server filter counts only the sites on the chosen php version', function (
     $serverFilter = $siteFilter->serverFilter(Site::query(), $this->app->make(Translator::class));
 
     expect($serverFilter->options->sole()->queryParameters)
-        ->toBe([SiteFilter::SERVER_PARAMETER => $site->server_name]);
+        ->toBe([SiteFilter::SERVER_PARAMETER => $site->server->name]);
 });
 
 test('server filter counts the sites on every server on a chosen server', function (): void {
@@ -110,5 +109,5 @@ test('server filter counts the sites on every server on a chosen server', functi
     $serverFilter = $siteFilter->serverFilter(Site::query(), $this->app->make(Translator::class));
 
     expect($serverFilter->options->sole()->queryParameters)
-        ->toBe([SiteFilter::SERVER_PARAMETER => $site->server_name]);
+        ->toBe([SiteFilter::SERVER_PARAMETER => $site->server->name]);
 });

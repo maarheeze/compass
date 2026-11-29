@@ -55,7 +55,7 @@
                             @endif
                         </x-compass::fact>
                         <x-compass::fact :label="__('compass::site.server')">
-                            <span title="{{ $site->server_ip_address }}">{{ $site->server_name }}</span>
+                            <span title="{{ $site->server->ip_address }}">{{ $site->server->name }}</span>
                             @if ($site->php_version)
                                 <span class="text-foreground-muted">&middot; {{ $site->php_version }}</span>
                             @endif

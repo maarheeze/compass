@@ -39,7 +39,7 @@ test('site processes request the background processes of the site on its server'
         return str_starts_with($request->url(), sprintf(
             'https://forge.laravel.com/api/orgs/%s/servers/%s/background-processes?',
             $organisation,
-            $site->server_external_id,
+            $site->server->external_id,
         ))
             && $request->data()['filter[site_id]'] === $site->external_id;
     });

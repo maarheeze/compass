@@ -52,9 +52,7 @@ use Maarheeze\Uuid\Uuid;
  * @property ?string $repository_branch
  * @property ?string $repository_url
  * @property Uuid $run_id
- * @property string $server_external_id
- * @property ?string $server_ip_address
- * @property string $server_name
+ * @property Uuid $server_id
  * @property string $source
  * @property ?string $source_url
  * @property CarbonImmutable $updated_at
@@ -67,6 +65,7 @@ use Maarheeze\Uuid\Uuid;
  * @property-read SiteReportCollection $reports
  * @property-read ?Repository $repository
  * @property-read RunResultCollection $runResults
+ * @property-read Server $server
  */
 class Site extends Model implements AlertSubject
 {
@@ -106,9 +105,7 @@ class Site extends Model implements AlertSubject
             'repository_branch',
             'repository_url',
             'run_id',
-            'server_external_id',
-            'server_ip_address',
-            'server_name',
+            'server_id',
             'source',
             'source_url',
             'url',
@@ -152,6 +149,14 @@ class Site extends Model implements AlertSubject
         return $this->belongsTo(Repository::class, 'repository_url', 'source_url');
     }
 
+    /**
+     * @return BelongsTo<Server, $this>
+     */
+    public function server(): BelongsTo
+    {
+        return $this->belongsTo(Server::class);
+    }
+
     public function alertsIncludingChildren(): AlertBuilder
     {
         return Alert::query()->ofSite($this);
@@ -184,6 +189,7 @@ class Site extends Model implements AlertSubject
             'processes_collected_at' => 'immutable_datetime',
             'queue_worker_state' => QueueWorkerState::class,
             'run_id' => UuidCast::class,
+            'server_id' => UuidCast::class,
             'updated_at' => 'immutable_datetime',
         ];
     }

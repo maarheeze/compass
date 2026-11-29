@@ -9,6 +9,7 @@ use Illuminate\Support\Testing\Fakes\EventFake;
 use Maarheeze\Compass\Collector\Events\SitesCollected;
 use Maarheeze\Compass\Collector\SiteDomains\Jobs\CollectSiteDomainsOfSites;
 use Maarheeze\Compass\Collector\Sites\Jobs\CollectSites;
+use Maarheeze\Compass\Models\Server;
 use Maarheeze\Compass\Models\Site;
 use Maarheeze\Uuid\Uuid;
 
@@ -111,6 +112,34 @@ test('handle marks the sites of another run missing on the last page', function 
 
     expect($site->refresh()->missing_at)
         ->toBeInstanceOf(CarbonImmutable::class);
+});
+
+test('handle deletes a server of the source no site is on any more', function (): void {
+    $source = fake()->slug();
+    $this->setConfiguration('compass.sources', [
+        $source => [
+            'driver' => 'forge',
+            'organisation' => fake()->slug(),
+            'token' => fake()->sha1(),
+            'requests_per_minute' => fake()->numberBetween(10, 100),
+            'auto_deploy_grace_minutes' => fake()->numberBetween(1, 60),
+            'server_pattern' => '/.*/',
+        ],
+    ]);
+    $server = Server::factory()->create(['source' => $source]);
+    $this->app->make(HttpFactory::class)->fake([
+        '*' => HttpFactory::response([
+            'data' => [],
+            'meta' => [
+                'next_cursor' => null,
+            ],
+        ]),
+    ]);
+
+    [$collectSites] = new CollectSites(Uuid::generate(), $source)->withFakeBatch();
+    $this->app->call([$collectSites, 'handle']);
+
+    $this->assertModelMissing($server);
 });
 
 test('handle refuses a source without a sites collector', function (): void {

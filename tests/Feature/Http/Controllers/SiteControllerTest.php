@@ -39,11 +39,11 @@ test('index contains the sites', function (): void {
 });
 
 test('index on a server contains only the sites on that server', function (): void {
-    $site = Site::factory()->create(['server_name' => fake()->unique()->slug()]);
-    Site::factory()->create(['server_name' => fake()->unique()->slug()]);
+    $site = Site::factory()->create();
+    Site::factory()->create();
     $this->actingAs(User::factory()->create(), AuthenticationProvider::GUARD);
 
-    $response = $this->get(route(RouteName::SITES, [SiteFilter::SERVER_PARAMETER => $site->server_name]));
+    $response = $this->get(route(RouteName::SITES, [SiteFilter::SERVER_PARAMETER => $site->server->name]));
 
     $response->assertViewHas('sites', static function (LengthAwarePaginator $viewSites) use ($site): bool {
         return $viewSites->sole()->is($site);
@@ -69,7 +69,7 @@ test('index contains the server filter of the site filter', function (): void {
     $response = $this->get(route(RouteName::SITES, [SiteFilter::SERVER_PARAMETER => fake()->unique()->slug()]));
 
     $response->assertViewHas('serverFilter', static function (Filter $viewServerFilter) use ($site): bool {
-        return $viewServerFilter->options->sole()->queryParameters === [SiteFilter::SERVER_PARAMETER => $site->server_name];
+        return $viewServerFilter->options->sole()->queryParameters === [SiteFilter::SERVER_PARAMETER => $site->server->name];
     });
 });
 
@@ -100,11 +100,11 @@ test('index on a server keeps the server on the other pages', function (): void 
     $site = Site::factory()->create();
     $this->actingAs(User::factory()->create(), AuthenticationProvider::GUARD);
 
-    $response = $this->get(route(RouteName::SITES, [SiteFilter::SERVER_PARAMETER => $site->server_name]));
+    $response = $this->get(route(RouteName::SITES, [SiteFilter::SERVER_PARAMETER => $site->server->name]));
 
     $response->assertViewHas('sites', static function (LengthAwarePaginator $viewSites) use ($site): bool {
         return $viewSites->url(2) === route(RouteName::SITES, [
-            SiteFilter::SERVER_PARAMETER => $site->server_name,
+            SiteFilter::SERVER_PARAMETER => $site->server->name,
             'page' => 2,
         ]);
     });

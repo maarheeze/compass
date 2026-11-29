@@ -6,6 +6,7 @@ namespace Maarheeze\Compass\Collector\Sites;
 
 use Carbon\CarbonImmutable;
 use Maarheeze\Compass\Collections\CollectedSiteCollection;
+use Maarheeze\Compass\Models\Server;
 use Maarheeze\Compass\Models\Site;
 use Maarheeze\Uuid\Uuid;
 use Psr\Clock\ClockInterface;
@@ -14,6 +15,7 @@ readonly class SiteSynchroniser
 {
     public function __construct(
         private ClockInterface $clock,
+        private ServerSynchroniser $serverSynchroniser,
     ) {
     }
 
@@ -34,6 +36,9 @@ readonly class SiteSynchroniser
         int $autoDeployGraceMinutes,
         Uuid $runId,
     ): void {
+        $this->serverSynchroniser->storeServers($collectedSites, $source);
+
+        $serverIds = $this->serverIds($collectedSites, $source);
         $siteValues = [];
         $collectedAt = CarbonImmutable::instance($this->clock->now());
 
@@ -49,9 +54,7 @@ readonly class SiteSynchroniser
                 'repository_branch' => $collectedSite->repositoryBranch,
                 'auto_deploy' => $collectedSite->autoDeploy,
                 'auto_deploy_grace_minutes' => $autoDeployGraceMinutes,
-                'server_external_id' => $collectedSite->serverExternalId,
-                'server_name' => $collectedSite->serverName,
-                'server_ip_address' => $collectedSite->serverIpAddress,
+                'server_id' => $serverIds[$collectedSite->serverExternalId],
                 'deployment_status' => $collectedSite->deploymentStatus,
                 'deployed_commit_hash' => $collectedSite->deployedCommitHash,
                 'deployment_started_at' => $collectedSite->deploymentStartedAt,
@@ -64,5 +67,26 @@ readonly class SiteSynchroniser
         }
 
         Site::query()->upsert($siteValues, ['source', 'external_id']);
+    }
+
+    /**
+     * @return array<string, Uuid>
+     */
+    private function serverIds(CollectedSiteCollection $collectedSites, string $source): array
+    {
+        $serverIds = [];
+        $externalIds = $collectedSites->pluck('serverExternalId')
+            ->unique()
+            ->all();
+        $servers = Server::query()
+            ->where('source', $source)
+            ->whereIn('external_id', $externalIds)
+            ->get();
+
+        foreach ($servers as $server) {
+            $serverIds[$server->external_id] = $server->id;
+        }
+
+        return $serverIds;
     }
 }

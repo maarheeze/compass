@@ -1,0 +1,80 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Maarheeze\Compass\Models;
+
+use Carbon\CarbonImmutable;
+use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\HasCollection;
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\HasMany;
+use Maarheeze\Compass\Collections\ServerCollection;
+use Maarheeze\Compass\Collections\SiteCollection;
+use Maarheeze\Compass\Database\Factories\ServerFactory;
+use Maarheeze\Uuid\Laravel\Model\Concerns\HasUuidAsId;
+use Maarheeze\Uuid\Uuid;
+
+/**
+ * @property CarbonImmutable $created_at
+ * @property string $external_id
+ * @property Uuid $id
+ * @property ?string $ip_address
+ * @property string $name
+ * @property string $source
+ * @property CarbonImmutable $updated_at
+ *
+ * @property-read SiteCollection $sites
+ */
+class Server extends Model
+{
+    /** @use HasCollection<ServerCollection> */
+    use HasCollection;
+    /** @use HasFactory<ServerFactory> */
+    use HasFactory;
+    use HasUuidAsId;
+
+    protected static string $collectionClass = ServerCollection::class;
+
+    /**
+     * @return list<string>
+     */
+    public function getFillable(): array
+    {
+        return [
+            'external_id',
+            'ip_address',
+            'name',
+            'source',
+        ];
+    }
+
+    public function getTable(): string
+    {
+        return 'compass_servers';
+    }
+
+    /**
+     * @return HasMany<Site, $this>
+     */
+    public function sites(): HasMany
+    {
+        return $this->hasMany(Site::class);
+    }
+
+    /**
+     * @return array<string, string>
+     */
+    protected function casts(): array
+    {
+        return [
+            'created_at' => 'immutable_datetime',
+            'updated_at' => 'immutable_datetime',
+        ];
+    }
+
+    protected static function newFactory(): ServerFactory
+    {
+        return ServerFactory::new();
+    }
+}

@@ -38,8 +38,8 @@ class SiteCollection extends Collection
 
         foreach ($this as $site) {
             $serverFilterOptions->countOption(
-                $site->server_name,
-                [SiteFilter::SERVER_PARAMETER => $site->server_name],
+                $site->server->name,
+                [SiteFilter::SERVER_PARAMETER => $site->server->name],
                 null,
             );
         }

@@ -6,6 +6,7 @@ use Carbon\CarbonImmutable;
 use Maarheeze\Compass\Collections\CollectedSiteCollection;
 use Maarheeze\Compass\Collector\Sites\CollectedSite;
 use Maarheeze\Compass\Collector\Sites\SiteSynchroniser;
+use Maarheeze\Compass\Models\Server;
 use Maarheeze\Compass\Models\Site;
 use Maarheeze\Compass\Tests\Fixtures\CollectedSiteFactory;
 use Maarheeze\Uuid\Uuid;
@@ -36,9 +37,6 @@ test('store sites creates a site for a new collected site', function (): void {
         'repository_url' => $collectedSite->repositoryUrl,
         'repository_branch' => $collectedSite->repositoryBranch,
         'auto_deploy' => $collectedSite->autoDeploy,
-        'server_external_id' => $collectedSite->serverExternalId,
-        'server_name' => $collectedSite->serverName,
-        'server_ip_address' => $collectedSite->serverIpAddress,
         'auto_deploy_grace_minutes' => $autoDeployGraceMinutes,
         'run_id' => $runId,
     ]);
@@ -227,5 +225,28 @@ test('mark uncollected missing leaves a site of another source unmarked', functi
     $this->assertDatabaseHas(Site::class, [
         'id' => $site->id,
         'missing_at' => null,
+    ]);
+});
+
+test('store sites links a site to the server of its collected site', function (): void {
+    $collectedSite = CollectedSiteFactory::make();
+    $source = fake()->slug();
+
+    $siteSynchroniser = $this->app->make(SiteSynchroniser::class);
+    $siteSynchroniser->storeSites(
+        new CollectedSiteCollection([$collectedSite]),
+        $source,
+        fake()->numberBetween(1, 60),
+        Uuid::generate(),
+    );
+
+    $server = Server::query()
+        ->where('source', $source)
+        ->where('external_id', $collectedSite->serverExternalId)
+        ->sole();
+    $this->assertDatabaseHas(Site::class, [
+        'source' => $source,
+        'external_id' => $collectedSite->externalId,
+        'server_id' => $server->id,
     ]);
 });

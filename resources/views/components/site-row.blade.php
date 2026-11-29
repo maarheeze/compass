@@ -4,7 +4,7 @@
             <a href="{{ $url }}" class="truncate text-base font-semibold text-foreground hover:text-accent">{{ $site->name }}</a>
         </x-compass::site-title>
         <div class="mt-1 flex flex-wrap items-center gap-x-2 text-xs text-foreground-muted">
-            <span title="{{ $site->server_ip_address }}">{{ $site->server_name }}</span>
+            <span title="{{ $site->server->ip_address }}">{{ $site->server->name }}</span>
             @if ($site->php_version)
                 <span>&middot;</span>
                 <span>{{ $site->php_version }}</span>

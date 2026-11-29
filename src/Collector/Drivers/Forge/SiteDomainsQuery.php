@@ -69,7 +69,7 @@ readonly class SiteDomainsQuery
         $path = sprintf(
             'orgs/%s/servers/%s/sites/%s/domains',
             $this->organisation,
-            $site->server_external_id,
+            $site->server->external_id,
             $site->external_id,
         );
         $response = $this->forgeClient->get($path, [

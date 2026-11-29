@@ -60,6 +60,27 @@ class CollectedSiteFactory
         );
     }
 
+    public static function onServer(string $serverExternalId): CollectedSite
+    {
+        return new CollectedSite(
+            fake()->unique()->numerify('#######'),
+            fake()->domainName(),
+            fake()->url(),
+            fake()->url(),
+            fake()->numerify('php8#'),
+            fake()->url(),
+            fake()->word(),
+            fake()->optional()->boolean(),
+            $serverExternalId,
+            fake()->slug(),
+            fake()->ipv4(),
+            null,
+            null,
+            null,
+            null,
+        );
+    }
+
     public static function withDeploymentStatus(DeploymentStatus $deploymentStatus): CollectedSite
     {
         return new CollectedSite(

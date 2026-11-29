@@ -61,7 +61,7 @@ readonly class SiteProcessesQuery
      */
     private function getBackgroundProcessesResponse(Site $site, ?string $cursor): array
     {
-        $path = sprintf('orgs/%s/servers/%s/background-processes', $this->organisation, $site->server_external_id);
+        $path = sprintf('orgs/%s/servers/%s/background-processes', $this->organisation, $site->server->external_id);
         $response = $this->forgeClient->get($path, [
             'filter[site_id]' => $site->external_id,
             'page[size]' => 100,

@@ -7,6 +7,7 @@ namespace Maarheeze\Compass\Database\Factories;
 use Illuminate\Database\Eloquent\Factories\Factory;
 use Maarheeze\Compass\Collector\SiteProcesses\QueueWorkerState;
 use Maarheeze\Compass\Collector\Sites\DeploymentStatus;
+use Maarheeze\Compass\Models\Server;
 use Maarheeze\Compass\Models\Site;
 use Maarheeze\Uuid\Uuid;
 
@@ -37,9 +38,7 @@ class SiteFactory extends Factory
             'repository_branch' => fake()->optional()->word(),
             'auto_deploy' => fake()->optional()->boolean(),
             'auto_deploy_grace_minutes' => fake()->numberBetween(1, 60),
-            'server_external_id' => fake()->numerify('####'),
-            'server_name' => fake()->slug(),
-            'server_ip_address' => fake()->optional()->ipv4(),
+            'server_id' => Server::factory(),
             'deployment_status' => fake()->optional()->randomElement(DeploymentStatus::cases()),
             'deployed_commit_hash' => fake()->optional()->sha1(),
             'deployment_started_at' => fake()->optional()->dateTimeBetween('-2 months', '-1 month'),

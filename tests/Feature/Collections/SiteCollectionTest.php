@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 use Maarheeze\Compass\Collections\SiteCollection;
 use Maarheeze\Compass\Http\SiteFilter;
+use Maarheeze\Compass\Models\Server;
 use Maarheeze\Compass\Models\Site;
 use Maarheeze\Compass\View\FilterOption;
 
@@ -36,9 +37,9 @@ test('php version filter options leave out the sites without a known php version
 
 test('server filter options count the sites per server in the order of the server name', function (): void {
     $sites = new SiteCollection([
-        Site::factory()->make(['server_name' => 'web-2']),
-        Site::factory()->make(['server_name' => 'web-10']),
-        Site::factory()->make(['server_name' => 'web-2']),
+        Site::factory()->make()->setRelation('server', Server::factory()->make(['name' => 'web-2'])),
+        Site::factory()->make()->setRelation('server', Server::factory()->make(['name' => 'web-10'])),
+        Site::factory()->make()->setRelation('server', Server::factory()->make(['name' => 'web-2'])),
     ]);
 
     $serverFilterOptions = $sites->serverFilterOptions();

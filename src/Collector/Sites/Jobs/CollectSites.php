@@ -16,6 +16,7 @@ use Maarheeze\Compass\Collector\Events\SitesCollected;
 use Maarheeze\Compass\Collector\LockedJob;
 use Maarheeze\Compass\Collector\RequestBudgetExhausted;
 use Maarheeze\Compass\Collector\SiteDomains\Jobs\CollectSiteDomainsOfSites;
+use Maarheeze\Compass\Collector\Sites\ServerSynchroniser;
 use Maarheeze\Compass\Collector\Sites\SitesCollector;
 use Maarheeze\Compass\Collector\Sites\SiteSynchroniser;
 use Maarheeze\Compass\Collector\SourceConfigs;
@@ -43,6 +44,7 @@ class CollectSites implements LockedJob
     public function handle(
         CollectorLogger $collectorLogger,
         Dispatcher $events,
+        ServerSynchroniser $serverSynchroniser,
         SiteSynchroniser $siteSynchroniser,
         SourceConfigs $sourceConfigs,
         SourceDrivers $sourceDrivers,
@@ -63,6 +65,7 @@ class CollectSites implements LockedJob
         }
 
         $siteSynchroniser->markUncollectedMissing($this->source, $this->runId);
+        $serverSynchroniser->deleteServersWithoutSites($this->source);
 
         $events->dispatch(new SitesCollected($this->source));
 

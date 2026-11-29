@@ -214,7 +214,7 @@ test('of server keeps a site on the server', function (): void {
     $site = Site::factory()->create();
 
     $sitesOfServer = Site::query()
-        ->ofServer($site->server_name)
+        ->ofServer($site->server->name)
         ->get();
 
     expect($sitesOfServer->sole()->is($site))
@@ -222,7 +222,7 @@ test('of server keeps a site on the server', function (): void {
 });
 
 test('of server leaves out a site on another server', function (): void {
-    Site::factory()->create(['server_name' => fake()->unique()->slug()]);
+    Site::factory()->create();
 
     $sitesOfServer = Site::query()
         ->ofServer(fake()->unique()->slug())

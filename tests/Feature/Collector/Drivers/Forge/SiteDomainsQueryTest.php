@@ -41,7 +41,7 @@ test('site domains request the domains of the site on its server', function (): 
         return str_starts_with($request->url(), sprintf(
             'https://forge.laravel.com/api/orgs/%s/servers/%s/sites/%s/domains?',
             $organisation,
-            $site->server_external_id,
+            $site->server->external_id,
             $site->external_id,
         ));
     });

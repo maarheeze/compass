@@ -69,7 +69,7 @@ class SiteBuilder extends Builder
 
     public function ofServer(string $serverName): self
     {
-        return $this->where('server_name', $serverName);
+        return $this->whereRelation('server', 'name', $serverName);
     }
 
     public function ofSource(string $source): self
@@ -85,7 +85,7 @@ class SiteBuilder extends Builder
     private function inListedOrder(): self
     {
         return $this
-            ->with(['reports', 'repository'])
+            ->with(['reports', 'repository', 'server'])
             ->orderBy('name');
     }
 }

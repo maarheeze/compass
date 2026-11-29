@@ -10,6 +10,14 @@ Stop the scheduler and let the queue workers finish their jobs before you
 deploy 2.0. Queued jobs are stored with their class name, and some job classes
 have moved, so a job queued by 1.x fails under 2.0 and leaves its run running.
 
+### Servers moved off the sites
+
+A site's server is now a `Server` of its own, linked through `server_id`. Read
+`$site->server->name`, `$site->server->ip_address` and
+`$site->server->external_id` instead of `server_name`, `server_ip_address` and
+`server_external_id`, which `php artisan migrate` moves into the servers and
+drops from the sites.
+
 ### `resolvesAutomatically()` added to `AlertType`
 
 Add `resolvesAutomatically(): bool` to an installation's own alert types,
