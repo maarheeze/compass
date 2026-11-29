@@ -1,0 +1,198 @@
+<?php
+
+declare(strict_types=1);
+
+use Illuminate\Queue\Failed\FileFailedJobProvider;
+use Illuminate\Support\Testing\Fakes\QueueFake;
+use Maarheeze\Compass\Alerts\Listeners\SendAlertNotifications;
+use Maarheeze\Compass\Collector\SiteReports\Jobs\InspectSite;
+use Maarheeze\Compass\Queue\FailedJobs;
+
+test('all lists a failed job of compass', function (): void {
+    $fileFailedJobProvider = new FileFailedJobProvider(sprintf('%s/%s.json', sys_get_temp_dir(), fake()->uuid()));
+    $this->app->instance('queue.failer', $fileFailedJobProvider);
+    $failedJobId = $fileFailedJobProvider->log(
+        fake()->word(),
+        fake()->word(),
+        json_encode(['uuid' => fake()->uuid(), 'displayName' => InspectSite::class]),
+        new RuntimeException(fake()->sentence()),
+    );
+
+    $failedJobs = $this->app->make(FailedJobs::class);
+    $compassFailedJobs = $failedJobs->all();
+
+    expect($compassFailedJobs->sole()->id)
+        ->toBe($failedJobId);
+});
+
+test('all lists a failed job that laravel wrapped around a class of compass', function (): void {
+    $fileFailedJobProvider = new FileFailedJobProvider(sprintf('%s/%s.json', sys_get_temp_dir(), fake()->uuid()));
+    $this->app->instance('queue.failer', $fileFailedJobProvider);
+    $fileFailedJobProvider->log(
+        fake()->word(),
+        fake()->word(),
+        json_encode(['uuid' => fake()->uuid(), 'displayName' => SendAlertNotifications::class]),
+        new RuntimeException(fake()->sentence()),
+    );
+
+    $failedJobs = $this->app->make(FailedJobs::class);
+    $compassFailedJobs = $failedJobs->all();
+
+    expect($compassFailedJobs->sole()->className)
+        ->toBe(SendAlertNotifications::class);
+});
+
+test('all leaves out a failed job of the host', function (): void {
+    $fileFailedJobProvider = new FileFailedJobProvider(sprintf('%s/%s.json', sys_get_temp_dir(), fake()->uuid()));
+    $this->app->instance('queue.failer', $fileFailedJobProvider);
+    $fileFailedJobProvider->log(
+        fake()->word(),
+        fake()->word(),
+        json_encode(['uuid' => fake()->uuid(), 'displayName' => sprintf('App\\Jobs\\%s', ucfirst(fake()->word()))]),
+        new RuntimeException(fake()->sentence()),
+    );
+
+    $failedJobs = $this->app->make(FailedJobs::class);
+
+    expect($failedJobs->all())
+        ->toBeEmpty();
+});
+
+test('all takes the error of a failed job from the first line of its exception', function (): void {
+    $fileFailedJobProvider = new FileFailedJobProvider(sprintf('%s/%s.json', sys_get_temp_dir(), fake()->uuid()));
+    $this->app->instance('queue.failer', $fileFailedJobProvider);
+    $exception = new RuntimeException(fake()->sentence());
+    $fileFailedJobProvider->log(
+        fake()->word(),
+        fake()->word(),
+        json_encode(['uuid' => fake()->uuid(), 'displayName' => InspectSite::class]),
+        $exception,
+    );
+
+    $failedJobs = $this->app->make(FailedJobs::class);
+    $compassFailedJobs = $failedJobs->all();
+
+    expect($compassFailedJobs->sole()->error)
+        ->toBe(sprintf(
+            '%s: %s in %s:%d',
+            RuntimeException::class,
+            $exception->getMessage(),
+            $exception->getFile(),
+            $exception->getLine(),
+        ));
+});
+
+test('all takes the stack trace of a failed job from the rest of its exception', function (): void {
+    $fileFailedJobProvider = new FileFailedJobProvider(sprintf('%s/%s.json', sys_get_temp_dir(), fake()->uuid()));
+    $this->app->instance('queue.failer', $fileFailedJobProvider);
+    $exception = new RuntimeException(fake()->sentence());
+    $fileFailedJobProvider->log(
+        fake()->word(),
+        fake()->word(),
+        json_encode(['uuid' => fake()->uuid(), 'displayName' => InspectSite::class]),
+        $exception,
+    );
+
+    $failedJobs = $this->app->make(FailedJobs::class);
+    $compassFailedJobs = $failedJobs->all();
+
+    expect($compassFailedJobs->sole()->stackTrace)
+        ->toBe(sprintf("Stack trace:\n%s", $exception->getTraceAsString()));
+});
+
+test('find returns the failed job of compass with the id', function (): void {
+    $fileFailedJobProvider = new FileFailedJobProvider(sprintf('%s/%s.json', sys_get_temp_dir(), fake()->uuid()));
+    $this->app->instance('queue.failer', $fileFailedJobProvider);
+    $failedJobId = $fileFailedJobProvider->log(
+        fake()->word(),
+        fake()->word(),
+        json_encode(['uuid' => fake()->uuid(), 'displayName' => InspectSite::class]),
+        new RuntimeException(fake()->sentence()),
+    );
+
+    $failedJobs = $this->app->make(FailedJobs::class);
+    $foundFailedJob = $failedJobs->find($failedJobId);
+
+    expect($foundFailedJob?->id)
+        ->toBe($failedJobId);
+});
+
+test('find returns null for a failed job of the host', function (): void {
+    $fileFailedJobProvider = new FileFailedJobProvider(sprintf('%s/%s.json', sys_get_temp_dir(), fake()->uuid()));
+    $this->app->instance('queue.failer', $fileFailedJobProvider);
+    $failedJobId = $fileFailedJobProvider->log(
+        fake()->word(),
+        fake()->word(),
+        json_encode(['uuid' => fake()->uuid(), 'displayName' => sprintf('App\\Jobs\\%s', ucfirst(fake()->word()))]),
+        new RuntimeException(fake()->sentence()),
+    );
+
+    $failedJobs = $this->app->make(FailedJobs::class);
+
+    expect($failedJobs->find($failedJobId))
+        ->toBeNull();
+});
+
+test('find returns null for an id no failed job has', function (): void {
+    $this->app->instance('queue.failer', new FileFailedJobProvider(sprintf('%s/%s.json', sys_get_temp_dir(), fake()->uuid())));
+
+    $failedJobs = $this->app->make(FailedJobs::class);
+
+    expect($failedJobs->find(fake()->uuid()))
+        ->toBeNull();
+});
+
+test('delete removes the failed job from the store', function (): void {
+    $fileFailedJobProvider = new FileFailedJobProvider(sprintf('%s/%s.json', sys_get_temp_dir(), fake()->uuid()));
+    $this->app->instance('queue.failer', $fileFailedJobProvider);
+    $failedJobId = $fileFailedJobProvider->log(
+        fake()->word(),
+        fake()->word(),
+        json_encode(['uuid' => fake()->uuid(), 'displayName' => InspectSite::class]),
+        new RuntimeException(fake()->sentence()),
+    );
+
+    $failedJobs = $this->app->make(FailedJobs::class);
+    $failedJobs->delete($failedJobs->find($failedJobId));
+
+    expect($fileFailedJobProvider->find($failedJobId))
+        ->toBeNull();
+});
+
+test('retry pushes the failed job back onto its queue', function (): void {
+    $fileFailedJobProvider = new FileFailedJobProvider(sprintf('%s/%s.json', sys_get_temp_dir(), fake()->uuid()));
+    $this->app->instance('queue.failer', $fileFailedJobProvider);
+    $queueFake = new QueueFake($this->app);
+    $this->app->instance('queue', $queueFake);
+    $queueName = fake()->word();
+    $failedJobId = $fileFailedJobProvider->log(
+        fake()->word(),
+        $queueName,
+        json_encode(['uuid' => fake()->uuid(), 'displayName' => InspectSite::class]),
+        new RuntimeException(fake()->sentence()),
+    );
+
+    $failedJobs = $this->app->make(FailedJobs::class);
+    $failedJobs->retry($failedJobs->find($failedJobId));
+
+    expect($queueFake->pushedRaw()->sole()['queue'])
+        ->toBe($queueName);
+});
+
+test('retry removes the failed job from the store', function (): void {
+    $fileFailedJobProvider = new FileFailedJobProvider(sprintf('%s/%s.json', sys_get_temp_dir(), fake()->uuid()));
+    $this->app->instance('queue.failer', $fileFailedJobProvider);
+    $this->app->instance('queue', new QueueFake($this->app));
+    $failedJobId = $fileFailedJobProvider->log(
+        fake()->word(),
+        fake()->word(),
+        json_encode(['uuid' => fake()->uuid(), 'displayName' => InspectSite::class]),
+        new RuntimeException(fake()->sentence()),
+    );
+
+    $failedJobs = $this->app->make(FailedJobs::class);
+    $failedJobs->retry($failedJobs->find($failedJobId));
+
+    expect($fileFailedJobProvider->find($failedJobId))
+        ->toBeNull();
+});

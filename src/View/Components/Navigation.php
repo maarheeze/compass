@@ -22,6 +22,7 @@ use Maarheeze\Compass\Models\PullRequest;
 use Maarheeze\Compass\Models\Repository;
 use Maarheeze\Compass\Models\Site;
 use Maarheeze\Compass\Models\User;
+use Maarheeze\Compass\Queue\FailedJobs;
 use Maarheeze\Compass\View\NavigationTab;
 use Webmozart\Assert\Assert;
 
@@ -40,6 +41,7 @@ class Navigation extends Component
     public function __construct(
         AlertTypes $alertTypes,
         AuthenticatedUser $authenticatedUser,
+        FailedJobs $failedJobs,
         Request $request,
         Translator $translator,
         UrlGenerator $urlGenerator,
@@ -55,7 +57,7 @@ class Navigation extends Component
         $this->dataTabs = $this->dataNavigationTabs($request, $translator, $urlGenerator);
         $this->hasAlerts = Alert::query()->notDone()->exists();
         $this->logoutUrl = $urlGenerator->route(RouteName::LOGOUT->value);
-        $this->operationTabs = $this->operationNavigationTabs($request, $translator, $urlGenerator);
+        $this->operationTabs = $this->operationNavigationTabs($failedJobs, $request, $translator, $urlGenerator);
         $this->settingsUrl = $urlGenerator->route(RouteName::SETTINGS_EDIT->value);
         $this->user = $authenticatedUser->user();
     }
@@ -120,10 +122,13 @@ class Navigation extends Component
     }
 
     private function operationNavigationTabs(
+        FailedJobs $failedJobs,
         Request $request,
         Translator $translator,
         UrlGenerator $urlGenerator,
     ): NavigationTabCollection {
+        $failedJobCount = $failedJobs->all()->count();
+
         return new NavigationTabCollection([
             new NavigationTab(
                 $urlGenerator->route(RouteName::RUNS->value),
@@ -131,6 +136,13 @@ class Navigation extends Component
                 'compass::icons.history',
                 $request->routeIs(RouteName::RUNS->value),
                 null,
+            ),
+            new NavigationTab(
+                $urlGenerator->route(RouteName::FAILED_JOBS->value),
+                Assert::string($translator->get('compass::navigation.failed_jobs')),
+                'compass::icons.alert',
+                $request->routeIs(RouteName::FAILED_JOBS->value),
+                $failedJobCount > 0 ? $failedJobCount : null,
             ),
         ]);
     }

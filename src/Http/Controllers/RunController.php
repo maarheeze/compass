@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Maarheeze\Compass\Http\Controllers;
 
 use Illuminate\Contracts\Routing\ResponseFactory;
+use Illuminate\Contracts\Routing\UrlGenerator;
 use Illuminate\Contracts\Translation\Translator;
 use Illuminate\Contracts\View\Factory as ViewFactory;
 use Illuminate\Contracts\View\View;
@@ -27,6 +28,7 @@ readonly class RunController
         private ResponseFactory $responseFactory,
         private ScheduledCommands $scheduledCommands,
         private Translator $translator,
+        private UrlGenerator $urlGenerator,
         private ViewFactory $view,
     ) {
     }
@@ -34,6 +36,7 @@ readonly class RunController
     public function index(RunTypeFilterRequest $runTypeFilterRequest): View
     {
         return $this->view->make('compass::runs.index', [
+            'failedJobsUrl' => $this->urlGenerator->route(RouteName::FAILED_JOBS->value),
             'runs' => $runTypeFilterRequest
                 ->runTypeFilter()
                 ->runs(Run::query())

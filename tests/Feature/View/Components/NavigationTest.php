@@ -3,9 +3,11 @@
 declare(strict_types=1);
 
 use Illuminate\Http\Request;
+use Illuminate\Queue\Failed\FileFailedJobProvider;
 use Illuminate\Routing\Route;
 use Illuminate\Routing\Router;
 use Maarheeze\Compass\Broadcasting\CompassChannel;
+use Maarheeze\Compass\Collector\SiteReports\Jobs\InspectSite;
 use Maarheeze\Compass\Http\RouteName;
 use Maarheeze\Compass\Models\Alert;
 use Maarheeze\Compass\Models\Issue;
@@ -103,13 +105,58 @@ test('dashboard tab counts the alerts that are not done, muted ones included', f
         ->toBe($alertCount);
 });
 
-test('operation tabs have no count', function (): void {
+test('runs tab has no count', function (): void {
     $this->actingAs(User::factory()->create(), AuthenticationProvider::GUARD);
 
     $navigation = $this->app->make(Navigation::class);
 
-    expect($navigation->operationTabs->pluck('count')->all())
-        ->toBe([null]);
+    expect($navigation->operationTabs->firstWhere('url', route(RouteName::RUNS))->count)
+        ->toBeNull();
+});
+
+test('failed jobs tab counts the failed jobs of compass', function (): void {
+    $fileFailedJobProvider = new FileFailedJobProvider(sprintf('%s/%s.json', sys_get_temp_dir(), fake()->uuid()));
+    $this->app->instance('queue.failer', $fileFailedJobProvider);
+    $failedJobCount = fake()->numberBetween(1, 5);
+    for ($failedJobNumber = 0; $failedJobNumber < $failedJobCount; $failedJobNumber++) {
+        $fileFailedJobProvider->log(
+            fake()->word(),
+            fake()->word(),
+            json_encode(['uuid' => fake()->uuid(), 'displayName' => InspectSite::class]),
+            new RuntimeException(fake()->sentence()),
+        );
+    }
+    $this->actingAs(User::factory()->create(), AuthenticationProvider::GUARD);
+
+    $navigation = $this->app->make(Navigation::class);
+
+    expect($navigation->operationTabs->firstWhere('url', route(RouteName::FAILED_JOBS))->count)
+        ->toBe($failedJobCount);
+});
+
+test('failed jobs tab has no count without failed jobs of compass', function (): void {
+    $this->actingAs(User::factory()->create(), AuthenticationProvider::GUARD);
+
+    $navigation = $this->app->make(Navigation::class);
+
+    expect($navigation->operationTabs->firstWhere('url', route(RouteName::FAILED_JOBS))->count)
+        ->toBeNull();
+});
+
+test('operation tabs mark the failed jobs tab as active on the failed jobs page', function (): void {
+    $this->actingAs(User::factory()->create(), AuthenticationProvider::GUARD);
+    $request = Request::create(route(RouteName::FAILED_JOBS));
+    $request->setRouteResolver(function () use ($request): Route {
+        return $this->app
+            ->make(Router::class)
+            ->getRoutes()
+            ->match($request);
+    });
+
+    $navigation = $this->app->make(Navigation::class, ['request' => $request]);
+
+    expect($navigation->operationTabs->where('isActive', true)->sole()->url)
+        ->toBe(route(RouteName::FAILED_JOBS));
 });
 
 test('operation tabs mark the runs tab as active on the runs page', function (): void {
@@ -134,7 +181,7 @@ test('operation tabs label each tab with its translated label', function (): voi
     $navigation = $this->app->make(Navigation::class);
 
     expect($navigation->operationTabs->pluck('label')->all())
-        ->toBe(['Runs']);
+        ->toBe(['Runs', 'Failed jobs']);
 });
 
 test('operation tabs have no active tab on a page of the collected data', function (): void {

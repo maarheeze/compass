@@ -150,6 +150,14 @@ test('index lists the scheduled commands', function (): void {
     );
 });
 
+test('index links the failed jobs', function (): void {
+    $this->actingAs(User::factory()->create(), AuthenticationProvider::GUARD);
+
+    $response = $this->get(route(RouteName::RUNS));
+
+    $response->assertViewHas('failedJobsUrl', route(RouteName::FAILED_JOBS));
+});
+
 test('run runs the scheduled command of the mutex name', function (): void {
     $isRun = false;
     $kernel = Assert::isInstanceOf($this->app->make(Kernel::class), ConsoleKernel::class);

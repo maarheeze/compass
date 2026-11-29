@@ -1,4 +1,4 @@
-@props(['run'])
+@props(['run', 'failedJobsUrl'])
 
 <tr>
     <td class="px-4 py-3">
@@ -22,7 +22,7 @@
             @endif
             @if ($run->failed_job_count > 0)
                 <span>&middot;</span>
-                <span>{{ __('compass::run.failed_job_count', ['count' => $run->failed_job_count]) }}</span>
+                <a href="{{ $failedJobsUrl }}" class="text-accent hover:underline">{{ __('compass::run.failed_job_count', ['count' => $run->failed_job_count]) }}</a>
             @endif
         </div>
         @if ($run->results->isNotEmpty())

@@ -26,6 +26,7 @@ use Maarheeze\Compass\Collector\Listeners\BroadcastRunStatus;
 use Maarheeze\Compass\Collector\QueueNames;
 use Maarheeze\Compass\Collector\SiteEndpoint\EndpointPath;
 use Maarheeze\Compass\Http\EndpointPathRouteParameter;
+use Maarheeze\Compass\Http\FailedJobRouteParameter;
 use Maarheeze\Compass\Http\IssueTypeOrder;
 use Maarheeze\Compass\Http\ItemsPerPage;
 use Maarheeze\Compass\Http\RouteName;
@@ -116,6 +117,7 @@ class CompassServiceProvider extends ServiceProvider
         $router->bind('endpointPath', static function (string $routeParameter) use ($endpointPathRouteParameter): EndpointPath {
             return $endpointPathRouteParameter->decode($routeParameter);
         });
+        $router->bind('failedJob', sprintf('%s@failedJob', FailedJobRouteParameter::class));
 
         $rateLimiter->for(RouteName::API_CLIENT, static function (Request $request) use ($configuration): Limit {
             $inspectionRequestsPerMinute = $configuration->integer('compass.inspection_requests_per_minute');

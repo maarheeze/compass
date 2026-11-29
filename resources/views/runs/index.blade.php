@@ -13,7 +13,7 @@
                     <x-slot:empty>{{ __('compass::run.none') }}</x-slot:empty>
                     <x-slot:rows>
                         @foreach ($runs as $run)
-                            <x-compass::run-row :run="$run" />
+                            <x-compass::run-row :run="$run" :failed-jobs-url="$failedJobsUrl" />
                         @endforeach
                     </x-slot:rows>
                 </x-compass::list>

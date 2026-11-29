@@ -67,7 +67,7 @@
                 <x-compass::tabs :tabs="$dataTabs" />
             </div>
 
-            <div class="ml-auto flex items-center gap-4">
+            <div data-compass-live-region="operation-tabs" class="ml-auto flex items-center gap-4">
                 <x-compass::tabs :tabs="$operationTabs" />
             </div>
         </nav>

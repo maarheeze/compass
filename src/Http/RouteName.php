@@ -15,6 +15,9 @@ enum RouteName: string
     case ALERT_UNMUTE = 'compass.alert.unmute';
     case API_CLIENT = 'compass.api.client';
     case DASHBOARD = 'compass.dashboard';
+    case FAILED_JOBS = 'compass.failed-jobs';
+    case FAILED_JOB_DELETE = 'compass.failed-job.delete';
+    case FAILED_JOB_RETRY = 'compass.failed-job.retry';
     case GITHUB_CALLBACK = 'compass.auth.github.callback';
     case GITHUB_REDIRECT = 'compass.auth.github';
     case ISSUES = 'compass.issues';

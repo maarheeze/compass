@@ -7,6 +7,7 @@ use Illuminate\Support\Facades\Route;
 use Maarheeze\Compass\Http\Controllers\AlertController;
 use Maarheeze\Compass\Http\Controllers\ClientController;
 use Maarheeze\Compass\Http\Controllers\DashboardController;
+use Maarheeze\Compass\Http\Controllers\FailedJobController;
 use Maarheeze\Compass\Http\Controllers\GitHubController;
 use Maarheeze\Compass\Http\Controllers\IssueController;
 use Maarheeze\Compass\Http\Controllers\PackageController;
@@ -78,6 +79,10 @@ Route::middleware('web')
 
             Route::get('/runs', [RunController::class, 'index'])->name(RouteName::RUNS);
             Route::post('/runs', [RunController::class, 'run'])->name(RouteName::RUNS_RUN);
+
+            Route::get('/failed-jobs', [FailedJobController::class, 'index'])->name(RouteName::FAILED_JOBS);
+            Route::delete('/failed-jobs/{failedJob}', [FailedJobController::class, 'delete'])->name(RouteName::FAILED_JOB_DELETE);
+            Route::post('/failed-jobs/{failedJob}/retry', [FailedJobController::class, 'retry'])->name(RouteName::FAILED_JOB_RETRY);
 
             Route::get('/settings', [SettingsController::class, 'edit'])->name(RouteName::SETTINGS_EDIT);
             Route::patch('/settings', [SettingsController::class, 'update'])->name(RouteName::SETTINGS_UPDATE);
