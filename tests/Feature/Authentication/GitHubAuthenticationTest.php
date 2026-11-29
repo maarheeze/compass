@@ -181,3 +181,45 @@ test('callback refuses an active member without a verified email', function (): 
     $githubAuthentication = $this->app->make(GitHubAuthentication::class);
     $githubAuthentication->callback();
 })->throws(NoVerifiedEmail::class);
+
+test('callback refuses a member whose membership github does not answer', function (): void {
+    $oauthUser = new OAuthUser()
+        ->setToken(fake()->sha1())
+        ->map([
+            'id' => fake()->randomNumber(),
+            'nickname' => fake()->userName(),
+            'name' => fake()->name(),
+            'email' => fake()->safeEmail(),
+            'avatar' => fake()->imageUrl(),
+        ]);
+    $this->app->instance(GithubProvider::class, new FakeGithubProvider($this->app->make(Request::class), $oauthUser));
+
+    $this->app->make(HttpFactory::class)->fake(['*' => HttpFactory::response(null, 500)]);
+
+    $githubAuthentication = $this->app->make(GitHubAuthentication::class);
+    $githubAuthentication->callback();
+})->throws(NotAnOrganisationMember::class);
+
+test('callback clears the sign out of a returning member', function (): void {
+    $signedOutUser = User::factory()->signedOut()->create();
+    $oauthUser = new OAuthUser()
+        ->setToken(fake()->sha1())
+        ->map([
+            'id' => $signedOutUser->github_id,
+            'nickname' => fake()->userName(),
+            'name' => fake()->name(),
+            'email' => fake()->safeEmail(),
+            'avatar' => fake()->imageUrl(),
+        ]);
+    $this->app->instance(GithubProvider::class, new FakeGithubProvider($this->app->make(Request::class), $oauthUser));
+
+    $this->app->make(HttpFactory::class)->fake(['*' => HttpFactory::response(['state' => 'active'])]);
+
+    $githubAuthentication = $this->app->make(GitHubAuthentication::class);
+    $githubAuthentication->callback();
+
+    $this->assertDatabaseHas(User::class, [
+        'id' => $signedOutUser->id,
+        'signed_out_at' => null,
+    ]);
+});

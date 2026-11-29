@@ -26,6 +26,7 @@ use Maarheeze\Uuid\Uuid;
  * @property ?string $name
  * @property string $nickname
  * @property ?string $remember_token
+ * @property ?CarbonImmutable $signed_out_at
  * @property CarbonImmutable $updated_at
  *
  * @property-read NotificationSubscriptionCollection $notificationSubscriptions
@@ -66,6 +67,7 @@ class User extends Authenticatable
             'email',
             'avatar_url',
             'github_token',
+            'signed_out_at',
         ];
     }
 
@@ -101,6 +103,7 @@ class User extends Authenticatable
         return [
             'created_at' => 'immutable_datetime',
             'github_token' => 'encrypted',
+            'signed_out_at' => 'immutable_datetime',
             'updated_at' => 'immutable_datetime',
         ];
     }

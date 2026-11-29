@@ -11,7 +11,7 @@ use Illuminate\Contracts\Routing\UrlGenerator;
 use Illuminate\Http\Request;
 use Illuminate\Support\ServiceProvider;
 use Laravel\Socialite\Two\GithubProvider;
-use Maarheeze\Compass\Authentication\GitHubAuthentication;
+use Maarheeze\Compass\Authentication\OrganisationMembership;
 use Maarheeze\Compass\Http\Middleware\RenewRememberCookie;
 use Maarheeze\Compass\Http\RouteName;
 use Maarheeze\Compass\Models\User;
@@ -59,7 +59,7 @@ class AuthenticationProvider extends ServiceProvider
         });
 
         $this->app
-            ->when(GitHubAuthentication::class)
+            ->when(OrganisationMembership::class)
             ->needs('$organisation')
             ->give(static function (Application $app): string {
                 return $app->make(Repository::class)->string('compass.authentication.github.organisation');

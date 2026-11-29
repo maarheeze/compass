@@ -23,6 +23,22 @@ test('guests leave the default guard of the host alone', function (): void {
         ->toBe($defaultGuard);
 });
 
+test('signed out users are sent to the login page', function (): void {
+    $this->actingAs(User::factory()->signedOut()->create(), AuthenticationProvider::GUARD);
+
+    $response = $this->get(route(RouteName::DASHBOARD));
+
+    $response->assertRedirect(route(RouteName::LOGIN));
+});
+
+test('signed out users lose their session', function (): void {
+    $this->actingAs(User::factory()->signedOut()->create(), AuthenticationProvider::GUARD);
+
+    $this->get(route(RouteName::DASHBOARD));
+
+    $this->assertGuest(AuthenticationProvider::GUARD);
+});
+
 test('signed in users pass through', function (): void {
     $this->actingAs(User::factory()->create(), AuthenticationProvider::GUARD);
 

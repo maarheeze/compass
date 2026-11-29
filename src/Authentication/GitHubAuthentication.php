@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace Maarheeze\Compass\Authentication;
 
 use Illuminate\Contracts\Auth\Factory as AuthenticationFactory;
-use Illuminate\Http\Client\Factory as HttpFactory;
 use Laravel\Socialite\Two\GithubProvider;
 use Laravel\Socialite\Two\InvalidStateException;
 use Laravel\Socialite\Two\User as OAuthUser;
@@ -13,15 +12,12 @@ use Maarheeze\Compass\Models\User;
 use Maarheeze\Compass\Providers\AuthenticationProvider;
 use Webmozart\Assert\Assert;
 
-use function sprintf;
-
 readonly class GitHubAuthentication
 {
     public function __construct(
         private AuthenticationFactory $authentication,
         private GithubProvider $github,
-        private HttpFactory $http,
-        private string $organisation,
+        private OrganisationMembership $organisationMembership,
     ) {
     }
 
@@ -45,9 +41,7 @@ readonly class GitHubAuthentication
 
         Assert::isInstanceOf($oauthUser, OAuthUser::class);
 
-        if (!$this->isActiveMemberOfOrganisation($oauthUser->token)) {
-            throw new NotAnOrganisationMember();
-        }
+        $this->ensureActiveMember($oauthUser->token);
 
         $email = $oauthUser->getEmail();
 
@@ -66,6 +60,7 @@ readonly class GitHubAuthentication
                 'email' => $email,
                 'avatar_url' => $avatarUrl,
                 'github_token' => $oauthUser->token,
+                'signed_out_at' => null,
             ],
         );
 
@@ -74,17 +69,19 @@ readonly class GitHubAuthentication
         return $user;
     }
 
-    private function isActiveMemberOfOrganisation(string $token): bool
+    /**
+     * @throws NotAnOrganisationMember
+     */
+    private function ensureActiveMember(string $githubToken): void
     {
-        $membership = $this->http
-            ->withToken($token)
-            ->acceptJson()
-            ->get(sprintf('https://api.github.com/user/memberships/orgs/%s', $this->organisation));
-
-        if (!$membership->successful()) {
-            return false;
+        try {
+            $isActiveMember = $this->organisationMembership->isActiveMember($githubToken);
+        } catch (MembershipNotAnswered) {
+            throw new NotAnOrganisationMember();
         }
 
-        return $membership->json('state') === 'active';
+        if (!$isActiveMember) {
+            throw new NotAnOrganisationMember();
+        }
     }
 }

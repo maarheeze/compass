@@ -33,4 +33,11 @@ class UserFactory extends Factory
             'remember_token' => Str::random(10),
         ];
     }
+
+    public function signedOut(): static
+    {
+        return $this->state([
+            'signed_out_at' => fake()->dateTime(),
+        ]);
+    }
 }
