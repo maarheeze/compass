@@ -25,6 +25,11 @@ readonly class ComposerTypeUnknown implements AlertType
         return AlertLevel::WARNING;
     }
 
+    public function resolvesAutomatically(): bool
+    {
+        return true;
+    }
+
     public function translationKey(): string
     {
         return 'compass::alert-type.composer-type-unknown';

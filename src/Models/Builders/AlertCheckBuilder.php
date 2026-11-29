@@ -32,6 +32,14 @@ class AlertCheckBuilder extends SubjectBuilder
         );
     }
 
+    public function ofAlert(Alert $alert): self
+    {
+        return $this
+            ->where('subject_type', $alert->subject_type)
+            ->where('subject_id', $alert->subject_id)
+            ->where('alert_type_identifier', $alert->alert_type_identifier);
+    }
+
     public function withAlertMuted(): self
     {
         return $this

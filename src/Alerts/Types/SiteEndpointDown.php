@@ -25,6 +25,11 @@ readonly class SiteEndpointDown implements AlertType
         return AlertLevel::CRITICAL;
     }
 
+    public function resolvesAutomatically(): bool
+    {
+        return true;
+    }
+
     public function translationKey(): string
     {
         return 'compass::alert-type.site-endpoint-down';

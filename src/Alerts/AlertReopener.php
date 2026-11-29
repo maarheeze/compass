@@ -17,6 +17,7 @@ readonly class AlertReopener
     public function __construct(
         private ClockInterface $clock,
         private ConnectionInterface $connection,
+        private ManuallyResolvedAlertCheck $manuallyResolvedAlertCheck,
     ) {
     }
 
@@ -32,8 +33,9 @@ readonly class AlertReopener
     {
         $reopenableAlert = $this->reopenableAlertQuery($alert)->firstOrFail();
         $reopenedAt = CarbonImmutable::instance($this->clock->now());
+        $manuallyResolvedAlertCheck = $this->manuallyResolvedAlertCheck;
 
-        $this->connection->transaction(static function () use ($reopenableAlert, $reopenedAt, $user): void {
+        $this->connection->transaction(static function () use ($manuallyResolvedAlertCheck, $reopenableAlert, $reopenedAt, $user): void {
             $reopenableAlert->update([
                 'status' => AlertStatus::OPEN,
                 'done_at' => null,
@@ -43,6 +45,7 @@ readonly class AlertReopener
                 'occurred_at' => $reopenedAt,
                 'user_id' => $user->id,
             ]);
+            $manuallyResolvedAlertCheck->recordActive($reopenableAlert);
         });
     }
 

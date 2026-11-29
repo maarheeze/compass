@@ -7,7 +7,9 @@ use Illuminate\Database\Eloquent\ModelNotFoundException;
 use Maarheeze\Compass\Alerts\AlertHistoryEntryType;
 use Maarheeze\Compass\Alerts\AlertReopener;
 use Maarheeze\Compass\Alerts\AlertStatus;
+use Maarheeze\Compass\Alerts\ConditionState;
 use Maarheeze\Compass\Models\Alert;
+use Maarheeze\Compass\Models\AlertCheck;
 use Maarheeze\Compass\Models\AlertHistoryEntry;
 use Maarheeze\Compass\Models\Site;
 use Maarheeze\Compass\Models\User;
@@ -154,3 +156,24 @@ test('reopen refuses a done alert whose subject has an alert of that type that i
     $alertReopener = $this->app->make(AlertReopener::class);
     $alertReopener->reopen($alert, User::factory()->create());
 })->throws(ModelNotFoundException::class);
+
+test('reopen makes the check of an alert that does not resolve automatically fail', function (): void {
+    $alert = Alert::factory()
+        ->dependabotUpdateFailed()
+        ->done()
+        ->create();
+    $alertCheck = AlertCheck::factory()
+        ->for($alert->subject, 'subject')
+        ->create([
+            'alert_type_identifier' => $alert->alert_type_identifier,
+            'condition' => ConditionState::RESOLVED,
+        ]);
+
+    $alertReopener = $this->app->make(AlertReopener::class);
+    $alertReopener->reopen($alert, User::factory()->create());
+
+    $this->assertDatabaseHas(AlertCheck::class, [
+        'id' => $alertCheck->id,
+        'condition' => ConditionState::ACTIVE,
+    ]);
+});

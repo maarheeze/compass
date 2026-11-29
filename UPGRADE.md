@@ -10,6 +10,12 @@ Stop the scheduler and let the queue workers finish their jobs before you
 deploy 2.0. Queued jobs are stored with their class name, and some job classes
 have moved, so a job queued by 1.x fails under 2.0 and leaves its run running.
 
+### `resolvesAutomatically()` added to `AlertType`
+
+Add `resolvesAutomatically(): bool` to an installation's own alert types,
+returning `true` for a type whose alerts resolve when its evaluator observes
+the condition gone, as every alert type did before.
+
 ### Membership check schedule added to the config
 
 Add the schedule of the membership check to `authentication` in a published

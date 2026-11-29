@@ -14,6 +14,7 @@ use Maarheeze\Compass\Alerts\Types\ComposerTypeMissing;
 use Maarheeze\Compass\Alerts\Types\ComposerTypeUnknown;
 use Maarheeze\Compass\Alerts\Types\DependabotComposerMissing;
 use Maarheeze\Compass\Alerts\Types\DependabotNpmMissing;
+use Maarheeze\Compass\Alerts\Types\DependabotUpdateFailed;
 use Maarheeze\Compass\Alerts\Types\RepositoryMissing;
 use Maarheeze\Compass\Alerts\Types\SiteBehind;
 use Maarheeze\Compass\Alerts\Types\SiteDebugEnabled;
@@ -140,6 +141,13 @@ class AlertFactory extends Factory
     {
         return $this
             ->state(['alert_type_identifier' => new DependabotNpmMissing()->identifier()])
+            ->for(Repository::factory(), 'subject');
+    }
+
+    public function dependabotUpdateFailed(): static
+    {
+        return $this
+            ->state(['alert_type_identifier' => new DependabotUpdateFailed()->identifier()])
             ->for(Repository::factory(), 'subject');
     }
 

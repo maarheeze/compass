@@ -25,6 +25,11 @@ readonly class DependabotComposerMissing implements AlertType
         return AlertLevel::WARNING;
     }
 
+    public function resolvesAutomatically(): bool
+    {
+        return true;
+    }
+
     public function translationKey(): string
     {
         return 'compass::alert-type.dependabot-composer-missing';

@@ -25,6 +25,11 @@ readonly class SiteOnForgeDomain implements AlertType
         return AlertLevel::CRITICAL;
     }
 
+    public function resolvesAutomatically(): bool
+    {
+        return true;
+    }
+
     public function translationKey(): string
     {
         return 'compass::alert-type.site-on-forge-domain';

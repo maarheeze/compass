@@ -64,6 +64,11 @@ test('handle refuses an observation of an alert type that is not registered', fu
             return AlertLevel::NOTICE;
         }
 
+        public function resolvesAutomatically(): bool
+        {
+            return true;
+        }
+
         public function translationKey(): string
         {
             return 'custom::alert-type.UNREGISTERED_ALERT_TYPE';

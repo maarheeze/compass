@@ -17,6 +17,7 @@ readonly class AlertDoneMarker
     public function __construct(
         private ClockInterface $clock,
         private ConnectionInterface $connection,
+        private ManuallyResolvedAlertCheck $manuallyResolvedAlertCheck,
     ) {
     }
 
@@ -32,8 +33,9 @@ readonly class AlertDoneMarker
     {
         $markableAlert = $this->markableAlertQuery($alert)->firstOrFail();
         $doneAt = CarbonImmutable::instance($this->clock->now());
+        $manuallyResolvedAlertCheck = $this->manuallyResolvedAlertCheck;
 
-        $this->connection->transaction(static function () use ($doneAt, $markableAlert, $user): void {
+        $this->connection->transaction(static function () use ($doneAt, $manuallyResolvedAlertCheck, $markableAlert, $user): void {
             $markableAlert->update([
                 'status' => AlertStatus::DONE,
                 'done_at' => $doneAt,
@@ -43,6 +45,7 @@ readonly class AlertDoneMarker
                 'occurred_at' => $doneAt,
                 'user_id' => $user->id,
             ]);
+            $manuallyResolvedAlertCheck->recordResolved($markableAlert);
         });
     }
 

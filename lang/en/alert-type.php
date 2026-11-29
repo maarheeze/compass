@@ -10,6 +10,8 @@ return [
     'composer-type-unknown' => 'Composer type unknown',
     'dependabot-composer-missing' => 'Dependabot missing for Composer',
     'dependabot-npm-missing' => 'Dependabot missing for npm',
+    'dependabot-update-failed' => 'Dependabot update failed',
+    'dependabot-update-failed-provider-page' => 'Dependabot updates',
     'repository-missing' => 'Repository is missing',
     'site-behind' => 'Site behind',
     'site-debug-enabled' => 'Debug enabled',

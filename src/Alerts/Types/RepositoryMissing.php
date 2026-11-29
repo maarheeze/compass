@@ -25,6 +25,11 @@ readonly class RepositoryMissing implements AlertType
         return AlertLevel::NOTICE;
     }
 
+    public function resolvesAutomatically(): bool
+    {
+        return true;
+    }
+
     public function translationKey(): string
     {
         return 'compass::alert-type.repository-missing';

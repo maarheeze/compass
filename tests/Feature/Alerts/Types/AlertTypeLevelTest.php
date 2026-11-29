@@ -11,6 +11,7 @@ use Maarheeze\Compass\Alerts\Types\ComposerTypeMissing;
 use Maarheeze\Compass\Alerts\Types\ComposerTypeUnknown;
 use Maarheeze\Compass\Alerts\Types\DependabotComposerMissing;
 use Maarheeze\Compass\Alerts\Types\DependabotNpmMissing;
+use Maarheeze\Compass\Alerts\Types\DependabotUpdateFailed;
 use Maarheeze\Compass\Alerts\Types\RepositoryMissing;
 use Maarheeze\Compass\Alerts\Types\SiteBehind;
 use Maarheeze\Compass\Alerts\Types\SiteDebugEnabled;
@@ -37,6 +38,7 @@ test('level is the level of the alert type', function (AlertType $alertType, Ale
     [new ComposerTypeUnknown(), AlertLevel::WARNING],
     [new DependabotComposerMissing(), AlertLevel::WARNING],
     [new DependabotNpmMissing(), AlertLevel::WARNING],
+    [new DependabotUpdateFailed(), AlertLevel::WARNING],
     [new RepositoryMissing(), AlertLevel::NOTICE],
     [new SiteBehind(), AlertLevel::NOTICE],
     [new SiteDebugEnabled(), AlertLevel::CRITICAL],

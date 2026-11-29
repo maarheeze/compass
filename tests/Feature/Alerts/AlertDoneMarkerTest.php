@@ -7,7 +7,9 @@ use Illuminate\Database\Eloquent\ModelNotFoundException;
 use Maarheeze\Compass\Alerts\AlertDoneMarker;
 use Maarheeze\Compass\Alerts\AlertHistoryEntryType;
 use Maarheeze\Compass\Alerts\AlertStatus;
+use Maarheeze\Compass\Alerts\ConditionState;
 use Maarheeze\Compass\Models\Alert;
+use Maarheeze\Compass\Models\AlertCheck;
 use Maarheeze\Compass\Models\AlertHistoryEntry;
 use Maarheeze\Compass\Models\User;
 use Psr\Clock\ClockInterface;
@@ -107,3 +109,24 @@ test('mark done refuses a done alert', function (): void {
     $alertDoneMarker = $this->app->make(AlertDoneMarker::class);
     $alertDoneMarker->markDone($alert, User::factory()->create());
 })->throws(ModelNotFoundException::class);
+
+test('mark done makes the check of an alert that does not resolve automatically pass', function (): void {
+    $alert = Alert::factory()
+        ->dependabotUpdateFailed()
+        ->active()
+        ->create();
+    $alertCheck = AlertCheck::factory()
+        ->for($alert->subject, 'subject')
+        ->create([
+            'alert_type_identifier' => $alert->alert_type_identifier,
+            'condition' => ConditionState::ACTIVE,
+        ]);
+
+    $alertDoneMarker = $this->app->make(AlertDoneMarker::class);
+    $alertDoneMarker->markDone($alert, User::factory()->create());
+
+    $this->assertDatabaseHas(AlertCheck::class, [
+        'id' => $alertCheck->id,
+        'condition' => ConditionState::RESOLVED,
+    ]);
+});

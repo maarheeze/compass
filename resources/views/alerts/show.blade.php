@@ -19,6 +19,7 @@
             </div>
             <div class="ml-auto space-y-1">
                 <div class="flex justify-end gap-2">
+                    <x-compass::alert-provider-page-link :alert="$alert" />
                     <x-compass::alert-assign-button :alert="$alert">
                         <x-compass::button>{{ __('compass::alert.assign_to_me') }}</x-compass::button>
                     </x-compass::alert-assign-button>

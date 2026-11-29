@@ -12,5 +12,7 @@ interface AlertType
 
     public function level(): AlertLevel;
 
+    public function resolvesAutomatically(): bool;
+
     public function translationKey(): string;
 }
