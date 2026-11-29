@@ -8,7 +8,7 @@ use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\Rules\StringRule;
 
-class UpdateSiteReportRequest extends FormRequest
+class UpdateClientSiteSettingsRequest extends FormRequest
 {
     /**
      * @return array<string, string>

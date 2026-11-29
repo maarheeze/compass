@@ -9,25 +9,26 @@ use Illuminate\Contracts\View\Factory as ViewFactory;
 use Illuminate\Contracts\View\View;
 use Illuminate\View\Component;
 use Maarheeze\Compass\Http\RouteName;
-use Maarheeze\Compass\Models\SiteReport;
+use Maarheeze\Compass\Models\Site;
 
-class SiteReportForm extends Component
+class ClientSiteSettingsForm extends Component
 {
     public readonly string $cancelUrl;
     public readonly string $updateUrl;
 
     public function __construct(
-        SiteReport $siteReport,
+        Site $site,
+        string $source,
         public readonly ?string $path,
         UrlGenerator $urlGenerator,
         private readonly ViewFactory $view,
     ) {
-        $this->cancelUrl = $urlGenerator->route(RouteName::SITE->value, $siteReport->site);
-        $this->updateUrl = $urlGenerator->route(RouteName::SITE_REPORT_UPDATE->value, $siteReport);
+        $this->cancelUrl = $urlGenerator->route(RouteName::SITE->value, $site);
+        $this->updateUrl = $urlGenerator->route(RouteName::SITE_CLIENT_SETTINGS_UPDATE->value, [$site, $source]);
     }
 
     public function render(): View
     {
-        return $this->view->make('compass::components.site-report-form');
+        return $this->view->make('compass::components.client-site-settings-form');
     }
 }

@@ -10,6 +10,17 @@ Stop the scheduler and let the queue workers finish their jobs before you
 deploy 2.0. Queued jobs are stored with their class name, and some job classes
 have moved, so a job queued by 1.x fails under 2.0 and leaves its run running.
 
+### Client settings moved off the site reports
+
+A site's own client `path` is now kept in `ClientSiteSettings`, per site and
+source, instead of on `SiteReport`, which no longer has a `path`;
+`php artisan migrate` moves the paths over. Its edit page moved with it:
+use the routes `compass.site.client-settings.edit` and
+`compass.site.client-settings.update`, taking the site and the source, instead
+of `compass.site.report.edit` and `compass.site.report.update`, and the
+components `client-site-settings-form` and `client-site-settings-edit-link`
+instead of `site-report-form` and `site-report-edit-link`.
+
 ### Servers moved off the sites
 
 A site's server is now a `Server` of its own, linked through `server_id`. Read

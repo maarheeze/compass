@@ -6,6 +6,7 @@ use Illuminate\Routing\Middleware\ThrottleRequests;
 use Illuminate\Support\Facades\Route;
 use Maarheeze\Compass\Http\Controllers\AlertController;
 use Maarheeze\Compass\Http\Controllers\ClientController;
+use Maarheeze\Compass\Http\Controllers\ClientSiteSettingsController;
 use Maarheeze\Compass\Http\Controllers\DashboardController;
 use Maarheeze\Compass\Http\Controllers\FailedJobController;
 use Maarheeze\Compass\Http\Controllers\GitHubController;
@@ -18,7 +19,6 @@ use Maarheeze\Compass\Http\Controllers\RunController;
 use Maarheeze\Compass\Http\Controllers\SettingsController;
 use Maarheeze\Compass\Http\Controllers\SiteController;
 use Maarheeze\Compass\Http\Controllers\SiteEndpointCheckController;
-use Maarheeze\Compass\Http\Controllers\SiteReportController;
 use Maarheeze\Compass\Http\Middleware\Authenticate;
 use Maarheeze\Compass\Http\Middleware\RedirectIfAuthenticated;
 use Maarheeze\Compass\Http\Middleware\RenewRememberCookie;
@@ -72,10 +72,10 @@ Route::middleware('web')
                     ->name(RouteName::SITE_ENDPOINT_CHECKS);
                 Route::delete('/{site}/endpoint-checks/{endpointPath}', [SiteEndpointCheckController::class, 'delete'])
                     ->name(RouteName::SITE_ENDPOINT_CHECKS_DELETE);
-                Route::get('/reports/{siteReport}/edit', [SiteReportController::class, 'edit'])
-                    ->name(RouteName::SITE_REPORT_EDIT);
-                Route::patch('/reports/{siteReport}', [SiteReportController::class, 'update'])
-                    ->name(RouteName::SITE_REPORT_UPDATE);
+                Route::get('/{site}/client-settings/{clientSource}/edit', [ClientSiteSettingsController::class, 'edit'])
+                    ->name(RouteName::SITE_CLIENT_SETTINGS_EDIT);
+                Route::patch('/{site}/client-settings/{clientSource}', [ClientSiteSettingsController::class, 'update'])
+                    ->name(RouteName::SITE_CLIENT_SETTINGS_UPDATE);
             });
 
             Route::get('/runs', [RunController::class, 'index'])->name(RouteName::RUNS);

@@ -114,7 +114,7 @@ class Navigation extends Component
                     RouteName::SITE->value,
                     RouteName::SITE_EDIT->value,
                     RouteName::SITE_ENDPOINT_CHECKS->value,
-                    RouteName::SITE_REPORT_EDIT->value,
+                    RouteName::SITE_CLIENT_SETTINGS_EDIT->value,
                 ),
                 Site::query()->count(),
             ),

@@ -2,7 +2,15 @@
     <dl class="space-y-2">
         <x-compass::fact :label="__('compass::site-report.source')" class="flex items-center gap-1">
             <span class="font-mono">{{ $siteReport->source }}</span>
-            <x-compass::site-report-edit-link :site-report="$siteReport" class="ml-auto" />
+            <x-compass::client-site-settings-edit-link :site="$siteReport->site" :source="$siteReport->source" class="ml-auto" />
+        </x-compass::fact>
+
+        <x-compass::fact :label="__('compass::client-site-settings.path')">
+            @if ($clientPath === null)
+                <span class="text-foreground-muted">{{ __('compass::client-site-settings.default') }}</span>
+            @else
+                <span class="font-mono">{{ $clientPath }}</span>
+            @endif
         </x-compass::fact>
 
         <x-compass::fact :label="__('compass::site-report.status')">
