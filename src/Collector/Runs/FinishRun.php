@@ -47,8 +47,8 @@ class FinishRun implements ShouldQueue
     {
         return $run->failures()->exists()
             || $run
-                ->results()
-                ->where('status', RunResultStatus::FAILED)
-                ->exists();
+            ->results()
+            ->where('status', RunResultStatus::FAILED)
+            ->exists();
     }
 }

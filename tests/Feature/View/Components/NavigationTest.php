@@ -118,6 +118,7 @@ test('failed jobs tab counts the failed jobs of compass', function (): void {
     $fileFailedJobProvider = new FileFailedJobProvider(sprintf('%s/%s.json', sys_get_temp_dir(), fake()->uuid()));
     $this->app->instance('queue.failer', $fileFailedJobProvider);
     $failedJobCount = fake()->numberBetween(1, 5);
+
     for ($failedJobNumber = 0; $failedJobNumber < $failedJobCount; $failedJobNumber++) {
         $fileFailedJobProvider->log(
             fake()->word(),
@@ -126,6 +127,7 @@ test('failed jobs tab counts the failed jobs of compass', function (): void {
             new RuntimeException(fake()->sentence()),
         );
     }
+
     $this->actingAs(User::factory()->create(), AuthenticationProvider::GUARD);
 
     $navigation = $this->app->make(Navigation::class);

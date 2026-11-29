@@ -36,9 +36,11 @@ readonly class FailedJobs
         foreach ($this->failedJobProvider->all() as $failedJobRecord) {
             $failedJob = $this->compassFailedJob($failedJobRecord);
 
-            if ($failedJob !== null) {
-                $failedJobs->push($failedJob);
+            if ($failedJob === null) {
+                continue;
             }
+
+            $failedJobs->push($failedJob);
         }
 
         return $failedJobs;

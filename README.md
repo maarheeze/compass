@@ -55,7 +55,7 @@ GITHUB_CLIENT_SECRET=
 COMPASS_GITHUB_ORGANISATION=
 ```
 
-Only active members of that organisation get in, and only with a verified email address on their GitHub account. Compass asks for the `read:org` and `user:email` scopes; an organisation that restricts OAuth App access has to approve the app first. Membership is checked when signing in, and a sign-in lasts `COMPASS_REMEMBER_MINUTES`, a day by default.
+Only active members of that organisation get in, and only with a verified email address on their GitHub account. Compass asks for the `read:org` and `user:email` scopes; an organisation that restricts OAuth App access has to approve the app first. A sign-in lasts `COMPASS_REMEMBER_MINUTES` after the last visit, a day by default, so people who keep using Compass stay signed in. Membership is checked when signing in, and again on the schedule of `authentication.membership_check.schedule` in `config/compass.php`, daily by default. Someone who has left the organisation, or revoked Compass's access on GitHub, is signed out at the next check. When GitHub does not answer, the check leaves them signed in and shows as failed on the runs page.
 
 ## Live updates
 

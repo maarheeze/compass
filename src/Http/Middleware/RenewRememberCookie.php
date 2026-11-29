@@ -29,10 +29,11 @@ readonly class RenewRememberCookie
      */
     public function handle(Request $request, Closure $next): Response
     {
-        $rememberCookieName = Assert::isInstanceOf(
+        $sessionGuard = Assert::isInstanceOf(
             $this->authentication->guard(AuthenticationProvider::GUARD),
             SessionGuard::class,
-        )->getRecallerName();
+        );
+        $rememberCookieName = $sessionGuard->getRecallerName();
         $rememberCookieValue = $request->cookies->get($rememberCookieName);
 
         if (is_string($rememberCookieValue)) {

@@ -156,9 +156,11 @@ return [
     |--------------------------------------------------------------------------
     |
     | Credentials of the GitHub OAuth App people sign in with, and the
-    | organisation whose active members may sign in, checked at sign-in only.
-    | A sign-in is remembered for the remember minutes, after which people
-    | sign in again and their membership is checked again.
+    | organisation whose active members may sign in. A sign-in is remembered
+    | for the remember minutes after the last visit, so people who keep using
+    | Compass stay signed in. Membership is checked at sign-in and again on
+    | the membership check's schedule, which signs out anyone who is no
+    | longer an active member.
     |
     */
 
