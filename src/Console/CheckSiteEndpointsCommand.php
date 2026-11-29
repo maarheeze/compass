@@ -6,6 +6,7 @@ namespace Maarheeze\Compass\Console;
 
 use Carbon\CarbonImmutable;
 use Illuminate\Console\Command;
+use Maarheeze\Compass\Collector\QueuePriority;
 use Maarheeze\Compass\Collector\RunRecorder;
 use Maarheeze\Compass\Collector\SiteEndpoint\Jobs\CheckSiteEndpoints;
 use Maarheeze\Compass\Collector\TaskType;
@@ -27,7 +28,12 @@ class CheckSiteEndpointsCommand extends Command
             return;
         }
 
-        $runRecorder->startTask(Uuid::generate(), TaskType::SITE_ENDPOINTS, new CheckSiteEndpoints());
+        $runRecorder->startTask(
+            Uuid::generate(),
+            TaskType::SITE_ENDPOINTS,
+            new CheckSiteEndpoints(),
+            QueuePriority::MEDIUM,
+        );
     }
 
     protected function configure(): void

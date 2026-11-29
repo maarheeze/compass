@@ -10,6 +10,7 @@ use function sprintf;
 
 enum TaskType: string implements LabelledEnum
 {
+    case MEMBERSHIPS = 'memberships';
     case SITE_ENDPOINTS = 'site_endpoints';
 
     /**
@@ -19,6 +20,7 @@ enum TaskType: string implements LabelledEnum
     {
         return [
             self::SITE_ENDPOINTS,
+            self::MEMBERSHIPS,
         ];
     }
 

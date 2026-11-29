@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Maarheeze\Compass\Providers;
 
+use Illuminate\Config\Repository;
 use Illuminate\Console\Scheduling\Event;
 use Illuminate\Console\Scheduling\Schedule;
 use Illuminate\Contracts\Foundation\Application;
@@ -11,8 +12,10 @@ use Illuminate\Support\ServiceProvider;
 use Maarheeze\Compass\Collector\ScheduleFrequency;
 use Maarheeze\Compass\Collector\SourceConfig;
 use Maarheeze\Compass\Collector\SourceConfigs;
+use Maarheeze\Compass\Console\CheckMembershipsCommand;
 use Maarheeze\Compass\Console\CheckSiteEndpointsCommand;
 use Maarheeze\Compass\Console\CollectCommand;
+use Webmozart\Assert\Assert;
 
 class ScheduleProvider extends ServiceProvider
 {
@@ -24,6 +27,14 @@ class ScheduleProvider extends ServiceProvider
             }
 
             $schedule->command(CheckSiteEndpointsCommand::SIGNATURE)->everyMinute();
+
+            $this->scheduleAt(
+                $schedule->command(CheckMembershipsCommand::SIGNATURE),
+                Assert::isInstanceOf(
+                    $app->make(Repository::class)->get('compass.authentication.membership_check.schedule'),
+                    ScheduleFrequency::class,
+                ),
+            );
         });
     }
 

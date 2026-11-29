@@ -135,6 +135,7 @@ test('run type filter options count the runs of each collector and task in displ
                 null,
             ),
             new FilterOption('Site endpoints', 1, RunTypeFilter::taskTypeRouteParameters(TaskType::SITE_ENDPOINTS), null),
+            new FilterOption('Memberships', 0, RunTypeFilter::taskTypeRouteParameters(TaskType::MEMBERSHIPS), null),
         ]);
 });
 

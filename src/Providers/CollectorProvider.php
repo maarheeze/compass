@@ -23,6 +23,7 @@ use Maarheeze\Compass\Collector\RequestBudgets;
 use Maarheeze\Compass\Collector\SourceConfig;
 use Maarheeze\Compass\Collector\SourceConfigs;
 use Maarheeze\Compass\Collector\SourceDrivers;
+use Maarheeze\Compass\Console\CheckMembershipsCommand;
 use Maarheeze\Compass\Console\CheckSiteEndpointsCommand;
 use Maarheeze\Compass\Console\CollectCommand;
 use Random\Randomizer;
@@ -31,7 +32,7 @@ class CollectorProvider extends ServiceProvider
 {
     public function boot(): void
     {
-        $this->commands([CheckSiteEndpointsCommand::class, CollectCommand::class]);
+        $this->commands([CheckMembershipsCommand::class, CheckSiteEndpointsCommand::class, CollectCommand::class]);
 
         $this->callAfterResolving(SourceDrivers::class, function (SourceDrivers $sourceDrivers): void {
             $sourceDrivers->extend('compass-client', $this->compassClientDriverCreator());

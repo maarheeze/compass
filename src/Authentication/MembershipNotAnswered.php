@@ -8,4 +8,8 @@ use Exception;
 
 class MembershipNotAnswered extends Exception
 {
+    public function __construct()
+    {
+        parent::__construct('GitHub did not answer whether the user is an active member.');
+    }
 }

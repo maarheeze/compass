@@ -321,18 +321,45 @@ test('start site inspections puts the batch on the high queue', function (): voi
     ]);
 });
 
-test('start task puts the batch on the default queue', function (): void {
+test('start task puts the batch of a medium priority on the default queue', function (): void {
     $busFake = new BusFake($this->app->make(QueueingDispatcher::class));
     $this->app->instance(QueueingDispatcher::class, $busFake);
     $this->setConfiguration('compass.high_queue', fake()->unique()->slug());
     $this->setConfiguration('compass.low_queue', fake()->unique()->slug());
 
     $runRecorder = $this->app->make(RunRecorder::class);
-    $runRecorder->startTask(Uuid::generate(), fake()->randomElement(TaskType::cases()), new CheckSiteEndpoints());
+    $runRecorder->startTask(
+        Uuid::generate(),
+        fake()->randomElement(TaskType::cases()),
+        new CheckSiteEndpoints(),
+        QueuePriority::MEDIUM,
+    );
 
     $busFake->assertChained([
         $busFake->chainedBatch(static function (PendingBatch $pendingBatch): bool {
             return $pendingBatch->queue() === null;
+        }),
+        FinishRun::class,
+    ]);
+});
+
+test('start task puts the batch on the queue of the priority', function (): void {
+    $busFake = new BusFake($this->app->make(QueueingDispatcher::class));
+    $this->app->instance(QueueingDispatcher::class, $busFake);
+    $highQueue = fake()->slug();
+    $this->setConfiguration('compass.high_queue', $highQueue);
+
+    $runRecorder = $this->app->make(RunRecorder::class);
+    $runRecorder->startTask(
+        Uuid::generate(),
+        fake()->randomElement(TaskType::cases()),
+        new CheckSiteEndpoints(),
+        QueuePriority::HIGH,
+    );
+
+    $busFake->assertChained([
+        $busFake->chainedBatch(static function (PendingBatch $pendingBatch) use ($highQueue): bool {
+            return $pendingBatch->queue() === $highQueue;
         }),
         FinishRun::class,
     ]);
@@ -344,7 +371,7 @@ test('start task records the queued run of the task', function (): void {
     $taskType = fake()->randomElement(TaskType::cases());
 
     $runRecorder = $this->app->make(RunRecorder::class);
-    $runRecorder->startTask($runId, $taskType, new CheckSiteEndpoints());
+    $runRecorder->startTask($runId, $taskType, new CheckSiteEndpoints(), fake()->randomElement(QueuePriority::cases()));
 
     $this->assertDatabaseHas(Run::class, [
         'id' => $runId,
@@ -361,7 +388,12 @@ test('start task chains the batch of the first job before finishing the run', fu
     $runId = Uuid::generate();
 
     $runRecorder = $this->app->make(RunRecorder::class);
-    $runRecorder->startTask($runId, fake()->randomElement(TaskType::cases()), new CheckSiteEndpoints());
+    $runRecorder->startTask(
+        $runId,
+        fake()->randomElement(TaskType::cases()),
+        new CheckSiteEndpoints(),
+        fake()->randomElement(QueuePriority::cases()),
+    );
 
     $busFake->assertChained([
         $busFake->chainedBatch(static function (PendingBatch $pendingBatch): bool {

@@ -7,6 +7,7 @@ use Illuminate\Console\Scheduling\Schedule;
 use Illuminate\Support\Collection;
 use Maarheeze\Compass\Collector\CollectorType;
 use Maarheeze\Compass\Collector\ScheduleFrequency;
+use Maarheeze\Compass\Console\CheckMembershipsCommand;
 use Maarheeze\Compass\Console\CheckSiteEndpointsCommand;
 use Maarheeze\Compass\Console\CollectCommand;
 
@@ -102,11 +103,22 @@ test('the endpoint checks are scheduled every minute', function (): void {
     $this->setConfiguration('compass.sources', []);
     $schedule = $this->app->make(Schedule::class);
 
-    $scheduledEvent = new Collection($schedule->events())->sole();
+    $scheduledEvent = new Collection($schedule->events())->sole(static function (Event $event): bool {
+        return str_ends_with($event->command, CheckSiteEndpointsCommand::SIGNATURE);
+    });
 
-    expect($scheduledEvent)
-        ->command
-        ->toEndWith(CheckSiteEndpointsCommand::SIGNATURE)
-        ->expression
+    expect($scheduledEvent->expression)
         ->toBe('* * * * *');
+});
+
+test('the membership check is scheduled at its configured frequency', function (): void {
+    $this->setConfiguration('compass.authentication.membership_check.schedule', ScheduleFrequency::HOURLY);
+    $schedule = $this->app->make(Schedule::class);
+
+    $scheduledEvent = new Collection($schedule->events())->sole(static function (Event $event): bool {
+        return str_ends_with($event->command, CheckMembershipsCommand::SIGNATURE);
+    });
+
+    expect($scheduledEvent->expression)
+        ->toBe('0 * * * *');
 });

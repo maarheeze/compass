@@ -2,6 +2,7 @@
 
 declare(strict_types=1);
 
+use Maarheeze\Compass\Collector\ScheduleFrequency;
 use Webmozart\Assert\Assert;
 
 return [
@@ -163,6 +164,9 @@ return [
 
     'authentication' => [
         'remember_minutes' => (int) Assert::integerish(env('COMPASS_REMEMBER_MINUTES', 1440)),
+        'membership_check' => [
+            'schedule' => ScheduleFrequency::DAILY,
+        ],
         'github' => [
             'client_id' => env('GITHUB_CLIENT_ID'),
             'client_secret' => env('GITHUB_CLIENT_SECRET'),

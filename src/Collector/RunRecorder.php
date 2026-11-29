@@ -54,15 +54,19 @@ readonly class RunRecorder
         }
     }
 
-    public function startTask(Uuid $runId, TaskType $taskType, LockedJob $firstJob): void
-    {
+    public function startTask(
+        Uuid $runId,
+        TaskType $taskType,
+        LockedJob $firstJob,
+        QueuePriority $queuePriority,
+    ): void {
         Run::query()->create([
             'id' => $runId,
             'task' => $taskType,
             'status' => RunStatus::QUEUED,
         ]);
 
-        $this->dispatch($runId, $firstJob, QueuePriority::MEDIUM, ['task' => $taskType->value]);
+        $this->dispatch($runId, $firstJob, $queuePriority, ['task' => $taskType->value]);
     }
 
     /**
