@@ -85,7 +85,7 @@ Compass collects from the sources listed under `sources` in `config/compass.php`
 
 ### GitHub
 
-Collects the repositories of an organisation, with their latest commit, composer and Dependabot files, open issues and pull requests. Alerts on composer setups that need a look, missing Dependabot coverage and repositories that disappeared.
+Collects the repositories of an organisation, with their latest commit, composer and Dependabot files, open issues and pull requests, and the Actions runs that failed. Alerts on composer setups that need a look, missing Dependabot coverage, failed Dependabot updates and repositories that disappeared.
 
 ```php
 'sources' => [
@@ -103,6 +103,7 @@ Collects the repositories of an organisation, with their latest commit, composer
             'repositories' => ScheduleFrequency::HOURLY,
             'issues' => ScheduleFrequency::HOURLY,
             'pull_requests' => ScheduleFrequency::HOURLY,
+            'workflow_runs' => ScheduleFrequency::DAILY,
         ],
     ],
 ],
@@ -111,6 +112,8 @@ Collects the repositories of an organisation, with their latest commit, composer
 `issue_types` maps the names of the organisation's issue types onto Compass's types: `IssueType::BUG`, `IssueType::FEATURE` and `IssueType::TASK`. An issue whose type is not listed, or that has no type, has no type in Compass. Left out, no issue has a type.
 
 `requests_per_minute` caps the requests Compass sends to GitHub a minute, REST and GraphQL together. A job that would go over waits until the minute has room, and so does a job GitHub answers with its rate limit, for as long as GitHub asks.
+
+`workflow_runs` looks at the Actions runs that failed since its previous check: each check covers the interval of its schedule plus an hour, so it has to be in the schedule, and `compass:collect` refuses it without one. A failed Dependabot update raises an alert that stays until someone marks it done, since a later successful run does not prove the failure was fixed. The alert links to the repository's Dependabot updates page on GitHub. For the workflow runs the token needs to read Actions: a classic token's `repo` scope covers it, and a fine-grained token needs the Actions permission, read-only.
 
 ### Laravel Forge
 
