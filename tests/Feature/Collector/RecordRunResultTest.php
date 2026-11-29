@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 use Illuminate\Log\Context\Repository as Context;
+use Maarheeze\Compass\Collector\CollectingFailed;
 use Maarheeze\Compass\Collector\RecordRunResult;
 use Maarheeze\Compass\Collector\RequestBudgetExhausted;
 use Maarheeze\Compass\Collector\RunRecorder;
@@ -31,30 +32,28 @@ test('handle records a succeeded result of the subject in the run of the job', f
     ]);
 });
 
-test('handle records a failed result of the subject with the messages of the exception', function (): void {
+test('handle records a failed result of the subject with the messages of a provider failure', function (): void {
     $run = Run::factory()->create();
     $this->app->make(Context::class)->add(RunRecorder::RUN_ID_CONTEXT_KEY, $run->id->toString());
     $site = Site::factory()->create();
-    $exception = new RuntimeException(fake()->sentence());
+    $providerFailure = new RuntimeException(fake()->sentence());
+    $collectingFailed = CollectingFailed::fromThrowable($providerFailure);
 
     $recordRunResult = $this->app->make(RecordRunResult::class);
+    $recordRunResult->handle(new InspectSite($site, fake()->slug()), static function () use ($collectingFailed): void {
+        throw $collectingFailed;
+    });
 
-    expect(static function () use ($exception, $recordRunResult, $site): void {
-        $recordRunResult->handle(new InspectSite($site, fake()->slug()), static function () use ($exception): void {
-            throw $exception;
-        });
-    })
-        ->toThrow(RuntimeException::class);
     $this->assertDatabaseHas(RunResult::class, [
         'run_id' => $run->id,
         'subject_type' => $site->getMorphClass(),
         'subject_id' => $site->id,
         'status' => RunResultStatus::FAILED,
-        'messages' => json_encode([$exception->getMessage()]),
+        'messages' => json_encode([$collectingFailed->getMessage(), $providerFailure->getMessage()]),
     ]);
 });
 
-test('handle passes the exception of a failed job on', function (): void {
+test('handle passes an exception of a job that is not a provider failure on', function (): void {
     $run = Run::factory()->create();
     $this->app->make(Context::class)->add(RunRecorder::RUN_ID_CONTEXT_KEY, $run->id->toString());
 
@@ -63,6 +62,21 @@ test('handle passes the exception of a failed job on', function (): void {
         throw new RuntimeException(fake()->sentence());
     });
 })->throws(RuntimeException::class);
+
+test('handle records nothing for a job that fails on an exception that is not a provider failure', function (): void {
+    $run = Run::factory()->create();
+    $this->app->make(Context::class)->add(RunRecorder::RUN_ID_CONTEXT_KEY, $run->id->toString());
+
+    $recordRunResult = $this->app->make(RecordRunResult::class);
+
+    expect(static function () use ($recordRunResult): void {
+        $recordRunResult->handle(new InspectSite(Site::factory()->create(), fake()->slug()), static function (): void {
+            throw new RuntimeException(fake()->sentence());
+        });
+    })
+        ->toThrow(RuntimeException::class);
+    $this->assertDatabaseEmpty(RunResult::class);
+});
 
 test('handle records nothing for a job that skips its subject', function (): void {
     $run = Run::factory()->create();

@@ -14,7 +14,6 @@ use Illuminate\Contracts\Container\Container;
 use Illuminate\Contracts\Events\Dispatcher;
 use Illuminate\Database\Eloquent\Relations\Relation;
 use Illuminate\Http\Request;
-use Illuminate\Queue\Events\JobFailed;
 use Illuminate\Routing\Router;
 use Illuminate\Support\Facades\Blade;
 use Illuminate\Support\ServiceProvider;
@@ -24,7 +23,6 @@ use Maarheeze\Compass\Collector\CollectorLogger;
 use Maarheeze\Compass\Collector\Events\RunSaved;
 use Maarheeze\Compass\Collector\Issues\IssueType;
 use Maarheeze\Compass\Collector\Listeners\BroadcastRunStatus;
-use Maarheeze\Compass\Collector\Listeners\RecordRunFailure;
 use Maarheeze\Compass\Collector\QueueNames;
 use Maarheeze\Compass\Collector\SiteEndpoint\EndpointPath;
 use Maarheeze\Compass\Http\EndpointPathRouteParameter;
@@ -103,7 +101,6 @@ class CompassServiceProvider extends ServiceProvider
         RateLimiter $rateLimiter,
         Router $router,
     ): void {
-        $events->listen(JobFailed::class, RecordRunFailure::class);
         $events->listen(RunSaved::class, BroadcastRunStatus::class);
 
         Run::saved(static function (Run $run) use ($events): void {

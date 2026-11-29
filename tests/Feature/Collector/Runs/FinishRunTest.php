@@ -9,6 +9,8 @@ use Illuminate\Support\Testing\Fakes\BusFake;
 use Maarheeze\Compass\Collector\Runs\FinishRun;
 use Maarheeze\Compass\Collector\RunStatus;
 use Maarheeze\Compass\Models\Run;
+use Maarheeze\Compass\Models\RunFailure;
+use Maarheeze\Compass\Models\RunResult;
 use Psr\Clock\ClockInterface;
 use Symfony\Component\Clock\MockClock;
 
@@ -33,6 +35,54 @@ test('handle marks a run with failed jobs failed', function (): void {
     $batch->failedJobs = fake()->numberBetween(1, 10);
     $this->app->instance(QueueingDispatcher::class, new BusFake($this->app->make(QueueingDispatcher::class), [], $batchRepositoryFake));
     $run = Run::factory()->create(['batch_id' => $batch->id]);
+
+    $finishRun = new FinishRun($run->id);
+    $this->app->call([$finishRun, 'handle']);
+
+    $this->assertDatabaseHas(Run::class, [
+        'id' => $run->id,
+        'status' => RunStatus::FAILED,
+    ]);
+});
+
+test('handle marks a run with a failed result failed', function (): void {
+    $batchRepositoryFake = new BatchRepositoryFake();
+    $batch = $batchRepositoryFake->store($this->app->make(QueueingDispatcher::class)->batch([]));
+    $this->app->instance(QueueingDispatcher::class, new BusFake($this->app->make(QueueingDispatcher::class), [], $batchRepositoryFake));
+    $run = Run::factory()->create(['batch_id' => $batch->id]);
+    RunResult::factory()->failed()->create(['run_id' => $run->id]);
+
+    $finishRun = new FinishRun($run->id);
+    $this->app->call([$finishRun, 'handle']);
+
+    $this->assertDatabaseHas(Run::class, [
+        'id' => $run->id,
+        'status' => RunStatus::FAILED,
+    ]);
+});
+
+test('handle marks a run with only succeeded results succeeded', function (): void {
+    $batchRepositoryFake = new BatchRepositoryFake();
+    $batch = $batchRepositoryFake->store($this->app->make(QueueingDispatcher::class)->batch([]));
+    $this->app->instance(QueueingDispatcher::class, new BusFake($this->app->make(QueueingDispatcher::class), [], $batchRepositoryFake));
+    $run = Run::factory()->create(['batch_id' => $batch->id]);
+    RunResult::factory()->succeeded()->create(['run_id' => $run->id]);
+
+    $finishRun = new FinishRun($run->id);
+    $this->app->call([$finishRun, 'handle']);
+
+    $this->assertDatabaseHas(Run::class, [
+        'id' => $run->id,
+        'status' => RunStatus::SUCCEEDED,
+    ]);
+});
+
+test('handle marks a run with a run failure failed', function (): void {
+    $batchRepositoryFake = new BatchRepositoryFake();
+    $batch = $batchRepositoryFake->store($this->app->make(QueueingDispatcher::class)->batch([]));
+    $this->app->instance(QueueingDispatcher::class, new BusFake($this->app->make(QueueingDispatcher::class), [], $batchRepositoryFake));
+    $run = Run::factory()->create(['batch_id' => $batch->id]);
+    RunFailure::factory()->create(['run_id' => $run->id]);
 
     $finishRun = new FinishRun($run->id);
     $this->app->call([$finishRun, 'handle']);

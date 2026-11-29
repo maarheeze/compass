@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Maarheeze\Compass\Collector\Concerns;
 
 use Maarheeze\Compass\Collector\JobLock;
+use Maarheeze\Compass\Collector\RecordRunFailure;
 use Maarheeze\Compass\Collector\RecordRunResult;
 use Maarheeze\Compass\Collector\WaitsForRequestBudget;
 
@@ -21,6 +22,7 @@ trait RetriesWhileLocked
         return [
             WaitsForRequestBudget::class,
             JobLock::class,
+            RecordRunFailure::class,
             RecordRunResult::class,
         ];
     }

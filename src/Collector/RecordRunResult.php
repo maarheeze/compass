@@ -8,7 +8,6 @@ use Closure;
 use Illuminate\Log\Context\Repository as Context;
 use Maarheeze\Compass\Models\RunResult;
 use Maarheeze\Uuid\Uuid;
-use Throwable;
 use Webmozart\Assert\Assert;
 
 readonly class RecordRunResult
@@ -21,8 +20,6 @@ readonly class RecordRunResult
 
     /**
      * @param Closure(LockedJob): mixed $next
-     *
-     * @throws Throwable
      */
     public function handle(LockedJob $lockedJob, Closure $next): void
     {
@@ -34,12 +31,14 @@ readonly class RecordRunResult
 
         try {
             $next($lockedJob);
-        } catch (RequestBudgetExhausted $requestBudgetExhausted) {
-            throw $requestBudgetExhausted;
-        } catch (Throwable $exception) {
-            $this->storeRunResult($lockedJob, RunResultStatus::FAILED, $this->exceptionMessages->messages($exception));
+        } catch (CollectingFailed $collectingFailed) {
+            $this->storeRunResult(
+                $lockedJob,
+                RunResultStatus::FAILED,
+                $this->exceptionMessages->messages($collectingFailed),
+            );
 
-            throw $exception;
+            return;
         }
 
         if ($lockedJob->skipsSubject()) {

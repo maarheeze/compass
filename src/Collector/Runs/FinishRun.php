@@ -10,6 +10,7 @@ use Illuminate\Bus\Queueable;
 use Illuminate\Contracts\Bus\QueueingDispatcher;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Queue\InteractsWithQueue;
+use Maarheeze\Compass\Collector\RunResultStatus;
 use Maarheeze\Compass\Collector\RunStatus;
 use Maarheeze\Compass\Models\Run;
 use Maarheeze\Uuid\Uuid;
@@ -34,9 +35,20 @@ class FinishRun implements ShouldQueue
         $batch = Assert::isInstanceOf($dispatcher->findBatch(Assert::string($run->batch_id)), Batch::class);
 
         $run->update([
-            'status' => $batch->failedJobs > 0 ? RunStatus::FAILED : RunStatus::SUCCEEDED,
+            'status' => $batch->failedJobs > 0 || $this->hasRecordedFailure($run)
+                ? RunStatus::FAILED
+                : RunStatus::SUCCEEDED,
             'finished_at' => CarbonImmutable::instance($clock->now()),
             'failed_job_count' => $batch->failedJobs,
         ]);
+    }
+
+    private function hasRecordedFailure(Run $run): bool
+    {
+        return $run->failures()->exists()
+            || $run
+                ->results()
+                ->where('status', RunResultStatus::FAILED)
+                ->exists();
     }
 }
