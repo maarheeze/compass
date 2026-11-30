@@ -185,3 +185,49 @@ test('unassign refuses an alert without an assignee', function (): void {
     $alertAssigner = $this->app->make(AlertAssigner::class);
     $alertAssigner->unassign($alert, User::factory()->create());
 })->throws(ModelNotFoundException::class);
+
+test('assigned to me is the alert with the user as its assignee', function (): void {
+    $alert = Alert::factory()->create(['assignee_id' => null]);
+    $user = User::factory()->create();
+
+    $alertAssigner = $this->app->make(AlertAssigner::class);
+    $assignedAlert = $alertAssigner->assignedToMe($alert, $user);
+
+    expect($assignedAlert->assignee)
+        ->toBe($user)
+        ->and($assignedAlert->assignee_id)
+        ->toEqual($user->id);
+});
+
+test('assigned to me leaves the given alert unassigned', function (): void {
+    $alert = Alert::factory()->create(['assignee_id' => null]);
+
+    $alertAssigner = $this->app->make(AlertAssigner::class);
+    $alertAssigner->assignedToMe($alert, User::factory()->create());
+
+    expect($alert->assignee_id)
+        ->toBeNull();
+});
+
+test('unassigned is the alert without an assignee', function (): void {
+    $alert = Alert::factory()->create(['assignee_id' => User::factory()]);
+
+    $alertAssigner = $this->app->make(AlertAssigner::class);
+    $unassignedAlert = $alertAssigner->unassigned($alert);
+
+    expect($unassignedAlert->assignee)
+        ->toBeNull()
+        ->and($unassignedAlert->assignee_id)
+        ->toBeNull();
+});
+
+test('unassigned leaves the given alert assigned', function (): void {
+    $user = User::factory()->create();
+    $alert = Alert::factory()->create(['assignee_id' => $user->id]);
+
+    $alertAssigner = $this->app->make(AlertAssigner::class);
+    $alertAssigner->unassigned($alert);
+
+    expect($alert->assignee_id)
+        ->toEqual($user->id);
+});

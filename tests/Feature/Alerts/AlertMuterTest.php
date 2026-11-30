@@ -169,3 +169,43 @@ test('unmute refuses an alert that is not muted', function (): void {
     $alertMuter = $this->app->make(AlertMuter::class);
     $alertMuter->unmute($alert, User::factory()->create());
 })->throws(ModelNotFoundException::class);
+
+test('muted is the alert muted', function (): void {
+    $alert = Alert::factory()->create(['is_muted' => false]);
+
+    $alertMuter = $this->app->make(AlertMuter::class);
+    $mutedAlert = $alertMuter->muted($alert);
+
+    expect($mutedAlert->is_muted)
+        ->toBeTrue();
+});
+
+test('muted leaves the given alert unmuted', function (): void {
+    $alert = Alert::factory()->create(['is_muted' => false]);
+
+    $alertMuter = $this->app->make(AlertMuter::class);
+    $alertMuter->muted($alert);
+
+    expect($alert->is_muted)
+        ->toBeFalse();
+});
+
+test('unmuted is the alert unmuted', function (): void {
+    $alert = Alert::factory()->create(['is_muted' => true]);
+
+    $alertMuter = $this->app->make(AlertMuter::class);
+    $unmutedAlert = $alertMuter->unmuted($alert);
+
+    expect($unmutedAlert->is_muted)
+        ->toBeFalse();
+});
+
+test('unmuted leaves the given alert muted', function (): void {
+    $alert = Alert::factory()->create(['is_muted' => true]);
+
+    $alertMuter = $this->app->make(AlertMuter::class);
+    $alertMuter->unmuted($alert);
+
+    expect($alert->is_muted)
+        ->toBeTrue();
+});

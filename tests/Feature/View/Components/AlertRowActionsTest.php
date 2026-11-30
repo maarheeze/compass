@@ -1,0 +1,80 @@
+<?php
+
+declare(strict_types=1);
+
+use Maarheeze\Compass\Alerts\AlertStatus;
+use Maarheeze\Compass\Models\Alert;
+use Maarheeze\Compass\Models\User;
+use Maarheeze\Compass\Providers\AuthenticationProvider;
+use Maarheeze\Compass\View\Components\AlertRowActions;
+
+test('assigned to me is the alert assigned to the signed in user', function (): void {
+    $user = User::factory()->create();
+    $this->actingAs($user, AuthenticationProvider::GUARD);
+    $alert = Alert::factory()->create(['assignee_id' => null]);
+
+    $alertRowActions = $this->app->make(AlertRowActions::class, ['alert' => $alert]);
+    $assignedAlert = $alertRowActions->assignedToMe();
+
+    expect($assignedAlert->assignee_id)
+        ->toEqual($user->id);
+});
+
+test('unassigned is the alert without an assignee', function (): void {
+    $this->actingAs(User::factory()->create(), AuthenticationProvider::GUARD);
+    $alert = Alert::factory()->create(['assignee_id' => User::factory()]);
+
+    $alertRowActions = $this->app->make(AlertRowActions::class, ['alert' => $alert]);
+    $unassignedAlert = $alertRowActions->unassigned();
+
+    expect($unassignedAlert->assignee_id)
+        ->toBeNull();
+});
+
+test('muted is the alert muted', function (): void {
+    $this->actingAs(User::factory()->create(), AuthenticationProvider::GUARD);
+    $alert = Alert::factory()->create(['is_muted' => false]);
+
+    $alertRowActions = $this->app->make(AlertRowActions::class, ['alert' => $alert]);
+    $mutedAlert = $alertRowActions->muted();
+
+    expect($mutedAlert->is_muted)
+        ->toBeTrue();
+});
+
+test('unmuted is the alert unmuted', function (): void {
+    $this->actingAs(User::factory()->create(), AuthenticationProvider::GUARD);
+    $alert = Alert::factory()->create(['is_muted' => true]);
+
+    $alertRowActions = $this->app->make(AlertRowActions::class, ['alert' => $alert]);
+    $unmutedAlert = $alertRowActions->unmuted();
+
+    expect($unmutedAlert->is_muted)
+        ->toBeFalse();
+});
+
+test('marked done is the alert done', function (): void {
+    $this->actingAs(User::factory()->create(), AuthenticationProvider::GUARD);
+    $alert = Alert::factory()
+        ->active()
+        ->create();
+
+    $alertRowActions = $this->app->make(AlertRowActions::class, ['alert' => $alert]);
+    $doneAlert = $alertRowActions->markedDone();
+
+    expect($doneAlert->status)
+        ->toBe(AlertStatus::DONE);
+});
+
+test('reopened is the alert open again', function (): void {
+    $this->actingAs(User::factory()->create(), AuthenticationProvider::GUARD);
+    $alert = Alert::factory()
+        ->done()
+        ->create();
+
+    $alertRowActions = $this->app->make(AlertRowActions::class, ['alert' => $alert]);
+    $reopenedAlert = $alertRowActions->reopened();
+
+    expect($reopenedAlert->status)
+        ->toBe(AlertStatus::OPEN);
+});

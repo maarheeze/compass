@@ -177,3 +177,29 @@ test('reopen makes the check of an alert that does not resolve automatically fai
         'condition' => ConditionState::ACTIVE,
     ]);
 });
+
+test('reopened is the alert open again', function (): void {
+    $alert = Alert::factory()
+        ->done()
+        ->create();
+
+    $alertReopener = $this->app->make(AlertReopener::class);
+    $reopenedAlert = $alertReopener->reopened($alert);
+
+    expect($reopenedAlert->status)
+        ->toBe(AlertStatus::OPEN)
+        ->and($reopenedAlert->done_at)
+        ->toBeNull();
+});
+
+test('reopened leaves the given alert done', function (): void {
+    $alert = Alert::factory()
+        ->done()
+        ->create();
+
+    $alertReopener = $this->app->make(AlertReopener::class);
+    $alertReopener->reopened($alert);
+
+    expect($alert->status)
+        ->toBe(AlertStatus::DONE);
+});

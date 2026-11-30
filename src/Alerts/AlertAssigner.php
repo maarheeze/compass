@@ -20,17 +20,26 @@ readonly class AlertAssigner
     ) {
     }
 
+    public function assignedToMe(Alert $alert, User $user): Alert
+    {
+        $assignedAlert = clone $alert;
+        $assignedAlert->assignee_id = $user->id;
+        $assignedAlert->setRelation('assignee', $user);
+
+        return $assignedAlert;
+    }
+
     /**
      * @throws Throwable
      */
     public function assignToMe(Alert $alert, User $user): void
     {
-        $assignableAlert = $this->assignableAlertQuery($alert, $user)->firstOrFail();
+        $assignedAlert = $this->assignedToMe($this->assignableAlertQuery($alert, $user)->firstOrFail(), $user);
         $assignedAt = CarbonImmutable::instance($this->clock->now());
 
-        $this->connection->transaction(static function () use ($assignableAlert, $assignedAt, $user): void {
-            $assignableAlert->update(['assignee_id' => $user->id]);
-            $assignableAlert->historyEntries()->create([
+        $this->connection->transaction(static function () use ($assignedAlert, $assignedAt, $user): void {
+            $assignedAlert->save();
+            $assignedAlert->historyEntries()->create([
                 'type' => AlertHistoryEntryType::ASSIGNED,
                 'occurred_at' => $assignedAt,
                 'user_id' => $user->id,
@@ -53,17 +62,26 @@ readonly class AlertAssigner
      */
     public function unassign(Alert $alert, User $user): void
     {
-        $unassignableAlert = $this->unassignableAlertQuery($alert)->firstOrFail();
+        $unassignedAlert = $this->unassigned($this->unassignableAlertQuery($alert)->firstOrFail());
         $unassignedAt = CarbonImmutable::instance($this->clock->now());
 
-        $this->connection->transaction(static function () use ($unassignableAlert, $unassignedAt, $user): void {
-            $unassignableAlert->update(['assignee_id' => null]);
-            $unassignableAlert->historyEntries()->create([
+        $this->connection->transaction(static function () use ($unassignedAlert, $unassignedAt, $user): void {
+            $unassignedAlert->save();
+            $unassignedAlert->historyEntries()->create([
                 'type' => AlertHistoryEntryType::UNASSIGNED,
                 'occurred_at' => $unassignedAt,
                 'user_id' => $user->id,
             ]);
         });
+    }
+
+    public function unassigned(Alert $alert): Alert
+    {
+        $unassignedAlert = clone $alert;
+        $unassignedAlert->assignee_id = null;
+        $unassignedAlert->setRelation('assignee', null);
+
+        return $unassignedAlert;
     }
 
     private function assignableAlertQuery(Alert $alert, User $user): AlertBuilder

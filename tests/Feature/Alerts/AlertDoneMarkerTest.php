@@ -130,3 +130,31 @@ test('mark done makes the check of an alert that does not resolve automatically 
         'condition' => ConditionState::RESOLVED,
     ]);
 });
+
+test('marked done is the alert done now', function (): void {
+    $now = CarbonImmutable::parse(fake()->iso8601());
+    $this->app->instance(ClockInterface::class, new MockClock($now));
+    $alert = Alert::factory()
+        ->active()
+        ->create();
+
+    $alertDoneMarker = $this->app->make(AlertDoneMarker::class);
+    $doneAlert = $alertDoneMarker->markedDone($alert);
+
+    expect($doneAlert->status)
+        ->toBe(AlertStatus::DONE)
+        ->and($doneAlert->done_at)
+        ->toEqual($now);
+});
+
+test('marked done leaves the given alert open', function (): void {
+    $alert = Alert::factory()
+        ->active()
+        ->create();
+
+    $alertDoneMarker = $this->app->make(AlertDoneMarker::class);
+    $alertDoneMarker->markedDone($alert);
+
+    expect($alert->status)
+        ->toBe(AlertStatus::OPEN);
+});

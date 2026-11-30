@@ -124,8 +124,14 @@ async function refreshLiveRegions() {
 }
 
 function applyEffect(form) {
-    if (form.getAttribute('data-compass-sends-without-refresh') === 'remove') {
-        form.closest('[data-compass-action-row]').remove();
+    const effect = form.getAttribute('data-compass-sends-without-refresh');
+    const actionRow = form.closest('[data-compass-action-row]');
+
+    if (effect === 'remove') {
+        actionRow.remove();
+    } else if (effect === 'replace') {
+        actionRow.replaceWith(form.querySelector('[data-compass-replacement-row]').content.cloneNode(true));
+        refreshRelativeTimes();
     }
 }
 
