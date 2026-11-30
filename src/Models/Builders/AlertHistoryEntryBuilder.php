@@ -13,8 +13,7 @@ use Maarheeze\Compass\Alerts\AlertType;
 use Maarheeze\Compass\Collections\AlertHistoryEntryCollection;
 use Maarheeze\Compass\Collections\AlertTypeCollection;
 use Maarheeze\Compass\Collections\FilterOptionCollection;
-use Maarheeze\Compass\Http\AlertHistoryEntryTypeFilter;
-use Maarheeze\Compass\Http\AlertTypeFilter;
+use Maarheeze\Compass\Http\AlertHistoryEntryFilter;
 use Maarheeze\Compass\Http\ItemsPerPage;
 use Maarheeze\Compass\Models\AlertHistoryEntry;
 use Maarheeze\Compass\View\FilterOption;
@@ -36,7 +35,7 @@ class AlertHistoryEntryBuilder extends Builder
                     ->clone()
                     ->ofAlertType($alertType)
                     ->count(),
-                AlertTypeFilter::alertTypeRouteParameters($alertType),
+                AlertHistoryEntryFilter::alertTypeRouteParameters($alertType),
                 null,
             ));
         }
@@ -55,7 +54,7 @@ class AlertHistoryEntryBuilder extends Builder
                     ->clone()
                     ->ofType($entryType)
                     ->count(),
-                AlertHistoryEntryTypeFilter::entryTypeRouteParameters($entryType),
+                AlertHistoryEntryFilter::entryTypeRouteParameters($entryType),
                 null,
             ));
         }

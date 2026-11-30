@@ -6,8 +6,7 @@ use Illuminate\Contracts\Translation\Translator;
 use Illuminate\Support\Collection;
 use Maarheeze\Compass\Alerts\AlertHistoryEntryType;
 use Maarheeze\Compass\Alerts\AlertTypes;
-use Maarheeze\Compass\Http\AlertHistoryEntryTypeFilter;
-use Maarheeze\Compass\Http\AlertTypeFilter;
+use Maarheeze\Compass\Http\AlertHistoryEntryFilter;
 use Maarheeze\Compass\Http\ItemsPerPage;
 use Maarheeze\Compass\Models\Alert;
 use Maarheeze\Compass\Models\AlertHistoryEntry;
@@ -122,7 +121,7 @@ test('of alert type is the entries of the alerts of that type', function (): voi
 test('entry type filter options count the entries of each type', function (): void {
     $alertHistoryEntryType = Assert::isInstanceOf(fake()->randomElement(AlertHistoryEntryType::cases()), AlertHistoryEntryType::class);
     AlertHistoryEntry::factory()->create(['type' => $alertHistoryEntryType]);
-    $entryTypeRouteParameters = AlertHistoryEntryTypeFilter::entryTypeRouteParameters($alertHistoryEntryType);
+    $entryTypeRouteParameters = AlertHistoryEntryFilter::entryTypeRouteParameters($alertHistoryEntryType);
 
     $entryTypeFilterOptions = AlertHistoryEntry::query()->entryTypeFilterOptions($this->application()->make(Translator::class));
 
@@ -143,7 +142,7 @@ test('alert type filter options count the entries of the alerts of each type', f
     AlertHistoryEntry::factory()
         ->for(Alert::factory()->state(['alert_type_identifier' => $alertType->identifier()]))
         ->create();
-    $alertTypeRouteParameters = AlertTypeFilter::alertTypeRouteParameters($alertType);
+    $alertTypeRouteParameters = AlertHistoryEntryFilter::alertTypeRouteParameters($alertType);
 
     $alertTypeFilterOptions = AlertHistoryEntry::query()->alertTypeFilterOptions($alertTypes, $this->application()->make(Translator::class));
 

@@ -19,12 +19,9 @@ use Maarheeze\Compass\Alerts\AlertMuter;
 use Maarheeze\Compass\Alerts\AlertReopener;
 use Maarheeze\Compass\Alerts\AlertTypes;
 use Maarheeze\Compass\Authentication\AuthenticatedUser;
-use Maarheeze\Compass\Http\AlertHistoryEntryTypeFilter;
-use Maarheeze\Compass\Http\AlertTypeFilter;
 use Maarheeze\Compass\Http\ItemsPerPage;
 use Maarheeze\Compass\Http\Requests\AlertActionRequest;
-use Maarheeze\Compass\Http\Requests\AlertHistoryEntryTypeFilterRequest;
-use Maarheeze\Compass\Http\Requests\AlertTypeFilterRequest;
+use Maarheeze\Compass\Http\Requests\AlertHistoryEntryFilterRequest;
 use Maarheeze\Compass\Http\Requests\AssignAlertRequest;
 use Maarheeze\Compass\Http\Requests\MarkAlertDoneRequest;
 use Maarheeze\Compass\Http\Requests\MuteAlertRequest;
@@ -68,27 +65,20 @@ readonly class AlertController
         );
     }
 
-    public function index(
-        AlertHistoryEntryTypeFilterRequest $alertHistoryEntryTypeFilterRequest,
-        AlertTypeFilterRequest $alertTypeFilterRequest,
-    ): View {
-        $alertHistoryEntriesOfAlertType = $alertTypeFilterRequest
-            ->alertTypeFilter($this->alertTypes)
-            ->alertHistoryEntries(AlertHistoryEntry::query());
+    public function index(AlertHistoryEntryFilterRequest $alertHistoryEntryFilterRequest): View
+    {
+        $alertHistoryEntryFilter = $alertHistoryEntryFilterRequest->alertHistoryEntryFilter($this->alertTypes);
 
         return $this->view->make('compass::alerts.index', [
-            'alertHistoryEntries' => $alertHistoryEntryTypeFilterRequest
-                ->alertHistoryEntryTypeFilter()
-                ->alertHistoryEntries($alertHistoryEntriesOfAlertType)
+            'alertHistoryEntries' => $alertHistoryEntryFilter
+                ->alertHistoryEntries(AlertHistoryEntry::query())
                 ->listedPage($this->itemsPerPage),
-            'alertTypesFilter' => AlertTypeFilter::alertTypesFilter(
-                AlertHistoryEntry::query()->alertTypeFilterOptions($this->alertTypes->alertTypes(), $this->translator),
+            'alertTypesFilter' => $alertHistoryEntryFilter->alertTypesFilter(
+                AlertHistoryEntry::query(),
+                $this->alertTypes->alertTypes(),
                 $this->translator,
             ),
-            'entryTypesFilter' => AlertHistoryEntryTypeFilter::entryTypesFilter(
-                AlertHistoryEntry::query()->entryTypeFilterOptions($this->translator),
-                $this->translator,
-            ),
+            'entryTypesFilter' => $alertHistoryEntryFilter->entryTypesFilter(AlertHistoryEntry::query(), $this->translator),
         ]);
     }
 
