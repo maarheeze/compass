@@ -15,6 +15,7 @@ use Maarheeze\Compass\Alerts\Types\DependabotUpdateFailed;
 use Maarheeze\Compass\Alerts\Types\RepositoryMissing;
 use Maarheeze\Compass\Alerts\Types\SiteBehind;
 use Maarheeze\Compass\Alerts\Types\SiteDebugEnabled;
+use Maarheeze\Compass\Alerts\Types\SiteDeploymentFailed;
 use Maarheeze\Compass\Alerts\Types\SiteDeploymentOverdue;
 use Maarheeze\Compass\Alerts\Types\SiteEndpointDown;
 use Maarheeze\Compass\Alerts\Types\SiteMissing;
@@ -42,6 +43,7 @@ test('level is the level of the alert type', function (AlertType $alertType, Ale
     [new RepositoryMissing(), AlertLevel::NOTICE],
     [new SiteBehind(), AlertLevel::NOTICE],
     [new SiteDebugEnabled(), AlertLevel::CRITICAL],
+    [new SiteDeploymentFailed(), AlertLevel::WARNING],
     [new SiteDeploymentOverdue(), AlertLevel::NOTICE],
     [new SiteEndpointDown(), AlertLevel::CRITICAL],
     [new SiteMissing(), AlertLevel::NOTICE],

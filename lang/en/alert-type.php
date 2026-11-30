@@ -15,6 +15,7 @@ return [
     'repository-missing' => 'Repository is missing',
     'site-behind' => 'Site behind',
     'site-debug-enabled' => 'Debug enabled',
+    'site-deployment-failed' => 'Deployment failed',
     'site-deployment-overdue' => 'Deployment overdue',
     'site-endpoint-down' => 'Endpoint down',
     'site-missing' => 'Site missing',

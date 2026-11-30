@@ -22,6 +22,7 @@ use Maarheeze\Compass\Alerts\Listeners\Repository\EvaluateRepositoryMissingOnRep
 use Maarheeze\Compass\Alerts\Listeners\SendAlertNotifications;
 use Maarheeze\Compass\Alerts\Listeners\Site\EvaluateSiteBehindOnRepositoriesCollected;
 use Maarheeze\Compass\Alerts\Listeners\Site\EvaluateSiteBehindOnSitesCollected;
+use Maarheeze\Compass\Alerts\Listeners\Site\EvaluateSiteDeploymentFailed;
 use Maarheeze\Compass\Alerts\Listeners\Site\EvaluateSiteDeploymentOverdue;
 use Maarheeze\Compass\Alerts\Listeners\Site\EvaluateSiteMissingOnSiteMissingIgnored;
 use Maarheeze\Compass\Alerts\Listeners\Site\EvaluateSiteMissingOnSitesCollected;
@@ -45,6 +46,7 @@ use Maarheeze\Compass\Alerts\Types\DependabotUpdateFailed;
 use Maarheeze\Compass\Alerts\Types\RepositoryMissing;
 use Maarheeze\Compass\Alerts\Types\SiteBehind;
 use Maarheeze\Compass\Alerts\Types\SiteDebugEnabled;
+use Maarheeze\Compass\Alerts\Types\SiteDeploymentFailed;
 use Maarheeze\Compass\Alerts\Types\SiteDeploymentOverdue;
 use Maarheeze\Compass\Alerts\Types\SiteEndpointDown;
 use Maarheeze\Compass\Alerts\Types\SiteMissing;
@@ -87,6 +89,7 @@ class AlertProvider extends ServiceProvider
         $alertTypes->register(new DependabotUpdateFailed());
         $alertTypes->register(new SiteEndpointDown());
         $alertTypes->register(new SiteBehind());
+        $alertTypes->register(new SiteDeploymentFailed());
         $alertTypes->register(new SiteDeploymentOverdue());
         $alertTypes->register(new SiteMissing());
         $alertTypes->register(new SiteQueueWorkerNotRunning());
@@ -123,6 +126,7 @@ class AlertProvider extends ServiceProvider
         $events->listen(SiteMissingIgnored::class, EvaluateSiteMissingOnSiteMissingIgnored::class);
         $events->listen(RepositoriesCollected::class, EvaluateSiteBehindOnRepositoriesCollected::class);
         $events->listen(SitesCollected::class, EvaluateSiteBehindOnSitesCollected::class);
+        $events->listen(SitesCollected::class, EvaluateSiteDeploymentFailed::class);
         $events->listen(SitesCollected::class, EvaluateSiteDeploymentOverdue::class);
         $events->listen(SiteInspected::class, EvaluateSiteQueueWorkerNotRunningOnSiteInspected::class);
         $events->listen(SiteProcessesCollected::class, EvaluateSiteQueueWorkerNotRunningOnSiteProcessesCollected::class);

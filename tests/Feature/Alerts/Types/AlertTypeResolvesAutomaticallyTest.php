@@ -14,6 +14,7 @@ use Maarheeze\Compass\Alerts\Types\DependabotUpdateFailed;
 use Maarheeze\Compass\Alerts\Types\RepositoryMissing;
 use Maarheeze\Compass\Alerts\Types\SiteBehind;
 use Maarheeze\Compass\Alerts\Types\SiteDebugEnabled;
+use Maarheeze\Compass\Alerts\Types\SiteDeploymentFailed;
 use Maarheeze\Compass\Alerts\Types\SiteDeploymentOverdue;
 use Maarheeze\Compass\Alerts\Types\SiteEndpointDown;
 use Maarheeze\Compass\Alerts\Types\SiteMissing;
@@ -40,6 +41,7 @@ test('resolves automatically is true for an alert type whose condition is observ
     [new RepositoryMissing()],
     [new SiteBehind()],
     [new SiteDebugEnabled()],
+    [new SiteDeploymentFailed()],
     [new SiteDeploymentOverdue()],
     [new SiteEndpointDown()],
     [new SiteMissing()],
