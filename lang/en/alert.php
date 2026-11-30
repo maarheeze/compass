@@ -23,6 +23,7 @@ return [
     'recent' => 'Recent alerts',
     'reopen' => 'Reopen',
     'status' => 'Status',
+    'subject' => 'Subject',
     'unassign' => 'Unassign',
     'unmute' => 'Unmute',
 ];

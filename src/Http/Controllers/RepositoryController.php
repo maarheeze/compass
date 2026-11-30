@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Maarheeze\Compass\Http\Controllers;
 
+use Illuminate\Contracts\Routing\UrlGenerator;
 use Illuminate\Contracts\Translation\Translator;
 use Illuminate\Contracts\View\Factory as ViewFactory;
 use Illuminate\Contracts\View\View;
@@ -11,6 +12,7 @@ use Illuminate\Http\RedirectResponse;
 use Illuminate\Routing\Redirector;
 use Maarheeze\Compass\Analyser\Composer\RepositoryKindClassifier;
 use Maarheeze\Compass\Collector\Repositories\MissingRepositoryResolver;
+use Maarheeze\Compass\Http\AlertHistoryEntryFilter;
 use Maarheeze\Compass\Http\IssueTypeOrder;
 use Maarheeze\Compass\Http\ItemsPerPage;
 use Maarheeze\Compass\Http\Requests\RepositoryFilterRequest;
@@ -30,6 +32,7 @@ readonly class RepositoryController
         private Redirector $redirector,
         private RepositoryKindClassifier $repositoryKindClassifier,
         private Translator $translator,
+        private UrlGenerator $urlGenerator,
         private ViewFactory $view,
     ) {
     }
@@ -68,7 +71,10 @@ readonly class RepositoryController
     {
         return $this->view->make('compass::repositories.show', [
             'alertChecks' => AlertCheck::query()->ofSubject($repository)->listed(),
-            'alerts' => $repository->alerts()->listed(),
+            'alerts' => $repository
+                ->alerts()
+                ->notDone()
+                ->listed(),
             'developmentPackages' => ComposerJsonPackage::query()
                 ->ofRepository($repository)
                 ->development()
@@ -81,6 +87,10 @@ readonly class RepositoryController
                 ->production()
                 ->listed(),
             'pullRequests' => $repository->pullRequests()->listed(),
+            'recentAlertsUrl' => $this->urlGenerator->route(
+                RouteName::ALERTS->value,
+                AlertHistoryEntryFilter::repositoryRouteParameters($repository),
+            ),
             'repository' => $repository,
             'sites' => $repository->sites()->listed(),
         ]);

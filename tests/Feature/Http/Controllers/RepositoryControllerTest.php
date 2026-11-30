@@ -18,6 +18,7 @@ use Maarheeze\Compass\Collections\SiteCollection;
 use Maarheeze\Compass\Collector\Composer\PackageSection;
 use Maarheeze\Compass\Collector\Issues\IssueType;
 use Maarheeze\Compass\Collector\Repositories\RepositoryVisibility;
+use Maarheeze\Compass\Http\AlertHistoryEntryFilter;
 use Maarheeze\Compass\Http\RepositoryFilter;
 use Maarheeze\Compass\Http\RouteName;
 use Maarheeze\Compass\Models\Alert;
@@ -196,7 +197,7 @@ test('show contains the kind of the repository', function (): void {
 test('show contains the alerts of the repository newest first', function (): void {
     $repository = Repository::factory()->create();
     $earlierAlert = Alert::factory()
-        ->done()
+        ->active()
         ->composerProjectWithoutLock()
         ->for($repository, 'subject')
         ->create(['created_at' => fake()->dateTimeBetween('-2 months', '-1 month')]);
@@ -219,8 +220,37 @@ test('show contains the alerts of the repository newest first', function (): voi
     });
 });
 
+test('show leaves out the alerts of the repository that are marked done', function (): void {
+    $repository = Repository::factory()->create();
+    Alert::factory()
+        ->composerProjectWithoutLock()
+        ->done()
+        ->for($repository, 'subject')
+        ->create();
+    $this->actingAs(User::factory()->create(), AuthenticationProvider::GUARD);
+
+    $response = $this->get(route(RouteName::REPOSITORY, $repository));
+
+    $response->assertViewHas('alerts', static function (AlertCollection $viewAlerts): bool {
+        return $viewAlerts->isEmpty();
+    });
+});
+
+test('show links to the recent alerts of the repository', function (): void {
+    $repository = Repository::factory()->create();
+    $this->actingAs(User::factory()->create(), AuthenticationProvider::GUARD);
+
+    $response = $this->get(route(RouteName::REPOSITORY, $repository));
+
+    $response->assertViewHas(
+        'recentAlertsUrl',
+        route(RouteName::ALERTS, AlertHistoryEntryFilter::repositoryRouteParameters($repository)),
+    );
+});
+
 test('show loads the assignee of the alerts of the repository', function (): void {
     $alert = Alert::factory()
+        ->active()
         ->composerProjectWithoutLock()
         ->create();
     $this->actingAs(User::factory()->create(), AuthenticationProvider::GUARD);

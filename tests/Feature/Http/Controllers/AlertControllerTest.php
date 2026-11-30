@@ -12,8 +12,11 @@ use Maarheeze\Compass\Http\AlertHistoryEntryFilter;
 use Maarheeze\Compass\Http\RouteName;
 use Maarheeze\Compass\Models\Alert;
 use Maarheeze\Compass\Models\AlertHistoryEntry;
+use Maarheeze\Compass\Models\Repository;
+use Maarheeze\Compass\Models\Site;
 use Maarheeze\Compass\Models\User;
 use Maarheeze\Compass\Providers\AuthenticationProvider;
+use Maarheeze\Compass\View\Filter;
 use Webmozart\Assert\Assert;
 
 test('show contains the alert', function (): void {
@@ -615,4 +618,63 @@ test('index on an entry type keeps the entry type on the other pages', function 
             'page' => 2,
         ]);
     });
+});
+
+test('index on a site contains only the entries of the alerts of that site', function (): void {
+    $site = Site::factory()->create();
+    $siteAlert = Alert::factory()
+        ->siteMissing()
+        ->for($site, 'subject')
+        ->create();
+    $alertHistoryEntry = AlertHistoryEntry::factory()
+        ->for($siteAlert)
+        ->create();
+    AlertHistoryEntry::factory()->create();
+    $this->actingAs(User::factory()->create(), AuthenticationProvider::GUARD);
+
+    $response = $this->get(route(RouteName::ALERTS, AlertHistoryEntryFilter::siteRouteParameters($site)));
+
+    $response->assertViewHas('alertHistoryEntries', static function (LengthAwarePaginator $viewAlertHistoryEntries) use ($alertHistoryEntry): bool {
+        return Assert::isInstanceOf($viewAlertHistoryEntries->sole(), AlertHistoryEntry::class)->is($alertHistoryEntry);
+    });
+});
+
+test('index on a repository hands over the subject filter', function (): void {
+    $repository = Repository::factory()->create();
+    $this->actingAs(User::factory()->create(), AuthenticationProvider::GUARD);
+
+    $response = $this->get(route(RouteName::ALERTS, AlertHistoryEntryFilter::repositoryRouteParameters($repository)));
+
+    $response->assertViewHas('subjectFilter', static function (Filter $subjectFilter) use ($repository): bool {
+        return $subjectFilter->options->sole()->queryParameters === AlertHistoryEntryFilter::repositoryRouteParameters($repository);
+    });
+});
+
+test('index without a subject hands over no subject filter', function (): void {
+    $this->actingAs(User::factory()->create(), AuthenticationProvider::GUARD);
+
+    $response = $this->get(route(RouteName::ALERTS));
+
+    $response->assertViewHas('subjectFilter', static function (?Filter $subjectFilter): bool {
+        return $subjectFilter === null;
+    });
+});
+
+test('index refuses a site that does not exist', function (): void {
+    $this->actingAs(User::factory()->create(), AuthenticationProvider::GUARD);
+
+    $response = $this->get(route(RouteName::ALERTS, [AlertHistoryEntryFilter::SITE_PARAMETER => fake()->uuid()]));
+
+    $response->assertInvalid(AlertHistoryEntryFilter::SITE_PARAMETER);
+});
+
+test('index refuses a site and a repository together', function (): void {
+    $this->actingAs(User::factory()->create(), AuthenticationProvider::GUARD);
+
+    $response = $this->get(route(RouteName::ALERTS, [
+        ...AlertHistoryEntryFilter::siteRouteParameters(Site::factory()->create()),
+        ...AlertHistoryEntryFilter::repositoryRouteParameters(Repository::factory()->create()),
+    ]));
+
+    $response->assertInvalid(AlertHistoryEntryFilter::SITE_PARAMETER);
 });

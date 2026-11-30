@@ -9,6 +9,9 @@ use Maarheeze\Compass\Alerts\AlertTypes;
 use Maarheeze\Compass\Http\AlertHistoryEntryFilter;
 use Maarheeze\Compass\Models\Alert;
 use Maarheeze\Compass\Models\AlertHistoryEntry;
+use Maarheeze\Compass\Models\Repository;
+use Maarheeze\Compass\Models\Site;
+use Maarheeze\Compass\Models\SiteEndpoint;
 use Maarheeze\Compass\View\FilterOption;
 use Webmozart\Assert\Assert;
 
@@ -37,7 +40,7 @@ test('alert history entries without a filter are all the entries', function (): 
     $alertHistoryEntries = AlertHistoryEntry::factory()
         ->count(2)
         ->create();
-    $alertHistoryEntryFilter = new AlertHistoryEntryFilter(null, null);
+    $alertHistoryEntryFilter = new AlertHistoryEntryFilter(null, null, null);
 
     $filteredAlertHistoryEntries = $alertHistoryEntryFilter->alertHistoryEntries(AlertHistoryEntry::query())->get();
 
@@ -61,7 +64,7 @@ test('alert history entries of an alert type and an entry type are the entries o
     AlertHistoryEntry::factory()
         ->for(Alert::factory()->state(['alert_type_identifier' => $otherAlertType->identifier()]))
         ->create(['type' => $alertHistoryEntryType]);
-    $alertHistoryEntryFilter = new AlertHistoryEntryFilter($alertType, $alertHistoryEntryType);
+    $alertHistoryEntryFilter = new AlertHistoryEntryFilter($alertType, $alertHistoryEntryType, null);
 
     $filteredAlertHistoryEntries = $alertHistoryEntryFilter->alertHistoryEntries(AlertHistoryEntry::query())->get();
 
@@ -70,7 +73,7 @@ test('alert history entries of an alert type and an entry type are the entries o
 });
 
 test('alert types filter is filtered on the alert type', function (): void {
-    $alertHistoryEntryFilter = new AlertHistoryEntryFilter(null, null);
+    $alertHistoryEntryFilter = new AlertHistoryEntryFilter(null, null, null);
 
     $alertTypesFilter = $alertHistoryEntryFilter->alertTypesFilter(
         AlertHistoryEntry::query(),
@@ -96,7 +99,7 @@ test('alert types filter counts only the entries of the chosen entry type', func
     AlertHistoryEntry::factory()
         ->for(Alert::factory()->state(['alert_type_identifier' => $alertType->identifier()]))
         ->create(['type' => $otherAlertHistoryEntryType]);
-    $alertHistoryEntryFilter = new AlertHistoryEntryFilter(null, $alertHistoryEntryType);
+    $alertHistoryEntryFilter = new AlertHistoryEntryFilter(null, $alertHistoryEntryType, null);
 
     $alertTypesFilter = $alertHistoryEntryFilter->alertTypesFilter(
         AlertHistoryEntry::query(),
@@ -122,7 +125,7 @@ test('alert types filter counts the entries of every alert type on a chosen aler
     AlertHistoryEntry::factory()
         ->for(Alert::factory()->state(['alert_type_identifier' => $otherAlertType->identifier()]))
         ->create();
-    $alertHistoryEntryFilter = new AlertHistoryEntryFilter($alertType, null);
+    $alertHistoryEntryFilter = new AlertHistoryEntryFilter($alertType, null, null);
 
     $alertTypesFilter = $alertHistoryEntryFilter->alertTypesFilter(
         AlertHistoryEntry::query(),
@@ -140,7 +143,7 @@ test('alert types filter counts the entries of every alert type on a chosen aler
 });
 
 test('entry types filter is filtered on the entry type', function (): void {
-    $alertHistoryEntryFilter = new AlertHistoryEntryFilter(null, null);
+    $alertHistoryEntryFilter = new AlertHistoryEntryFilter(null, null, null);
 
     $entryTypesFilter = $alertHistoryEntryFilter->entryTypesFilter(AlertHistoryEntry::query(), $this->application()->make(Translator::class));
 
@@ -161,7 +164,7 @@ test('entry types filter counts only the entries of the chosen alert type', func
     AlertHistoryEntry::factory()
         ->for(Alert::factory()->state(['alert_type_identifier' => $otherAlertType->identifier()]))
         ->create(['type' => $alertHistoryEntryType]);
-    $alertHistoryEntryFilter = new AlertHistoryEntryFilter($alertType, null);
+    $alertHistoryEntryFilter = new AlertHistoryEntryFilter($alertType, null, null);
 
     $entryTypesFilter = $alertHistoryEntryFilter->entryTypesFilter(AlertHistoryEntry::query(), $this->application()->make(Translator::class));
 
@@ -175,7 +178,7 @@ test('entry types filter counts only the entries of the chosen alert type', func
 test('entry types filter counts the entries of every entry type on a chosen entry type', function (): void {
     [$alertHistoryEntryType, $otherAlertHistoryEntryType] = new Collection(AlertHistoryEntryType::cases())->random(2)->all();
     AlertHistoryEntry::factory()->create(['type' => $otherAlertHistoryEntryType]);
-    $alertHistoryEntryFilter = new AlertHistoryEntryFilter(null, $alertHistoryEntryType);
+    $alertHistoryEntryFilter = new AlertHistoryEntryFilter(null, $alertHistoryEntryType, null);
 
     $entryTypesFilter = $alertHistoryEntryFilter->entryTypesFilter(AlertHistoryEntry::query(), $this->application()->make(Translator::class));
 
@@ -183,5 +186,120 @@ test('entry types filter counts the entries of every entry type on a chosen entr
         return $filterOption->queryParameters === AlertHistoryEntryFilter::entryTypeRouteParameters($otherAlertHistoryEntryType);
     });
     expect($otherEntryTypeOption->count)
+        ->toBe(1);
+});
+
+test('site route parameters select the site', function (): void {
+    $site = Site::factory()->create();
+
+    $siteRouteParameters = AlertHistoryEntryFilter::siteRouteParameters($site);
+
+    expect($siteRouteParameters)
+        ->toBe([AlertHistoryEntryFilter::SITE_PARAMETER => $site->id->toString()]);
+});
+
+test('repository route parameters select the repository', function (): void {
+    $repository = Repository::factory()->create();
+
+    $repositoryRouteParameters = AlertHistoryEntryFilter::repositoryRouteParameters($repository);
+
+    expect($repositoryRouteParameters)
+        ->toBe([AlertHistoryEntryFilter::REPOSITORY_PARAMETER => $repository->id->toString()]);
+});
+
+test('alert history entries of a site are the entries of the alerts of the site and its endpoints', function (): void {
+    $siteEndpoint = SiteEndpoint::factory()->create();
+    $siteAlert = Alert::factory()
+        ->siteMissing()
+        ->for($siteEndpoint->siteReport->site, 'subject')
+        ->create();
+    $siteEndpointAlert = Alert::factory()
+        ->siteEndpointDown()
+        ->for($siteEndpoint, 'subject')
+        ->create();
+    $siteAlertHistoryEntry = AlertHistoryEntry::factory()
+        ->for($siteAlert)
+        ->create();
+    $siteEndpointAlertHistoryEntry = AlertHistoryEntry::factory()
+        ->for($siteEndpointAlert)
+        ->create();
+    AlertHistoryEntry::factory()->create();
+    $alertHistoryEntryFilter = new AlertHistoryEntryFilter(null, null, $siteEndpoint->siteReport->site);
+
+    $filteredAlertHistoryEntries = $alertHistoryEntryFilter->alertHistoryEntries(AlertHistoryEntry::query())->get();
+
+    expect($filteredAlertHistoryEntries->modelKeys())
+        ->toEqualCanonicalizing([$siteAlertHistoryEntry->getKey(), $siteEndpointAlertHistoryEntry->getKey()]);
+});
+
+test('subject filter is absent without a subject', function (): void {
+    $alertHistoryEntryFilter = new AlertHistoryEntryFilter(null, null, null);
+
+    $subjectFilter = $alertHistoryEntryFilter->subjectFilter(AlertHistoryEntry::query(), $this->application()->make(Translator::class));
+
+    expect($subjectFilter)
+        ->toBeNull();
+});
+
+test('subject filter is filtered on the repository or the site', function (): void {
+    $alertHistoryEntryFilter = new AlertHistoryEntryFilter(null, null, Repository::factory()->create());
+
+    $subjectFilter = $alertHistoryEntryFilter->subjectFilter(AlertHistoryEntry::query(), $this->application()->make(Translator::class));
+
+    expect($subjectFilter?->parameterNames)
+        ->toBe([AlertHistoryEntryFilter::REPOSITORY_PARAMETER, AlertHistoryEntryFilter::SITE_PARAMETER]);
+});
+
+test('subject filter holds only the subject, selected by its route parameters', function (): void {
+    $repository = Repository::factory()->create();
+    $alertHistoryEntryFilter = new AlertHistoryEntryFilter(null, null, $repository);
+
+    $subjectFilter = $alertHistoryEntryFilter->subjectFilter(AlertHistoryEntry::query(), $this->application()->make(Translator::class));
+
+    expect($subjectFilter?->options->sole()->queryParameters)
+        ->toBe(AlertHistoryEntryFilter::repositoryRouteParameters($repository));
+});
+
+test('subject filter counts only the entries of the subject of the chosen entry type', function (): void {
+    $repository = Repository::factory()->create();
+    [$alertHistoryEntryType, $otherAlertHistoryEntryType] = new Collection(AlertHistoryEntryType::cases())->random(2)->all();
+    $repositoryAlert = Alert::factory()
+        ->composerProjectWithoutLock()
+        ->for($repository, 'subject')
+        ->create();
+    AlertHistoryEntry::factory()
+        ->for($repositoryAlert)
+        ->create(['type' => $alertHistoryEntryType]);
+    AlertHistoryEntry::factory()
+        ->for($repositoryAlert)
+        ->create(['type' => $otherAlertHistoryEntryType]);
+    AlertHistoryEntry::factory()->create(['type' => $alertHistoryEntryType]);
+    $alertHistoryEntryFilter = new AlertHistoryEntryFilter(null, $alertHistoryEntryType, $repository);
+
+    $subjectFilter = $alertHistoryEntryFilter->subjectFilter(AlertHistoryEntry::query(), $this->application()->make(Translator::class));
+
+    expect($subjectFilter?->options->sole()->count)
+        ->toBe(1);
+});
+
+test('entry types filter counts only the entries of the subject', function (): void {
+    $repository = Repository::factory()->create();
+    $alertHistoryEntryType = Assert::isInstanceOf(fake()->randomElement(AlertHistoryEntryType::cases()), AlertHistoryEntryType::class);
+    $repositoryAlert = Alert::factory()
+        ->composerProjectWithoutLock()
+        ->for($repository, 'subject')
+        ->create();
+    AlertHistoryEntry::factory()
+        ->for($repositoryAlert)
+        ->create(['type' => $alertHistoryEntryType]);
+    AlertHistoryEntry::factory()->create(['type' => $alertHistoryEntryType]);
+    $alertHistoryEntryFilter = new AlertHistoryEntryFilter(null, null, $repository);
+
+    $entryTypesFilter = $alertHistoryEntryFilter->entryTypesFilter(AlertHistoryEntry::query(), $this->application()->make(Translator::class));
+
+    $entryTypeOption = $entryTypesFilter->options->firstOrFail(static function (FilterOption $filterOption) use ($alertHistoryEntryType): bool {
+        return $filterOption->queryParameters === AlertHistoryEntryFilter::entryTypeRouteParameters($alertHistoryEntryType);
+    });
+    expect($entryTypeOption->count)
         ->toBe(1);
 });

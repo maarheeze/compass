@@ -10,6 +10,7 @@ use Maarheeze\Compass\Http\AlertHistoryEntryFilter;
 use Maarheeze\Compass\Http\ItemsPerPage;
 use Maarheeze\Compass\Models\Alert;
 use Maarheeze\Compass\Models\AlertHistoryEntry;
+use Maarheeze\Compass\Models\Repository;
 use Maarheeze\Compass\View\FilterOption;
 use Webmozart\Assert\Assert;
 
@@ -81,6 +82,25 @@ test('listed page loads the alert of the entries', function (): void {
 
     $listedAlertHistoryEntry = $listedAlertHistoryEntries->getCollection()->sole();
     expect($listedAlertHistoryEntry->relationLoaded('alert'))
+        ->toBeTrue();
+});
+
+test('of alerts of is the entries of the alerts of the subject', function (): void {
+    $repository = Repository::factory()->create();
+    $repositoryAlert = Alert::factory()
+        ->composerProjectWithoutLock()
+        ->for($repository, 'subject')
+        ->create();
+    $repositoryAlertHistoryEntry = AlertHistoryEntry::factory()
+        ->for($repositoryAlert)
+        ->create();
+    AlertHistoryEntry::factory()->create();
+
+    $alertHistoryEntriesOfRepository = AlertHistoryEntry::query()
+        ->ofAlertsOf($repository)
+        ->get();
+
+    expect($alertHistoryEntriesOfRepository->sole()->is($repositoryAlertHistoryEntry))
         ->toBeTrue();
 });
 

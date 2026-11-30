@@ -14,6 +14,7 @@ use Maarheeze\Compass\Collections\AlertCheckCollection;
 use Maarheeze\Compass\Collections\AlertCollection;
 use Maarheeze\Compass\Collections\SiteEndpointCheckCollection;
 use Maarheeze\Compass\Collections\SiteEndpointCollection;
+use Maarheeze\Compass\Http\AlertHistoryEntryFilter;
 use Maarheeze\Compass\Http\RouteName;
 use Maarheeze\Compass\Http\SiteFilter;
 use Maarheeze\Compass\Models\Alert;
@@ -125,11 +126,12 @@ test('show contains the site', function (): void {
 test('show contains the alerts of the site and its endpoints, newest first', function (): void {
     $siteEndpoint = SiteEndpoint::factory()->create();
     $earlierAlert = Alert::factory()
+        ->active()
         ->siteDebugEnabled()
-        ->done()
         ->for($siteEndpoint->siteReport, 'subject')
         ->create(['created_at' => fake()->dateTimeBetween('-2 months', '-1 month')]);
     $laterAlert = Alert::factory()
+        ->active()
         ->siteEndpointDown()
         ->for($siteEndpoint, 'subject')
         ->create(['created_at' => fake()->dateTimeBetween('-1 month')]);
@@ -144,8 +146,34 @@ test('show contains the alerts of the site and its endpoints, newest first', fun
     });
 });
 
+test('show leaves out the alerts of the site that are marked done', function (): void {
+    $site = Site::factory()->create();
+    Alert::factory()
+        ->siteMissing()
+        ->done()
+        ->for($site, 'subject')
+        ->create();
+    $this->actingAs(User::factory()->create(), AuthenticationProvider::GUARD);
+
+    $response = $this->get(route(RouteName::SITE, $site));
+
+    $response->assertViewHas('alerts', static function (AlertCollection $alerts): bool {
+        return $alerts->isEmpty();
+    });
+});
+
+test('show links to the recent alerts of the site', function (): void {
+    $site = Site::factory()->create();
+    $this->actingAs(User::factory()->create(), AuthenticationProvider::GUARD);
+
+    $response = $this->get(route(RouteName::SITE, $site));
+
+    $response->assertViewHas('recentAlertsUrl', route(RouteName::ALERTS, AlertHistoryEntryFilter::siteRouteParameters($site)));
+});
+
 test('show loads the assignee of the alerts', function (): void {
     $alert = Alert::factory()
+        ->active()
         ->siteMissing()
         ->create();
     $this->actingAs(User::factory()->create(), AuthenticationProvider::GUARD);

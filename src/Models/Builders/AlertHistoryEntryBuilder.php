@@ -9,6 +9,7 @@ use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Pagination\LengthAwarePaginator;
 use Maarheeze\Compass\Alerts\AlertHistoryEntryType;
+use Maarheeze\Compass\Alerts\AlertSubject;
 use Maarheeze\Compass\Alerts\AlertType;
 use Maarheeze\Compass\Collections\AlertHistoryEntryCollection;
 use Maarheeze\Compass\Collections\AlertTypeCollection;
@@ -90,6 +91,11 @@ class AlertHistoryEntryBuilder extends Builder
             ->latest('occurred_at')
             ->paginate($itemsPerPage->value)
             ->withQueryString();
+    }
+
+    public function ofAlertsOf(AlertSubject $alertSubject): self
+    {
+        return $this->whereIn('alert_id', $alertSubject->alertsIncludingChildren()->select('id'));
     }
 
     public function ofAlertType(AlertType $alertType): self

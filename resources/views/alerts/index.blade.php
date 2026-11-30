@@ -22,6 +22,9 @@
             </div>
 
             <x-slot:aside>
+                @if ($subjectFilter !== null)
+                    <x-compass::filter-section :filter="$subjectFilter" />
+                @endif
                 <x-compass::filter-section :filter="$entryTypesFilter" />
                 <x-compass::filter-section :filter="$alertTypesFilter" />
             </x-slot:aside>

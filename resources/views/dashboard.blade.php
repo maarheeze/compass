@@ -7,9 +7,7 @@
 
         <div class="space-y-2">
             <x-compass::alert-table :alerts="$alerts" data-compass-live-region="alerts" />
-            <div class="text-right">
-                <a href="{{ $recentAlertsUrl }}" class="text-sm text-accent hover:underline">{{ __('compass::alert.recent') }}</a>
-            </div>
+            <x-compass::recent-alerts-link :url="$recentAlertsUrl" />
         </div>
 
         <x-compass::package-versions />

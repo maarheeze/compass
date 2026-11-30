@@ -79,6 +79,7 @@ readonly class AlertController
                 $this->translator,
             ),
             'entryTypesFilter' => $alertHistoryEntryFilter->entryTypesFilter(AlertHistoryEntry::query(), $this->translator),
+            'subjectFilter' => $alertHistoryEntryFilter->subjectFilter(AlertHistoryEntry::query(), $this->translator),
         ]);
     }
 

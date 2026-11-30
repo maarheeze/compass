@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Maarheeze\Compass\Http\Controllers;
 
 use Illuminate\Contracts\Routing\ResponseFactory;
+use Illuminate\Contracts\Routing\UrlGenerator;
 use Illuminate\Contracts\Translation\Translator;
 use Illuminate\Contracts\View\Factory as ViewFactory;
 use Illuminate\Contracts\View\View;
@@ -14,6 +15,7 @@ use Illuminate\Http\Response;
 use Illuminate\Routing\Redirector;
 use Maarheeze\Compass\Collector\RunRecorder;
 use Maarheeze\Compass\Collector\Sites\MissingSiteResolver;
+use Maarheeze\Compass\Http\AlertHistoryEntryFilter;
 use Maarheeze\Compass\Http\ItemsPerPage;
 use Maarheeze\Compass\Http\Requests\SiteFilterRequest;
 use Maarheeze\Compass\Http\Requests\UpdateSiteRequest;
@@ -33,6 +35,7 @@ readonly class SiteController
         private ResponseFactory $responseFactory,
         private RunRecorder $runRecorder,
         private Translator $translator,
+        private UrlGenerator $urlGenerator,
         private ViewFactory $view,
     ) {
     }
@@ -92,8 +95,15 @@ readonly class SiteController
 
         return $this->view->make('compass::sites.show', [
             'alertChecks' => AlertCheck::query()->ofSiteOrItsReports($site)->listed(),
-            'alerts' => Alert::query()->ofSite($site)->listed(),
+            'alerts' => Alert::query()
+                ->ofSite($site)
+                ->notDone()
+                ->listed(),
             'inactiveSiteEndpointChecks' => $site->endpointChecks()->listed(),
+            'recentAlertsUrl' => $this->urlGenerator->route(
+                RouteName::ALERTS->value,
+                AlertHistoryEntryFilter::siteRouteParameters($site),
+            ),
             'reportedSiteEndpoints' => SiteEndpoint::query()->ofSite($site)->listed(),
             'site' => $site,
         ]);

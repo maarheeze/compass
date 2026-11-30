@@ -13,7 +13,10 @@
         </div>
 
         <x-compass::page-columns>
-            <x-compass::alert-table :alerts="$alerts" data-compass-live-region="alerts" />
+            <div class="space-y-2">
+                <x-compass::alert-table :alerts="$alerts" data-compass-live-region="alerts" />
+                <x-compass::recent-alerts-link :url="$recentAlertsUrl" />
+            </div>
 
             <x-compass::alert-check-table :alert-checks="$alertChecks" />
 
