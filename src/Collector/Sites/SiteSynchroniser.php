@@ -6,6 +6,7 @@ namespace Maarheeze\Compass\Collector\Sites;
 
 use Carbon\CarbonImmutable;
 use Maarheeze\Compass\Collections\CollectedSiteCollection;
+use Maarheeze\Compass\Collector\CollectorLogger;
 use Maarheeze\Compass\Models\Server;
 use Maarheeze\Compass\Models\Site;
 use Maarheeze\Uuid\Uuid;
@@ -15,6 +16,7 @@ readonly class SiteSynchroniser
 {
     public function __construct(
         private ClockInterface $clock,
+        private CollectorLogger $collectorLogger,
         private ServerSynchroniser $serverSynchroniser,
     ) {
     }
@@ -22,12 +24,16 @@ readonly class SiteSynchroniser
     public function markUncollectedMissing(string $source, Uuid $runId): void
     {
         $missingAt = CarbonImmutable::instance($this->clock->now());
-
-        Site::query()
+        $uncollectedSiteQuery = Site::query()
             ->ofSource($source)
             ->notReturnedByRun($runId)
-            ->collected()
-            ->update(['missing_at' => $missingAt]);
+            ->collected();
+
+        $this->collectorLogger->debug('Sites marked missing', [
+            'sites' => $uncollectedSiteQuery->clone()->pluck('name')->all(),
+        ]);
+
+        $uncollectedSiteQuery->update(['missing_at' => $missingAt]);
     }
 
     public function storeSites(
@@ -39,6 +45,10 @@ readonly class SiteSynchroniser
         $this->serverSynchroniser->storeServers($collectedSites, $source);
 
         $serverIds = $this->serverIds($collectedSites, $source);
+        $collectedSiteQuery = Site::query()
+            ->ofSource($source)
+            ->ofExternalIds($collectedSites->externalIds());
+        $storedSiteNames = $collectedSiteQuery->clone()->pluck('name', 'id');
         $siteValues = [];
         $collectedAt = CarbonImmutable::instance($this->clock->now());
 
@@ -67,6 +77,11 @@ readonly class SiteSynchroniser
         }
 
         Site::query()->upsert($siteValues, ['source', 'external_id']);
+
+        $this->collectorLogger->debug('Sites stored', [
+            'created' => $collectedSiteQuery->whereKeyNot($storedSiteNames->keys())->pluck('name')->all(),
+            'updated' => $storedSiteNames->values()->all(),
+        ]);
     }
 
     /**

@@ -6,6 +6,7 @@ namespace Maarheeze\Compass\Collector\SiteReports;
 
 use Carbon\CarbonImmutable;
 use Illuminate\Database\ConnectionInterface;
+use Maarheeze\Compass\Collector\CollectorLogger;
 use Maarheeze\Compass\Collector\SiteEndpoint\EndpointPath;
 use Maarheeze\Compass\Models\SiteReport;
 use Psr\Clock\ClockInterface;
@@ -17,6 +18,7 @@ readonly class SiteReportSynchroniser
 {
     public function __construct(
         private ClockInterface $clock,
+        private CollectorLogger $collectorLogger,
         private ConnectionInterface $connection,
     ) {
     }
@@ -78,6 +80,12 @@ readonly class SiteReportSynchroniser
             $siteEndpoint->due_at = CarbonImmutable::instance($this->clock->now());
         }
 
+        if (!$siteEndpoint->exists) {
+            $this->collectorLogger->debug('Site endpoint created', [
+                'path' => $collectedSiteEndpoint->path->toString(),
+            ]);
+        }
+
         $siteEndpoint->save();
     }
 
@@ -95,6 +103,8 @@ readonly class SiteReportSynchroniser
 
         foreach ($droppedSiteEndpoints as $droppedSiteEndpoint) {
             $droppedSiteEndpoint->delete();
+
+            $this->collectorLogger->debug('Site endpoint deleted', ['path' => $droppedSiteEndpoint->path->toString()]);
         }
 
         foreach ($collectedSiteEndpoints as $collectedSiteEndpoint) {

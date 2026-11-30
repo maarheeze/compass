@@ -6,12 +6,14 @@ namespace Maarheeze\Compass\Collector\SiteDomains;
 
 use Illuminate\Database\ConnectionInterface;
 use Maarheeze\Compass\Collections\CollectedSiteDomainCollection;
+use Maarheeze\Compass\Collector\CollectorLogger;
 use Maarheeze\Compass\Models\Site;
 use Throwable;
 
 readonly class SiteDomainSynchroniser
 {
     public function __construct(
+        private CollectorLogger $collectorLogger,
         private ConnectionInterface $connection,
     ) {
     }
@@ -28,6 +30,8 @@ readonly class SiteDomainSynchroniser
 
             foreach ($droppedSiteDomains as $droppedSiteDomain) {
                 $droppedSiteDomain->delete();
+
+                $this->collectorLogger->debug('Site domain deleted', ['name' => $droppedSiteDomain->name]);
             }
 
             foreach ($collectedSiteDomains as $collectedSiteDomain) {
@@ -41,6 +45,11 @@ readonly class SiteDomainSynchroniser
         $siteDomain = $site->domains()->firstOrNew(['name' => $collectedSiteDomain->name]);
         $siteDomain->type = $collectedSiteDomain->type;
         $siteDomain->status = $collectedSiteDomain->status;
+
+        if (!$siteDomain->exists) {
+            $this->collectorLogger->debug('Site domain created', ['name' => $collectedSiteDomain->name]);
+        }
+
         $siteDomain->save();
     }
 }

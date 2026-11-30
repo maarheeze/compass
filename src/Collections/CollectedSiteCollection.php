@@ -14,6 +14,16 @@ use function preg_match;
  */
 class CollectedSiteCollection extends Collection
 {
+    /**
+     * @return Collection<int, string>
+     */
+    public function externalIds(): Collection
+    {
+        return $this->toBase()->map(static function (CollectedSite $collectedSite): string {
+            return $collectedSite->externalId;
+        });
+    }
+
     public function onServersMatching(string $serverPattern): self
     {
         $collectedSitesOnServersMatching = $this->filter(

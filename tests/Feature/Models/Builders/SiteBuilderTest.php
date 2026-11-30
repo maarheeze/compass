@@ -2,6 +2,7 @@
 
 declare(strict_types=1);
 
+use Illuminate\Support\Collection;
 use Maarheeze\Compass\Http\ItemsPerPage;
 use Maarheeze\Compass\Models\Repository;
 use Maarheeze\Compass\Models\Site;
@@ -186,6 +187,28 @@ test('listed is the sites in the order of their name', function (): void {
 
     expect($listedSites->modelKeys())
         ->toEqual([$alphaSite->getKey(), $bravoSite->getKey()]);
+});
+
+test('of external ids keeps a site with one of the ids', function (): void {
+    $site = Site::factory()->create();
+
+    $sitesOfExternalIds = Site::query()
+        ->ofExternalIds(new Collection([$site->external_id]))
+        ->get();
+
+    expect($sitesOfExternalIds->sole()->is($site))
+        ->toBeTrue();
+});
+
+test('of external ids leaves out a site with another id', function (): void {
+    Site::factory()->create();
+
+    $sitesOfExternalIds = Site::query()
+        ->ofExternalIds(new Collection([fake()->unique()->sha1()]))
+        ->get();
+
+    expect($sitesOfExternalIds)
+        ->toBeEmpty();
 });
 
 test('of php version keeps a site on the php version', function (): void {

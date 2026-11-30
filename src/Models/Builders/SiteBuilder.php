@@ -6,6 +6,7 @@ namespace Maarheeze\Compass\Models\Builders;
 
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Pagination\LengthAwarePaginator;
+use Illuminate\Support\Collection;
 use Maarheeze\Compass\Collections\SiteCollection;
 use Maarheeze\Compass\Http\ItemsPerPage;
 use Maarheeze\Compass\Models\Site;
@@ -53,6 +54,14 @@ class SiteBuilder extends Builder
     public function notReturnedByRun(Uuid $runId): self
     {
         return $this->whereNot('run_id', $runId);
+    }
+
+    /**
+     * @param Collection<int, string> $externalIds
+     */
+    public function ofExternalIds(Collection $externalIds): self
+    {
+        return $this->whereIn('external_id', $externalIds);
     }
 
     public function ofPhpVersion(string $phpVersion): self

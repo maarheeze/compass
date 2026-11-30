@@ -6,6 +6,7 @@ namespace Maarheeze\Compass\Collector\PullRequests;
 
 use Carbon\CarbonImmutable;
 use Maarheeze\Compass\Collections\CollectedPullRequestCollection;
+use Maarheeze\Compass\Collector\CollectorLogger;
 use Maarheeze\Compass\Models\PullRequest;
 use Maarheeze\Compass\Models\PullRequestAssignee;
 use Maarheeze\Compass\Models\Repository;
@@ -16,15 +17,21 @@ readonly class PullRequestSynchroniser
 {
     public function __construct(
         private ClockInterface $clock,
+        private CollectorLogger $collectorLogger,
     ) {
     }
 
     public function deleteUncollected(string $source, Uuid $runId): void
     {
-        PullRequest::query()
+        $uncollectedPullRequestQuery = PullRequest::query()
             ->ofSource($source)
-            ->notReturnedByRun($runId)
-            ->delete();
+            ->notReturnedByRun($runId);
+
+        $this->collectorLogger->debug('Pull requests deleted', [
+            'pull_requests' => $uncollectedPullRequestQuery->clone()->pluck('external_reference')->all(),
+        ]);
+
+        $uncollectedPullRequestQuery->delete();
     }
 
     public function storePullRequests(
@@ -36,6 +43,10 @@ readonly class PullRequestSynchroniser
             ->ofSource($source)
             ->ofFullNames($collectedPullRequests->repositoryLookupKeys())
             ->pluck('id', 'full_name');
+        $collectedPullRequestQuery = PullRequest::query()
+            ->ofSource($source)
+            ->ofExternalIds($collectedPullRequests->externalIds());
+        $storedPullRequestExternalReferences = $collectedPullRequestQuery->clone()->pluck('external_reference', 'id');
         $pullRequestValues = [];
         $collectedAt = CarbonImmutable::instance($this->clock->now());
 
@@ -57,6 +68,15 @@ readonly class PullRequestSynchroniser
         }
 
         PullRequest::query()->upsert($pullRequestValues, ['source', 'external_id']);
+
+        $this->collectorLogger->debug('Pull requests stored', [
+            'created' => $collectedPullRequestQuery
+                ->whereKeyNot($storedPullRequestExternalReferences->keys())
+                ->pluck('external_reference')
+                ->all(),
+            'updated' => $storedPullRequestExternalReferences->values()->all(),
+        ]);
+
         $this->storeAssignees($collectedPullRequests, $source);
     }
 

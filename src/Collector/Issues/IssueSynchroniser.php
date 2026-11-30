@@ -6,6 +6,7 @@ namespace Maarheeze\Compass\Collector\Issues;
 
 use Carbon\CarbonImmutable;
 use Maarheeze\Compass\Collections\CollectedIssueCollection;
+use Maarheeze\Compass\Collector\CollectorLogger;
 use Maarheeze\Compass\Models\Issue;
 use Maarheeze\Compass\Models\IssueAssignee;
 use Maarheeze\Compass\Models\Repository;
@@ -16,15 +17,21 @@ readonly class IssueSynchroniser
 {
     public function __construct(
         private ClockInterface $clock,
+        private CollectorLogger $collectorLogger,
     ) {
     }
 
     public function deleteUncollected(string $source, Uuid $runId): void
     {
-        Issue::query()
+        $uncollectedIssueQuery = Issue::query()
             ->ofSource($source)
-            ->notReturnedByRun($runId)
-            ->delete();
+            ->notReturnedByRun($runId);
+
+        $this->collectorLogger->debug('Issues deleted', [
+            'issues' => $uncollectedIssueQuery->clone()->pluck('external_reference')->all(),
+        ]);
+
+        $uncollectedIssueQuery->delete();
     }
 
     public function storeIssues(
@@ -36,6 +43,10 @@ readonly class IssueSynchroniser
             ->ofSource($source)
             ->ofFullNames($collectedIssues->repositoryLookupKeys())
             ->pluck('id', 'full_name');
+        $collectedIssueQuery = Issue::query()
+            ->ofSource($source)
+            ->ofExternalIds($collectedIssues->externalIds());
+        $storedIssueExternalReferences = $collectedIssueQuery->clone()->pluck('external_reference', 'id');
         $issueValues = [];
         $collectedAt = CarbonImmutable::instance($this->clock->now());
 
@@ -57,6 +68,15 @@ readonly class IssueSynchroniser
         }
 
         Issue::query()->upsert($issueValues, ['source', 'external_id']);
+
+        $this->collectorLogger->debug('Issues stored', [
+            'created' => $collectedIssueQuery
+                ->whereKeyNot($storedIssueExternalReferences->keys())
+                ->pluck('external_reference')
+                ->all(),
+            'updated' => $storedIssueExternalReferences->values()->all(),
+        ]);
+
         $this->storeAssignees($collectedIssues, $source);
     }
 
