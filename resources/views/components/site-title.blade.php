@@ -1,7 +1,7 @@
-@props(['site'])
-
 <x-compass::subject-name :subject="$site">
     {{ $slot }}
-    <x-compass::deployment-state-badge :site="$site" />
+    @if ($deploymentState->hasBadge())
+        <x-compass::deployment-state-badge :deployment-state="$deploymentState" />
+    @endif
     <x-compass::site-maintenance-mode-badge :site="$site" />
 </x-compass::subject-name>

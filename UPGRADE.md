@@ -19,6 +19,12 @@ In an overridden badge template, read `$badgeType` instead of calling
 The badge now refuses a `type` that names no `BadgeType`, instead of rendering
 uncoloured.
 
+`deployment-state-badge` takes a `deployment-state` instead of a `site`, and
+`missing-label` a `missing-state` instead of a `subject`; neither renders
+itself away any more, so check `hasBadge()` on the state before drawing one.
+`site-title` and `subject-name` are now component classes: an overridden
+template reads `$deploymentState` and `$missingState` from them.
+
 ### Client settings moved off the site reports
 
 A site's own client `path` is now kept in `ClientSiteSettings`, per site and

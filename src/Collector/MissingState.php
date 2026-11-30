@@ -14,6 +14,11 @@ enum MissingState implements LabelledEnum
     case IGNORED;
     case MISSING;
 
+    public function hasBadge(): bool
+    {
+        return $this !== self::COLLECTED;
+    }
+
     public function labelKey(): string
     {
         return sprintf('compass::missing-state.%s', $this->name);

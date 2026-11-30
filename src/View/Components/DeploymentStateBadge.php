@@ -9,25 +9,17 @@ use Illuminate\Contracts\View\View;
 use Illuminate\View\Component;
 use LogicException;
 use Maarheeze\Compass\Analyser\Deployment\DeploymentState;
-use Maarheeze\Compass\Analyser\Deployment\DeploymentStateClassifier;
-use Maarheeze\Compass\Models\Site;
 use Maarheeze\Compass\View\BadgeType;
 
 class DeploymentStateBadge extends Component
 {
-    public readonly DeploymentState $deploymentState;
+    public readonly BadgeType $badgeType;
 
     public function __construct(
-        Site $site,
-        DeploymentStateClassifier $deploymentStateClassifier,
+        public readonly DeploymentState $deploymentState,
         private readonly ViewFactory $view,
     ) {
-        $this->deploymentState = $deploymentStateClassifier->classify($site);
-    }
-
-    public function badgeType(): BadgeType
-    {
-        return match ($this->deploymentState) {
+        $this->badgeType = match ($deploymentState) {
             DeploymentState::BEHIND => BadgeType::WARNING,
             DeploymentState::DEPLOYING => BadgeType::INFO,
             DeploymentState::DEPLOYMENT_OVERDUE => BadgeType::DANGER,
@@ -39,10 +31,5 @@ class DeploymentStateBadge extends Component
     public function render(): View
     {
         return $this->view->make('compass::components.deployment-state-badge');
-    }
-
-    public function shouldRender(): bool
-    {
-        return $this->deploymentState !== DeploymentState::UNKNOWN;
     }
 }

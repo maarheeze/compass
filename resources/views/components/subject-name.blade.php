@@ -1,7 +1,7 @@
-@props(['subject'])
-
 <div class="flex min-w-0 items-center gap-2">
     {{ $slot }}
-    <x-compass::missing-label :subject="$subject" />
+    @if ($missingState->hasBadge())
+        <x-compass::missing-label :missing-state="$missingState" />
+    @endif
     <x-compass::alert-icon :alert-subject="$subject" />
 </div>

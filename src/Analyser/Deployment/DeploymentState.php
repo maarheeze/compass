@@ -16,6 +16,11 @@ enum DeploymentState implements LabelledEnum
     case UNKNOWN;
     case UP_TO_DATE;
 
+    public function hasBadge(): bool
+    {
+        return $this !== self::UNKNOWN;
+    }
+
     public function labelKey(): string
     {
         return sprintf('compass::deployment-state.%s', $this->name);
