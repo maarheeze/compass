@@ -58,6 +58,7 @@ Before relying on a package's API, confirm its installed version in `composer.js
 - You must follow all existing code conventions used in this package. When creating or editing a file, check sibling files for the correct structure, approach, and naming.
 - Use descriptive names for variables and methods. For example, `isRegisteredForDiscounts`, not `discount()`.
 - Check for existing components to reuse before writing a new one.
+- When writing code that makes a decision or talks to a provider, it MUST log at debug level through `CollectorLogger` what it did and why, so the logs read as a trace of the run. Tokens, keys and other credentials MUST NOT be logged. Why: a surprising result is then traced from the logs, not by adding debug statements and reproducing it.
 
 ## Verification Scripts
 
