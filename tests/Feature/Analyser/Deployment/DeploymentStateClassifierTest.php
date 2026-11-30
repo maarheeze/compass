@@ -5,6 +5,7 @@ declare(strict_types=1);
 use Carbon\CarbonImmutable;
 use Maarheeze\Compass\Analyser\Deployment\DeploymentState;
 use Maarheeze\Compass\Analyser\Deployment\DeploymentStateClassifier;
+use Maarheeze\Compass\Collector\Sites\DeploymentStatus;
 use Maarheeze\Compass\Models\Repository;
 use Maarheeze\Compass\Models\Site;
 use Psr\Clock\ClockInterface;
@@ -82,6 +83,7 @@ test('classify is up to date when the deployed commit is the last commit of the 
     $site = Site::factory()->create([
         'repository_url' => $repository->source_url,
         'repository_branch' => $repository->default_branch,
+        'deployment_status' => DeploymentStatus::SUCCEEDED,
         'deployed_commit_hash' => $repository->last_commit_sha,
     ]);
 
@@ -90,6 +92,28 @@ test('classify is up to date when the deployed commit is the last commit of the 
 
     expect($deploymentState)
         ->toBe(DeploymentState::UP_TO_DATE);
+});
+
+test('classify is behind when the deployment of the last commit of the repository did not succeed', function (): void {
+    $repository = Repository::factory()->create(['source_url' => fake()->url()]);
+    $site = Site::factory()->create([
+        'repository_url' => $repository->source_url,
+        'repository_branch' => $repository->default_branch,
+        'deployment_status' => fake()->randomElement([
+            DeploymentStatus::CANCELLED,
+            DeploymentStatus::FAILED,
+            DeploymentStatus::QUEUED,
+            DeploymentStatus::RUNNING,
+        ]),
+        'deployed_commit_hash' => $repository->last_commit_sha,
+        'auto_deploy' => false,
+    ]);
+
+    $deploymentStateClassifier = $this->app->make(DeploymentStateClassifier::class);
+    $deploymentState = $deploymentStateClassifier->classify($site);
+
+    expect($deploymentState)
+        ->toBe(DeploymentState::BEHIND);
 });
 
 test('classify is unknown when the site deploys another branch than the default branch', function (): void {

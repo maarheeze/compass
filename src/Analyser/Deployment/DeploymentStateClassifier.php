@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Maarheeze\Compass\Analyser\Deployment;
 
 use Carbon\CarbonImmutable;
+use Maarheeze\Compass\Collector\Sites\DeploymentStatus;
 use Maarheeze\Compass\Models\Repository;
 use Maarheeze\Compass\Models\Site;
 use Psr\Clock\ClockInterface;
@@ -32,7 +33,10 @@ readonly class DeploymentStateClassifier
             return DeploymentState::UNKNOWN;
         }
 
-        if ($site->deployed_commit_hash === $repository->last_commit_sha) {
+        if (
+            $site->deployed_commit_hash === $repository->last_commit_sha
+            && $site->deployment_status === DeploymentStatus::SUCCEEDED
+        ) {
             return DeploymentState::UP_TO_DATE;
         }
 

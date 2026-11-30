@@ -11,6 +11,7 @@ use Maarheeze\Compass\Alerts\Jobs\HandleConditionObservations;
 use Maarheeze\Compass\Alerts\Listeners\Site\EvaluateSiteDeploymentOverdue;
 use Maarheeze\Compass\Alerts\Types\SiteDeploymentOverdue;
 use Maarheeze\Compass\Collector\Events\SitesCollected;
+use Maarheeze\Compass\Collector\Sites\DeploymentStatus;
 use Maarheeze\Compass\Models\Repository;
 use Maarheeze\Compass\Models\Site;
 use Psr\Clock\ClockInterface;
@@ -61,6 +62,7 @@ test('handle observes an up-to-date site without an overdue deployment now', fun
     $site = Site::factory()->create([
         'repository_url' => $repository->source_url,
         'repository_branch' => $repository->default_branch,
+        'deployment_status' => DeploymentStatus::SUCCEEDED,
         'deployed_commit_hash' => $repository->last_commit_sha,
     ]);
 

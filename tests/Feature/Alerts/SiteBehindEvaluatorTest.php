@@ -6,6 +6,7 @@ use Carbon\CarbonImmutable;
 use Maarheeze\Compass\Alerts\ConditionState;
 use Maarheeze\Compass\Alerts\SiteBehindEvaluator;
 use Maarheeze\Compass\Alerts\Types\SiteBehind;
+use Maarheeze\Compass\Collector\Sites\DeploymentStatus;
 use Maarheeze\Compass\Models\Repository;
 use Maarheeze\Compass\Models\Site;
 use Psr\Clock\ClockInterface;
@@ -45,6 +46,7 @@ test('conditionObservation observes an up-to-date site no longer behind now', fu
     $site = Site::factory()->create([
         'repository_url' => $repository->source_url,
         'repository_branch' => $repository->default_branch,
+        'deployment_status' => DeploymentStatus::SUCCEEDED,
         'deployed_commit_hash' => $repository->last_commit_sha,
     ]);
 
