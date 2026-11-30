@@ -15,6 +15,9 @@ use Maarheeze\Compass\Collector\SiteReports\CollectedScheduledTask;
 use Maarheeze\Compass\Collector\SiteReports\CollectedScheduler;
 use Maarheeze\Compass\Collector\SiteReports\CollectedSiteEndpoint;
 use Maarheeze\Compass\Collector\SiteReports\CollectedSiteReport;
+use Maarheeze\Compass\Models\ComposerLock;
+use Maarheeze\Compass\Models\ComposerLockPackage;
+use Maarheeze\Compass\Models\Repository;
 use Maarheeze\Compass\Models\Site;
 use Maarheeze\Compass\Models\SiteReport;
 use Random\Randomizer;
@@ -122,6 +125,63 @@ test('site report is not installed when the site has no client', function (): vo
 
     expect($collectedSiteReport)
         ->toEqual(CollectedSiteReport::notInstalled());
+});
+
+test('site report is not installed without asking the site when its repository does not lock the client', function (): void {
+    $repository = Repository::factory()->create(['source_url' => fake()->url()]);
+    ComposerLockPackage::factory()
+        ->for(ComposerLock::factory()->for($repository))
+        ->create();
+    $http = $this->app->make(HttpFactory::class);
+    $http->fake();
+
+    $compassClientDriver = new CompassClientDriver(
+        new Randomizer(),
+        new SiteClient(
+            $this->app->make(CollectorSchedule::class),
+            $http,
+            sprintf('/%s', fake()->slug()),
+            fake()->slug(),
+            $this->app->make(UrlGenerator::class),
+        ),
+    );
+    $collectedSiteReport = $compassClientDriver->siteReport(
+        SiteReport::factory()
+            ->for(Site::factory()->state(['repository_url' => $repository->source_url]))
+            ->create(),
+    );
+
+    expect($collectedSiteReport)
+        ->toEqual(CollectedSiteReport::notInstalled());
+    $http->assertNothingSent();
+});
+
+test('site report is incompatible when the client its repository locks does not take the request method', function (): void {
+    $repository = Repository::factory()->create(['source_url' => fake()->url()]);
+    ComposerLockPackage::factory()
+        ->for(ComposerLock::factory()->for($repository))
+        ->create(['name' => 'maarheeze/compass-client-laravel']);
+    $http = $this->app->make(HttpFactory::class);
+    $http->fake(['*' => HttpFactory::response(null, 405)]);
+
+    $compassClientDriver = new CompassClientDriver(
+        new Randomizer(),
+        new SiteClient(
+            $this->app->make(CollectorSchedule::class),
+            $http,
+            sprintf('/%s', fake()->slug()),
+            fake()->slug(),
+            $this->app->make(UrlGenerator::class),
+        ),
+    );
+    $collectedSiteReport = $compassClientDriver->siteReport(
+        SiteReport::factory()
+            ->for(Site::factory()->state(['repository_url' => $repository->source_url]))
+            ->create(),
+    );
+
+    expect($collectedSiteReport)
+        ->toEqual(CollectedSiteReport::incompatible());
 });
 
 test('site report is unauthorised when the client refuses the key', function (): void {
