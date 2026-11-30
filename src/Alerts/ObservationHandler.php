@@ -12,6 +12,7 @@ use LogicException;
 use Maarheeze\Compass\Alerts\Events\AlertOpened;
 use Maarheeze\Compass\Alerts\Events\AlertRecurred;
 use Maarheeze\Compass\Alerts\Events\AlertResolved;
+use Maarheeze\Compass\Collector\CollectorLogger;
 use Maarheeze\Compass\Models\Alert;
 use Maarheeze\Uuid\UuidInterface;
 use Throwable;
@@ -25,6 +26,7 @@ readonly class ObservationHandler
         private AlertActionClassifier $alertActionClassifier,
         private AlertTypes $alertTypes,
         private CacheRepository $cache,
+        private CollectorLogger $collectorLogger,
         private ConnectionInterface $connection,
         private Dispatcher $events,
     ) {
@@ -48,15 +50,10 @@ readonly class ObservationHandler
 
     private function lockKey(ConditionObservation $conditionObservation): string
     {
-        $alerts = $conditionObservation->subject->alerts();
-        $subjectId = $alerts->getParentKey();
-        Assert::isInstanceOf($subjectId, UuidInterface::class);
-
         return sprintf(
-            '%s:%s:%s',
+            '%s:%s',
             $conditionObservation->alertType->identifier(),
-            $alerts->getMorphClass(),
-            $subjectId->toString(),
+            $this->subjectReference($conditionObservation),
         );
     }
 
@@ -90,6 +87,14 @@ readonly class ObservationHandler
                 null => null,
             };
         });
+
+        $this->collectorLogger->debug('Condition observed', [
+            'alert_type' => $conditionObservation->alertType->identifier(),
+            'subject' => $this->subjectReference($conditionObservation),
+            'condition' => $conditionObservation->condition->value,
+            'stored_alert_condition' => $storedAlert?->condition->value,
+            'action' => $alertAction?->value,
+        ]);
     }
 
     private function open(ConditionObservation $conditionObservation): void
@@ -138,5 +143,14 @@ readonly class ObservationHandler
         ]);
 
         $this->events->dispatch(new AlertResolved($storedAlert));
+    }
+
+    private function subjectReference(ConditionObservation $conditionObservation): string
+    {
+        $alerts = $conditionObservation->subject->alerts();
+        $subjectId = $alerts->getParentKey();
+        Assert::isInstanceOf($subjectId, UuidInterface::class);
+
+        return sprintf('%s:%s', $alerts->getMorphClass(), $subjectId->toString());
     }
 }

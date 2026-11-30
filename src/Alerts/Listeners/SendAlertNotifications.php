@@ -8,12 +8,14 @@ use Illuminate\Contracts\Notifications\Dispatcher;
 use Maarheeze\Compass\Alerts\AlertTypes;
 use Maarheeze\Compass\Alerts\Events\AlertOpened;
 use Maarheeze\Compass\Alerts\Notifications\AlertOpenedNotification;
+use Maarheeze\Compass\Collector\CollectorLogger;
 use Maarheeze\Compass\Models\User;
 
 readonly class SendAlertNotifications
 {
     public function __construct(
         private AlertTypes $alertTypes,
+        private CollectorLogger $collectorLogger,
         private Dispatcher $notifications,
     ) {
     }
@@ -25,9 +27,17 @@ readonly class SendAlertNotifications
             ->subscribedTo($alertType)
             ->lazyById();
         $alertOpenedNotification = new AlertOpenedNotification($alertOpened->alert, $alertType);
+        $notifiedUserNicknames = [];
 
         foreach ($subscribedUsers as $subscribedUser) {
             $this->notifications->send($subscribedUser, $alertOpenedNotification);
+
+            $notifiedUserNicknames[] = $subscribedUser->nickname;
         }
+
+        $this->collectorLogger->debug('Alert notifications sent', [
+            'alert_type' => $alertType->identifier(),
+            'users' => $notifiedUserNicknames,
+        ]);
     }
 }
