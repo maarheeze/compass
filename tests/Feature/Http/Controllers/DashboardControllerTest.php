@@ -73,3 +73,11 @@ test('show loads the assignee of the alerts', function (): void {
         return $alerts->sole()->relationLoaded('assignee');
     });
 });
+
+test('show links to the recent alerts', function (): void {
+    $this->actingAs(User::factory()->create(), AuthenticationProvider::GUARD);
+
+    $response = $this->get(route(RouteName::DASHBOARD));
+
+    $response->assertViewHas('recentAlertsUrl', route(RouteName::ALERTS));
+});
