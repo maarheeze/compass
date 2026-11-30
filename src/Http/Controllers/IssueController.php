@@ -7,8 +7,7 @@ namespace Maarheeze\Compass\Http\Controllers;
 use Illuminate\Contracts\Translation\Translator;
 use Illuminate\Contracts\View\Factory as ViewFactory;
 use Illuminate\Contracts\View\View;
-use Maarheeze\Compass\Http\AssigneeFilter;
-use Maarheeze\Compass\Http\IssueTypeFilter;
+use Maarheeze\Compass\Http\IssueFilter;
 use Maarheeze\Compass\Http\IssueTypeOrder;
 use Maarheeze\Compass\Http\ItemsPerPage;
 use Maarheeze\Compass\Http\Requests\AssigneeFilterRequest;
@@ -29,20 +28,13 @@ readonly class IssueController
         AssigneeFilterRequest $assigneeFilterRequest,
         IssueTypeFilterRequest $issueTypeFilterRequest,
     ): View {
-        $issues = Issue::query()->listed($this->issueTypeOrder);
-        $issuesOfAssignee = $assigneeFilterRequest
-            ->assigneeFilter()
-            ->issues(Issue::query());
+        $issueFilter = new IssueFilter($assigneeFilterRequest->assigneeFilter(), $issueTypeFilterRequest->issueTypeFilter());
 
         return $this->view->make('compass::issues.index', [
-            'assigneesFilter' => AssigneeFilter::assigneesFilter($issues->assigneeFilterOptions($this->translator), $this->translator),
-            'issueTypesFilter' => IssueTypeFilter::issueTypesFilter(
-                $issues->issueTypeFilterOptions($this->translator),
-                $this->translator,
-            ),
-            'issues' => $issueTypeFilterRequest
-                ->issueTypeFilter()
-                ->issues($issuesOfAssignee)
+            'assigneesFilter' => $issueFilter->assigneesFilter(Issue::query(), $this->issueTypeOrder, $this->translator),
+            'issueTypesFilter' => $issueFilter->issueTypesFilter(Issue::query(), $this->issueTypeOrder, $this->translator),
+            'issues' => $issueFilter
+                ->issues(Issue::query())
                 ->listedPage($this->itemsPerPage, $this->issueTypeOrder),
         ]);
     }
