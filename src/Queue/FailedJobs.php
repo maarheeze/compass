@@ -7,9 +7,11 @@ namespace Maarheeze\Compass\Queue;
 use Carbon\CarbonImmutable;
 use DateTimeInterface;
 use Illuminate\Contracts\Console\Kernel;
+use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Queue\Failed\FailedJobProviderInterface;
 use Maarheeze\Compass\Collections\FailedJobCollection;
 use Maarheeze\Compass\CompassNamespace;
+use Maarheeze\Compass\Http\ItemsPerPage;
 use Webmozart\Assert\Assert;
 
 use function array_key_exists;
@@ -60,6 +62,23 @@ readonly class FailedJobs
         }
 
         return $this->compassFailedJob($failedJobRecord);
+    }
+
+    /**
+     * @return LengthAwarePaginator<int, FailedJob>
+     */
+    public function listed(ItemsPerPage $itemsPerPage): LengthAwarePaginator
+    {
+        $failedJobs = $this->all();
+        $currentPage = LengthAwarePaginator::resolveCurrentPage();
+
+        return new LengthAwarePaginator(
+            $failedJobs->forPage($currentPage, $itemsPerPage->value)->values(),
+            $failedJobs->count(),
+            $itemsPerPage->value,
+            $currentPage,
+            ['path' => LengthAwarePaginator::resolveCurrentPath()],
+        );
     }
 
     public function retry(FailedJob $failedJob): void

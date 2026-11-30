@@ -11,6 +11,7 @@ use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
 use Illuminate\Routing\Redirector;
+use Maarheeze\Compass\Http\ItemsPerPage;
 use Maarheeze\Compass\Http\RouteName;
 use Maarheeze\Compass\Queue\FailedJob;
 use Maarheeze\Compass\Queue\FailedJobs;
@@ -19,6 +20,7 @@ readonly class FailedJobController
 {
     public function __construct(
         private FailedJobs $failedJobs,
+        private ItemsPerPage $itemsPerPage,
         private Redirector $redirector,
         private ResponseFactory $responseFactory,
         private ViewFactory $view,
@@ -35,7 +37,7 @@ readonly class FailedJobController
     public function index(): View
     {
         return $this->view->make('compass::failed-jobs.index', [
-            'failedJobs' => $this->failedJobs->all(),
+            'failedJobs' => $this->failedJobs->listed($this->itemsPerPage),
         ]);
     }
 

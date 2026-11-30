@@ -3,7 +3,7 @@
     <x-compass::navigation />
 
     <main class="mx-auto max-w-7xl px-4 py-6 md:px-6 lg:px-8">
-        <div data-compass-live-region="failed-jobs">
+        <div data-compass-live-region="failed-jobs" class="space-y-3">
             <x-compass::list>
                 <x-slot:icon>
                     <x-compass::icons.alert />
@@ -16,6 +16,8 @@
                     @endforeach
                 </x-slot:rows>
             </x-compass::list>
+
+            {{ $failedJobs->links('compass::pagination') }}
         </div>
     </main>
 </x-compass::layouts.app>

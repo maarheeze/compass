@@ -3,9 +3,9 @@
 declare(strict_types=1);
 
 use Illuminate\Http\Response;
+use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Queue\Failed\FileFailedJobProvider;
 use Illuminate\Support\Testing\Fakes\QueueFake;
-use Maarheeze\Compass\Collections\FailedJobCollection;
 use Maarheeze\Compass\Collector\SiteReports\Jobs\InspectSite;
 use Maarheeze\Compass\Http\RouteName;
 use Maarheeze\Compass\Models\User;
@@ -24,8 +24,45 @@ test('index lists the failed jobs of compass', function (): void {
 
     $response = $this->get(route(RouteName::FAILED_JOBS));
 
-    $response->assertViewHas('failedJobs', static function (FailedJobCollection $viewFailedJobs) use ($failedJobId): bool {
+    $response->assertViewHas('failedJobs', static function (LengthAwarePaginator $viewFailedJobs) use ($failedJobId): bool {
         return $viewFailedJobs->sole()->id === $failedJobId;
+    });
+});
+
+test('index shows the configured number of failed jobs per page', function (): void {
+    $itemsPerPage = fake()->numberBetween(1, 100);
+    $this->setConfiguration('compass.items_per_page', $itemsPerPage);
+    $this->actingAs(User::factory()->create(), AuthenticationProvider::GUARD);
+
+    $response = $this->get(route(RouteName::FAILED_JOBS));
+
+    $response->assertViewHas('failedJobs', static function (LengthAwarePaginator $viewFailedJobs) use ($itemsPerPage): bool {
+        return $viewFailedJobs->perPage() === $itemsPerPage;
+    });
+});
+
+test('index shows the failed jobs past the first page on the next page', function (): void {
+    $this->setConfiguration('compass.items_per_page', 1);
+    $fileFailedJobProvider = new FileFailedJobProvider(sprintf('%s/%s.json', sys_get_temp_dir(), fake()->uuid()));
+    $this->app->instance('queue.failer', $fileFailedJobProvider);
+    $firstFailedJobId = $fileFailedJobProvider->log(
+        fake()->word(),
+        fake()->word(),
+        json_encode(['uuid' => fake()->uuid(), 'displayName' => InspectSite::class]),
+        new RuntimeException(fake()->sentence()),
+    );
+    $fileFailedJobProvider->log(
+        fake()->word(),
+        fake()->word(),
+        json_encode(['uuid' => fake()->uuid(), 'displayName' => InspectSite::class]),
+        new RuntimeException(fake()->sentence()),
+    );
+    $this->actingAs(User::factory()->create(), AuthenticationProvider::GUARD);
+
+    $response = $this->get(route(RouteName::FAILED_JOBS, ['page' => 2]));
+
+    $response->assertViewHas('failedJobs', static function (LengthAwarePaginator $viewFailedJobs) use ($firstFailedJobId): bool {
+        return $viewFailedJobs->sole()->id === $firstFailedJobId;
     });
 });
 
