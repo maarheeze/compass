@@ -13,7 +13,9 @@ use Illuminate\Config\Repository as ConfigurationRepository;
 use Illuminate\Contracts\Container\Container;
 use Illuminate\Contracts\Events\Dispatcher;
 use Illuminate\Database\Eloquent\Relations\Relation;
+use Illuminate\Foundation\Exceptions\Handler;
 use Illuminate\Http\Request;
+use Illuminate\Http\Response;
 use Illuminate\Routing\Router;
 use Illuminate\Support\Facades\Blade;
 use Illuminate\Support\ServiceProvider;
@@ -27,6 +29,7 @@ use Maarheeze\Compass\Collector\QueueNames;
 use Maarheeze\Compass\Collector\SiteEndpoint\EndpointPath;
 use Maarheeze\Compass\Http\ClientSourceRouteParameter;
 use Maarheeze\Compass\Http\EndpointPathRouteParameter;
+use Maarheeze\Compass\Http\ErrorPageRenderer;
 use Maarheeze\Compass\Http\FailedJobRouteParameter;
 use Maarheeze\Compass\Http\IssueTypeOrder;
 use Maarheeze\Compass\Http\ItemsPerPage;
@@ -41,6 +44,7 @@ use Maarheeze\Compass\Providers\AuthenticationProvider;
 use Maarheeze\Compass\Providers\CollectorProvider;
 use Maarheeze\Compass\Providers\ScheduleProvider;
 use Psr\Clock\ClockInterface;
+use Throwable;
 use Webmozart\Assert\Assert;
 
 use function config_path;
@@ -100,6 +104,7 @@ class CompassServiceProvider extends ServiceProvider
         ConfigurationRepository $configuration,
         Dispatcher $events,
         EndpointPathRouteParameter $endpointPathRouteParameter,
+        ErrorPageRenderer $errorPageRenderer,
         RateLimiter $rateLimiter,
         Router $router,
     ): void {
@@ -120,6 +125,12 @@ class CompassServiceProvider extends ServiceProvider
         });
         $router->bind('clientSource', sprintf('%s@source', ClientSourceRouteParameter::class));
         $router->bind('failedJob', sprintf('%s@failedJob', FailedJobRouteParameter::class));
+
+        $this->callAfterResolving(Handler::class, static function (Handler $handler) use ($errorPageRenderer): void {
+            $handler->renderable(static function (Throwable $throwable, Request $request) use ($errorPageRenderer): ?Response {
+                return $errorPageRenderer->response($throwable, $request);
+            });
+        });
 
         $rateLimiter->for(RouteName::API_CLIENT, static function (Request $request) use ($configuration): Limit {
             $inspectionRequestsPerMinute = $configuration->integer('compass.inspection_requests_per_minute');
