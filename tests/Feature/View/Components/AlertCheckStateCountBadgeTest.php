@@ -6,11 +6,12 @@ use Maarheeze\Compass\Alerts\AlertCheckState;
 use Maarheeze\Compass\Alerts\AlertCheckStateCount;
 use Maarheeze\Compass\View\AlertCheckStateBadgeType;
 use Maarheeze\Compass\View\Components\AlertCheckStateCountBadge;
+use Webmozart\Assert\Assert;
 
 test('badge type is the badge type of the state', function (): void {
-    $alertCheckState = fake()->randomElement(AlertCheckState::cases());
+    $alertCheckState = Assert::isInstanceOf(fake()->randomElement(AlertCheckState::cases()), AlertCheckState::class);
 
-    $alertCheckStateCountBadge = $this->app->make(AlertCheckStateCountBadge::class, [
+    $alertCheckStateCountBadge = $this->application()->make(AlertCheckStateCountBadge::class, [
         'alertCheckStateCount' => new AlertCheckStateCount($alertCheckState, fake()->numberBetween(1, 10)),
     ]);
 
@@ -19,7 +20,7 @@ test('badge type is the badge type of the state', function (): void {
 });
 
 test('label is the translated count of the state', function (): void {
-    $alertCheckStateCountBadge = $this->app->make(AlertCheckStateCountBadge::class, [
+    $alertCheckStateCountBadge = $this->application()->make(AlertCheckStateCountBadge::class, [
         'alertCheckStateCount' => new AlertCheckStateCount(AlertCheckState::FAILING, 2),
     ]);
 
@@ -28,7 +29,7 @@ test('label is the translated count of the state', function (): void {
 });
 
 test('label counts the checks of every state', function (AlertCheckState $alertCheckState): void {
-    $alertCheckStateCountBadge = $this->app->make(AlertCheckStateCountBadge::class, [
+    $alertCheckStateCountBadge = $this->application()->make(AlertCheckStateCountBadge::class, [
         'alertCheckStateCount' => new AlertCheckStateCount($alertCheckState, 1),
     ]);
 
@@ -37,8 +38,8 @@ test('label counts the checks of every state', function (AlertCheckState $alertC
 })->with(AlertCheckState::cases());
 
 test('render renders the alert check state count badge view', function (): void {
-    $alertCheckStateCountBadge = $this->app->make(AlertCheckStateCountBadge::class, [
-        'alertCheckStateCount' => new AlertCheckStateCount(fake()->randomElement(AlertCheckState::cases()), fake()->numberBetween(1, 10)),
+    $alertCheckStateCountBadge = $this->application()->make(AlertCheckStateCountBadge::class, [
+        'alertCheckStateCount' => new AlertCheckStateCount(Assert::isInstanceOf(fake()->randomElement(AlertCheckState::cases()), AlertCheckState::class), fake()->numberBetween(1, 10)),
     ]);
 
     expect($alertCheckStateCountBadge->render()->name())

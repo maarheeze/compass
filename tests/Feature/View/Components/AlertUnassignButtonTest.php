@@ -10,7 +10,7 @@ use Maarheeze\Compass\View\Components\AlertUnassignButton;
 test('unassign url is the unassign route of the alert', function (): void {
     $alert = Alert::factory()->create();
 
-    $alertUnassignButton = $this->app->make(AlertUnassignButton::class, ['alert' => $alert]);
+    $alertUnassignButton = $this->application()->make(AlertUnassignButton::class, ['alert' => $alert]);
 
     expect($alertUnassignButton->unassignUrl)
         ->toBe(route(RouteName::ALERT_UNASSIGN, $alert));
@@ -22,7 +22,7 @@ test('should render for an alert that can be unassigned', function (): void {
         ->for(User::factory(), 'assignee')
         ->create();
 
-    $alertUnassignButton = $this->app->make(AlertUnassignButton::class, ['alert' => $alert]);
+    $alertUnassignButton = $this->application()->make(AlertUnassignButton::class, ['alert' => $alert]);
 
     expect($alertUnassignButton->shouldRender())
         ->toBeTrue();
@@ -33,7 +33,7 @@ test('should not render for an alert that cannot be unassigned', function (): vo
         ->active()
         ->create(['assignee_id' => null]);
 
-    $alertUnassignButton = $this->app->make(AlertUnassignButton::class, ['alert' => $alert]);
+    $alertUnassignButton = $this->application()->make(AlertUnassignButton::class, ['alert' => $alert]);
 
     expect($alertUnassignButton->shouldRender())
         ->toBeFalse();
@@ -42,7 +42,7 @@ test('should not render for an alert that cannot be unassigned', function (): vo
 test('render renders the alert unassign button view', function (): void {
     $alert = Alert::factory()->create();
 
-    $alertUnassignButton = $this->app->make(AlertUnassignButton::class, ['alert' => $alert]);
+    $alertUnassignButton = $this->application()->make(AlertUnassignButton::class, ['alert' => $alert]);
 
     expect($alertUnassignButton->render()->name())
         ->toBe('compass::components.alert-unassign-button');

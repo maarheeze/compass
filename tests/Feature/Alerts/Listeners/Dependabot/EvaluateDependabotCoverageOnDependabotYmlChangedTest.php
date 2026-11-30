@@ -12,8 +12,8 @@ use Maarheeze\Compass\Collector\Events\DependabotYmlChanged;
 use Maarheeze\Compass\Models\Repository;
 
 test('handle observes the changed repository', function (): void {
-    $busFake = new BusFake($this->app->make(QueueingDispatcher::class));
-    $this->app->instance(QueueingDispatcher::class, $busFake);
+    $busFake = new BusFake($this->application()->make(QueueingDispatcher::class));
+    $this->application()->instance(QueueingDispatcher::class, $busFake);
     $source = fake()->slug();
     $this->setConfiguration('compass.sources', [
         $source => [
@@ -25,7 +25,7 @@ test('handle observes the changed repository', function (): void {
     ]);
     $repository = Repository::factory()->create(['source' => $source]);
 
-    $evaluateDependabotCoverageOnDependabotYmlChanged = $this->app->make(EvaluateDependabotCoverageOnDependabotYmlChanged::class);
+    $evaluateDependabotCoverageOnDependabotYmlChanged = $this->application()->make(EvaluateDependabotCoverageOnDependabotYmlChanged::class);
     $evaluateDependabotCoverageOnDependabotYmlChanged->handle(new DependabotYmlChanged($repository));
 
     $busFake->assertDispatched(

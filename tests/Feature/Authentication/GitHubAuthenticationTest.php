@@ -2,10 +2,10 @@
 
 declare(strict_types=1);
 
+use Illuminate\Contracts\Session\Session;
 use Illuminate\Http\Client\Factory as HttpFactory;
 use Illuminate\Http\Client\Request as HttpRequest;
 use Illuminate\Http\Request;
-use Illuminate\Session\SessionManager;
 use Laravel\Socialite\Two\GithubProvider;
 use Laravel\Socialite\Two\User as OAuthUser;
 use Maarheeze\Compass\Authentication\AuthenticationExpired;
@@ -17,10 +17,10 @@ use Maarheeze\Compass\Providers\AuthenticationProvider;
 use Maarheeze\Compass\Tests\Fakes\FakeGithubProvider;
 
 test('authorisation url points to github', function (): void {
-    $request = $this->app->make(Request::class);
-    $request->setLaravelSession($this->app->make(SessionManager::class)->driver());
+    $request = $this->application()->make(Request::class);
+    $request->setLaravelSession($this->application()->make(Session::class));
 
-    $githubAuthentication = $this->app->make(GitHubAuthentication::class);
+    $githubAuthentication = $this->application()->make(GitHubAuthentication::class);
     $authorisationUrl = $githubAuthentication->authorisationUrl();
 
     expect($authorisationUrl)
@@ -28,11 +28,11 @@ test('authorisation url points to github', function (): void {
 });
 
 test('authorisation url carries the state kept in the session', function (): void {
-    $session = $this->app->make(SessionManager::class)->driver();
-    $request = $this->app->make(Request::class);
+    $session = $this->application()->make(Session::class);
+    $request = $this->application()->make(Request::class);
     $request->setLaravelSession($session);
 
-    $githubAuthentication = $this->app->make(GitHubAuthentication::class);
+    $githubAuthentication = $this->application()->make(GitHubAuthentication::class);
     $authorisationUrl = $githubAuthentication->authorisationUrl();
 
     parse_str((string) parse_url($authorisationUrl, PHP_URL_QUERY), $query);
@@ -50,11 +50,13 @@ test('callback signs in an active member', function (): void {
             'email' => fake()->safeEmail(),
             'avatar' => fake()->imageUrl(),
         ]);
-    $this->app->instance(GithubProvider::class, new FakeGithubProvider($this->app->make(Request::class), $oauthUser));
+    $this->application()->instance(GithubProvider::class, new FakeGithubProvider($this->application()->make(Request::class), $oauthUser));
 
-    $this->app->make(HttpFactory::class)->fake(['*' => HttpFactory::response(['state' => 'active'])]);
+    $this->application()
+        ->make(HttpFactory::class)
+        ->fake(['*' => HttpFactory::response(['state' => 'active'])]);
 
-    $githubAuthentication = $this->app->make(GitHubAuthentication::class);
+    $githubAuthentication = $this->application()->make(GitHubAuthentication::class);
     $user = $githubAuthentication->callback();
 
     $this->assertAuthenticatedAs($user, AuthenticationProvider::GUARD);
@@ -70,11 +72,13 @@ test('callback stores the github user', function (): void {
             'email' => fake()->safeEmail(),
             'avatar' => fake()->imageUrl(),
         ]);
-    $this->app->instance(GithubProvider::class, new FakeGithubProvider($this->app->make(Request::class), $oauthUser));
+    $this->application()->instance(GithubProvider::class, new FakeGithubProvider($this->application()->make(Request::class), $oauthUser));
 
-    $this->app->make(HttpFactory::class)->fake(['*' => HttpFactory::response(['state' => 'active'])]);
+    $this->application()
+        ->make(HttpFactory::class)
+        ->fake(['*' => HttpFactory::response(['state' => 'active'])]);
 
-    $githubAuthentication = $this->app->make(GitHubAuthentication::class);
+    $githubAuthentication = $this->application()->make(GitHubAuthentication::class);
     $githubAuthentication->callback();
 
     $this->assertDatabaseHas(User::class, [
@@ -99,12 +103,12 @@ test('callback checks the membership of the organisation with the user token', f
             'email' => fake()->safeEmail(),
             'avatar' => fake()->imageUrl(),
         ]);
-    $this->app->instance(GithubProvider::class, new FakeGithubProvider($this->app->make(Request::class), $oauthUser));
+    $this->application()->instance(GithubProvider::class, new FakeGithubProvider($this->application()->make(Request::class), $oauthUser));
 
-    $http = $this->app->make(HttpFactory::class);
+    $http = $this->application()->make(HttpFactory::class);
     $http->fake(['*' => HttpFactory::response(['state' => 'active'])]);
 
-    $githubAuthentication = $this->app->make(GitHubAuthentication::class);
+    $githubAuthentication = $this->application()->make(GitHubAuthentication::class);
     $githubAuthentication->callback();
 
     $http->assertSent(static function (HttpRequest $request) use ($oauthUser, $organisation): bool {
@@ -126,11 +130,13 @@ test('callback refuses a pending member', function (): void {
             'email' => fake()->safeEmail(),
             'avatar' => fake()->imageUrl(),
         ]);
-    $this->app->instance(GithubProvider::class, new FakeGithubProvider($this->app->make(Request::class), $oauthUser));
+    $this->application()->instance(GithubProvider::class, new FakeGithubProvider($this->application()->make(Request::class), $oauthUser));
 
-    $this->app->make(HttpFactory::class)->fake(['*' => HttpFactory::response(['state' => 'pending'])]);
+    $this->application()
+        ->make(HttpFactory::class)
+        ->fake(['*' => HttpFactory::response(['state' => 'pending'])]);
 
-    $githubAuthentication = $this->app->make(GitHubAuthentication::class);
+    $githubAuthentication = $this->application()->make(GitHubAuthentication::class);
     $githubAuthentication->callback();
 })->throws(NotAnOrganisationMember::class);
 
@@ -144,23 +150,25 @@ test('callback refuses a non member', function (): void {
             'email' => fake()->safeEmail(),
             'avatar' => fake()->imageUrl(),
         ]);
-    $this->app->instance(GithubProvider::class, new FakeGithubProvider($this->app->make(Request::class), $oauthUser));
+    $this->application()->instance(GithubProvider::class, new FakeGithubProvider($this->application()->make(Request::class), $oauthUser));
 
-    $this->app->make(HttpFactory::class)->fake(['*' => HttpFactory::response(null, 404)]);
+    $this->application()
+        ->make(HttpFactory::class)
+        ->fake(['*' => HttpFactory::response(null, 404)]);
 
-    $githubAuthentication = $this->app->make(GitHubAuthentication::class);
+    $githubAuthentication = $this->application()->make(GitHubAuthentication::class);
     $githubAuthentication->callback();
 })->throws(NotAnOrganisationMember::class);
 
 test('callback refuses a state that is not in the session', function (): void {
-    $request = $this->app->make(Request::class);
-    $request->setLaravelSession($this->app->make(SessionManager::class)->driver());
-    $this->app->instance(
+    $request = $this->application()->make(Request::class);
+    $request->setLaravelSession($this->application()->make(Session::class));
+    $this->application()->instance(
         GithubProvider::class,
         new GithubProvider($request, fake()->uuid(), fake()->sha1(), fake()->url()),
     );
 
-    $githubAuthentication = $this->app->make(GitHubAuthentication::class);
+    $githubAuthentication = $this->application()->make(GitHubAuthentication::class);
     $githubAuthentication->callback();
 })->throws(AuthenticationExpired::class);
 
@@ -174,11 +182,13 @@ test('callback refuses an active member without a verified email', function (): 
             'email' => null,
             'avatar' => fake()->imageUrl(),
         ]);
-    $this->app->instance(GithubProvider::class, new FakeGithubProvider($this->app->make(Request::class), $oauthUser));
+    $this->application()->instance(GithubProvider::class, new FakeGithubProvider($this->application()->make(Request::class), $oauthUser));
 
-    $this->app->make(HttpFactory::class)->fake(['*' => HttpFactory::response(['state' => 'active'])]);
+    $this->application()
+        ->make(HttpFactory::class)
+        ->fake(['*' => HttpFactory::response(['state' => 'active'])]);
 
-    $githubAuthentication = $this->app->make(GitHubAuthentication::class);
+    $githubAuthentication = $this->application()->make(GitHubAuthentication::class);
     $githubAuthentication->callback();
 })->throws(NoVerifiedEmail::class);
 
@@ -192,11 +202,13 @@ test('callback refuses a member whose membership github does not answer', functi
             'email' => fake()->safeEmail(),
             'avatar' => fake()->imageUrl(),
         ]);
-    $this->app->instance(GithubProvider::class, new FakeGithubProvider($this->app->make(Request::class), $oauthUser));
+    $this->application()->instance(GithubProvider::class, new FakeGithubProvider($this->application()->make(Request::class), $oauthUser));
 
-    $this->app->make(HttpFactory::class)->fake(['*' => HttpFactory::response(null, 500)]);
+    $this->application()
+        ->make(HttpFactory::class)
+        ->fake(['*' => HttpFactory::response(null, 500)]);
 
-    $githubAuthentication = $this->app->make(GitHubAuthentication::class);
+    $githubAuthentication = $this->application()->make(GitHubAuthentication::class);
     $githubAuthentication->callback();
 })->throws(NotAnOrganisationMember::class);
 
@@ -211,11 +223,13 @@ test('callback clears the sign out of a returning member', function (): void {
             'email' => fake()->safeEmail(),
             'avatar' => fake()->imageUrl(),
         ]);
-    $this->app->instance(GithubProvider::class, new FakeGithubProvider($this->app->make(Request::class), $oauthUser));
+    $this->application()->instance(GithubProvider::class, new FakeGithubProvider($this->application()->make(Request::class), $oauthUser));
 
-    $this->app->make(HttpFactory::class)->fake(['*' => HttpFactory::response(['state' => 'active'])]);
+    $this->application()
+        ->make(HttpFactory::class)
+        ->fake(['*' => HttpFactory::response(['state' => 'active'])]);
 
-    $githubAuthentication = $this->app->make(GitHubAuthentication::class);
+    $githubAuthentication = $this->application()->make(GitHubAuthentication::class);
     $githubAuthentication->callback();
 
     $this->assertDatabaseHas(User::class, [

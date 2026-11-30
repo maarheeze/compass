@@ -7,7 +7,7 @@ use Maarheeze\Compass\View\BadgeType;
 use Maarheeze\Compass\View\Components\DeploymentStateBadge;
 
 test('badge type follows the deployment state', function (DeploymentState $deploymentState, BadgeType $badgeType): void {
-    $deploymentStateBadge = $this->app->make(DeploymentStateBadge::class, ['deploymentState' => $deploymentState]);
+    $deploymentStateBadge = $this->application()->make(DeploymentStateBadge::class, ['deploymentState' => $deploymentState]);
 
     expect($deploymentStateBadge->badgeType)
         ->toBe($badgeType);
@@ -19,11 +19,11 @@ test('badge type follows the deployment state', function (DeploymentState $deplo
 ]);
 
 test('is not built for an unknown deployment state', function (): void {
-    $this->app->make(DeploymentStateBadge::class, ['deploymentState' => DeploymentState::UNKNOWN]);
+    $this->application()->make(DeploymentStateBadge::class, ['deploymentState' => DeploymentState::UNKNOWN]);
 })->throws(LogicException::class);
 
 test('render renders the deployment state badge view', function (): void {
-    $deploymentStateBadge = $this->app->make(DeploymentStateBadge::class, ['deploymentState' => DeploymentState::UP_TO_DATE]);
+    $deploymentStateBadge = $this->application()->make(DeploymentStateBadge::class, ['deploymentState' => DeploymentState::UP_TO_DATE]);
 
     expect($deploymentStateBadge->render()->name())
         ->toBe('compass::components.deployment-state-badge');

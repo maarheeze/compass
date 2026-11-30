@@ -7,7 +7,7 @@ use Maarheeze\Compass\View\BadgeType;
 use Maarheeze\Compass\View\Components\SiteReportStatusBadge;
 
 test('badge type follows the site report status', function (SiteReportStatus $siteReportStatus, BadgeType $badgeType): void {
-    $siteReportStatusBadge = $this->app->make(SiteReportStatusBadge::class, ['status' => $siteReportStatus]);
+    $siteReportStatusBadge = $this->application()->make(SiteReportStatusBadge::class, ['status' => $siteReportStatus]);
 
     expect($siteReportStatusBadge->badgeType)
         ->toBe($badgeType);

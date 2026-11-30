@@ -13,13 +13,13 @@ use Maarheeze\Compass\Models\NotificationSubscription;
 
 test('handle notifies a user subscribed to the type of the opened alert', function (): void {
     $notificationFake = new NotificationFake();
-    $this->app->instance(Dispatcher::class, $notificationFake);
+    $this->application()->instance(Dispatcher::class, $notificationFake);
     $alert = Alert::factory()->create();
     $notificationSubscription = NotificationSubscription::factory()->create([
         'alert_type_identifier' => $alert->alert_type_identifier,
     ]);
 
-    $sendAlertNotifications = $this->app->make(SendAlertNotifications::class);
+    $sendAlertNotifications = $this->application()->make(SendAlertNotifications::class);
     $sendAlertNotifications->handle(new AlertOpened($alert));
 
     $notificationFake->assertSentTo(
@@ -34,9 +34,11 @@ test('handle notifies a user subscribed to the type of the opened alert', functi
 
 test('handle does not notify a user subscribed to another alert type only', function (): void {
     $notificationFake = new NotificationFake();
-    $this->app->instance(Dispatcher::class, $notificationFake);
+    $this->application()->instance(Dispatcher::class, $notificationFake);
     [$alertTypeIdentifier, $otherAlertTypeIdentifier] = fake()->randomElements(
-        $this->app->make(AlertTypes::class)->identifiers(),
+        $this->application()
+            ->make(AlertTypes::class)
+            ->identifiers(),
         2,
     );
     $alert = Alert::factory()->create(['alert_type_identifier' => $alertTypeIdentifier]);
@@ -44,7 +46,7 @@ test('handle does not notify a user subscribed to another alert type only', func
         'alert_type_identifier' => $otherAlertTypeIdentifier,
     ]);
 
-    $sendAlertNotifications = $this->app->make(SendAlertNotifications::class);
+    $sendAlertNotifications = $this->application()->make(SendAlertNotifications::class);
     $sendAlertNotifications->handle(new AlertOpened($alert));
 
     $notificationFake->assertNotSentTo($notificationSubscription->user, AlertOpenedNotification::class);

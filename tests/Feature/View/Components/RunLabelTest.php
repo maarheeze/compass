@@ -11,7 +11,7 @@ use Maarheeze\Compass\View\Components\RunLabel;
 test('label of a collector run is its source and collector', function (): void {
     $run = Run::factory()->create(['collector' => CollectorType::REPOSITORIES]);
 
-    $runLabel = $this->app->make(RunLabel::class, ['run' => $run]);
+    $runLabel = $this->application()->make(RunLabel::class, ['run' => $run]);
 
     expect($runLabel->label)
         ->toBe(sprintf('%s · Repositories', $run->source));
@@ -23,7 +23,7 @@ test('label of a collector run with a subject ends with the name of its subject'
         ->for($site, 'subject')
         ->create(['collector' => CollectorType::SITE_REPORTS]);
 
-    $runLabel = $this->app->make(RunLabel::class, ['run' => $run]);
+    $runLabel = $this->application()->make(RunLabel::class, ['run' => $run]);
 
     expect($runLabel->label)
         ->toBe(sprintf('%s · Site reports · %s', $run->source, $site->name));
@@ -36,7 +36,7 @@ test('label of a task run is its task', function (): void {
         'task' => TaskType::SITE_ENDPOINTS,
     ]);
 
-    $runLabel = $this->app->make(RunLabel::class, ['run' => $run]);
+    $runLabel = $this->application()->make(RunLabel::class, ['run' => $run]);
 
     expect($runLabel->label)
         ->toBe('Site endpoints');

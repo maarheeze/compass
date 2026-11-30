@@ -19,7 +19,7 @@ test('deployment state is the classified deployment state of the site', function
         'auto_deploy' => false,
     ]);
 
-    $siteTitle = $this->app->make(SiteTitle::class, ['site' => $site]);
+    $siteTitle = $this->application()->make(SiteTitle::class, ['site' => $site]);
 
     expect($siteTitle->deploymentState)
         ->toBe(DeploymentState::BEHIND);
@@ -28,7 +28,7 @@ test('deployment state is the classified deployment state of the site', function
 test('render renders the site title view', function (): void {
     $site = Site::factory()->create();
 
-    $siteTitle = $this->app->make(SiteTitle::class, ['site' => $site]);
+    $siteTitle = $this->application()->make(SiteTitle::class, ['site' => $site]);
 
     expect($siteTitle->render()->name())
         ->toBe('compass::components.site-title');

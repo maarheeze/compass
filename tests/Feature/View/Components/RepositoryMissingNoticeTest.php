@@ -9,7 +9,7 @@ use Maarheeze\Compass\View\Components\RepositoryMissingNotice;
 test('can ignore a missing repository', function (): void {
     $repository = Repository::factory()->create(['missing_at' => fake()->dateTime()]);
 
-    $repositoryMissingNotice = $this->app->make(RepositoryMissingNotice::class, ['repository' => $repository]);
+    $repositoryMissingNotice = $this->application()->make(RepositoryMissingNotice::class, ['repository' => $repository]);
 
     expect($repositoryMissingNotice->canIgnore)
         ->toBeTrue();
@@ -21,7 +21,7 @@ test('cannot ignore a repository that is already ignored', function (): void {
         'missing_ignored_at' => fake()->dateTime(),
     ]);
 
-    $repositoryMissingNotice = $this->app->make(RepositoryMissingNotice::class, ['repository' => $repository]);
+    $repositoryMissingNotice = $this->application()->make(RepositoryMissingNotice::class, ['repository' => $repository]);
 
     expect($repositoryMissingNotice->canIgnore)
         ->toBeFalse();
@@ -30,7 +30,7 @@ test('cannot ignore a repository that is already ignored', function (): void {
 test('delete url is the delete action of the repository', function (): void {
     $repository = Repository::factory()->create(['missing_at' => fake()->dateTime()]);
 
-    $repositoryMissingNotice = $this->app->make(RepositoryMissingNotice::class, ['repository' => $repository]);
+    $repositoryMissingNotice = $this->application()->make(RepositoryMissingNotice::class, ['repository' => $repository]);
 
     expect($repositoryMissingNotice->deleteUrl)
         ->toBe(route(RouteName::REPOSITORY_DELETE, $repository));
@@ -39,7 +39,7 @@ test('delete url is the delete action of the repository', function (): void {
 test('ignore url is the ignore action of the repository', function (): void {
     $repository = Repository::factory()->create(['missing_at' => fake()->dateTime()]);
 
-    $repositoryMissingNotice = $this->app->make(RepositoryMissingNotice::class, ['repository' => $repository]);
+    $repositoryMissingNotice = $this->application()->make(RepositoryMissingNotice::class, ['repository' => $repository]);
 
     expect($repositoryMissingNotice->ignoreUrl)
         ->toBe(route(RouteName::REPOSITORY_IGNORE, $repository));
@@ -48,7 +48,7 @@ test('ignore url is the ignore action of the repository', function (): void {
 test('should render when the repository is missing', function (): void {
     $repository = Repository::factory()->create(['missing_at' => fake()->dateTime()]);
 
-    $repositoryMissingNotice = $this->app->make(RepositoryMissingNotice::class, ['repository' => $repository]);
+    $repositoryMissingNotice = $this->application()->make(RepositoryMissingNotice::class, ['repository' => $repository]);
 
     expect($repositoryMissingNotice->shouldRender())
         ->toBeTrue();
@@ -60,7 +60,7 @@ test('should render when the repository is ignored', function (): void {
         'missing_ignored_at' => fake()->dateTime(),
     ]);
 
-    $repositoryMissingNotice = $this->app->make(RepositoryMissingNotice::class, ['repository' => $repository]);
+    $repositoryMissingNotice = $this->application()->make(RepositoryMissingNotice::class, ['repository' => $repository]);
 
     expect($repositoryMissingNotice->shouldRender())
         ->toBeTrue();
@@ -69,7 +69,7 @@ test('should render when the repository is ignored', function (): void {
 test('should not render when the repository is not missing', function (): void {
     $repository = Repository::factory()->create(['missing_at' => null]);
 
-    $repositoryMissingNotice = $this->app->make(RepositoryMissingNotice::class, ['repository' => $repository]);
+    $repositoryMissingNotice = $this->application()->make(RepositoryMissingNotice::class, ['repository' => $repository]);
 
     expect($repositoryMissingNotice->shouldRender())
         ->toBeFalse();
@@ -78,7 +78,7 @@ test('should not render when the repository is not missing', function (): void {
 test('render renders the missing notice view', function (): void {
     $repository = Repository::factory()->create(['missing_at' => fake()->dateTime()]);
 
-    $repositoryMissingNotice = $this->app->make(RepositoryMissingNotice::class, ['repository' => $repository]);
+    $repositoryMissingNotice = $this->application()->make(RepositoryMissingNotice::class, ['repository' => $repository]);
 
     expect($repositoryMissingNotice->render()->name())
         ->toBe('compass::components.missing-notice');

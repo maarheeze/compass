@@ -10,6 +10,7 @@ use Maarheeze\Compass\Http\ItemsPerPage;
 use Maarheeze\Compass\Models\Issue;
 use Maarheeze\Compass\Models\IssueAssignee;
 use Maarheeze\Uuid\Uuid;
+use Webmozart\Assert\Assert;
 
 test('not returned by run keeps a issue returned by another run', function (): void {
     $issue = Issue::factory()->create();
@@ -235,7 +236,7 @@ test('listed page has the given number of issues per page', function (): void {
 });
 
 test('of issue type keeps an issue of the type', function (): void {
-    $issueType = fake()->randomElement(IssueType::cases());
+    $issueType = Assert::isInstanceOf(fake()->randomElement(IssueType::cases()), IssueType::class);
     $issueOfType = Issue::factory()->create(['type' => $issueType]);
 
     $issuesOfType = Issue::query()
@@ -272,7 +273,7 @@ test('untyped keeps an issue without a type', function (): void {
 });
 
 test('untyped leaves out an issue with a type', function (): void {
-    Issue::factory()->create(['type' => fake()->randomElement(IssueType::cases())]);
+    Issue::factory()->create(['type' => Assert::isInstanceOf(fake()->randomElement(IssueType::cases()), IssueType::class)]);
 
     $untypedIssues = Issue::query()
         ->untyped()

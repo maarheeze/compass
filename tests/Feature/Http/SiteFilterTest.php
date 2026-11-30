@@ -44,7 +44,7 @@ test('sites on a server and a php version are the sites on both', function (): v
 test('php version filter is filtered on the php version', function (): void {
     $siteFilter = new SiteFilter(null, null);
 
-    $phpVersionFilter = $siteFilter->phpVersionFilter(Site::query(), $this->app->make(Translator::class));
+    $phpVersionFilter = $siteFilter->phpVersionFilter(Site::query(), $this->application()->make(Translator::class));
 
     expect($phpVersionFilter->parameterNames)
         ->toBe([SiteFilter::PHP_VERSION_PARAMETER]);
@@ -62,7 +62,7 @@ test('php version filter counts only the sites on the chosen server', function (
     ]);
     $siteFilter = new SiteFilter($serverName, null);
 
-    $phpVersionFilter = $siteFilter->phpVersionFilter(Site::query(), $this->app->make(Translator::class));
+    $phpVersionFilter = $siteFilter->phpVersionFilter(Site::query(), $this->application()->make(Translator::class));
 
     expect($phpVersionFilter->options->sole()->queryParameters)
         ->toBe([SiteFilter::PHP_VERSION_PARAMETER => 'php84']);
@@ -72,7 +72,7 @@ test('php version filter counts the sites of every php version on a chosen php v
     Site::factory()->create(['php_version' => 'php84']);
     $siteFilter = new SiteFilter(null, 'php83');
 
-    $phpVersionFilter = $siteFilter->phpVersionFilter(Site::query(), $this->app->make(Translator::class));
+    $phpVersionFilter = $siteFilter->phpVersionFilter(Site::query(), $this->application()->make(Translator::class));
 
     expect($phpVersionFilter->options->sole()->queryParameters)
         ->toBe([SiteFilter::PHP_VERSION_PARAMETER => 'php84']);
@@ -81,7 +81,7 @@ test('php version filter counts the sites of every php version on a chosen php v
 test('server filter is filtered on the server', function (): void {
     $siteFilter = new SiteFilter(null, null);
 
-    $serverFilter = $siteFilter->serverFilter(Site::query(), $this->app->make(Translator::class));
+    $serverFilter = $siteFilter->serverFilter(Site::query(), $this->application()->make(Translator::class));
 
     expect($serverFilter->parameterNames)
         ->toBe([SiteFilter::SERVER_PARAMETER]);
@@ -96,7 +96,7 @@ test('server filter counts only the sites on the chosen php version', function (
     ]);
     $siteFilter = new SiteFilter(null, 'php84');
 
-    $serverFilter = $siteFilter->serverFilter(Site::query(), $this->app->make(Translator::class));
+    $serverFilter = $siteFilter->serverFilter(Site::query(), $this->application()->make(Translator::class));
 
     expect($serverFilter->options->sole()->queryParameters)
         ->toBe([SiteFilter::SERVER_PARAMETER => $site->server->name]);
@@ -106,7 +106,7 @@ test('server filter counts the sites on every server on a chosen server', functi
     $site = Site::factory()->create();
     $siteFilter = new SiteFilter(fake()->unique()->slug(), null);
 
-    $serverFilter = $siteFilter->serverFilter(Site::query(), $this->app->make(Translator::class));
+    $serverFilter = $siteFilter->serverFilter(Site::query(), $this->application()->make(Translator::class));
 
     expect($serverFilter->options->sole()->queryParameters)
         ->toBe([SiteFilter::SERVER_PARAMETER => $site->server->name]);

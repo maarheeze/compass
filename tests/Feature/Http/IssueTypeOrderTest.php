@@ -9,7 +9,7 @@ test('issue type order is the configured issue types in their order', function (
     $configuredIssueTypes = fake()->shuffle(IssueType::cases());
     $this->setConfiguration('compass.issue_type_order', $configuredIssueTypes);
 
-    $issueTypeOrder = $this->app->make(IssueTypeOrder::class);
+    $issueTypeOrder = $this->application()->make(IssueTypeOrder::class);
 
     expect($issueTypeOrder->issueTypes)
         ->toBe($configuredIssueTypes);
@@ -18,5 +18,5 @@ test('issue type order is the configured issue types in their order', function (
 test('issue type order refuses a configured value that is not an issue type', function (): void {
     $this->setConfiguration('compass.issue_type_order', [fake()->word()]);
 
-    $this->app->make(IssueTypeOrder::class);
+    $this->application()->make(IssueTypeOrder::class);
 })->throws(InvalidArgumentException::class);

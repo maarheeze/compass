@@ -18,9 +18,9 @@ test('all lists a scheduled command of compass without the php binary and artisa
     $command = sprintf('compass:%s', fake()->slug());
     $schedule = new Schedule();
     $schedule->command($command);
-    $this->app->instance(Schedule::class, $schedule);
+    $this->application()->instance(Schedule::class, $schedule);
 
-    $scheduledCommands = $this->app->make(ScheduledCommands::class);
+    $scheduledCommands = $this->application()->make(ScheduledCommands::class);
     $allScheduledCommands = $scheduledCommands->all();
 
     expect($allScheduledCommands->sole()->command)
@@ -30,9 +30,9 @@ test('all lists a scheduled command of compass without the php binary and artisa
 test('all leaves out the endpoints check, which runs every minute only to find the endpoints that are due', function (): void {
     $schedule = new Schedule();
     $schedule->command(CheckSiteEndpointsCommand::SIGNATURE);
-    $this->app->instance(Schedule::class, $schedule);
+    $this->application()->instance(Schedule::class, $schedule);
 
-    $scheduledCommands = $this->app->make(ScheduledCommands::class);
+    $scheduledCommands = $this->application()->make(ScheduledCommands::class);
     $allScheduledCommands = $scheduledCommands->all();
 
     expect($allScheduledCommands)
@@ -42,9 +42,9 @@ test('all leaves out the endpoints check, which runs every minute only to find t
 test('all leaves out a scheduled command that is not of compass', function (): void {
     $schedule = new Schedule();
     $schedule->command(fake()->slug());
-    $this->app->instance(Schedule::class, $schedule);
+    $this->application()->instance(Schedule::class, $schedule);
 
-    $scheduledCommands = $this->app->make(ScheduledCommands::class);
+    $scheduledCommands = $this->application()->make(ScheduledCommands::class);
     $allScheduledCommands = $scheduledCommands->all();
 
     expect($allScheduledCommands)
@@ -54,9 +54,9 @@ test('all leaves out a scheduled command that is not of compass', function (): v
 test('all leaves out a scheduled event that is not an artisan command', function (): void {
     $schedule = new Schedule();
     $schedule->exec(sprintf('compass:%s', fake()->slug()));
-    $this->app->instance(Schedule::class, $schedule);
+    $this->application()->instance(Schedule::class, $schedule);
 
-    $scheduledCommands = $this->app->make(ScheduledCommands::class);
+    $scheduledCommands = $this->application()->make(ScheduledCommands::class);
     $allScheduledCommands = $scheduledCommands->all();
 
     expect($allScheduledCommands)
@@ -66,9 +66,9 @@ test('all leaves out a scheduled event that is not an artisan command', function
 test('all names a scheduled command by the mutex name of its event', function (): void {
     $schedule = new Schedule();
     $event = $schedule->command(sprintf('compass:%s', fake()->slug()));
-    $this->app->instance(Schedule::class, $schedule);
+    $this->application()->instance(Schedule::class, $schedule);
 
-    $scheduledCommands = $this->app->make(ScheduledCommands::class);
+    $scheduledCommands = $this->application()->make(ScheduledCommands::class);
     $allScheduledCommands = $scheduledCommands->all();
 
     expect($allScheduledCommands->sole()->mutexName)
@@ -77,14 +77,14 @@ test('all names a scheduled command by the mutex name of its event', function ()
 
 test('all gives the next run of a scheduled command after the current time', function (): void {
     $now = CarbonImmutable::instance(fake()->dateTime());
-    $this->app->instance(ClockInterface::class, new MockClock($now));
+    $this->application()->instance(ClockInterface::class, new MockClock($now));
     $schedule = new Schedule();
     $schedule
         ->command(sprintf('compass:%s', fake()->slug()))
         ->daily();
-    $this->app->instance(Schedule::class, $schedule);
+    $this->application()->instance(Schedule::class, $schedule);
 
-    $scheduledCommands = $this->app->make(ScheduledCommands::class);
+    $scheduledCommands = $this->application()->make(ScheduledCommands::class);
     $allScheduledCommands = $scheduledCommands->all();
 
     expect($allScheduledCommands->sole()->nextRunAt->getTimestamp())
@@ -95,7 +95,7 @@ test('all gives the next run of a scheduled command after the current time', fun
 
 test('run runs the scheduled command of the mutex name with its arguments', function (): void {
     $recordedArguments = [];
-    $kernel = Assert::isInstanceOf($this->app->make(Kernel::class), ConsoleKernel::class);
+    $kernel = Assert::isInstanceOf($this->application()->make(Kernel::class), ConsoleKernel::class);
     $kernel->registerCommand(new ClosureCommand(
         'compass:fake-command {argument} {--priority=}',
         function (string $argument) use (&$recordedArguments): void {
@@ -106,9 +106,9 @@ test('run runs the scheduled command of the mutex name with its arguments', func
     $schedule = new Schedule();
     $event = $schedule->command('compass:fake-command', [$argument]);
     $schedule->command('compass:fake-command', [fake()->unique()->words(2, true)]);
-    $this->app->instance(Schedule::class, $schedule);
+    $this->application()->instance(Schedule::class, $schedule);
 
-    $scheduledCommands = $this->app->make(ScheduledCommands::class);
+    $scheduledCommands = $this->application()->make(ScheduledCommands::class);
     $scheduledCommands->run($event->mutexName());
 
     expect($recordedArguments)
@@ -117,7 +117,7 @@ test('run runs the scheduled command of the mutex name with its arguments', func
 
 test('run runs the scheduled command on the high priority', function (): void {
     $recordedPriorities = [];
-    $kernel = Assert::isInstanceOf($this->app->make(Kernel::class), ConsoleKernel::class);
+    $kernel = Assert::isInstanceOf($this->application()->make(Kernel::class), ConsoleKernel::class);
     $kernel->registerCommand(new ClosureCommand(
         'compass:fake-command {--priority=}',
         function (string $priority) use (&$recordedPriorities): void {
@@ -126,9 +126,9 @@ test('run runs the scheduled command on the high priority', function (): void {
     ));
     $schedule = new Schedule();
     $event = $schedule->command('compass:fake-command');
-    $this->app->instance(Schedule::class, $schedule);
+    $this->application()->instance(Schedule::class, $schedule);
 
-    $scheduledCommands = $this->app->make(ScheduledCommands::class);
+    $scheduledCommands = $this->application()->make(ScheduledCommands::class);
     $scheduledCommands->run($event->mutexName());
 
     expect($recordedPriorities)

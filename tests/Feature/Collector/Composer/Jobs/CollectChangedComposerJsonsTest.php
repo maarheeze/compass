@@ -7,6 +7,7 @@ use Maarheeze\Compass\Collector\Composer\Jobs\CollectComposerJson;
 use Maarheeze\Compass\Models\ComposerJson;
 use Maarheeze\Compass\Models\Repository;
 use Maarheeze\Uuid\Uuid;
+use Webmozart\Assert\Assert;
 
 test('handle adds collect composer json when its version differs from the collected one', function (): void {
     $runId = Uuid::generate();
@@ -21,11 +22,11 @@ test('handle adds collect composer json when its version differs from the collec
 
     $collectChangedComposerJsons = new CollectChangedComposerJsons($runId, fake()->slug());
     [$collectChangedComposerJsons, $batchFake] = $collectChangedComposerJsons->withFakeBatch();
-    $this->app->call([$collectChangedComposerJsons, 'handle']);
+    $this->application()->call([$collectChangedComposerJsons, 'handle']);
 
     $addedRepositoryIds = array_map(
-        static function (CollectComposerJson $collectComposerJson): Uuid {
-            return $collectComposerJson->repository->id;
+        static function (mixed $collectComposerJson): Uuid {
+            return Assert::isInstanceOf($collectComposerJson, CollectComposerJson::class)->repository->id;
         },
         $batchFake->added,
     );
@@ -44,11 +45,11 @@ test('handle adds collect composer json when the composer json is gone', functio
 
     $collectChangedComposerJsons = new CollectChangedComposerJsons($runId, fake()->slug());
     [$collectChangedComposerJsons, $batchFake] = $collectChangedComposerJsons->withFakeBatch();
-    $this->app->call([$collectChangedComposerJsons, 'handle']);
+    $this->application()->call([$collectChangedComposerJsons, 'handle']);
 
     $addedRepositoryIds = array_map(
-        static function (CollectComposerJson $collectComposerJson): Uuid {
-            return $collectComposerJson->repository->id;
+        static function (mixed $collectComposerJson): Uuid {
+            return Assert::isInstanceOf($collectComposerJson, CollectComposerJson::class)->repository->id;
         },
         $batchFake->added,
     );
@@ -70,7 +71,7 @@ test('handle does not add collect composer json when its version is the collecte
 
     $collectChangedComposerJsons = new CollectChangedComposerJsons($runId, fake()->slug());
     [$collectChangedComposerJsons, $batchFake] = $collectChangedComposerJsons->withFakeBatch();
-    $this->app->call([$collectChangedComposerJsons, 'handle']);
+    $this->application()->call([$collectChangedComposerJsons, 'handle']);
 
     expect($batchFake->added)
         ->toBeEmpty();
@@ -85,7 +86,7 @@ test('handle does not add collect composer json for a repository without one', f
 
     $collectChangedComposerJsons = new CollectChangedComposerJsons($runId, fake()->slug());
     [$collectChangedComposerJsons, $batchFake] = $collectChangedComposerJsons->withFakeBatch();
-    $this->app->call([$collectChangedComposerJsons, 'handle']);
+    $this->application()->call([$collectChangedComposerJsons, 'handle']);
 
     expect($batchFake->added)
         ->toBeEmpty();
@@ -99,7 +100,7 @@ test('handle ignores repositories of another run', function (): void {
 
     $collectChangedComposerJsons = new CollectChangedComposerJsons(Uuid::generate(), fake()->slug());
     [$collectChangedComposerJsons, $batchFake] = $collectChangedComposerJsons->withFakeBatch();
-    $this->app->call([$collectChangedComposerJsons, 'handle']);
+    $this->application()->call([$collectChangedComposerJsons, 'handle']);
 
     expect($batchFake->added)
         ->toBeEmpty();

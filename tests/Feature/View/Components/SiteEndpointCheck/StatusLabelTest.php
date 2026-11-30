@@ -8,7 +8,7 @@ use Maarheeze\Compass\View\BadgeType;
 use Maarheeze\Compass\View\Components\SiteEndpointCheck\StatusLabel;
 
 test('badge type follows the site endpoint state', function (SiteEndpointState $siteEndpointState, BadgeType $badgeType): void {
-    $statusLabel = $this->app->make(StatusLabel::class, [
+    $statusLabel = $this->application()->make(StatusLabel::class, [
         'siteEndpointCheck' => SiteEndpointCheck::factory()->make(['state' => $siteEndpointState]),
     ]);
 
@@ -20,7 +20,7 @@ test('badge type follows the site endpoint state', function (SiteEndpointState $
 ]);
 
 test('render renders the status label view', function (): void {
-    $statusLabel = $this->app->make(StatusLabel::class, [
+    $statusLabel = $this->application()->make(StatusLabel::class, [
         'siteEndpointCheck' => SiteEndpointCheck::factory()->make(),
     ]);
 

@@ -5,7 +5,7 @@ declare(strict_types=1);
 use Maarheeze\Compass\View\Components\Avatar;
 
 test('render renders the avatar view', function (): void {
-    $avatar = $this->app->make(Avatar::class, [
+    $avatar = $this->application()->make(Avatar::class, [
         'name' => fake()->userName(),
         'imageUrl' => fake()->imageUrl(),
         'url' => fake()->optional()->url(),

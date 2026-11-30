@@ -34,12 +34,14 @@ test('handle stores the issues of the page', function (): void {
         'assignees' => [],
     ];
     $runId = Uuid::generate();
-    $this->app->make(HttpFactory::class)->fake([
-        '*' => HttpFactory::response(['incomplete_results' => false, 'items' => [$issueResponse]]),
-    ]);
+    $this->application()
+        ->make(HttpFactory::class)
+        ->fake([
+            '*' => HttpFactory::response(['incomplete_results' => false, 'items' => [$issueResponse]]),
+        ]);
 
     $collectIssues = new CollectIssues($runId, $source);
-    $this->app->call([$collectIssues, 'handle']);
+    $this->application()->call([$collectIssues, 'handle']);
 
     $this->assertDatabaseHas(Issue::class, [
         'source' => $source,
@@ -59,12 +61,14 @@ test('handle deletes the issues of another run on the last page', function (): v
         ],
     ]);
     $issue = Issue::factory()->create(['source' => $source]);
-    $this->app->make(HttpFactory::class)->fake([
-        '*' => HttpFactory::response(['incomplete_results' => false, 'items' => []]),
-    ]);
+    $this->application()
+        ->make(HttpFactory::class)
+        ->fake([
+            '*' => HttpFactory::response(['incomplete_results' => false, 'items' => []]),
+        ]);
 
     $collectIssues = new CollectIssues(Uuid::generate(), $source);
-    $this->app->call([$collectIssues, 'handle']);
+    $this->application()->call([$collectIssues, 'handle']);
 
     $this->assertModelMissing($issue);
 });
@@ -100,14 +104,14 @@ test('handle keeps the issues collected on an earlier page', function (): void {
         $pageResponses[] = [...$issueResponse, 'node_id' => fake()->unique()->sha1()];
     }
 
-    $http = $this->app->make(HttpFactory::class);
+    $http = $this->application()->make(HttpFactory::class);
     $responseSequence = $http->sequence();
     $responseSequence->push(['incomplete_results' => false, 'items' => $pageResponses]);
     $responseSequence->push(['incomplete_results' => false, 'items' => []]);
     $http->fake(['*' => $responseSequence]);
 
     $collectIssues = new CollectIssues(Uuid::generate(), $source);
-    $this->app->call([$collectIssues, 'handle']);
+    $this->application()->call([$collectIssues, 'handle']);
 
     $this->assertDatabaseHas(Issue::class, ['external_id' => $issueResponse['node_id']]);
 });
@@ -123,12 +127,14 @@ test('handle leaves the pull requests alone', function (): void {
         ],
     ]);
     $pullRequest = PullRequest::factory()->create(['source' => $source]);
-    $this->app->make(HttpFactory::class)->fake([
-        '*' => HttpFactory::response(['incomplete_results' => false, 'items' => []]),
-    ]);
+    $this->application()
+        ->make(HttpFactory::class)
+        ->fake([
+            '*' => HttpFactory::response(['incomplete_results' => false, 'items' => []]),
+        ]);
 
     $collectIssues = new CollectIssues(Uuid::generate(), $source);
-    $this->app->call([$collectIssues, 'handle']);
+    $this->application()->call([$collectIssues, 'handle']);
 
     $this->assertModelExists($pullRequest);
 });
@@ -142,7 +148,7 @@ test('handle refuses a source without an issues collector', function (): void {
     ]);
 
     $collectIssues = new CollectIssues(Uuid::generate(), $key);
-    $this->app->call([$collectIssues, 'handle']);
+    $this->application()->call([$collectIssues, 'handle']);
 })->throws(InvalidArgumentException::class);
 
 test('lock key is the source', function (): void {

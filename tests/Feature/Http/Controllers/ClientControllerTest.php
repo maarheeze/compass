@@ -9,8 +9,8 @@ use Maarheeze\Compass\Collector\Runs\InspectRequestingSite;
 use Maarheeze\Compass\Http\RouteName;
 
 test('store queues the inspection of the site with the bearer token as its key', function (): void {
-    $busFake = new BusFake($this->app->make(QueueingDispatcher::class));
-    $this->app->instance(QueueingDispatcher::class, $busFake);
+    $busFake = new BusFake($this->application()->make(QueueingDispatcher::class));
+    $this->application()->instance(QueueingDispatcher::class, $busFake);
     $key = fake()->sha1();
 
     $this->withToken($key)->post(route(RouteName::API_CLIENT));
@@ -21,8 +21,8 @@ test('store queues the inspection of the site with the bearer token as its key',
 });
 
 test('store queues the inspection of the site on the high queue', function (): void {
-    $busFake = new BusFake($this->app->make(QueueingDispatcher::class));
-    $this->app->instance(QueueingDispatcher::class, $busFake);
+    $busFake = new BusFake($this->application()->make(QueueingDispatcher::class));
+    $this->application()->instance(QueueingDispatcher::class, $busFake);
     $highQueue = fake()->slug();
     $this->setConfiguration('compass.high_queue', $highQueue);
 
@@ -34,8 +34,8 @@ test('store queues the inspection of the site on the high queue', function (): v
 });
 
 test('store queues nothing without a bearer token', function (): void {
-    $busFake = new BusFake($this->app->make(QueueingDispatcher::class));
-    $this->app->instance(QueueingDispatcher::class, $busFake);
+    $busFake = new BusFake($this->application()->make(QueueingDispatcher::class));
+    $this->application()->instance(QueueingDispatcher::class, $busFake);
 
     $this->post(route(RouteName::API_CLIENT));
 
@@ -43,7 +43,7 @@ test('store queues nothing without a bearer token', function (): void {
 });
 
 test('store answers accepted', function (): void {
-    $this->app->instance(QueueingDispatcher::class, new BusFake($this->app->make(QueueingDispatcher::class)));
+    $this->application()->instance(QueueingDispatcher::class, new BusFake($this->application()->make(QueueingDispatcher::class)));
 
     $response = $this->withToken(fake()->sha1())->post(route(RouteName::API_CLIENT));
 
@@ -53,7 +53,7 @@ test('store answers accepted', function (): void {
 test('store refuses a request beyond the configured number per minute', function (): void {
     $inspectionRequestsPerMinute = fake()->numberBetween(1, 5);
     $this->setConfiguration('compass.inspection_requests_per_minute', $inspectionRequestsPerMinute);
-    $this->app->instance(QueueingDispatcher::class, new BusFake($this->app->make(QueueingDispatcher::class)));
+    $this->application()->instance(QueueingDispatcher::class, new BusFake($this->application()->make(QueueingDispatcher::class)));
 
     for ($sentRequestCount = 0; $sentRequestCount < $inspectionRequestsPerMinute; $sentRequestCount++) {
         $this->withToken(fake()->sha1())->post(route(RouteName::API_CLIENT));

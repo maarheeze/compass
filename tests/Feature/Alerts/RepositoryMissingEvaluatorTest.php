@@ -12,13 +12,13 @@ use Symfony\Component\Clock\MockClock;
 
 test('conditionObservation observes a missing, not ignored repository missing now', function (): void {
     $now = CarbonImmutable::parse(fake()->iso8601());
-    $this->app->instance(ClockInterface::class, new MockClock($now));
+    $this->application()->instance(ClockInterface::class, new MockClock($now));
     $repository = Repository::factory()->create([
         'missing_at' => fake()->dateTime(),
         'missing_ignored_at' => null,
     ]);
 
-    $repositoryMissingEvaluator = $this->app->make(RepositoryMissingEvaluator::class);
+    $repositoryMissingEvaluator = $this->application()->make(RepositoryMissingEvaluator::class);
     $conditionObservation = $repositoryMissingEvaluator->conditionObservation($repository);
 
     expect($conditionObservation->alertType)
@@ -33,13 +33,13 @@ test('conditionObservation observes a missing, not ignored repository missing no
 
 test('conditionObservation observes a collected repository no longer missing now', function (): void {
     $now = CarbonImmutable::parse(fake()->iso8601());
-    $this->app->instance(ClockInterface::class, new MockClock($now));
+    $this->application()->instance(ClockInterface::class, new MockClock($now));
     $repository = Repository::factory()->create([
         'missing_at' => null,
         'missing_ignored_at' => null,
     ]);
 
-    $repositoryMissingEvaluator = $this->app->make(RepositoryMissingEvaluator::class);
+    $repositoryMissingEvaluator = $this->application()->make(RepositoryMissingEvaluator::class);
     $conditionObservation = $repositoryMissingEvaluator->conditionObservation($repository);
 
     expect($conditionObservation->alertType)
@@ -58,7 +58,7 @@ test('conditionObservation observes a missing, ignored repository no longer miss
         'missing_ignored_at' => fake()->dateTimeBetween('-1 month'),
     ]);
 
-    $repositoryMissingEvaluator = $this->app->make(RepositoryMissingEvaluator::class);
+    $repositoryMissingEvaluator = $this->application()->make(RepositoryMissingEvaluator::class);
     $conditionObservation = $repositoryMissingEvaluator->conditionObservation($repository);
 
     expect($conditionObservation->condition)

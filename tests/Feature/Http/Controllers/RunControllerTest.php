@@ -32,7 +32,8 @@ test('index lists the latest run first', function (): void {
     $response->assertViewHas(
         'runs',
         static function (LengthAwarePaginator $viewRuns) use ($earlierRun, $laterRun): bool {
-            return $viewRuns->first()->id->equals($laterRun->id) && $viewRuns->last()->id->equals($earlierRun->id);
+            return Assert::isInstanceOf($viewRuns->first(), Run::class)->id->equals($laterRun->id)
+                && Assert::isInstanceOf($viewRuns->last(), Run::class)->id->equals($earlierRun->id);
         },
     );
 });
@@ -44,7 +45,7 @@ test('index loads the failures of the runs', function (): void {
     $response = $this->get(route(RouteName::RUNS));
 
     $response->assertViewHas('runs', static function (LengthAwarePaginator $viewRuns): bool {
-        return $viewRuns->sole()->relationLoaded('failures');
+        return Assert::isInstanceOf($viewRuns->sole(), Run::class)->relationLoaded('failures');
     });
 });
 
@@ -55,7 +56,7 @@ test('index loads the results of the runs', function (): void {
     $response = $this->get(route(RouteName::RUNS));
 
     $response->assertViewHas('runs', static function (LengthAwarePaginator $viewRuns): bool {
-        return $viewRuns->sole()->relationLoaded('results');
+        return Assert::isInstanceOf($viewRuns->sole(), Run::class)->relationLoaded('results');
     });
 });
 
@@ -79,7 +80,7 @@ test('index on a collector type contains only the runs of that collector', funct
     $response = $this->get(route(RouteName::RUNS, RunTypeFilter::collectorTypeRouteParameters(CollectorType::SITES)));
 
     $response->assertViewHas('runs', static function (LengthAwarePaginator $viewRuns) use ($sitesRun): bool {
-        return $viewRuns->sole()->is($sitesRun);
+        return Assert::isInstanceOf($viewRuns->sole(), Run::class)->is($sitesRun);
     });
 });
 
@@ -95,7 +96,7 @@ test('index on a task type contains only the runs of that task', function (): vo
     $response = $this->get(route(RouteName::RUNS, RunTypeFilter::taskTypeRouteParameters(TaskType::SITE_ENDPOINTS)));
 
     $response->assertViewHas('runs', static function (LengthAwarePaginator $viewRuns) use ($siteEndpointsRun): bool {
-        return $viewRuns->sole()->is($siteEndpointsRun);
+        return Assert::isInstanceOf($viewRuns->sole(), Run::class)->is($siteEndpointsRun);
     });
 });
 
@@ -137,7 +138,7 @@ test('index lists the scheduled commands', function (): void {
     $command = sprintf('compass:%s', fake()->slug());
     $schedule = new Schedule();
     $schedule->command($command);
-    $this->app->instance(Schedule::class, $schedule);
+    $this->application()->instance(Schedule::class, $schedule);
     $this->actingAs(User::factory()->create(), AuthenticationProvider::GUARD);
 
     $response = $this->get(route(RouteName::RUNS));
@@ -160,13 +161,13 @@ test('index links the failed jobs', function (): void {
 
 test('run runs the scheduled command of the mutex name', function (): void {
     $isRun = false;
-    $kernel = Assert::isInstanceOf($this->app->make(Kernel::class), ConsoleKernel::class);
+    $kernel = Assert::isInstanceOf($this->application()->make(Kernel::class), ConsoleKernel::class);
     $kernel->registerCommand(new ClosureCommand('compass:fake-command {--priority=}', function () use (&$isRun): void {
         $isRun = true;
     }));
     $schedule = new Schedule();
     $event = $schedule->command('compass:fake-command');
-    $this->app->instance(Schedule::class, $schedule);
+    $this->application()->instance(Schedule::class, $schedule);
     $this->actingAs(User::factory()->create(), AuthenticationProvider::GUARD);
 
     $this->post(route(RouteName::RUNS_RUN), ['mutex_name' => $event->mutexName()]);
@@ -176,12 +177,12 @@ test('run runs the scheduled command of the mutex name', function (): void {
 });
 
 test('run sends the user back to the runs page', function (): void {
-    $kernel = Assert::isInstanceOf($this->app->make(Kernel::class), ConsoleKernel::class);
+    $kernel = Assert::isInstanceOf($this->application()->make(Kernel::class), ConsoleKernel::class);
     $kernel->registerCommand(new ClosureCommand('compass:fake-command {--priority=}', function (): void {
     }));
     $schedule = new Schedule();
     $event = $schedule->command('compass:fake-command');
-    $this->app->instance(Schedule::class, $schedule);
+    $this->application()->instance(Schedule::class, $schedule);
     $this->actingAs(User::factory()->create(), AuthenticationProvider::GUARD);
 
     $response = $this->post(route(RouteName::RUNS_RUN), ['mutex_name' => $event->mutexName()]);
@@ -190,12 +191,12 @@ test('run sends the user back to the runs page', function (): void {
 });
 
 test('run answers a request for json with an empty accepted', function (): void {
-    $kernel = Assert::isInstanceOf($this->app->make(Kernel::class), ConsoleKernel::class);
+    $kernel = Assert::isInstanceOf($this->application()->make(Kernel::class), ConsoleKernel::class);
     $kernel->registerCommand(new ClosureCommand('compass:fake-command {--priority=}', function (): void {
     }));
     $schedule = new Schedule();
     $event = $schedule->command('compass:fake-command');
-    $this->app->instance(Schedule::class, $schedule);
+    $this->application()->instance(Schedule::class, $schedule);
     $this->actingAs(User::factory()->create(), AuthenticationProvider::GUARD);
 
     $response = $this->postJson(route(RouteName::RUNS_RUN), ['mutex_name' => $event->mutexName()]);
@@ -204,7 +205,7 @@ test('run answers a request for json with an empty accepted', function (): void 
 });
 
 test('run refuses a mutex name of no scheduled command', function (): void {
-    $this->app->instance(Schedule::class, new Schedule());
+    $this->application()->instance(Schedule::class, new Schedule());
     $this->actingAs(User::factory()->create(), AuthenticationProvider::GUARD);
 
     $response = $this->post(route(RouteName::RUNS_RUN), ['mutex_name' => fake()->sha1()]);
@@ -213,7 +214,7 @@ test('run refuses a mutex name of no scheduled command', function (): void {
 });
 
 test('index on a collector type keeps the collector type on the other pages', function (): void {
-    $collectorType = fake()->randomElement(CollectorType::cases());
+    $collectorType = Assert::isInstanceOf(fake()->randomElement(CollectorType::cases()), CollectorType::class);
     $this->actingAs(User::factory()->create(), AuthenticationProvider::GUARD);
 
     $response = $this->get(route(RouteName::RUNS, RunTypeFilter::collectorTypeRouteParameters($collectorType)));

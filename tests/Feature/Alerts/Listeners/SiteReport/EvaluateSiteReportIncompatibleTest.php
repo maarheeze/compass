@@ -17,13 +17,13 @@ use Psr\Clock\ClockInterface;
 use Symfony\Component\Clock\MockClock;
 
 test('handle observes site report incompatible now for a report of an outdated client', function (): void {
-    $busFake = new BusFake($this->app->make(QueueingDispatcher::class));
-    $this->app->instance(QueueingDispatcher::class, $busFake);
+    $busFake = new BusFake($this->application()->make(QueueingDispatcher::class));
+    $this->application()->instance(QueueingDispatcher::class, $busFake);
     $now = CarbonImmutable::parse(fake()->iso8601());
-    $this->app->instance(ClockInterface::class, new MockClock($now));
+    $this->application()->instance(ClockInterface::class, new MockClock($now));
     $siteReport = SiteReport::factory()->create(['status' => SiteReportStatus::INCOMPATIBLE]);
 
-    $evaluateSiteReportIncompatible = $this->app->make(EvaluateSiteReportIncompatible::class);
+    $evaluateSiteReportIncompatible = $this->application()->make(EvaluateSiteReportIncompatible::class);
     $evaluateSiteReportIncompatible->handle(new SiteInspected($siteReport));
 
     $busFake->assertDispatched(
@@ -40,13 +40,13 @@ test('handle observes site report incompatible now for a report of an outdated c
 });
 
 test('handle observes site report incompatible resolved now for a report with any other status', function (SiteReportStatus $siteReportStatus): void {
-    $busFake = new BusFake($this->app->make(QueueingDispatcher::class));
-    $this->app->instance(QueueingDispatcher::class, $busFake);
+    $busFake = new BusFake($this->application()->make(QueueingDispatcher::class));
+    $this->application()->instance(QueueingDispatcher::class, $busFake);
     $now = CarbonImmutable::parse(fake()->iso8601());
-    $this->app->instance(ClockInterface::class, new MockClock($now));
+    $this->application()->instance(ClockInterface::class, new MockClock($now));
     $siteReport = SiteReport::factory()->create(['status' => $siteReportStatus]);
 
-    $evaluateSiteReportIncompatible = $this->app->make(EvaluateSiteReportIncompatible::class);
+    $evaluateSiteReportIncompatible = $this->application()->make(EvaluateSiteReportIncompatible::class);
     $evaluateSiteReportIncompatible->handle(new SiteInspected($siteReport));
 
     $busFake->assertDispatched(

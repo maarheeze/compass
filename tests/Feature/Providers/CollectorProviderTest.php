@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 use Illuminate\Http\Client\Factory as HttpFactory;
 use Illuminate\Http\Client\Request as HttpRequest;
+use Illuminate\Support\Arr;
 use Maarheeze\Compass\Collector\Composer\ComposerFilesCollector;
 use Maarheeze\Compass\Collector\Dependabot\DependabotFilesCollector;
 use Maarheeze\Compass\Collector\Issues\IssuesCollector;
@@ -17,6 +18,7 @@ use Maarheeze\Compass\Collector\Sites\SitesCollector;
 use Maarheeze\Compass\Collector\SourceDrivers;
 use Maarheeze\Compass\Models\Site;
 use Maarheeze\Compass\Models\SiteReport;
+use Webmozart\Assert\Assert;
 
 test('a github source collects the repositories of its organisation with its token', function (): void {
     $source = fake()->slug();
@@ -30,7 +32,7 @@ test('a github source collects the repositories of its organisation with its tok
             'requests_per_minute' => fake()->numberBetween(10, 100),
         ],
     ]);
-    $http = $this->app->make(HttpFactory::class);
+    $http = $this->application()->make(HttpFactory::class);
     $http->fake([
         '*' => HttpFactory::response([
             'data' => [
@@ -47,13 +49,13 @@ test('a github source collects the repositories of its organisation with its tok
         ]),
     ]);
 
-    $sourceDrivers = $this->app->make(SourceDrivers::class);
+    $sourceDrivers = $this->application()->make(SourceDrivers::class);
     $sourceDrivers->collector($source, RepositoriesCollector::class)
         ->repositories()
         ->current();
 
     $http->assertSent(static function (HttpRequest $request) use ($organisation, $token): bool {
-        return $request['variables']['organisation'] === $organisation
+        return Arr::get($request->data(), 'variables.organisation') === $organisation
             && $request->hasHeader('Authorization', sprintf('Bearer %s', $token));
     });
 });
@@ -70,17 +72,17 @@ test('a github source collects the issues of its organisation with its token', f
             'requests_per_minute' => fake()->numberBetween(10, 100),
         ],
     ]);
-    $http = $this->app->make(HttpFactory::class);
+    $http = $this->application()->make(HttpFactory::class);
     $http->fake(['*' => HttpFactory::response(['incomplete_results' => false, 'items' => []])]);
 
-    $sourceDrivers = $this->app->make(SourceDrivers::class);
+    $sourceDrivers = $this->application()->make(SourceDrivers::class);
     $sourceDrivers->collector($source, IssuesCollector::class)
         ->issues()
         ->current();
 
     $http->assertSent(static function (HttpRequest $request) use ($organisation, $token): bool {
         return str_starts_with($request->url(), 'https://api.github.com/search/issues?')
-            && str_starts_with($request['q'], sprintf('org:%s ', $organisation))
+            && str_starts_with(Assert::string($request['q']), sprintf('org:%s ', $organisation))
             && $request->hasHeader('Authorization', sprintf('Bearer %s', $token));
     });
 });
@@ -88,7 +90,7 @@ test('a github source collects the issues of its organisation with its token', f
 test('a github source maps the issue types of its config', function (): void {
     $source = fake()->slug();
     $issueTypeName = fake()->word();
-    $issueType = fake()->randomElement(IssueType::cases());
+    $issueType = Assert::isInstanceOf(fake()->randomElement(IssueType::cases()), IssueType::class);
     $this->setConfiguration('compass.sources', [
         $source => [
             'driver' => 'github',
@@ -98,26 +100,28 @@ test('a github source maps the issue types of its config', function (): void {
             'issue_types' => [$issueTypeName => $issueType],
         ],
     ]);
-    $this->app->make(HttpFactory::class)->fake([
-        '*' => HttpFactory::response([
-            'incomplete_results' => false,
-            'items' => [
-                [
-                    'node_id' => fake()->sha1(),
-                    'repository_url' => fake()->url(),
-                    'number' => fake()->numberBetween(1, 9999),
-                    'title' => fake()->sentence(),
-                    'type' => ['name' => $issueTypeName],
-                    'html_url' => fake()->url(),
-                    'user' => null,
-                    'created_at' => fake()->iso8601(),
-                    'assignees' => [],
+    $this->application()
+        ->make(HttpFactory::class)
+        ->fake([
+            '*' => HttpFactory::response([
+                'incomplete_results' => false,
+                'items' => [
+                    [
+                        'node_id' => fake()->sha1(),
+                        'repository_url' => fake()->url(),
+                        'number' => fake()->numberBetween(1, 9999),
+                        'title' => fake()->sentence(),
+                        'type' => ['name' => $issueTypeName],
+                        'html_url' => fake()->url(),
+                        'user' => null,
+                        'created_at' => fake()->iso8601(),
+                        'assignees' => [],
+                    ],
                 ],
-            ],
-        ]),
-    ]);
+            ]),
+        ]);
 
-    $sourceDrivers = $this->app->make(SourceDrivers::class);
+    $sourceDrivers = $this->application()->make(SourceDrivers::class);
     $collectedIssues = $sourceDrivers->collector($source, IssuesCollector::class)
         ->issues()
         ->current();
@@ -138,22 +142,22 @@ test('a github source collects the pull requests of its organisation with its to
             'requests_per_minute' => fake()->numberBetween(10, 100),
         ],
     ]);
-    $http = $this->app->make(HttpFactory::class);
+    $http = $this->application()->make(HttpFactory::class);
     $http->fake(['*' => HttpFactory::response(['incomplete_results' => false, 'items' => []])]);
 
-    $sourceDrivers = $this->app->make(SourceDrivers::class);
+    $sourceDrivers = $this->application()->make(SourceDrivers::class);
     $sourceDrivers->collector($source, PullRequestsCollector::class)
         ->pullRequests()
         ->current();
 
     $http->assertSent(static function (HttpRequest $request) use ($organisation, $token): bool {
         return str_starts_with($request->url(), 'https://api.github.com/search/issues?')
-            && str_starts_with($request['q'], sprintf('org:%s ', $organisation))
+            && str_starts_with(Assert::string($request['q']), sprintf('org:%s ', $organisation))
             && $request->hasHeader('Authorization', sprintf('Bearer %s', $token));
     });
 });
 
-test('a github source reads the files of its organisation with its token', function (string $collectorContract): void {
+test('a github source reads the composer files of its organisation with its token', function (): void {
     $source = fake()->slug();
     $organisation = fake()->slug();
     $token = fake()->sha1();
@@ -165,7 +169,7 @@ test('a github source reads the files of its organisation with its token', funct
             'requests_per_minute' => fake()->numberBetween(10, 100),
         ],
     ]);
-    $http = $this->app->make(HttpFactory::class);
+    $http = $this->application()->make(HttpFactory::class);
     $http->fake([
         '*' => HttpFactory::response([
             'content' => base64_encode(fake()->text()),
@@ -173,23 +177,49 @@ test('a github source reads the files of its organisation with its token', funct
         ]),
     ]);
 
-    $sourceDrivers = $this->app->make(SourceDrivers::class);
-    $sourceDrivers->collector($source, $collectorContract)->content(fake()->slug(), fake()->sha1());
+    $sourceDrivers = $this->application()->make(SourceDrivers::class);
+    $sourceDrivers->collector($source, ComposerFilesCollector::class)->content(fake()->slug(), fake()->sha1());
 
     $http->assertSent(static function (HttpRequest $request) use ($organisation, $token): bool {
         return str_starts_with($request->url(), sprintf('https://api.github.com/repos/%s/', $organisation))
             && $request->hasHeader('Authorization', sprintf('Bearer %s', $token));
     });
-})->with([
-    'composer files' => [ComposerFilesCollector::class],
-    'dependabot files' => [DependabotFilesCollector::class],
-]);
+});
+
+test('a github source reads the dependabot files of its organisation with its token', function (): void {
+    $source = fake()->slug();
+    $organisation = fake()->slug();
+    $token = fake()->sha1();
+    $this->setConfiguration('compass.sources', [
+        $source => [
+            'driver' => 'github',
+            'organisation' => $organisation,
+            'token' => $token,
+            'requests_per_minute' => fake()->numberBetween(10, 100),
+        ],
+    ]);
+    $http = $this->application()->make(HttpFactory::class);
+    $http->fake([
+        '*' => HttpFactory::response([
+            'content' => base64_encode(fake()->text()),
+            'encoding' => 'base64',
+        ]),
+    ]);
+
+    $sourceDrivers = $this->application()->make(SourceDrivers::class);
+    $sourceDrivers->collector($source, DependabotFilesCollector::class)->content(fake()->slug(), fake()->sha1());
+
+    $http->assertSent(static function (HttpRequest $request) use ($organisation, $token): bool {
+        return str_starts_with($request->url(), sprintf('https://api.github.com/repos/%s/', $organisation))
+            && $request->hasHeader('Authorization', sprintf('Bearer %s', $token));
+    });
+});
 
 test('a github source with a setting it needs missing or unset is refused', function (array $sourceConfig): void {
     $source = fake()->slug();
     $this->setConfiguration('compass.sources', [$source => $sourceConfig]);
 
-    $sourceDrivers = $this->app->make(SourceDrivers::class);
+    $sourceDrivers = $this->application()->make(SourceDrivers::class);
     $sourceDrivers->collector($source, RepositoriesCollector::class);
 })->throws(InvalidArgumentException::class)->with([
     'without an organisation' => [
@@ -235,7 +265,7 @@ test('a forge source collects the sites of its organisation with its token', fun
             'server_pattern' => '/.*/',
         ],
     ]);
-    $http = $this->app->make(HttpFactory::class);
+    $http = $this->application()->make(HttpFactory::class);
     $http->fake([
         '*' => HttpFactory::response([
             'data' => [],
@@ -245,7 +275,7 @@ test('a forge source collects the sites of its organisation with its token', fun
         ]),
     ]);
 
-    $sourceDrivers = $this->app->make(SourceDrivers::class);
+    $sourceDrivers = $this->application()->make(SourceDrivers::class);
     $sourceDrivers->collector($source, SitesCollector::class)
         ->sites()
         ->current();
@@ -270,7 +300,7 @@ test('a forge source collects the domains of a site of its organisation with its
         ],
     ]);
     $site = Site::factory()->create();
-    $http = $this->app->make(HttpFactory::class);
+    $http = $this->application()->make(HttpFactory::class);
     $http->fake([
         '*' => HttpFactory::response([
             'data' => [],
@@ -280,7 +310,7 @@ test('a forge source collects the domains of a site of its organisation with its
         ]),
     ]);
 
-    $sourceDrivers = $this->app->make(SourceDrivers::class);
+    $sourceDrivers = $this->application()->make(SourceDrivers::class);
     $sourceDrivers->collector($source, SiteDomainsCollector::class)->siteDomains($site);
 
     $http->assertSent(static function (HttpRequest $request) use ($organisation, $token): bool {
@@ -303,7 +333,7 @@ test('a forge source collects the processes of a site of its organisation with i
         ],
     ]);
     $site = Site::factory()->create();
-    $http = $this->app->make(HttpFactory::class);
+    $http = $this->application()->make(HttpFactory::class);
     $http->fake([
         '*' => HttpFactory::response([
             'data' => [],
@@ -313,7 +343,7 @@ test('a forge source collects the processes of a site of its organisation with i
         ]),
     ]);
 
-    $sourceDrivers = $this->app->make(SourceDrivers::class);
+    $sourceDrivers = $this->application()->make(SourceDrivers::class);
     $sourceDrivers->collector($source, SiteProcessesCollector::class)->siteProcesses($site);
 
     $http->assertSent(static function (HttpRequest $request) use ($organisation, $token): bool {
@@ -326,7 +356,7 @@ test('a forge source with a setting it needs missing or unset is refused', funct
     $source = fake()->slug();
     $this->setConfiguration('compass.sources', [$source => $sourceConfig]);
 
-    $sourceDrivers = $this->app->make(SourceDrivers::class);
+    $sourceDrivers = $this->application()->make(SourceDrivers::class);
     $sourceDrivers->collector($source, SitesCollector::class);
 })->throws(InvalidArgumentException::class)->with([
     'without an organisation' => [
@@ -381,10 +411,10 @@ test('a compass client source asks a site for its report at its path', function 
             'path' => $path,
         ],
     ]);
-    $http = $this->app->make(HttpFactory::class);
+    $http = $this->application()->make(HttpFactory::class);
     $http->fake(['*' => HttpFactory::response(null, 404)]);
 
-    $sourceDrivers = $this->app->make(SourceDrivers::class);
+    $sourceDrivers = $this->application()->make(SourceDrivers::class);
     $sourceDrivers->collector($source, SiteReportsCollector::class)
         ->siteReport(
             SiteReport::factory()
@@ -405,6 +435,6 @@ test('a compass client source without a path is refused', function (): void {
         ],
     ]);
 
-    $sourceDrivers = $this->app->make(SourceDrivers::class);
+    $sourceDrivers = $this->application()->make(SourceDrivers::class);
     $sourceDrivers->collector($source, SiteReportsCollector::class);
 })->throws(InvalidArgumentException::class);

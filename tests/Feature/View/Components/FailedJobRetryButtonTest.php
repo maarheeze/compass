@@ -16,7 +16,7 @@ test('retry url retries the failed job', function (): void {
         fake()->sentence(),
     );
 
-    $failedJobRetryButton = $this->app->make(FailedJobRetryButton::class, ['failedJob' => $failedJob]);
+    $failedJobRetryButton = $this->application()->make(FailedJobRetryButton::class, ['failedJob' => $failedJob]);
 
     expect($failedJobRetryButton->retryUrl)
         ->toBe(route(RouteName::FAILED_JOB_RETRY, $failedJob->id));

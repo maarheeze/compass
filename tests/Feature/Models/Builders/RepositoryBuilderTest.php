@@ -352,7 +352,7 @@ test('of full names leaves out a repository with another full name', function ()
     Repository::factory()->create();
 
     $repositoriesOfFullNames = Repository::query()
-        ->ofFullNames(new Collection([sprintf('%s/%s', fake()->slug(), fake()->unique()->slug())]))
+        ->ofFullNames(new Collection([Repository::factory()->make()->full_name]))
         ->get();
 
     expect($repositoriesOfFullNames)

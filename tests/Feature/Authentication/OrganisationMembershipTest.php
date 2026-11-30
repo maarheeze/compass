@@ -9,9 +9,11 @@ use Maarheeze\Compass\Authentication\OrganisationMembership;
 use Symfony\Component\HttpFoundation\Response;
 
 test('is active member is true for an active membership', function (): void {
-    $this->app->make(HttpFactory::class)->fake(['*' => HttpFactory::response(['state' => 'active'])]);
+    $this->application()
+        ->make(HttpFactory::class)
+        ->fake(['*' => HttpFactory::response(['state' => 'active'])]);
 
-    $organisationMembership = $this->app->make(OrganisationMembership::class);
+    $organisationMembership = $this->application()->make(OrganisationMembership::class);
     $isActiveMember = $organisationMembership->isActiveMember(fake()->sha1());
 
     expect($isActiveMember)
@@ -19,9 +21,11 @@ test('is active member is true for an active membership', function (): void {
 });
 
 test('is active member is false for a pending membership', function (): void {
-    $this->app->make(HttpFactory::class)->fake(['*' => HttpFactory::response(['state' => 'pending'])]);
+    $this->application()
+        ->make(HttpFactory::class)
+        ->fake(['*' => HttpFactory::response(['state' => 'pending'])]);
 
-    $organisationMembership = $this->app->make(OrganisationMembership::class);
+    $organisationMembership = $this->application()->make(OrganisationMembership::class);
     $isActiveMember = $organisationMembership->isActiveMember(fake()->sha1());
 
     expect($isActiveMember)
@@ -29,9 +33,11 @@ test('is active member is false for a pending membership', function (): void {
 });
 
 test('is active member is false when github refuses the membership', function (int $status): void {
-    $this->app->make(HttpFactory::class)->fake(['*' => HttpFactory::response(null, $status)]);
+    $this->application()
+        ->make(HttpFactory::class)
+        ->fake(['*' => HttpFactory::response(null, $status)]);
 
-    $organisationMembership = $this->app->make(OrganisationMembership::class);
+    $organisationMembership = $this->application()->make(OrganisationMembership::class);
     $isActiveMember = $organisationMembership->isActiveMember(fake()->sha1());
 
     expect($isActiveMember)
@@ -43,25 +49,31 @@ test('is active member is false when github refuses the membership', function (i
 ]);
 
 test('is active member is not answered when github fails', function (): void {
-    $this->app->make(HttpFactory::class)->fake(['*' => HttpFactory::response(null, Response::HTTP_INTERNAL_SERVER_ERROR)]);
+    $this->application()
+        ->make(HttpFactory::class)
+        ->fake(['*' => HttpFactory::response(null, Response::HTTP_INTERNAL_SERVER_ERROR)]);
 
-    $organisationMembership = $this->app->make(OrganisationMembership::class);
+    $organisationMembership = $this->application()->make(OrganisationMembership::class);
     $organisationMembership->isActiveMember(fake()->sha1());
 })->throws(MembershipNotAnswered::class);
 
 test('is active member is not answered when github refuses for the rate limit', function (): void {
-    $this->app->make(HttpFactory::class)->fake([
-        '*' => HttpFactory::response(null, Response::HTTP_FORBIDDEN, ['x-ratelimit-remaining' => '0']),
-    ]);
+    $this->application()
+        ->make(HttpFactory::class)
+        ->fake([
+            '*' => HttpFactory::response(null, Response::HTTP_FORBIDDEN, ['x-ratelimit-remaining' => '0']),
+        ]);
 
-    $organisationMembership = $this->app->make(OrganisationMembership::class);
+    $organisationMembership = $this->application()->make(OrganisationMembership::class);
     $organisationMembership->isActiveMember(fake()->sha1());
 })->throws(MembershipNotAnswered::class);
 
 test('is active member is not answered when github cannot be reached', function (): void {
-    $this->app->make(HttpFactory::class)->fake(['*' => HttpFactory::failedConnection()]);
+    $this->application()
+        ->make(HttpFactory::class)
+        ->fake(['*' => HttpFactory::failedConnection()]);
 
-    $organisationMembership = $this->app->make(OrganisationMembership::class);
+    $organisationMembership = $this->application()->make(OrganisationMembership::class);
     $organisationMembership->isActiveMember(fake()->sha1());
 })->throws(MembershipNotAnswered::class);
 
@@ -69,10 +81,10 @@ test('is active member asks github for the membership of the organisation with t
     $organisation = fake()->slug();
     $this->setConfiguration('compass.authentication.github.organisation', $organisation);
     $githubToken = fake()->sha1();
-    $http = $this->app->make(HttpFactory::class);
+    $http = $this->application()->make(HttpFactory::class);
     $http->fake(['*' => HttpFactory::response(['state' => 'active'])]);
 
-    $organisationMembership = $this->app->make(OrganisationMembership::class);
+    $organisationMembership = $this->application()->make(OrganisationMembership::class);
     $organisationMembership->isActiveMember($githubToken);
 
     $http->assertSent(static function (HttpRequest $request) use ($githubToken, $organisation): bool {

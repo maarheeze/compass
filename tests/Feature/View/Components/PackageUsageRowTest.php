@@ -6,12 +6,13 @@ use Maarheeze\Compass\Collector\Composer\PackageSection;
 use Maarheeze\Compass\Http\RouteName;
 use Maarheeze\Compass\Models\Repository;
 use Maarheeze\Compass\View\Components\PackageUsageRow;
+use Webmozart\Assert\Assert;
 
 test('render renders the package usage row view', function (): void {
-    $packageUsageRow = $this->app->make(PackageUsageRow::class, [
+    $packageUsageRow = $this->application()->make(PackageUsageRow::class, [
         'repository' => Repository::factory()->create(),
         'version' => fake()->semver(),
-        'section' => fake()->randomElement(PackageSection::cases()),
+        'section' => Assert::isInstanceOf(fake()->randomElement(PackageSection::cases()), PackageSection::class),
     ]);
 
     expect($packageUsageRow->render()->name())
@@ -21,10 +22,10 @@ test('render renders the package usage row view', function (): void {
 test('url is the compass page of the repository', function (): void {
     $repository = Repository::factory()->create();
 
-    $packageUsageRow = $this->app->make(PackageUsageRow::class, [
+    $packageUsageRow = $this->application()->make(PackageUsageRow::class, [
         'repository' => $repository,
         'version' => fake()->semver(),
-        'section' => fake()->randomElement(PackageSection::cases()),
+        'section' => Assert::isInstanceOf(fake()->randomElement(PackageSection::cases()), PackageSection::class),
     ]);
 
     expect($packageUsageRow->url)

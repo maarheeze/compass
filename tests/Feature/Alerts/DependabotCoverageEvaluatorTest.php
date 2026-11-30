@@ -15,7 +15,7 @@ use Symfony\Component\Clock\MockClock;
 
 test('conditionObservations observes an uncovered package ecosystem active now', function (): void {
     $now = CarbonImmutable::parse(fake()->iso8601());
-    $this->app->instance(ClockInterface::class, new MockClock($now));
+    $this->application()->instance(ClockInterface::class, new MockClock($now));
     $source = fake()->slug();
     $this->setConfiguration('compass.sources', [
         $source => [
@@ -30,7 +30,7 @@ test('conditionObservations observes an uncovered package ecosystem active now',
         'source' => $source,
     ]);
 
-    $dependabotCoverageEvaluator = $this->app->make(DependabotCoverageEvaluator::class);
+    $dependabotCoverageEvaluator = $this->application()->make(DependabotCoverageEvaluator::class);
     $conditionObservations = $dependabotCoverageEvaluator->conditionObservations($repository);
 
     $hasActiveObservation = $conditionObservations->contains(static function (ConditionObservation $conditionObservation) use ($now, $repository): bool {
@@ -45,7 +45,7 @@ test('conditionObservations observes an uncovered package ecosystem active now',
 
 test('conditionObservations observes a package ecosystem the repository does not need not applicable now', function (string $alertTypeClass): void {
     $now = CarbonImmutable::parse(fake()->iso8601());
-    $this->app->instance(ClockInterface::class, new MockClock($now));
+    $this->application()->instance(ClockInterface::class, new MockClock($now));
     $source = fake()->slug();
     $this->setConfiguration('compass.sources', [
         $source => [
@@ -61,7 +61,7 @@ test('conditionObservations observes a package ecosystem the repository does not
         'source' => $source,
     ]);
 
-    $dependabotCoverageEvaluator = $this->app->make(DependabotCoverageEvaluator::class);
+    $dependabotCoverageEvaluator = $this->application()->make(DependabotCoverageEvaluator::class);
     $conditionObservations = $dependabotCoverageEvaluator->conditionObservations($repository);
 
     $hasNotApplicableObservation = $conditionObservations->contains(static function (ConditionObservation $conditionObservation) use ($alertTypeClass, $now, $repository): bool {
@@ -97,7 +97,7 @@ test('conditionObservations judges the dependabot yml stored now, not one loaded
         'package_ecosystems' => ['npm'],
     ]);
 
-    $dependabotCoverageEvaluator = $this->app->make(DependabotCoverageEvaluator::class);
+    $dependabotCoverageEvaluator = $this->application()->make(DependabotCoverageEvaluator::class);
     $conditionObservations = $dependabotCoverageEvaluator->conditionObservations($repository);
 
     $hasResolvedObservation = $conditionObservations->contains(static function (ConditionObservation $conditionObservation): bool {

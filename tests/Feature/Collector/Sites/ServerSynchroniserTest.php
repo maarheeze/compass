@@ -12,7 +12,7 @@ test('store servers creates the server of a collected site', function (): void {
     $collectedSite = CollectedSiteFactory::make();
     $source = fake()->slug();
 
-    $serverSynchroniser = $this->app->make(ServerSynchroniser::class);
+    $serverSynchroniser = $this->application()->make(ServerSynchroniser::class);
     $serverSynchroniser->storeServers(new CollectedSiteCollection([$collectedSite]), $source);
 
     $this->assertDatabaseHas(Server::class, [
@@ -27,7 +27,7 @@ test('store servers updates the name of a known server', function (): void {
     $server = Server::factory()->create();
     $collectedSite = CollectedSiteFactory::onServer($server->external_id);
 
-    $serverSynchroniser = $this->app->make(ServerSynchroniser::class);
+    $serverSynchroniser = $this->application()->make(ServerSynchroniser::class);
     $serverSynchroniser->storeServers(new CollectedSiteCollection([$collectedSite]), $server->source);
 
     $this->assertDatabaseHas(Server::class, [
@@ -40,7 +40,7 @@ test('store servers stores a server shared by two collected sites once', functio
     $serverExternalId = fake()->numerify('#######');
     $source = fake()->slug();
 
-    $serverSynchroniser = $this->app->make(ServerSynchroniser::class);
+    $serverSynchroniser = $this->application()->make(ServerSynchroniser::class);
     $serverSynchroniser->storeServers(new CollectedSiteCollection([
         CollectedSiteFactory::onServer($serverExternalId),
         CollectedSiteFactory::onServer($serverExternalId),
@@ -57,7 +57,7 @@ test('store servers stores a server shared by two collected sites once', functio
 test('delete servers without sites deletes a server no site links to', function (): void {
     $server = Server::factory()->create();
 
-    $serverSynchroniser = $this->app->make(ServerSynchroniser::class);
+    $serverSynchroniser = $this->application()->make(ServerSynchroniser::class);
     $serverSynchroniser->deleteServersWithoutSites($server->source);
 
     $this->assertModelMissing($server);
@@ -66,7 +66,7 @@ test('delete servers without sites deletes a server no site links to', function 
 test('delete servers without sites keeps a server a missing site still links to', function (): void {
     $site = Site::factory()->create(['missing_at' => fake()->dateTime()]);
 
-    $serverSynchroniser = $this->app->make(ServerSynchroniser::class);
+    $serverSynchroniser = $this->application()->make(ServerSynchroniser::class);
     $serverSynchroniser->deleteServersWithoutSites($site->server->source);
 
     $this->assertModelExists($site->server);
@@ -75,7 +75,7 @@ test('delete servers without sites keeps a server a missing site still links to'
 test('delete servers without sites keeps a server of another source', function (): void {
     $server = Server::factory()->create();
 
-    $serverSynchroniser = $this->app->make(ServerSynchroniser::class);
+    $serverSynchroniser = $this->application()->make(ServerSynchroniser::class);
     $serverSynchroniser->deleteServersWithoutSites(fake()->unique()->slug());
 
     $this->assertModelExists($server);

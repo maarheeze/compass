@@ -9,7 +9,7 @@ use Maarheeze\Compass\View\Components\RepositoryRow;
 test('render renders the repository row view', function (): void {
     $repository = Repository::factory()->create();
 
-    $repositoryRow = $this->app->make(RepositoryRow::class, ['repository' => $repository]);
+    $repositoryRow = $this->application()->make(RepositoryRow::class, ['repository' => $repository]);
 
     expect($repositoryRow->render()->name())
         ->toBe('compass::components.repository-row');
@@ -18,7 +18,7 @@ test('render renders the repository row view', function (): void {
 test('url is the compass page of the repository', function (): void {
     $repository = Repository::factory()->create();
 
-    $repositoryRow = $this->app->make(RepositoryRow::class, ['repository' => $repository]);
+    $repositoryRow = $this->application()->make(RepositoryRow::class, ['repository' => $repository]);
 
     expect($repositoryRow->url)
         ->toBe(route(RouteName::REPOSITORY, $repository));

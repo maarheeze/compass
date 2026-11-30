@@ -8,7 +8,7 @@ use Maarheeze\Compass\View\Components\Composer\PackageRow;
 test('url is the compass page of the package', function (): void {
     $packageName = sprintf('%s/%s', fake()->slug(), fake()->slug());
 
-    $packageRow = $this->app->make(PackageRow::class, ['packageName' => $packageName]);
+    $packageRow = $this->application()->make(PackageRow::class, ['packageName' => $packageName]);
 
     expect($packageRow->url)
         ->toBe(route(RouteName::PACKAGE, $packageName));
@@ -17,7 +17,7 @@ test('url is the compass page of the package', function (): void {
 test('render renders the package row view', function (): void {
     $packageName = sprintf('%s/%s', fake()->slug(), fake()->slug());
 
-    $packageRow = $this->app->make(PackageRow::class, ['packageName' => $packageName]);
+    $packageRow = $this->application()->make(PackageRow::class, ['packageName' => $packageName]);
 
     expect($packageRow->render()->name())
         ->toBe('compass::components.composer.package-row');

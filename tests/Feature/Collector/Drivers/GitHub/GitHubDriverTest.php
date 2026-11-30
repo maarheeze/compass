@@ -18,7 +18,7 @@ use Maarheeze\Compass\Collector\SourceConfig;
 
 test('content is the content of the file at its version', function (): void {
     $text = fake()->text();
-    $http = $this->app->make(HttpFactory::class);
+    $http = $this->application()->make(HttpFactory::class);
     $http->fake([
         '*' => HttpFactory::response([
             'content' => base64_encode($text),
@@ -29,9 +29,9 @@ test('content is the content of the file at its version', function (): void {
     $gitHubDriver = new GitHubDriver(
         new GitHubClient(
             $http,
-            $this->app->make(HttpExchangeLogger::class),
+            $this->application()->make(HttpExchangeLogger::class),
             fake()->sha1(),
-            new RequestBudget($this->app->make(RateLimiter::class), fake()->slug(), fake()->numberBetween(10, 100)),
+            new RequestBudget($this->application()->make(RateLimiter::class), fake()->slug(), fake()->numberBetween(10, 100)),
         ),
         fake()->slug(),
         new IssueTypeMapping(new SourceConfig(fake()->slug(), [])),
@@ -42,15 +42,15 @@ test('content is the content of the file at its version', function (): void {
 });
 
 test('content throws collecting failed when github fails', function (): void {
-    $http = $this->app->make(HttpFactory::class);
+    $http = $this->application()->make(HttpFactory::class);
     $http->fake(['*' => HttpFactory::response(null, 500)]);
 
     $gitHubDriver = new GitHubDriver(
         new GitHubClient(
             $http,
-            $this->app->make(HttpExchangeLogger::class),
+            $this->application()->make(HttpExchangeLogger::class),
             fake()->sha1(),
-            new RequestBudget($this->app->make(RateLimiter::class), fake()->slug(), fake()->numberBetween(10, 100)),
+            new RequestBudget($this->application()->make(RateLimiter::class), fake()->slug(), fake()->numberBetween(10, 100)),
         ),
         fake()->slug(),
         new IssueTypeMapping(new SourceConfig(fake()->slug(), [])),
@@ -59,15 +59,15 @@ test('content throws collecting failed when github fails', function (): void {
 })->throws(CollectingFailed::class);
 
 test('issues yields the collected issues of each page', function (): void {
-    $http = $this->app->make(HttpFactory::class);
+    $http = $this->application()->make(HttpFactory::class);
     $http->fake(['*' => HttpFactory::response(['incomplete_results' => false, 'items' => []])]);
 
     $gitHubDriver = new GitHubDriver(
         new GitHubClient(
             $http,
-            $this->app->make(HttpExchangeLogger::class),
+            $this->application()->make(HttpExchangeLogger::class),
             fake()->sha1(),
-            new RequestBudget($this->app->make(RateLimiter::class), fake()->slug(), fake()->numberBetween(10, 100)),
+            new RequestBudget($this->application()->make(RateLimiter::class), fake()->slug(), fake()->numberBetween(10, 100)),
         ),
         fake()->slug(),
         new IssueTypeMapping(new SourceConfig(fake()->slug(), [])),
@@ -79,15 +79,15 @@ test('issues yields the collected issues of each page', function (): void {
 });
 
 test('issues throws collecting failed when github fails', function (): void {
-    $http = $this->app->make(HttpFactory::class);
+    $http = $this->application()->make(HttpFactory::class);
     $http->fake(['*' => HttpFactory::response(null, 500)]);
 
     $gitHubDriver = new GitHubDriver(
         new GitHubClient(
             $http,
-            $this->app->make(HttpExchangeLogger::class),
+            $this->application()->make(HttpExchangeLogger::class),
             fake()->sha1(),
-            new RequestBudget($this->app->make(RateLimiter::class), fake()->slug(), fake()->numberBetween(10, 100)),
+            new RequestBudget($this->application()->make(RateLimiter::class), fake()->slug(), fake()->numberBetween(10, 100)),
         ),
         fake()->slug(),
         new IssueTypeMapping(new SourceConfig(fake()->slug(), [])),
@@ -96,15 +96,15 @@ test('issues throws collecting failed when github fails', function (): void {
 })->throws(CollectingFailed::class);
 
 test('pull requests yields the collected pull requests of each page', function (): void {
-    $http = $this->app->make(HttpFactory::class);
+    $http = $this->application()->make(HttpFactory::class);
     $http->fake(['*' => HttpFactory::response(['incomplete_results' => false, 'items' => []])]);
 
     $gitHubDriver = new GitHubDriver(
         new GitHubClient(
             $http,
-            $this->app->make(HttpExchangeLogger::class),
+            $this->application()->make(HttpExchangeLogger::class),
             fake()->sha1(),
-            new RequestBudget($this->app->make(RateLimiter::class), fake()->slug(), fake()->numberBetween(10, 100)),
+            new RequestBudget($this->application()->make(RateLimiter::class), fake()->slug(), fake()->numberBetween(10, 100)),
         ),
         fake()->slug(),
         new IssueTypeMapping(new SourceConfig(fake()->slug(), [])),
@@ -116,15 +116,15 @@ test('pull requests yields the collected pull requests of each page', function (
 });
 
 test('pull requests throws collecting failed when github fails', function (): void {
-    $http = $this->app->make(HttpFactory::class);
+    $http = $this->application()->make(HttpFactory::class);
     $http->fake(['*' => HttpFactory::response(null, 500)]);
 
     $gitHubDriver = new GitHubDriver(
         new GitHubClient(
             $http,
-            $this->app->make(HttpExchangeLogger::class),
+            $this->application()->make(HttpExchangeLogger::class),
             fake()->sha1(),
-            new RequestBudget($this->app->make(RateLimiter::class), fake()->slug(), fake()->numberBetween(10, 100)),
+            new RequestBudget($this->application()->make(RateLimiter::class), fake()->slug(), fake()->numberBetween(10, 100)),
         ),
         fake()->slug(),
         new IssueTypeMapping(new SourceConfig(fake()->slug(), [])),
@@ -133,7 +133,7 @@ test('pull requests throws collecting failed when github fails', function (): vo
 })->throws(CollectingFailed::class);
 
 test('repositories yields the collected repositories of each page', function (): void {
-    $http = $this->app->make(HttpFactory::class);
+    $http = $this->application()->make(HttpFactory::class);
     $responseSequence = $http->sequence();
     $responseSequence->push([
         'data' => [
@@ -166,9 +166,9 @@ test('repositories yields the collected repositories of each page', function ():
     $gitHubDriver = new GitHubDriver(
         new GitHubClient(
             $http,
-            $this->app->make(HttpExchangeLogger::class),
+            $this->application()->make(HttpExchangeLogger::class),
             fake()->sha1(),
-            new RequestBudget($this->app->make(RateLimiter::class), fake()->slug(), fake()->numberBetween(10, 100)),
+            new RequestBudget($this->application()->make(RateLimiter::class), fake()->slug(), fake()->numberBetween(10, 100)),
         ),
         fake()->slug(),
         new IssueTypeMapping(new SourceConfig(fake()->slug(), [])),
@@ -180,15 +180,15 @@ test('repositories yields the collected repositories of each page', function ():
 });
 
 test('repositories throws collecting failed when github fails', function (): void {
-    $http = $this->app->make(HttpFactory::class);
+    $http = $this->application()->make(HttpFactory::class);
     $http->fake(['*' => HttpFactory::response(null, 500)]);
 
     $gitHubDriver = new GitHubDriver(
         new GitHubClient(
             $http,
-            $this->app->make(HttpExchangeLogger::class),
+            $this->application()->make(HttpExchangeLogger::class),
             fake()->sha1(),
-            new RequestBudget($this->app->make(RateLimiter::class), fake()->slug(), fake()->numberBetween(10, 100)),
+            new RequestBudget($this->application()->make(RateLimiter::class), fake()->slug(), fake()->numberBetween(10, 100)),
         ),
         fake()->slug(),
         new IssueTypeMapping(new SourceConfig(fake()->slug(), [])),
@@ -198,7 +198,7 @@ test('repositories throws collecting failed when github fails', function (): voi
 
 test('failed workflow runs are the failed runs github lists for the repository', function (): void {
     $url = fake()->url();
-    $http = $this->app->make(HttpFactory::class);
+    $http = $this->application()->make(HttpFactory::class);
     $http->fake(['*' => HttpFactory::response([
         'total_count' => 1,
         'workflow_runs' => [
@@ -215,9 +215,9 @@ test('failed workflow runs are the failed runs github lists for the repository',
     $gitHubDriver = new GitHubDriver(
         new GitHubClient(
             $http,
-            $this->app->make(HttpExchangeLogger::class),
+            $this->application()->make(HttpExchangeLogger::class),
             fake()->sha1(),
-            new RequestBudget($this->app->make(RateLimiter::class), fake()->slug(), fake()->numberBetween(10, 100)),
+            new RequestBudget($this->application()->make(RateLimiter::class), fake()->slug(), fake()->numberBetween(10, 100)),
         ),
         fake()->slug(),
         new IssueTypeMapping(new SourceConfig(fake()->slug(), [])),
@@ -234,15 +234,15 @@ test('failed workflow runs are the failed runs github lists for the repository',
 });
 
 test('failed workflow runs throws collecting failed when github fails', function (): void {
-    $http = $this->app->make(HttpFactory::class);
+    $http = $this->application()->make(HttpFactory::class);
     $http->fake(['*' => HttpFactory::response(null, 500)]);
 
     $gitHubDriver = new GitHubDriver(
         new GitHubClient(
             $http,
-            $this->app->make(HttpExchangeLogger::class),
+            $this->application()->make(HttpExchangeLogger::class),
             fake()->sha1(),
-            new RequestBudget($this->app->make(RateLimiter::class), fake()->slug(), fake()->numberBetween(10, 100)),
+            new RequestBudget($this->application()->make(RateLimiter::class), fake()->slug(), fake()->numberBetween(10, 100)),
         ),
         fake()->slug(),
         new IssueTypeMapping(new SourceConfig(fake()->slug(), [])),

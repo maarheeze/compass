@@ -8,6 +8,7 @@ use Maarheeze\Compass\Collector\SiteDomains\SiteDomainStatus;
 use Maarheeze\Compass\Collector\SiteDomains\SiteDomainType;
 use Maarheeze\Compass\Models\Site;
 use Maarheeze\Compass\Models\SiteDomain;
+use Webmozart\Assert\Assert;
 
 test('handle stores the domains forge lists for the site', function (): void {
     $source = fake()->slug();
@@ -22,29 +23,31 @@ test('handle stores the domains forge lists for the site', function (): void {
     ]);
     $site = Site::factory()->create(['source' => $source]);
     $name = fake()->domainName();
-    $type = fake()->randomElement(SiteDomainType::cases());
-    $status = fake()->randomElement(SiteDomainStatus::cases());
-    $this->app->make(HttpFactory::class)->fake([
-        '*' => HttpFactory::response([
-            'data' => [
-                [
-                    'id' => fake()->numerify('####'),
-                    'type' => 'domainRecords',
-                    'attributes' => [
-                        'name' => $name,
-                        'type' => $type->value,
-                        'status' => $status->value,
+    $type = Assert::isInstanceOf(fake()->randomElement(SiteDomainType::cases()), SiteDomainType::class);
+    $status = Assert::isInstanceOf(fake()->randomElement(SiteDomainStatus::cases()), SiteDomainStatus::class);
+    $this->application()
+        ->make(HttpFactory::class)
+        ->fake([
+            '*' => HttpFactory::response([
+                'data' => [
+                    [
+                        'id' => fake()->numerify('####'),
+                        'type' => 'domainRecords',
+                        'attributes' => [
+                            'name' => $name,
+                            'type' => $type->value,
+                            'status' => $status->value,
+                        ],
                     ],
                 ],
-            ],
-            'meta' => [
-                'next_cursor' => null,
-            ],
-        ]),
-    ]);
+                'meta' => [
+                    'next_cursor' => null,
+                ],
+            ]),
+        ]);
 
     $collectSiteDomains = new CollectSiteDomains($site);
-    $this->app->call([$collectSiteDomains, 'handle']);
+    $this->application()->call([$collectSiteDomains, 'handle']);
 
     $this->assertDatabaseHas(SiteDomain::class, [
         'site_id' => $site->id,

@@ -27,7 +27,7 @@ test('is uncovered is true for composer in a project without a dependabot yml', 
         'type' => 'project',
     ]);
 
-    $dependabotCoverageChecker = $this->app->make(DependabotCoverageChecker::class);
+    $dependabotCoverageChecker = $this->application()->make(DependabotCoverageChecker::class);
     $isUncovered = $dependabotCoverageChecker->isUncovered($repository, PackageEcosystem::COMPOSER);
 
     expect($isUncovered)
@@ -57,7 +57,7 @@ test('is uncovered is true for composer in a project whose dependabot yml leaves
         'package_ecosystems' => ['npm'],
     ]);
 
-    $dependabotCoverageChecker = $this->app->make(DependabotCoverageChecker::class);
+    $dependabotCoverageChecker = $this->application()->make(DependabotCoverageChecker::class);
     $isUncovered = $dependabotCoverageChecker->isUncovered($repository, PackageEcosystem::COMPOSER);
 
     expect($isUncovered)
@@ -87,7 +87,7 @@ test('is uncovered is false for composer in a project whose dependabot yml lists
         'package_ecosystems' => ['composer'],
     ]);
 
-    $dependabotCoverageChecker = $this->app->make(DependabotCoverageChecker::class);
+    $dependabotCoverageChecker = $this->application()->make(DependabotCoverageChecker::class);
     $isUncovered = $dependabotCoverageChecker->isUncovered($repository, PackageEcosystem::COMPOSER);
 
     expect($isUncovered)
@@ -113,7 +113,7 @@ test('is uncovered is false for composer in a repository that is not a project',
         'type' => 'library',
     ]);
 
-    $dependabotCoverageChecker = $this->app->make(DependabotCoverageChecker::class);
+    $dependabotCoverageChecker = $this->application()->make(DependabotCoverageChecker::class);
     $isUncovered = $dependabotCoverageChecker->isUncovered($repository, PackageEcosystem::COMPOSER);
 
     expect($isUncovered)
@@ -135,7 +135,7 @@ test('is uncovered is true for npm in a repository with a package json and witho
         'source' => $source,
     ]);
 
-    $dependabotCoverageChecker = $this->app->make(DependabotCoverageChecker::class);
+    $dependabotCoverageChecker = $this->application()->make(DependabotCoverageChecker::class);
     $isUncovered = $dependabotCoverageChecker->isUncovered($repository, PackageEcosystem::NPM);
 
     expect($isUncovered)
@@ -161,7 +161,7 @@ test('is uncovered is false for npm in a repository whose dependabot yml lists i
         'package_ecosystems' => ['npm'],
     ]);
 
-    $dependabotCoverageChecker = $this->app->make(DependabotCoverageChecker::class);
+    $dependabotCoverageChecker = $this->application()->make(DependabotCoverageChecker::class);
     $isUncovered = $dependabotCoverageChecker->isUncovered($repository, PackageEcosystem::NPM);
 
     expect($isUncovered)
@@ -183,7 +183,7 @@ test('is uncovered is false for npm in a repository without a package json', fun
         'source' => $source,
     ]);
 
-    $dependabotCoverageChecker = $this->app->make(DependabotCoverageChecker::class);
+    $dependabotCoverageChecker = $this->application()->make(DependabotCoverageChecker::class);
     $isUncovered = $dependabotCoverageChecker->isUncovered($repository, PackageEcosystem::NPM);
 
     expect($isUncovered)
@@ -210,7 +210,7 @@ test('is uncovered is false for a repository whose source has no dependabot file
         'type' => 'project',
     ]);
 
-    $dependabotCoverageChecker = $this->app->make(DependabotCoverageChecker::class);
+    $dependabotCoverageChecker = $this->application()->make(DependabotCoverageChecker::class);
     $isUncovered = $dependabotCoverageChecker->isUncovered($repository, PackageEcosystem::COMPOSER);
 
     expect($isUncovered)
@@ -236,7 +236,7 @@ test('is required is true for composer in a project', function (): void {
         'type' => 'project',
     ]);
 
-    $dependabotCoverageChecker = $this->app->make(DependabotCoverageChecker::class);
+    $dependabotCoverageChecker = $this->application()->make(DependabotCoverageChecker::class);
     $isRequired = $dependabotCoverageChecker->isRequired($repository, PackageEcosystem::COMPOSER);
 
     expect($isRequired)
@@ -262,7 +262,7 @@ test('is required is false for composer in a repository that is not a project', 
         'type' => 'library',
     ]);
 
-    $dependabotCoverageChecker = $this->app->make(DependabotCoverageChecker::class);
+    $dependabotCoverageChecker = $this->application()->make(DependabotCoverageChecker::class);
     $isRequired = $dependabotCoverageChecker->isRequired($repository, PackageEcosystem::COMPOSER);
 
     expect($isRequired)
@@ -284,7 +284,7 @@ test('is required is true for npm in a repository with a package json', function
         'source' => $source,
     ]);
 
-    $dependabotCoverageChecker = $this->app->make(DependabotCoverageChecker::class);
+    $dependabotCoverageChecker = $this->application()->make(DependabotCoverageChecker::class);
     $isRequired = $dependabotCoverageChecker->isRequired($repository, PackageEcosystem::NPM);
 
     expect($isRequired)
@@ -306,7 +306,7 @@ test('is required is false for npm in a repository without a package json', func
         'source' => $source,
     ]);
 
-    $dependabotCoverageChecker = $this->app->make(DependabotCoverageChecker::class);
+    $dependabotCoverageChecker = $this->application()->make(DependabotCoverageChecker::class);
     $isRequired = $dependabotCoverageChecker->isRequired($repository, PackageEcosystem::NPM);
 
     expect($isRequired)
@@ -333,7 +333,7 @@ test('is required is false for a repository whose source has no dependabot files
         'type' => 'project',
     ]);
 
-    $dependabotCoverageChecker = $this->app->make(DependabotCoverageChecker::class);
+    $dependabotCoverageChecker = $this->application()->make(DependabotCoverageChecker::class);
     $isRequired = $dependabotCoverageChecker->isRequired($repository, PackageEcosystem::COMPOSER);
 
     expect($isRequired)

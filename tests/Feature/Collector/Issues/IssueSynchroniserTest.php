@@ -19,7 +19,7 @@ test('store issues stores an issue of the source', function (): void {
     $collectedIssue = CollectedIssueFactory::make();
     $runId = Uuid::generate();
 
-    $issueSynchroniser = $this->app->make(IssueSynchroniser::class);
+    $issueSynchroniser = $this->application()->make(IssueSynchroniser::class);
     $issueSynchroniser->storeIssues(new CollectedIssueCollection([$collectedIssue]), $source, $runId);
 
     $this->assertDatabaseHas(Issue::class, [
@@ -37,11 +37,11 @@ test('store issues stores an issue of the source', function (): void {
 
 test('store issues stamps an issue with the moment it was collected', function (): void {
     $now = CarbonImmutable::parse(fake()->iso8601());
-    $this->app->instance(ClockInterface::class, new MockClock($now));
+    $this->application()->instance(ClockInterface::class, new MockClock($now));
     $source = fake()->slug();
     $collectedIssue = CollectedIssueFactory::make();
 
-    $issueSynchroniser = $this->app->make(IssueSynchroniser::class);
+    $issueSynchroniser = $this->application()->make(IssueSynchroniser::class);
     $issueSynchroniser->storeIssues(new CollectedIssueCollection([$collectedIssue]), $source, Uuid::generate());
 
     $this->assertDatabaseHas(Issue::class, [
@@ -66,7 +66,7 @@ test('store issues links an issue to its repository of the source', function ():
         $collectedIssue->assignees,
     );
 
-    $issueSynchroniser = $this->app->make(IssueSynchroniser::class);
+    $issueSynchroniser = $this->application()->make(IssueSynchroniser::class);
     $issueSynchroniser->storeIssues(
         new CollectedIssueCollection([$collectedIssueOfRepository]),
         $repository->source,
@@ -96,7 +96,7 @@ test('store issues leaves an issue unlinked to a repository of another source', 
         $collectedIssue->assignees,
     );
 
-    $issueSynchroniser = $this->app->make(IssueSynchroniser::class);
+    $issueSynchroniser = $this->application()->make(IssueSynchroniser::class);
     $issueSynchroniser->storeIssues(
         new CollectedIssueCollection([$collectedIssueOfRepository]),
         $source,
@@ -114,7 +114,7 @@ test('store issues stores an issue of a repository not stored without a reposito
     $source = fake()->slug();
     $collectedIssue = CollectedIssueFactory::make();
 
-    $issueSynchroniser = $this->app->make(IssueSynchroniser::class);
+    $issueSynchroniser = $this->application()->make(IssueSynchroniser::class);
     $issueSynchroniser->storeIssues(new CollectedIssueCollection([$collectedIssue]), $source, Uuid::generate());
 
     $this->assertDatabaseHas(Issue::class, [
@@ -144,7 +144,7 @@ test('store issues links an unlinked issue to its repository stored since', func
         $collectedIssue->assignees,
     );
 
-    $issueSynchroniser = $this->app->make(IssueSynchroniser::class);
+    $issueSynchroniser = $this->application()->make(IssueSynchroniser::class);
     $issueSynchroniser->storeIssues(
         new CollectedIssueCollection([$collectedIssueOfRepository]),
         $repository->source,
@@ -161,7 +161,7 @@ test('store issues stores the assignees of the issues', function (): void {
     $source = fake()->slug();
     $collectedIssue = CollectedIssueFactory::make();
 
-    $issueSynchroniser = $this->app->make(IssueSynchroniser::class);
+    $issueSynchroniser = $this->application()->make(IssueSynchroniser::class);
     $issueSynchroniser->storeIssues(new CollectedIssueCollection([$collectedIssue]), $source, Uuid::generate());
 
     $this->assertDatabaseHas(IssueAssignee::class, [
@@ -180,7 +180,7 @@ test('store issues removes the assignees collected before', function (): void {
     $issue = Issue::factory()->create(['external_id' => $collectedIssue->externalId]);
     $assignee = IssueAssignee::factory()->create(['issue_id' => $issue->id]);
 
-    $issueSynchroniser = $this->app->make(IssueSynchroniser::class);
+    $issueSynchroniser = $this->application()->make(IssueSynchroniser::class);
     $issueSynchroniser->storeIssues(
         new CollectedIssueCollection([$collectedIssue]),
         $issue->source,
@@ -198,7 +198,7 @@ test('store issues keeps the assignees of an issue of another source', function 
     ]);
     $assignee = IssueAssignee::factory()->create(['issue_id' => $issue->id]);
 
-    $issueSynchroniser = $this->app->make(IssueSynchroniser::class);
+    $issueSynchroniser = $this->application()->make(IssueSynchroniser::class);
     $issueSynchroniser->storeIssues(
         new CollectedIssueCollection([$collectedIssue]),
         fake()->unique()->slug(),
@@ -211,7 +211,7 @@ test('store issues keeps the assignees of an issue of another source', function 
 test('delete uncollected deletes an issue of the source of another run', function (): void {
     $issue = Issue::factory()->create();
 
-    $issueSynchroniser = $this->app->make(IssueSynchroniser::class);
+    $issueSynchroniser = $this->application()->make(IssueSynchroniser::class);
     $issueSynchroniser->deleteUncollected($issue->source, Uuid::generate());
 
     $this->assertModelMissing($issue);
@@ -221,7 +221,7 @@ test('delete uncollected keeps an issue of the run', function (): void {
     $runId = Uuid::generate();
     $issue = Issue::factory()->create(['run_id' => $runId]);
 
-    $issueSynchroniser = $this->app->make(IssueSynchroniser::class);
+    $issueSynchroniser = $this->application()->make(IssueSynchroniser::class);
     $issueSynchroniser->deleteUncollected($issue->source, $runId);
 
     $this->assertModelExists($issue);
@@ -230,7 +230,7 @@ test('delete uncollected keeps an issue of the run', function (): void {
 test('delete uncollected keeps an issue of another source', function (): void {
     $issue = Issue::factory()->create(['source' => fake()->unique()->slug()]);
 
-    $issueSynchroniser = $this->app->make(IssueSynchroniser::class);
+    $issueSynchroniser = $this->application()->make(IssueSynchroniser::class);
     $issueSynchroniser->deleteUncollected(fake()->unique()->slug(), Uuid::generate());
 
     $this->assertModelExists($issue);

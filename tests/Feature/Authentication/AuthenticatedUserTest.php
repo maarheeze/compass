@@ -10,7 +10,7 @@ test('user is the user signed in on the compass guard', function (): void {
     $user = User::factory()->create();
     $this->actingAs($user, AuthenticationProvider::GUARD);
 
-    $authenticatedUser = $this->app->make(AuthenticatedUser::class);
+    $authenticatedUser = $this->application()->make(AuthenticatedUser::class);
 
     expect($authenticatedUser->user())
         ->toBe($user);

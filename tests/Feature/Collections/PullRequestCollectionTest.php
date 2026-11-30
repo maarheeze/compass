@@ -28,7 +28,7 @@ test('assignee filter options count the pull requests per assignee', function ()
             ])),
     ]);
 
-    $assigneeFilterOptions = $pullRequests->assigneeFilterOptions($this->app->make(Translator::class));
+    $assigneeFilterOptions = $pullRequests->assigneeFilterOptions($this->application()->make(Translator::class));
 
     expect($assigneeFilterOptions->all())
         ->toEqual([
@@ -47,7 +47,7 @@ test('assignee filter options start with the pull requests without an assignee',
             ->setRelation('assignees', new PullRequestAssigneeCollection()),
     ]);
 
-    $assigneeFilterOptions = $pullRequests->assigneeFilterOptions($this->app->make(Translator::class));
+    $assigneeFilterOptions = $pullRequests->assigneeFilterOptions($this->application()->make(Translator::class));
 
     expect($assigneeFilterOptions->first())
         ->toEqual(new FilterOption('Unassigned', 1, AssigneeFilter::unassignedRouteParameters(), null));

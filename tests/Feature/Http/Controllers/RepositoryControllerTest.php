@@ -33,6 +33,7 @@ use Maarheeze\Compass\Models\User;
 use Maarheeze\Compass\Providers\AuthenticationProvider;
 use Maarheeze\Compass\View\Filter;
 use Maarheeze\Compass\View\FilterOption;
+use Webmozart\Assert\Assert;
 
 test('index contains the repositories', function (): void {
     $repository = Repository::factory()->create();
@@ -41,7 +42,7 @@ test('index contains the repositories', function (): void {
     $response = $this->get(route(RouteName::REPOSITORIES));
 
     $response->assertViewHas('repositories', static function (LengthAwarePaginator $viewRepositories) use ($repository): bool {
-        return $viewRepositories->sole()->is($repository);
+        return Assert::isInstanceOf($viewRepositories->sole(), Repository::class)->is($repository);
     });
 });
 
@@ -53,7 +54,7 @@ test('index counts the issues of the repositories', function (): void {
     $response = $this->get(route(RouteName::REPOSITORIES));
 
     $response->assertViewHas('repositories', static function (LengthAwarePaginator $viewRepositories): bool {
-        return $viewRepositories->sole()->issues_count === 1;
+        return Assert::isInstanceOf($viewRepositories->sole(), Repository::class)->issues_count === 1;
     });
 });
 
@@ -65,7 +66,7 @@ test('index counts the pull requests of the repositories', function (): void {
     $response = $this->get(route(RouteName::REPOSITORIES));
 
     $response->assertViewHas('repositories', static function (LengthAwarePaginator $viewRepositories): bool {
-        return $viewRepositories->sole()->pull_requests_count === 1;
+        return Assert::isInstanceOf($viewRepositories->sole(), Repository::class)->pull_requests_count === 1;
     });
 });
 
@@ -81,7 +82,7 @@ test('index on a kind contains only the repositories of that kind', function ():
     $response = $this->get(route(RouteName::REPOSITORIES, [RepositoryFilter::KIND_PARAMETER => RepositoryKind::LIBRARY->value]));
 
     $response->assertViewHas('repositories', static function (LengthAwarePaginator $viewRepositories) use ($repository): bool {
-        return $viewRepositories->sole()->is($repository);
+        return Assert::isInstanceOf($viewRepositories->sole(), Repository::class)->is($repository);
     });
 });
 
@@ -93,7 +94,7 @@ test('index on a visibility contains only the repositories of that visibility', 
     $response = $this->get(route(RouteName::REPOSITORIES, [RepositoryFilter::VISIBILITY_PARAMETER => RepositoryVisibility::PRIVATE->value]));
 
     $response->assertViewHas('repositories', static function (LengthAwarePaginator $viewRepositories) use ($repository): bool {
-        return $viewRepositories->sole()->is($repository);
+        return Assert::isInstanceOf($viewRepositories->sole(), Repository::class)->is($repository);
     });
 });
 
@@ -213,8 +214,8 @@ test('show contains the alerts of the repository newest first', function (): voi
 
     $response->assertViewHas('alerts', static function (AlertCollection $viewAlerts) use ($earlierAlert, $laterAlert): bool {
         return $viewAlerts->count() === 2
-            && $viewAlerts->first()->id->equals($laterAlert->id)
-            && $viewAlerts->last()->id->equals($earlierAlert->id);
+            && $viewAlerts->first()?->id->equals($laterAlert->id)
+            && $viewAlerts->last()?->id->equals($earlierAlert->id);
     });
 });
 
@@ -296,8 +297,8 @@ test('show contains the issues of the repository oldest first', function (): voi
     $response = $this->get(route(RouteName::REPOSITORY, $repository));
 
     $response->assertViewHas('issues', static function (IssueCollection $viewIssues) use ($newerIssue, $olderIssue): bool {
-        return $viewIssues->first()->id->equals($olderIssue->id)
-            && $viewIssues->last()->id->equals($newerIssue->id);
+        return $viewIssues->first()?->id->equals($olderIssue->id)
+            && $viewIssues->last()?->id->equals($newerIssue->id);
     });
 });
 
@@ -319,8 +320,8 @@ test('show orders the issues of the repository by the configured issue type orde
     $response->assertViewHas(
         'issues',
         static function (IssueCollection $viewIssues) use ($bugIssue, $featureIssue): bool {
-            return $viewIssues->first()->is($bugIssue)
-                && $viewIssues->last()->is($featureIssue);
+            return $viewIssues->first()?->is($bugIssue)
+                && $viewIssues->last()?->is($featureIssue);
         },
     );
 });
@@ -342,8 +343,8 @@ test('show contains the pull requests of the repository newest first', function 
     $response->assertViewHas(
         'pullRequests',
         static function (PullRequestCollection $viewPullRequests) use ($newerPullRequest, $olderPullRequest): bool {
-            return $viewPullRequests->first()->id->equals($newerPullRequest->id)
-                && $viewPullRequests->last()->id->equals($olderPullRequest->id);
+            return $viewPullRequests->first()?->id->equals($newerPullRequest->id)
+                && $viewPullRequests->last()?->id->equals($olderPullRequest->id);
         },
     );
 });

@@ -14,11 +14,12 @@ use Maarheeze\Compass\Collector\SiteDomains\CollectedSiteDomain;
 use Maarheeze\Compass\Collector\SiteDomains\SiteDomainStatus;
 use Maarheeze\Compass\Collector\SiteDomains\SiteDomainType;
 use Maarheeze\Compass\Models\Site;
+use Webmozart\Assert\Assert;
 
 test('site domains request the domains of the site on its server', function (): void {
     $organisation = fake()->slug();
     $site = Site::factory()->create();
-    $http = $this->app->make(HttpFactory::class);
+    $http = $this->application()->make(HttpFactory::class);
     $http->fake([
         '*' => HttpFactory::response([
             'data' => [],
@@ -31,9 +32,9 @@ test('site domains request the domains of the site on its server', function (): 
     $siteDomainsQuery = new SiteDomainsQuery(
         new ForgeClient(
             $http,
-            $this->app->make(HttpExchangeLogger::class),
+            $this->application()->make(HttpExchangeLogger::class),
             fake()->sha1(),
-            new RequestBudget($this->app->make(RateLimiter::class), fake()->slug(), fake()->numberBetween(10, 100)),
+            new RequestBudget($this->application()->make(RateLimiter::class), fake()->slug(), fake()->numberBetween(10, 100)),
         ),
         $organisation,
     );
@@ -52,10 +53,10 @@ test('site domains request the domains of the site on its server', function (): 
 test('site domains hold the domains in the response', function (): void {
     $collectedSiteDomain = new CollectedSiteDomain(
         fake()->domainName(),
-        fake()->randomElement(SiteDomainType::cases()),
-        fake()->randomElement(SiteDomainStatus::cases()),
+        Assert::isInstanceOf(fake()->randomElement(SiteDomainType::cases()), SiteDomainType::class),
+        Assert::isInstanceOf(fake()->randomElement(SiteDomainStatus::cases()), SiteDomainStatus::class),
     );
-    $http = $this->app->make(HttpFactory::class);
+    $http = $this->application()->make(HttpFactory::class);
     $http->fake([
         '*' => HttpFactory::response([
             'data' => [
@@ -78,9 +79,9 @@ test('site domains hold the domains in the response', function (): void {
     $siteDomainsQuery = new SiteDomainsQuery(
         new ForgeClient(
             $http,
-            $this->app->make(HttpExchangeLogger::class),
+            $this->application()->make(HttpExchangeLogger::class),
             fake()->sha1(),
-            new RequestBudget($this->app->make(RateLimiter::class), fake()->slug(), fake()->numberBetween(10, 100)),
+            new RequestBudget($this->application()->make(RateLimiter::class), fake()->slug(), fake()->numberBetween(10, 100)),
         ),
         fake()->slug(),
     );
@@ -92,7 +93,7 @@ test('site domains hold the domains in the response', function (): void {
 
 test('site domains request the next page from the cursor of the page before it', function (): void {
     $nextCursor = fake()->sha1();
-    $http = $this->app->make(HttpFactory::class);
+    $http = $this->application()->make(HttpFactory::class);
     $responseSequence = $http->sequence();
     $responseSequence->push([
         'data' => [],
@@ -111,9 +112,9 @@ test('site domains request the next page from the cursor of the page before it',
     $siteDomainsQuery = new SiteDomainsQuery(
         new ForgeClient(
             $http,
-            $this->app->make(HttpExchangeLogger::class),
+            $this->application()->make(HttpExchangeLogger::class),
             fake()->sha1(),
-            new RequestBudget($this->app->make(RateLimiter::class), fake()->slug(), fake()->numberBetween(10, 100)),
+            new RequestBudget($this->application()->make(RateLimiter::class), fake()->slug(), fake()->numberBetween(10, 100)),
         ),
         fake()->slug(),
     );

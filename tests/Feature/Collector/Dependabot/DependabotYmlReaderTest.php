@@ -9,7 +9,7 @@ use Symfony\Component\Yaml\Yaml;
 test('package ecosystems are the package ecosystems of the updates', function (): void {
     $packageEcosystems = fake()->randomElements(['composer', 'docker', 'github-actions', 'npm'], 2);
 
-    $dependabotYmlReader = $this->app->make(DependabotYmlReader::class);
+    $dependabotYmlReader = $this->application()->make(DependabotYmlReader::class);
     $readPackageEcosystems = $dependabotYmlReader->packageEcosystems(Yaml::dump([
         'version' => 2,
         'updates' => [
@@ -31,7 +31,7 @@ test('package ecosystems are the package ecosystems of the updates', function ()
 test('package ecosystems hold a package ecosystem updated in several directories once', function (): void {
     $packageEcosystem = fake()->randomElement(['composer', 'docker', 'github-actions', 'npm']);
 
-    $dependabotYmlReader = $this->app->make(DependabotYmlReader::class);
+    $dependabotYmlReader = $this->application()->make(DependabotYmlReader::class);
     $readPackageEcosystems = $dependabotYmlReader->packageEcosystems(Yaml::dump([
         'version' => 2,
         'updates' => [
@@ -51,7 +51,7 @@ test('package ecosystems hold a package ecosystem updated in several directories
 });
 
 test('package ecosystems are empty when the dependabot yml has no updates', function (): void {
-    $dependabotYmlReader = $this->app->make(DependabotYmlReader::class);
+    $dependabotYmlReader = $this->application()->make(DependabotYmlReader::class);
     $readPackageEcosystems = $dependabotYmlReader->packageEcosystems(Yaml::dump(['version' => 2]));
 
     expect($readPackageEcosystems)
@@ -59,6 +59,6 @@ test('package ecosystems are empty when the dependabot yml has no updates', func
 });
 
 test('package ecosystems throw when the dependabot yml is not valid yaml', function (): void {
-    $dependabotYmlReader = $this->app->make(DependabotYmlReader::class);
+    $dependabotYmlReader = $this->application()->make(DependabotYmlReader::class);
     $dependabotYmlReader->packageEcosystems("updates:\n  - [");
 })->throws(ParseException::class);

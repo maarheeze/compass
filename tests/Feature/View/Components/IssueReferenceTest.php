@@ -9,7 +9,7 @@ use Maarheeze\Compass\View\Components\IssueReference;
 test('url is the compass page of the repository', function (): void {
     $repository = Repository::factory()->create();
 
-    $issueReference = $this->app->make(IssueReference::class, [
+    $issueReference = $this->application()->make(IssueReference::class, [
         'externalReference' => sprintf('#%d', fake()->numberBetween(1, 9999)),
         'repository' => $repository,
     ]);
@@ -19,7 +19,7 @@ test('url is the compass page of the repository', function (): void {
 });
 
 test('url is empty without a repository', function (): void {
-    $issueReference = $this->app->make(IssueReference::class, [
+    $issueReference = $this->application()->make(IssueReference::class, [
         'externalReference' => sprintf('#%d', fake()->numberBetween(1, 9999)),
         'repository' => null,
     ]);

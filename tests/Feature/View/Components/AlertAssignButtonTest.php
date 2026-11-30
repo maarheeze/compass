@@ -12,7 +12,7 @@ test('assign url is the assign route of the alert', function (): void {
     $this->actingAs(User::factory()->create(), AuthenticationProvider::GUARD);
     $alert = Alert::factory()->create();
 
-    $alertAssignButton = $this->app->make(AlertAssignButton::class, ['alert' => $alert]);
+    $alertAssignButton = $this->application()->make(AlertAssignButton::class, ['alert' => $alert]);
 
     expect($alertAssignButton->assignUrl)
         ->toBe(route(RouteName::ALERT_ASSIGN, $alert));
@@ -24,7 +24,7 @@ test('should render for an alert the signed in user can assign to themselves', f
         ->active()
         ->create(['assignee_id' => null]);
 
-    $alertAssignButton = $this->app->make(AlertAssignButton::class, ['alert' => $alert]);
+    $alertAssignButton = $this->application()->make(AlertAssignButton::class, ['alert' => $alert]);
 
     expect($alertAssignButton->shouldRender())
         ->toBeTrue();
@@ -38,7 +38,7 @@ test('should not render for an alert assigned to the signed in user', function (
         ->for($user, 'assignee')
         ->create();
 
-    $alertAssignButton = $this->app->make(AlertAssignButton::class, ['alert' => $alert]);
+    $alertAssignButton = $this->application()->make(AlertAssignButton::class, ['alert' => $alert]);
 
     expect($alertAssignButton->shouldRender())
         ->toBeFalse();
@@ -48,7 +48,7 @@ test('render renders the alert assign button view', function (): void {
     $this->actingAs(User::factory()->create(), AuthenticationProvider::GUARD);
     $alert = Alert::factory()->create();
 
-    $alertAssignButton = $this->app->make(AlertAssignButton::class, ['alert' => $alert]);
+    $alertAssignButton = $this->application()->make(AlertAssignButton::class, ['alert' => $alert]);
 
     expect($alertAssignButton->render()->name())
         ->toBe('compass::components.alert-assign-button');

@@ -14,7 +14,7 @@ test('run url is the run route', function (): void {
         CarbonImmutable::instance(fake()->dateTime()),
     );
 
-    $runScheduledCommandButton = $this->app->make(RunScheduledCommandButton::class, [
+    $runScheduledCommandButton = $this->application()->make(RunScheduledCommandButton::class, [
         'scheduledCommand' => $scheduledCommand,
     ]);
 

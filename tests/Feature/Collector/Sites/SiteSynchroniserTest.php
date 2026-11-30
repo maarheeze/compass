@@ -19,7 +19,7 @@ test('store sites creates a site for a new collected site', function (): void {
     $autoDeployGraceMinutes = fake()->numberBetween(1, 60);
     $runId = Uuid::generate();
 
-    $siteSynchroniser = $this->app->make(SiteSynchroniser::class);
+    $siteSynchroniser = $this->application()->make(SiteSynchroniser::class);
     $siteSynchroniser->storeSites(
         new CollectedSiteCollection([$collectedSite]),
         $source,
@@ -44,11 +44,11 @@ test('store sites creates a site for a new collected site', function (): void {
 
 test('store sites stamps a site with the moment it was collected', function (): void {
     $now = CarbonImmutable::parse(fake()->iso8601());
-    $this->app->instance(ClockInterface::class, new MockClock($now));
+    $this->application()->instance(ClockInterface::class, new MockClock($now));
     $collectedSite = CollectedSiteFactory::make();
     $source = fake()->slug();
 
-    $siteSynchroniser = $this->app->make(SiteSynchroniser::class);
+    $siteSynchroniser = $this->application()->make(SiteSynchroniser::class);
     $siteSynchroniser->storeSites(
         new CollectedSiteCollection([$collectedSite]),
         $source,
@@ -66,7 +66,7 @@ test('store sites stamps a site with the moment it was collected', function (): 
 test('store sites stores the latest deployment of a collected site', function (): void {
     $collectedSite = CollectedSiteFactory::make();
 
-    $siteSynchroniser = $this->app->make(SiteSynchroniser::class);
+    $siteSynchroniser = $this->application()->make(SiteSynchroniser::class);
     $siteSynchroniser->storeSites(
         new CollectedSiteCollection([$collectedSite]),
         fake()->slug(),
@@ -86,7 +86,7 @@ test('store sites stores the latest deployment of a collected site', function ()
 test('store sites stores no deployment for a collected site that was never deployed', function (): void {
     $collectedSite = CollectedSiteFactory::neverDeployed();
 
-    $siteSynchroniser = $this->app->make(SiteSynchroniser::class);
+    $siteSynchroniser = $this->application()->make(SiteSynchroniser::class);
     $siteSynchroniser->storeSites(
         new CollectedSiteCollection([$collectedSite]),
         fake()->slug(),
@@ -121,7 +121,7 @@ test('store sites updates the name of a known site', function (): void {
         null,
     );
 
-    $siteSynchroniser = $this->app->make(SiteSynchroniser::class);
+    $siteSynchroniser = $this->application()->make(SiteSynchroniser::class);
     $siteSynchroniser->storeSites(
         new CollectedSiteCollection([$renamedCollectedSite]),
         $site->source,
@@ -142,7 +142,7 @@ test('store sites clears the missing marks of a known site', function (): void {
     ]);
     $collectedSite = CollectedSiteFactory::forSite($site);
 
-    $siteSynchroniser = $this->app->make(SiteSynchroniser::class);
+    $siteSynchroniser = $this->application()->make(SiteSynchroniser::class);
     $siteSynchroniser->storeSites(
         new CollectedSiteCollection([$collectedSite]),
         $site->source,
@@ -162,7 +162,7 @@ test('store sites creates a site for a known external id of another source', fun
     $collectedSite = CollectedSiteFactory::forSite($site);
     $otherSource = fake()->unique()->slug();
 
-    $siteSynchroniser = $this->app->make(SiteSynchroniser::class);
+    $siteSynchroniser = $this->application()->make(SiteSynchroniser::class);
     $siteSynchroniser->storeSites(
         new CollectedSiteCollection([$collectedSite]),
         $otherSource,
@@ -178,10 +178,10 @@ test('store sites creates a site for a known external id of another source', fun
 
 test('mark uncollected missing marks a site of another run missing now', function (): void {
     $now = CarbonImmutable::parse(fake()->iso8601());
-    $this->app->instance(ClockInterface::class, new MockClock($now));
+    $this->application()->instance(ClockInterface::class, new MockClock($now));
     $site = Site::factory()->create();
 
-    $siteSynchroniser = $this->app->make(SiteSynchroniser::class);
+    $siteSynchroniser = $this->application()->make(SiteSynchroniser::class);
     $siteSynchroniser->markUncollectedMissing($site->source, Uuid::generate());
 
     $this->assertDatabaseHas(Site::class, [
@@ -194,7 +194,7 @@ test('mark uncollected missing keeps the moment a site went missing', function (
     $missingAt = fake()->dateTime();
     $site = Site::factory()->create(['missing_at' => $missingAt]);
 
-    $siteSynchroniser = $this->app->make(SiteSynchroniser::class);
+    $siteSynchroniser = $this->application()->make(SiteSynchroniser::class);
     $siteSynchroniser->markUncollectedMissing($site->source, Uuid::generate());
 
     $this->assertDatabaseHas(Site::class, [
@@ -207,7 +207,7 @@ test('mark uncollected missing leaves a site of the run unmarked', function (): 
     $runId = Uuid::generate();
     $site = Site::factory()->create(['run_id' => $runId]);
 
-    $siteSynchroniser = $this->app->make(SiteSynchroniser::class);
+    $siteSynchroniser = $this->application()->make(SiteSynchroniser::class);
     $siteSynchroniser->markUncollectedMissing($site->source, $runId);
 
     $this->assertDatabaseHas(Site::class, [
@@ -219,7 +219,7 @@ test('mark uncollected missing leaves a site of the run unmarked', function (): 
 test('mark uncollected missing leaves a site of another source unmarked', function (): void {
     $site = Site::factory()->create(['source' => fake()->unique()->slug()]);
 
-    $siteSynchroniser = $this->app->make(SiteSynchroniser::class);
+    $siteSynchroniser = $this->application()->make(SiteSynchroniser::class);
     $siteSynchroniser->markUncollectedMissing(fake()->unique()->slug(), Uuid::generate());
 
     $this->assertDatabaseHas(Site::class, [
@@ -232,7 +232,7 @@ test('store sites links a site to the server of its collected site', function ()
     $collectedSite = CollectedSiteFactory::make();
     $source = fake()->slug();
 
-    $siteSynchroniser = $this->app->make(SiteSynchroniser::class);
+    $siteSynchroniser = $this->application()->make(SiteSynchroniser::class);
     $siteSynchroniser->storeSites(
         new CollectedSiteCollection([$collectedSite]),
         $source,

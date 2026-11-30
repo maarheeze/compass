@@ -8,7 +8,9 @@ use Maarheeze\Compass\Models\User;
 
 test('subscribed to keeps a user subscribed to the alert type', function (): void {
     $notificationSubscription = NotificationSubscription::factory()->create();
-    $alertType = $this->app->make(AlertTypes::class)->alertType($notificationSubscription->alert_type_identifier);
+    $alertType = $this->application()
+        ->make(AlertTypes::class)
+        ->alertType($notificationSubscription->alert_type_identifier);
 
     $usersSubscribedToAlertType = User::query()
         ->subscribedTo($alertType)
@@ -19,12 +21,15 @@ test('subscribed to keeps a user subscribed to the alert type', function (): voi
 });
 
 test('subscribed to leaves out a user subscribed to another alert type only', function (): void {
-    $alertTypes = $this->app->make(AlertTypes::class);
-    [$alertTypeIdentifier, $otherAlertTypeIdentifier] = fake()->randomElements($alertTypes->identifiers(), 2);
-    NotificationSubscription::factory()->create(['alert_type_identifier' => $otherAlertTypeIdentifier]);
+    $alertTypes = $this->application()->make(AlertTypes::class);
+    [$alertType, $otherAlertType] = $alertTypes
+        ->alertTypes()
+        ->random(2)
+        ->all();
+    NotificationSubscription::factory()->create(['alert_type_identifier' => $otherAlertType->identifier()]);
 
     $usersSubscribedToAlertType = User::query()
-        ->subscribedTo($alertTypes->alertType($alertTypeIdentifier))
+        ->subscribedTo($alertType)
         ->get();
 
     expect($usersSubscribedToAlertType)
@@ -33,8 +38,8 @@ test('subscribed to leaves out a user subscribed to another alert type only', fu
 
 test('subscribed to leaves out a user without subscriptions', function (): void {
     User::factory()->create();
-    $alertTypes = $this->app->make(AlertTypes::class);
-    $alertType = $alertTypes->alertType(fake()->randomElement($alertTypes->identifiers()));
+    $alertTypes = $this->application()->make(AlertTypes::class);
+    $alertType = $alertTypes->alertTypes()->random();
 
     $usersSubscribedToAlertType = User::query()
         ->subscribedTo($alertType)

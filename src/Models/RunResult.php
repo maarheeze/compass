@@ -27,7 +27,7 @@ use Maarheeze\Uuid\Uuid;
  * @property string $subject_type
  * @property CarbonImmutable $updated_at
  *
- * @property-read AlertSubject $subject
+ * @property-read AlertSubject&Model $subject
  */
 class RunResult extends Model
 {

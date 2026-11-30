@@ -13,7 +13,7 @@ use Maarheeze\Compass\Models\SiteReport;
 test('url is the compass page of a repository', function (): void {
     $repository = Repository::factory()->create();
 
-    $alertSubjectUrl = $this->app->make(AlertSubjectUrl::class);
+    $alertSubjectUrl = $this->application()->make(AlertSubjectUrl::class);
     $url = $alertSubjectUrl->url($repository);
 
     expect($url)
@@ -23,7 +23,7 @@ test('url is the compass page of a repository', function (): void {
 test('url is the compass page of a site', function (): void {
     $site = Site::factory()->create();
 
-    $alertSubjectUrl = $this->app->make(AlertSubjectUrl::class);
+    $alertSubjectUrl = $this->application()->make(AlertSubjectUrl::class);
     $url = $alertSubjectUrl->url($site);
 
     expect($url)
@@ -32,9 +32,9 @@ test('url is the compass page of a site', function (): void {
 
 test('url is the check history of a site endpoint', function (): void {
     $siteEndpoint = SiteEndpoint::factory()->create();
-    $endpointPathRouteParameter = $this->app->make(EndpointPathRouteParameter::class);
+    $endpointPathRouteParameter = $this->application()->make(EndpointPathRouteParameter::class);
 
-    $alertSubjectUrl = $this->app->make(AlertSubjectUrl::class);
+    $alertSubjectUrl = $this->application()->make(AlertSubjectUrl::class);
     $url = $alertSubjectUrl->url($siteEndpoint);
 
     expect($url)
@@ -47,7 +47,7 @@ test('url is the check history of a site endpoint', function (): void {
 test('url is the compass page of the site of a site report', function (): void {
     $siteReport = SiteReport::factory()->create();
 
-    $alertSubjectUrl = $this->app->make(AlertSubjectUrl::class);
+    $alertSubjectUrl = $this->application()->make(AlertSubjectUrl::class);
     $url = $alertSubjectUrl->url($siteReport);
 
     expect($url)

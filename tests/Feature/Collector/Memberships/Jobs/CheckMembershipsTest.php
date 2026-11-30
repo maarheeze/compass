@@ -6,6 +6,7 @@ use Maarheeze\Compass\Collector\Memberships\Jobs\CheckMembership;
 use Maarheeze\Compass\Collector\Memberships\Jobs\CheckMemberships;
 use Maarheeze\Compass\Collector\TaskType;
 use Maarheeze\Compass\Models\User;
+use Webmozart\Assert\Assert;
 
 test('handle adds the membership check of every user to its batch', function (): void {
     $users = User::factory()
@@ -13,11 +14,11 @@ test('handle adds the membership check of every user to its batch', function ():
         ->create();
 
     [$checkMemberships, $batchFake] = new CheckMemberships()->withFakeBatch();
-    $this->app->call([$checkMemberships, 'handle']);
+    $this->application()->call([$checkMemberships, 'handle']);
 
     $checkedUserIds = array_map(
-        static function (CheckMembership $checkMembership): string {
-            return $checkMembership->user->id->toString();
+        static function (mixed $checkMembership): string {
+            return Assert::isInstanceOf($checkMembership, CheckMembership::class)->user->id->toString();
         },
         $batchFake->added,
     );
@@ -30,7 +31,7 @@ test('handle adds the membership check of every user to its batch', function ():
 
 test('handle adds nothing without users', function (): void {
     [$checkMemberships, $batchFake] = new CheckMemberships()->withFakeBatch();
-    $this->app->call([$checkMemberships, 'handle']);
+    $this->application()->call([$checkMemberships, 'handle']);
 
     expect($batchFake->added)
         ->toBeEmpty();

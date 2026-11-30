@@ -10,7 +10,7 @@ use Maarheeze\Compass\Models\Repository;
 test('detect finds nothing for a repository without a composer json', function (): void {
     $repository = Repository::factory()->create(['composer_json_version' => null]);
 
-    $composerWarningDetector = $this->app->make(ComposerWarningDetector::class);
+    $composerWarningDetector = $this->application()->make(ComposerWarningDetector::class);
     $composerWarning = $composerWarningDetector->detect($repository);
 
     expect($composerWarning)
@@ -20,7 +20,7 @@ test('detect finds nothing for a repository without a composer json', function (
 test('detect finds nothing for a composer json that is not collected yet', function (): void {
     $repository = Repository::factory()->create(['composer_json_version' => fake()->sha1()]);
 
-    $composerWarningDetector = $this->app->make(ComposerWarningDetector::class);
+    $composerWarningDetector = $this->application()->make(ComposerWarningDetector::class);
     $composerWarning = $composerWarningDetector->detect($repository);
 
     expect($composerWarning)
@@ -34,7 +34,7 @@ test('detect finds a missing type', function (): void {
         'type' => null,
     ]);
 
-    $composerWarningDetector = $this->app->make(ComposerWarningDetector::class);
+    $composerWarningDetector = $this->application()->make(ComposerWarningDetector::class);
     $composerWarning = $composerWarningDetector->detect($repository);
 
     expect($composerWarning)
@@ -48,7 +48,7 @@ test('detect finds a type other than library or project', function (): void {
         'type' => fake()->word(),
     ]);
 
-    $composerWarningDetector = $this->app->make(ComposerWarningDetector::class);
+    $composerWarningDetector = $this->application()->make(ComposerWarningDetector::class);
     $composerWarning = $composerWarningDetector->detect($repository);
 
     expect($composerWarning)
@@ -65,7 +65,7 @@ test('detect finds a library with a committed composer lock', function (): void 
         'type' => 'library',
     ]);
 
-    $composerWarningDetector = $this->app->make(ComposerWarningDetector::class);
+    $composerWarningDetector = $this->application()->make(ComposerWarningDetector::class);
     $composerWarning = $composerWarningDetector->detect($repository);
 
     expect($composerWarning)
@@ -82,7 +82,7 @@ test('detect finds nothing for a library without a composer lock', function (): 
         'type' => 'library',
     ]);
 
-    $composerWarningDetector = $this->app->make(ComposerWarningDetector::class);
+    $composerWarningDetector = $this->application()->make(ComposerWarningDetector::class);
     $composerWarning = $composerWarningDetector->detect($repository);
 
     expect($composerWarning)
@@ -99,7 +99,7 @@ test('detect finds a project without a committed composer lock', function (): vo
         'type' => 'project',
     ]);
 
-    $composerWarningDetector = $this->app->make(ComposerWarningDetector::class);
+    $composerWarningDetector = $this->application()->make(ComposerWarningDetector::class);
     $composerWarning = $composerWarningDetector->detect($repository);
 
     expect($composerWarning)
@@ -116,7 +116,7 @@ test('detect finds nothing for a project with a composer lock', function (): voi
         'type' => 'project',
     ]);
 
-    $composerWarningDetector = $this->app->make(ComposerWarningDetector::class);
+    $composerWarningDetector = $this->application()->make(ComposerWarningDetector::class);
     $composerWarning = $composerWarningDetector->detect($repository);
 
     expect($composerWarning)
@@ -126,7 +126,7 @@ test('detect finds nothing for a project with a composer lock', function (): voi
 test('is applicable is false for a repository without a composer json', function (ComposerWarning $composerWarning): void {
     $repository = Repository::factory()->create(['composer_json_version' => null]);
 
-    $composerWarningDetector = $this->app->make(ComposerWarningDetector::class);
+    $composerWarningDetector = $this->application()->make(ComposerWarningDetector::class);
     $isApplicable = $composerWarningDetector->isApplicable($repository, $composerWarning);
 
     expect($isApplicable)
@@ -136,7 +136,7 @@ test('is applicable is false for a repository without a composer json', function
 test('is applicable is false for a composer json that is not collected yet', function (ComposerWarning $composerWarning): void {
     $repository = Repository::factory()->create(['composer_json_version' => fake()->sha1()]);
 
-    $composerWarningDetector = $this->app->make(ComposerWarningDetector::class);
+    $composerWarningDetector = $this->application()->make(ComposerWarningDetector::class);
     $isApplicable = $composerWarningDetector->isApplicable($repository, $composerWarning);
 
     expect($isApplicable)
@@ -147,7 +147,7 @@ test('is applicable is true for a type warning of a repository with a composer j
     $repository = Repository::factory()->create(['composer_json_version' => fake()->sha1()]);
     ComposerJson::factory()->create(['repository_id' => $repository->id]);
 
-    $composerWarningDetector = $this->app->make(ComposerWarningDetector::class);
+    $composerWarningDetector = $this->application()->make(ComposerWarningDetector::class);
     $isApplicable = $composerWarningDetector->isApplicable($repository, $composerWarning);
 
     expect($isApplicable)
@@ -164,7 +164,7 @@ test('is applicable is true for a library with lock in a library', function (): 
         'type' => 'library',
     ]);
 
-    $composerWarningDetector = $this->app->make(ComposerWarningDetector::class);
+    $composerWarningDetector = $this->application()->make(ComposerWarningDetector::class);
     $isApplicable = $composerWarningDetector->isApplicable($repository, ComposerWarning::LIBRARY_WITH_LOCK);
 
     expect($isApplicable)
@@ -178,7 +178,7 @@ test('is applicable is false for a library with lock in a repository that is not
         'type' => fake()->randomElement(['project', null, fake()->slug()]),
     ]);
 
-    $composerWarningDetector = $this->app->make(ComposerWarningDetector::class);
+    $composerWarningDetector = $this->application()->make(ComposerWarningDetector::class);
     $isApplicable = $composerWarningDetector->isApplicable($repository, ComposerWarning::LIBRARY_WITH_LOCK);
 
     expect($isApplicable)
@@ -192,7 +192,7 @@ test('is applicable is true for a project without lock in a project', function (
         'type' => 'project',
     ]);
 
-    $composerWarningDetector = $this->app->make(ComposerWarningDetector::class);
+    $composerWarningDetector = $this->application()->make(ComposerWarningDetector::class);
     $isApplicable = $composerWarningDetector->isApplicable($repository, ComposerWarning::PROJECT_WITHOUT_LOCK);
 
     expect($isApplicable)
@@ -206,7 +206,7 @@ test('is applicable is false for a project without lock in a repository that is 
         'type' => fake()->randomElement(['library', null, fake()->slug()]),
     ]);
 
-    $composerWarningDetector = $this->app->make(ComposerWarningDetector::class);
+    $composerWarningDetector = $this->application()->make(ComposerWarningDetector::class);
     $isApplicable = $composerWarningDetector->isApplicable($repository, ComposerWarning::PROJECT_WITHOUT_LOCK);
 
     expect($isApplicable)

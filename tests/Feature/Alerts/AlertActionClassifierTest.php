@@ -8,7 +8,7 @@ use Maarheeze\Compass\Alerts\ConditionState;
 use Maarheeze\Compass\Models\Alert;
 
 test('classify is open for an active condition without a stored alert', function (): void {
-    $alertActionClassifier = $this->app->make(AlertActionClassifier::class);
+    $alertActionClassifier = $this->application()->make(AlertActionClassifier::class);
     $alertAction = $alertActionClassifier->classify(ConditionState::ACTIVE, null);
 
     expect($alertAction)
@@ -20,7 +20,7 @@ test('classify is nothing for an active condition with an active alert', functio
         ->active()
         ->make();
 
-    $alertActionClassifier = $this->app->make(AlertActionClassifier::class);
+    $alertActionClassifier = $this->application()->make(AlertActionClassifier::class);
     $alertAction = $alertActionClassifier->classify(ConditionState::ACTIVE, $storedAlert);
 
     expect($alertAction)
@@ -32,7 +32,7 @@ test('classify is resolve for a resolved condition with an active alert', functi
         ->active()
         ->make();
 
-    $alertActionClassifier = $this->app->make(AlertActionClassifier::class);
+    $alertActionClassifier = $this->application()->make(AlertActionClassifier::class);
     $alertAction = $alertActionClassifier->classify(ConditionState::RESOLVED, $storedAlert);
 
     expect($alertAction)
@@ -40,7 +40,7 @@ test('classify is resolve for a resolved condition with an active alert', functi
 });
 
 test('classify is nothing for a resolved condition without a stored alert', function (): void {
-    $alertActionClassifier = $this->app->make(AlertActionClassifier::class);
+    $alertActionClassifier = $this->application()->make(AlertActionClassifier::class);
     $alertAction = $alertActionClassifier->classify(ConditionState::RESOLVED, null);
 
     expect($alertAction)
@@ -52,7 +52,7 @@ test('classify is nothing for a resolved condition with a resolved alert', funct
         ->resolved()
         ->make();
 
-    $alertActionClassifier = $this->app->make(AlertActionClassifier::class);
+    $alertActionClassifier = $this->application()->make(AlertActionClassifier::class);
     $alertAction = $alertActionClassifier->classify(ConditionState::RESOLVED, $storedAlert);
 
     expect($alertAction)
@@ -64,7 +64,7 @@ test('classify is recur for an active condition with a resolved alert', function
         ->resolved()
         ->make();
 
-    $alertActionClassifier = $this->app->make(AlertActionClassifier::class);
+    $alertActionClassifier = $this->application()->make(AlertActionClassifier::class);
     $alertAction = $alertActionClassifier->classify(ConditionState::ACTIVE, $storedAlert);
 
     expect($alertAction)
@@ -72,7 +72,7 @@ test('classify is recur for an active condition with a resolved alert', function
 });
 
 test('classify is nothing for a not applicable condition without a stored alert', function (): void {
-    $alertActionClassifier = $this->app->make(AlertActionClassifier::class);
+    $alertActionClassifier = $this->application()->make(AlertActionClassifier::class);
     $alertAction = $alertActionClassifier->classify(ConditionState::NOT_APPLICABLE, null);
 
     expect($alertAction)
@@ -84,7 +84,7 @@ test('classify is resolve for a not applicable condition with an active alert', 
         ->active()
         ->make();
 
-    $alertActionClassifier = $this->app->make(AlertActionClassifier::class);
+    $alertActionClassifier = $this->application()->make(AlertActionClassifier::class);
     $alertAction = $alertActionClassifier->classify(ConditionState::NOT_APPLICABLE, $storedAlert);
 
     expect($alertAction)
@@ -96,7 +96,7 @@ test('classify is nothing for a not applicable condition with a resolved alert',
         ->resolved()
         ->make();
 
-    $alertActionClassifier = $this->app->make(AlertActionClassifier::class);
+    $alertActionClassifier = $this->application()->make(AlertActionClassifier::class);
     $alertAction = $alertActionClassifier->classify(ConditionState::NOT_APPLICABLE, $storedAlert);
 
     expect($alertAction)

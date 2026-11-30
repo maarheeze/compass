@@ -9,7 +9,7 @@ use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 test('decode restores the endpoint path of an encoded route parameter', function (): void {
     $endpointPath = new EndpointPath(sprintf('/%s?%s=%s', fake()->slug(), fake()->word(), fake()->word()));
 
-    $endpointPathRouteParameter = $this->app->make(EndpointPathRouteParameter::class);
+    $endpointPathRouteParameter = $this->application()->make(EndpointPathRouteParameter::class);
     $decodedEndpointPath = $endpointPathRouteParameter->decode($endpointPathRouteParameter->encode($endpointPath));
 
     expect($decodedEndpointPath)
@@ -19,7 +19,7 @@ test('decode restores the endpoint path of an encoded route parameter', function
 test('encode holds only characters that are safe in a url', function (): void {
     $endpointPath = new EndpointPath(sprintf('/%s/%s?%s', fake()->slug(), fake()->slug(), fake()->sentence()));
 
-    $endpointPathRouteParameter = $this->app->make(EndpointPathRouteParameter::class);
+    $endpointPathRouteParameter = $this->application()->make(EndpointPathRouteParameter::class);
     $routeParameter = $endpointPathRouteParameter->encode($endpointPath);
 
     expect($routeParameter)
@@ -27,6 +27,6 @@ test('encode holds only characters that are safe in a url', function (): void {
 });
 
 test('decode refuses a route parameter that is not encoded', function (): void {
-    $endpointPathRouteParameter = $this->app->make(EndpointPathRouteParameter::class);
+    $endpointPathRouteParameter = $this->application()->make(EndpointPathRouteParameter::class);
     $endpointPathRouteParameter->decode('!');
 })->throws(NotFoundHttpException::class);

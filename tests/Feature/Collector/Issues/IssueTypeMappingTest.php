@@ -5,10 +5,11 @@ declare(strict_types=1);
 use Maarheeze\Compass\Collector\Issues\IssueType;
 use Maarheeze\Compass\Collector\Issues\IssueTypeMapping;
 use Maarheeze\Compass\Collector\SourceConfig;
+use Webmozart\Assert\Assert;
 
 test('issue type is the compass type the issue types of the source map the name onto', function (): void {
     $issueTypeName = fake()->word();
-    $issueType = fake()->randomElement(IssueType::cases());
+    $issueType = Assert::isInstanceOf(fake()->randomElement(IssueType::cases()), IssueType::class);
     $issueTypeMapping = new IssueTypeMapping(new SourceConfig(fake()->slug(), [
         'issue_types' => [$issueTypeName => $issueType],
     ]));
@@ -21,7 +22,7 @@ test('issue type is the compass type the issue types of the source map the name 
 
 test('issue type is null for a name the issue types of the source do not map', function (): void {
     $issueTypeMapping = new IssueTypeMapping(new SourceConfig(fake()->slug(), [
-        'issue_types' => [fake()->unique()->word() => fake()->randomElement(IssueType::cases())],
+        'issue_types' => [fake()->unique()->word() => Assert::isInstanceOf(fake()->randomElement(IssueType::cases()), IssueType::class)],
     ]));
 
     $mappedIssueType = $issueTypeMapping->issueType(fake()->unique()->word());
@@ -32,7 +33,7 @@ test('issue type is null for a name the issue types of the source do not map', f
 
 test('issue type is null for an issue without a type', function (): void {
     $issueTypeMapping = new IssueTypeMapping(new SourceConfig(fake()->slug(), [
-        'issue_types' => [fake()->word() => fake()->randomElement(IssueType::cases())],
+        'issue_types' => [fake()->word() => Assert::isInstanceOf(fake()->randomElement(IssueType::cases()), IssueType::class)],
     ]));
 
     $mappedIssueType = $issueTypeMapping->issueType(null);

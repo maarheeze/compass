@@ -7,7 +7,7 @@ use Maarheeze\Compass\View\BadgeType;
 use Maarheeze\Compass\View\Components\RunStatusBadge;
 
 test('badge type follows the run status', function (RunStatus $runStatus, BadgeType $badgeType): void {
-    $runStatusBadge = $this->app->make(RunStatusBadge::class, ['status' => $runStatus]);
+    $runStatusBadge = $this->application()->make(RunStatusBadge::class, ['status' => $runStatus]);
 
     expect($runStatusBadge->badgeType)
         ->toBe($badgeType);

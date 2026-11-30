@@ -44,24 +44,26 @@ test('handle stores the repositories of the page', function (): void {
         'dependabotYml' => null,
     ];
     $runId = Uuid::generate();
-    $this->app->make(HttpFactory::class)->fake([
-        '*' => HttpFactory::response([
-            'data' => [
-                'organization' => [
-                    'repositories' => [
-                        'pageInfo' => [
-                            'hasNextPage' => false,
-                            'endCursor' => null,
+    $this->application()
+        ->make(HttpFactory::class)
+        ->fake([
+            '*' => HttpFactory::response([
+                'data' => [
+                    'organization' => [
+                        'repositories' => [
+                            'pageInfo' => [
+                                'hasNextPage' => false,
+                                'endCursor' => null,
+                            ],
+                            'nodes' => [$repositoryResponse],
                         ],
-                        'nodes' => [$repositoryResponse],
                     ],
                 ],
-            ],
-        ]),
-    ]);
+            ]),
+        ]);
 
     [$collectRepositories] = new CollectRepositories($runId, $source)->withFakeBatch();
-    $this->app->call([$collectRepositories, 'handle']);
+    $this->application()->call([$collectRepositories, 'handle']);
 
     $this->assertDatabaseHas(Repository::class, [
         'source' => $source,
@@ -81,24 +83,26 @@ test('handle marks the repositories of another run missing on the last page', fu
         ],
     ]);
     $repository = Repository::factory()->create(['source' => $source]);
-    $this->app->make(HttpFactory::class)->fake([
-        '*' => HttpFactory::response([
-            'data' => [
-                'organization' => [
-                    'repositories' => [
-                        'pageInfo' => [
-                            'hasNextPage' => false,
-                            'endCursor' => null,
+    $this->application()
+        ->make(HttpFactory::class)
+        ->fake([
+            '*' => HttpFactory::response([
+                'data' => [
+                    'organization' => [
+                        'repositories' => [
+                            'pageInfo' => [
+                                'hasNextPage' => false,
+                                'endCursor' => null,
+                            ],
+                            'nodes' => [],
                         ],
-                        'nodes' => [],
                     ],
                 ],
-            ],
-        ]),
-    ]);
+            ]),
+        ]);
 
     [$collectRepositories] = new CollectRepositories(Uuid::generate(), $source)->withFakeBatch();
-    $this->app->call([$collectRepositories, 'handle']);
+    $this->application()->call([$collectRepositories, 'handle']);
 
     expect($repository->refresh()->missing_at)
         ->toBeInstanceOf(CarbonImmutable::class);
@@ -114,26 +118,28 @@ test('handle adds the collection of the composer files and dependabot yml to its
             'requests_per_minute' => fake()->numberBetween(10, 100),
         ],
     ]);
-    $this->app->make(HttpFactory::class)->fake([
-        '*' => HttpFactory::response([
-            'data' => [
-                'organization' => [
-                    'repositories' => [
-                        'pageInfo' => [
-                            'hasNextPage' => false,
-                            'endCursor' => null,
+    $this->application()
+        ->make(HttpFactory::class)
+        ->fake([
+            '*' => HttpFactory::response([
+                'data' => [
+                    'organization' => [
+                        'repositories' => [
+                            'pageInfo' => [
+                                'hasNextPage' => false,
+                                'endCursor' => null,
+                            ],
+                            'nodes' => [],
                         ],
-                        'nodes' => [],
                     ],
                 ],
-            ],
-        ]),
-    ]);
+            ]),
+        ]);
 
     [$collectRepositories, $batchFake] = new CollectRepositories(Uuid::generate(), $source)->withFakeBatch();
-    $this->app->call([$collectRepositories, 'handle']);
+    $this->application()->call([$collectRepositories, 'handle']);
 
-    expect(array_map(get_class(...), $batchFake->added))
+    expect(array_map(get_debug_type(...), $batchFake->added))
         ->toBe([
             CollectChangedComposerJsons::class,
             CollectChangedComposerLocks::class,
@@ -150,7 +156,7 @@ test('handle refuses a source without a repositories collector', function (): vo
     ]);
 
     [$collectRepositories] = new CollectRepositories(Uuid::generate(), $key)->withFakeBatch();
-    $this->app->call([$collectRepositories, 'handle']);
+    $this->application()->call([$collectRepositories, 'handle']);
 })->throws(InvalidArgumentException::class);
 
 test('handle raises repositories collected', function (): void {
@@ -163,26 +169,28 @@ test('handle raises repositories collected', function (): void {
             'requests_per_minute' => fake()->numberBetween(10, 100),
         ],
     ]);
-    $eventFake = new EventFake($this->app->make(Dispatcher::class));
-    $this->app->instance(Dispatcher::class, $eventFake);
-    $this->app->make(HttpFactory::class)->fake([
-        '*' => HttpFactory::response([
-            'data' => [
-                'organization' => [
-                    'repositories' => [
-                        'pageInfo' => [
-                            'hasNextPage' => false,
-                            'endCursor' => null,
+    $eventFake = new EventFake($this->application()->make(Dispatcher::class));
+    $this->application()->instance(Dispatcher::class, $eventFake);
+    $this->application()
+        ->make(HttpFactory::class)
+        ->fake([
+            '*' => HttpFactory::response([
+                'data' => [
+                    'organization' => [
+                        'repositories' => [
+                            'pageInfo' => [
+                                'hasNextPage' => false,
+                                'endCursor' => null,
+                            ],
+                            'nodes' => [],
                         ],
-                        'nodes' => [],
                     ],
                 ],
-            ],
-        ]),
-    ]);
+            ]),
+        ]);
 
     [$collectRepositories] = new CollectRepositories(Uuid::generate(), $source)->withFakeBatch();
-    $this->app->call([$collectRepositories, 'handle']);
+    $this->application()->call([$collectRepositories, 'handle']);
 
     $eventFake->assertDispatched(
         RepositoriesCollected::class,
@@ -202,8 +210,8 @@ test('handle raises package json changed for a repository whose package json ver
             'requests_per_minute' => fake()->numberBetween(10, 100),
         ],
     ]);
-    $eventFake = new EventFake($this->app->make(Dispatcher::class));
-    $this->app->instance(Dispatcher::class, $eventFake);
+    $eventFake = new EventFake($this->application()->make(Dispatcher::class));
+    $this->application()->instance(Dispatcher::class, $eventFake);
     $repositoryResponse = [
         'id' => fake()->sha1(),
         'name' => fake()->slug(),
@@ -224,24 +232,26 @@ test('handle raises package json changed for a repository whose package json ver
         ],
         'dependabotYml' => null,
     ];
-    $this->app->make(HttpFactory::class)->fake([
-        '*' => HttpFactory::response([
-            'data' => [
-                'organization' => [
-                    'repositories' => [
-                        'pageInfo' => [
-                            'hasNextPage' => false,
-                            'endCursor' => null,
+    $this->application()
+        ->make(HttpFactory::class)
+        ->fake([
+            '*' => HttpFactory::response([
+                'data' => [
+                    'organization' => [
+                        'repositories' => [
+                            'pageInfo' => [
+                                'hasNextPage' => false,
+                                'endCursor' => null,
+                            ],
+                            'nodes' => [$repositoryResponse],
                         ],
-                        'nodes' => [$repositoryResponse],
                     ],
                 ],
-            ],
-        ]),
-    ]);
+            ]),
+        ]);
 
     [$collectRepositories] = new CollectRepositories(Uuid::generate(), $source)->withFakeBatch();
-    $this->app->call([$collectRepositories, 'handle']);
+    $this->application()->call([$collectRepositories, 'handle']);
 
     $eventFake->assertDispatched(PackageJsonChanged::class, static function (PackageJsonChanged $packageJsonChanged) use ($repositoryResponse): bool {
         return $packageJsonChanged->repository->external_id === $repositoryResponse['id'];

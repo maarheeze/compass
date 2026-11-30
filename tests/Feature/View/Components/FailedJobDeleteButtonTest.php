@@ -16,7 +16,7 @@ test('delete url deletes the failed job', function (): void {
         fake()->sentence(),
     );
 
-    $failedJobDeleteButton = $this->app->make(FailedJobDeleteButton::class, ['failedJob' => $failedJob]);
+    $failedJobDeleteButton = $this->application()->make(FailedJobDeleteButton::class, ['failedJob' => $failedJob]);
 
     expect($failedJobDeleteButton->deleteUrl)
         ->toBe(route(RouteName::FAILED_JOB_DELETE, $failedJob->id));

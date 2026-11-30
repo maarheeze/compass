@@ -4,11 +4,12 @@ declare(strict_types=1);
 
 use Maarheeze\Compass\Alerts\AlertConfirmation;
 use Maarheeze\Compass\Alerts\AlertHistoryEntryType;
+use Webmozart\Assert\Assert;
 
 test('confirmed entry type is the flashed history entry type', function (): void {
-    $alertHistoryEntryType = fake()->randomElement(AlertHistoryEntryType::cases());
+    $alertHistoryEntryType = Assert::isInstanceOf(fake()->randomElement(AlertHistoryEntryType::cases()), AlertHistoryEntryType::class);
 
-    $alertConfirmation = $this->app->make(AlertConfirmation::class);
+    $alertConfirmation = $this->application()->make(AlertConfirmation::class);
     $alertConfirmation->flash($alertHistoryEntryType);
 
     expect($alertConfirmation->confirmedEntryType())
@@ -16,7 +17,7 @@ test('confirmed entry type is the flashed history entry type', function (): void
 });
 
 test('confirmed entry type is null when nothing was flashed', function (): void {
-    $alertConfirmation = $this->app->make(AlertConfirmation::class);
+    $alertConfirmation = $this->application()->make(AlertConfirmation::class);
 
     expect($alertConfirmation->confirmedEntryType())
         ->toBeNull();

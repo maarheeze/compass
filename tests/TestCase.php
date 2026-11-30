@@ -11,6 +11,7 @@ use Illuminate\Http\Client\Factory as HttpFactory;
 use Laravel\Socialite\SocialiteServiceProvider;
 use Maarheeze\Compass\CompassServiceProvider;
 use Orchestra\Testbench\TestCase as Orchestra;
+use Webmozart\Assert\Assert;
 
 use function fake;
 
@@ -18,7 +19,7 @@ abstract class TestCase extends Orchestra
 {
     public function setConfiguration(string $key, mixed $value): void
     {
-        $configuration = $this->app->make(Repository::class);
+        $configuration = $this->application()->make(Repository::class);
         $this->assertTrue($configuration->has($key));
 
         $configuration->set($key, $value);
@@ -29,7 +30,9 @@ abstract class TestCase extends Orchestra
         parent::setUp();
 
         $this->withoutVite();
-        $this->app->make(HttpFactory::class)->preventStrayRequests();
+        $this->application()
+            ->make(HttpFactory::class)
+            ->preventStrayRequests();
     }
 
     /**
@@ -56,5 +59,12 @@ abstract class TestCase extends Orchestra
             CompassServiceProvider::class,
             SocialiteServiceProvider::class,
         ];
+    }
+
+    protected function application(): Application
+    {
+        Assert::notNull($this->app);
+
+        return $this->app;
     }
 }

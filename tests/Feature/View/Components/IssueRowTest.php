@@ -11,7 +11,7 @@ test('assignee url is the issues list filtered on the assignee in the source', f
     $issue = Issue::factory()->create();
     $assignee = IssueAssignee::factory()->create(['issue_id' => $issue->id]);
 
-    $issueRow = $this->app->make(IssueRow::class, ['issue' => $issue]);
+    $issueRow = $this->application()->make(IssueRow::class, ['issue' => $issue]);
     $assigneeUrl = $issueRow->assigneeUrl($assignee);
 
     expect($assigneeUrl)

@@ -21,7 +21,7 @@ test('can reopen is true for a done alert', function (): void {
         ->done()
         ->create();
 
-    $alertReopener = $this->app->make(AlertReopener::class);
+    $alertReopener = $this->application()->make(AlertReopener::class);
     $canReopen = $alertReopener->canReopen($alert);
 
     expect($canReopen)
@@ -33,7 +33,7 @@ test('can reopen is false for an alert that is not done', function (): void {
         ->resolved()
         ->create();
 
-    $alertReopener = $this->app->make(AlertReopener::class);
+    $alertReopener = $this->application()->make(AlertReopener::class);
     $canReopen = $alertReopener->canReopen($alert);
 
     expect($canReopen)
@@ -53,7 +53,7 @@ test('can reopen is false for a done alert whose subject has an alert of that ty
         ->for($site, 'subject')
         ->create();
 
-    $alertReopener = $this->app->make(AlertReopener::class);
+    $alertReopener = $this->application()->make(AlertReopener::class);
     $canReopen = $alertReopener->canReopen($alert);
 
     expect($canReopen)
@@ -73,7 +73,7 @@ test('can reopen is true for a done alert whose subject has an alert of another 
         ->for($site, 'subject')
         ->create();
 
-    $alertReopener = $this->app->make(AlertReopener::class);
+    $alertReopener = $this->application()->make(AlertReopener::class);
     $canReopen = $alertReopener->canReopen($alert);
 
     expect($canReopen)
@@ -90,7 +90,7 @@ test('can reopen is true for a done alert when another subject has an alert of t
         ->active()
         ->create();
 
-    $alertReopener = $this->app->make(AlertReopener::class);
+    $alertReopener = $this->application()->make(AlertReopener::class);
     $canReopen = $alertReopener->canReopen($alert);
 
     expect($canReopen)
@@ -102,7 +102,7 @@ test('reopen sets a done alert back to open', function (): void {
         ->done()
         ->create();
 
-    $alertReopener = $this->app->make(AlertReopener::class);
+    $alertReopener = $this->application()->make(AlertReopener::class);
     $alertReopener->reopen($alert, User::factory()->create());
 
     $this->assertDatabaseHas(Alert::class, [
@@ -114,13 +114,13 @@ test('reopen sets a done alert back to open', function (): void {
 
 test('reopen writes a reopened history entry with the user', function (): void {
     $now = CarbonImmutable::parse(fake()->iso8601());
-    $this->app->instance(ClockInterface::class, new MockClock($now));
+    $this->application()->instance(ClockInterface::class, new MockClock($now));
     $alert = Alert::factory()
         ->done()
         ->create();
     $user = User::factory()->create();
 
-    $alertReopener = $this->app->make(AlertReopener::class);
+    $alertReopener = $this->application()->make(AlertReopener::class);
     $alertReopener->reopen($alert, $user);
 
     $this->assertDatabaseHas(AlertHistoryEntry::class, [
@@ -136,7 +136,7 @@ test('reopen refuses an alert that is not done', function (): void {
         ->resolved()
         ->create();
 
-    $alertReopener = $this->app->make(AlertReopener::class);
+    $alertReopener = $this->application()->make(AlertReopener::class);
     $alertReopener->reopen($alert, User::factory()->create());
 })->throws(ModelNotFoundException::class);
 
@@ -153,7 +153,7 @@ test('reopen refuses a done alert whose subject has an alert of that type that i
         ->for($site, 'subject')
         ->create();
 
-    $alertReopener = $this->app->make(AlertReopener::class);
+    $alertReopener = $this->application()->make(AlertReopener::class);
     $alertReopener->reopen($alert, User::factory()->create());
 })->throws(ModelNotFoundException::class);
 
@@ -169,7 +169,7 @@ test('reopen makes the check of an alert that does not resolve automatically fai
             'condition' => ConditionState::RESOLVED,
         ]);
 
-    $alertReopener = $this->app->make(AlertReopener::class);
+    $alertReopener = $this->application()->make(AlertReopener::class);
     $alertReopener->reopen($alert, User::factory()->create());
 
     $this->assertDatabaseHas(AlertCheck::class, [
@@ -183,7 +183,7 @@ test('reopened is the alert open again', function (): void {
         ->done()
         ->create();
 
-    $alertReopener = $this->app->make(AlertReopener::class);
+    $alertReopener = $this->application()->make(AlertReopener::class);
     $reopenedAlert = $alertReopener->reopened($alert);
 
     expect($reopenedAlert->status)
@@ -197,7 +197,7 @@ test('reopened leaves the given alert done', function (): void {
         ->done()
         ->create();
 
-    $alertReopener = $this->app->make(AlertReopener::class);
+    $alertReopener = $this->application()->make(AlertReopener::class);
     $alertReopener->reopened($alert);
 
     expect($alert->status)

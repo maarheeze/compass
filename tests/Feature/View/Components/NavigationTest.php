@@ -17,12 +17,14 @@ use Maarheeze\Compass\Models\Site;
 use Maarheeze\Compass\Models\User;
 use Maarheeze\Compass\Providers\AuthenticationProvider;
 use Maarheeze\Compass\View\Components\Navigation;
+use Maarheeze\Compass\View\NavigationTab;
+use Webmozart\Assert\Assert;
 
 test('user is the signed in user', function (): void {
     $user = User::factory()->create();
     $this->actingAs($user, AuthenticationProvider::GUARD);
 
-    $navigation = $this->app->make(Navigation::class);
+    $navigation = $this->application()->make(Navigation::class);
 
     expect($navigation->user->is($user))
         ->toBeTrue();
@@ -31,7 +33,7 @@ test('user is the signed in user', function (): void {
 test('channel name is the name of the compass channel', function (): void {
     $this->actingAs(User::factory()->create(), AuthenticationProvider::GUARD);
 
-    $navigation = $this->app->make(Navigation::class);
+    $navigation = $this->application()->make(Navigation::class);
 
     expect($navigation->channelName)
         ->toBe(CompassChannel::NAME);
@@ -41,13 +43,13 @@ test('data tabs mark the tab of the current page as the only active one', functi
     $this->actingAs(User::factory()->create(), AuthenticationProvider::GUARD);
     $request = Request::create(route(RouteName::SITE_ENDPOINT_CHECKS, [fake()->uuid(), fake()->slug()]));
     $request->setRouteResolver(function () use ($request): Route {
-        return $this->app
+        return $this->application()
             ->make(Router::class)
             ->getRoutes()
             ->match($request);
     });
 
-    $navigation = $this->app->make(Navigation::class, ['request' => $request]);
+    $navigation = $this->application()->make(Navigation::class, ['request' => $request]);
 
     expect($navigation->dataTabs->where('isActive', true)->sole()->url)
         ->toBe(route(RouteName::SITES));
@@ -56,7 +58,7 @@ test('data tabs mark the tab of the current page as the only active one', functi
 test('data tabs label each tab with its translated label', function (): void {
     $this->actingAs(User::factory()->create(), AuthenticationProvider::GUARD);
 
-    $navigation = $this->app->make(Navigation::class);
+    $navigation = $this->application()->make(Navigation::class);
 
     expect($navigation->dataTabs->pluck('label')->all())
         ->toBe(['Dashboard', 'Repositories', 'Issues', 'Pull requests', 'Sites']);
@@ -81,7 +83,7 @@ test('data tabs count the rows of their page', function (): void {
         ->count($siteCount)
         ->create();
 
-    $navigation = $this->app->make(Navigation::class);
+    $navigation = $this->application()->make(Navigation::class);
 
     expect($navigation->dataTabs->pluck('count')->all())
         ->toBe([0, $repositoryCount, $issueCount, $pullRequestCount, $siteCount]);
@@ -99,49 +101,53 @@ test('dashboard tab counts the alerts that are not done, muted ones included', f
         ->done()
         ->create();
 
-    $navigation = $this->app->make(Navigation::class);
+    $navigation = $this->application()->make(Navigation::class);
 
-    expect($navigation->dataTabs->first()->count)
+    $firstDataTab = Assert::isInstanceOf($navigation->dataTabs->first(), NavigationTab::class);
+    expect($firstDataTab->count)
         ->toBe($alertCount);
 });
 
 test('runs tab has no count', function (): void {
     $this->actingAs(User::factory()->create(), AuthenticationProvider::GUARD);
 
-    $navigation = $this->app->make(Navigation::class);
+    $navigation = $this->application()->make(Navigation::class);
 
-    expect($navigation->operationTabs->firstWhere('url', route(RouteName::RUNS))->count)
+    $runsTab = Assert::isInstanceOf($navigation->operationTabs->firstWhere('url', route(RouteName::RUNS)), NavigationTab::class);
+    expect($runsTab->count)
         ->toBeNull();
 });
 
 test('failed jobs tab counts the failed jobs of compass', function (): void {
     $fileFailedJobProvider = new FileFailedJobProvider(sprintf('%s/%s.json', sys_get_temp_dir(), fake()->uuid()));
-    $this->app->instance('queue.failer', $fileFailedJobProvider);
+    $this->application()->instance('queue.failer', $fileFailedJobProvider);
     $failedJobCount = fake()->numberBetween(1, 5);
 
     for ($failedJobNumber = 0; $failedJobNumber < $failedJobCount; $failedJobNumber++) {
         $fileFailedJobProvider->log(
             fake()->word(),
             fake()->word(),
-            json_encode(['uuid' => fake()->uuid(), 'displayName' => InspectSite::class]),
+            json_encode(['uuid' => fake()->uuid(), 'displayName' => InspectSite::class], JSON_THROW_ON_ERROR),
             new RuntimeException(fake()->sentence()),
         );
     }
 
     $this->actingAs(User::factory()->create(), AuthenticationProvider::GUARD);
 
-    $navigation = $this->app->make(Navigation::class);
+    $navigation = $this->application()->make(Navigation::class);
 
-    expect($navigation->operationTabs->firstWhere('url', route(RouteName::FAILED_JOBS))->count)
+    $failedJobsTab = Assert::isInstanceOf($navigation->operationTabs->firstWhere('url', route(RouteName::FAILED_JOBS)), NavigationTab::class);
+    expect($failedJobsTab->count)
         ->toBe($failedJobCount);
 });
 
 test('failed jobs tab has no count without failed jobs of compass', function (): void {
     $this->actingAs(User::factory()->create(), AuthenticationProvider::GUARD);
 
-    $navigation = $this->app->make(Navigation::class);
+    $navigation = $this->application()->make(Navigation::class);
 
-    expect($navigation->operationTabs->firstWhere('url', route(RouteName::FAILED_JOBS))->count)
+    $failedJobsTab = Assert::isInstanceOf($navigation->operationTabs->firstWhere('url', route(RouteName::FAILED_JOBS)), NavigationTab::class);
+    expect($failedJobsTab->count)
         ->toBeNull();
 });
 
@@ -149,13 +155,13 @@ test('operation tabs mark the failed jobs tab as active on the failed jobs page'
     $this->actingAs(User::factory()->create(), AuthenticationProvider::GUARD);
     $request = Request::create(route(RouteName::FAILED_JOBS));
     $request->setRouteResolver(function () use ($request): Route {
-        return $this->app
+        return $this->application()
             ->make(Router::class)
             ->getRoutes()
             ->match($request);
     });
 
-    $navigation = $this->app->make(Navigation::class, ['request' => $request]);
+    $navigation = $this->application()->make(Navigation::class, ['request' => $request]);
 
     expect($navigation->operationTabs->where('isActive', true)->sole()->url)
         ->toBe(route(RouteName::FAILED_JOBS));
@@ -165,13 +171,13 @@ test('operation tabs mark the runs tab as active on the runs page', function ():
     $this->actingAs(User::factory()->create(), AuthenticationProvider::GUARD);
     $request = Request::create(route(RouteName::RUNS));
     $request->setRouteResolver(function () use ($request): Route {
-        return $this->app
+        return $this->application()
             ->make(Router::class)
             ->getRoutes()
             ->match($request);
     });
 
-    $navigation = $this->app->make(Navigation::class, ['request' => $request]);
+    $navigation = $this->application()->make(Navigation::class, ['request' => $request]);
 
     expect($navigation->operationTabs->where('isActive', true)->sole()->url)
         ->toBe(route(RouteName::RUNS));
@@ -180,7 +186,7 @@ test('operation tabs mark the runs tab as active on the runs page', function ():
 test('operation tabs label each tab with its translated label', function (): void {
     $this->actingAs(User::factory()->create(), AuthenticationProvider::GUARD);
 
-    $navigation = $this->app->make(Navigation::class);
+    $navigation = $this->application()->make(Navigation::class);
 
     expect($navigation->operationTabs->pluck('label')->all())
         ->toBe(['Runs', 'Failed jobs']);
@@ -190,13 +196,13 @@ test('operation tabs have no active tab on a page of the collected data', functi
     $this->actingAs(User::factory()->create(), AuthenticationProvider::GUARD);
     $request = Request::create(route(RouteName::DASHBOARD));
     $request->setRouteResolver(function () use ($request): Route {
-        return $this->app
+        return $this->application()
             ->make(Router::class)
             ->getRoutes()
             ->match($request);
     });
 
-    $navigation = $this->app->make(Navigation::class, ['request' => $request]);
+    $navigation = $this->application()->make(Navigation::class, ['request' => $request]);
 
     expect($navigation->operationTabs->where('isActive', true))
         ->toBeEmpty();
@@ -206,13 +212,13 @@ test('data tabs have no active tab on the runs page', function (): void {
     $this->actingAs(User::factory()->create(), AuthenticationProvider::GUARD);
     $request = Request::create(route(RouteName::RUNS));
     $request->setRouteResolver(function () use ($request): Route {
-        return $this->app
+        return $this->application()
             ->make(Router::class)
             ->getRoutes()
             ->match($request);
     });
 
-    $navigation = $this->app->make(Navigation::class, ['request' => $request]);
+    $navigation = $this->application()->make(Navigation::class, ['request' => $request]);
 
     expect($navigation->dataTabs->where('isActive', true))
         ->toBeEmpty();
@@ -221,7 +227,7 @@ test('data tabs have no active tab on the runs page', function (): void {
 test('dashboard url is the url of the dashboard', function (): void {
     $this->actingAs(User::factory()->create(), AuthenticationProvider::GUARD);
 
-    $navigation = $this->app->make(Navigation::class);
+    $navigation = $this->application()->make(Navigation::class);
 
     expect($navigation->dashboardUrl)
         ->toBe(route(RouteName::DASHBOARD));
@@ -233,7 +239,7 @@ test('has alerts is true with an alert that is not done', function (): void {
         ->active()
         ->create();
 
-    $navigation = $this->app->make(Navigation::class);
+    $navigation = $this->application()->make(Navigation::class);
 
     expect($navigation->hasAlerts)
         ->toBeTrue();
@@ -245,7 +251,7 @@ test('has alerts is false with only a done alert', function (): void {
         ->done()
         ->create();
 
-    $navigation = $this->app->make(Navigation::class);
+    $navigation = $this->application()->make(Navigation::class);
 
     expect($navigation->hasAlerts)
         ->toBeFalse();
@@ -254,7 +260,7 @@ test('has alerts is false with only a done alert', function (): void {
 test('has alerts is false without an alert', function (): void {
     $this->actingAs(User::factory()->create(), AuthenticationProvider::GUARD);
 
-    $navigation = $this->app->make(Navigation::class);
+    $navigation = $this->application()->make(Navigation::class);
 
     expect($navigation->hasAlerts)
         ->toBeFalse();
@@ -272,7 +278,7 @@ test('alert level counts count the alerts that are not muted', function (): void
         ->muted()
         ->create();
 
-    $navigation = $this->app->make(Navigation::class);
+    $navigation = $this->application()->make(Navigation::class);
 
     expect($navigation->alertLevelCounts->sole()->count)
         ->toBe(1);
@@ -285,7 +291,7 @@ test('alert level counts are empty with only a muted alert', function (): void {
         ->muted()
         ->create();
 
-    $navigation = $this->app->make(Navigation::class);
+    $navigation = $this->application()->make(Navigation::class);
 
     expect($navigation->alertLevelCounts)
         ->toBeEmpty();
@@ -294,7 +300,7 @@ test('alert level counts are empty with only a muted alert', function (): void {
 test('logout url is the url of the logout', function (): void {
     $this->actingAs(User::factory()->create(), AuthenticationProvider::GUARD);
 
-    $navigation = $this->app->make(Navigation::class);
+    $navigation = $this->application()->make(Navigation::class);
 
     expect($navigation->logoutUrl)
         ->toBe(route(RouteName::LOGOUT));
@@ -303,7 +309,7 @@ test('logout url is the url of the logout', function (): void {
 test('settings url is the url of the settings', function (): void {
     $this->actingAs(User::factory()->create(), AuthenticationProvider::GUARD);
 
-    $navigation = $this->app->make(Navigation::class);
+    $navigation = $this->application()->make(Navigation::class);
 
     expect($navigation->settingsUrl)
         ->toBe(route(RouteName::SETTINGS_EDIT));

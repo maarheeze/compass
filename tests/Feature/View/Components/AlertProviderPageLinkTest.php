@@ -13,7 +13,7 @@ test('provider page url is the page of the alert type at the provider', function
         ->for($repository, 'subject')
         ->create();
 
-    $alertProviderPageLink = $this->app->make(AlertProviderPageLink::class, ['alert' => $alert]);
+    $alertProviderPageLink = $this->application()->make(AlertProviderPageLink::class, ['alert' => $alert]);
 
     expect($alertProviderPageLink->providerPageUrl)
         ->toBe(sprintf('%s/network/updates', $repository->source_url));
@@ -24,7 +24,7 @@ test('provider page translation key names the page of the alert type', function 
         ->dependabotUpdateFailed()
         ->create();
 
-    $alertProviderPageLink = $this->app->make(AlertProviderPageLink::class, ['alert' => $alert]);
+    $alertProviderPageLink = $this->application()->make(AlertProviderPageLink::class, ['alert' => $alert]);
 
     expect($alertProviderPageLink->providerPageTranslationKey)
         ->toBe('compass::alert-type.dependabot-update-failed-provider-page');
@@ -35,7 +35,7 @@ test('should render is false for an alert type without a page at the provider', 
         ->repositoryMissing()
         ->create();
 
-    $alertProviderPageLink = $this->app->make(AlertProviderPageLink::class, ['alert' => $alert]);
+    $alertProviderPageLink = $this->application()->make(AlertProviderPageLink::class, ['alert' => $alert]);
 
     expect($alertProviderPageLink->shouldRender())
         ->toBeFalse();
@@ -46,7 +46,7 @@ test('render renders the provider page link view', function (): void {
         ->dependabotUpdateFailed()
         ->create();
 
-    $alertProviderPageLink = $this->app->make(AlertProviderPageLink::class, ['alert' => $alert]);
+    $alertProviderPageLink = $this->application()->make(AlertProviderPageLink::class, ['alert' => $alert]);
 
     expect($alertProviderPageLink->render()->name())
         ->toBe('compass::components.alert-provider-page-link');

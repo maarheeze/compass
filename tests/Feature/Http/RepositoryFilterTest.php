@@ -53,8 +53,8 @@ test('kind filter is filtered on the kind', function (): void {
 
     $kindFilter = $repositoryFilter->kindFilter(
         Repository::query(),
-        $this->app->make(RepositoryKindClassifier::class),
-        $this->app->make(Translator::class),
+        $this->application()->make(RepositoryKindClassifier::class),
+        $this->application()->make(Translator::class),
     );
 
     expect($kindFilter->parameterNames)
@@ -74,8 +74,8 @@ test('kind filter counts only the repositories of the chosen visibility', functi
 
     $kindFilter = $repositoryFilter->kindFilter(
         Repository::query(),
-        $this->app->make(RepositoryKindClassifier::class),
-        $this->app->make(Translator::class),
+        $this->application()->make(RepositoryKindClassifier::class),
+        $this->application()->make(Translator::class),
     );
 
     $otherOption = $kindFilter->options->firstOrFail(static function (FilterOption $filterOption): bool {
@@ -91,8 +91,8 @@ test('kind filter counts the repositories of every kind on a chosen kind', funct
 
     $kindFilter = $repositoryFilter->kindFilter(
         Repository::query(),
-        $this->app->make(RepositoryKindClassifier::class),
-        $this->app->make(Translator::class),
+        $this->application()->make(RepositoryKindClassifier::class),
+        $this->application()->make(Translator::class),
     );
 
     $otherOption = $kindFilter->options->firstOrFail(static function (FilterOption $filterOption): bool {
@@ -105,7 +105,7 @@ test('kind filter counts the repositories of every kind on a chosen kind', funct
 test('visibility filter is filtered on the visibility', function (): void {
     $repositoryFilter = new RepositoryFilter(null, null);
 
-    $visibilityFilter = $repositoryFilter->visibilityFilter(Repository::query(), $this->app->make(Translator::class));
+    $visibilityFilter = $repositoryFilter->visibilityFilter(Repository::query(), $this->application()->make(Translator::class));
 
     expect($visibilityFilter->parameterNames)
         ->toBe([RepositoryFilter::VISIBILITY_PARAMETER]);
@@ -118,7 +118,7 @@ test('visibility filter counts only the repositories of the chosen kind', functi
     ]);
     $repositoryFilter = new RepositoryFilter(RepositoryKind::PROJECT, null);
 
-    $visibilityFilter = $repositoryFilter->visibilityFilter(Repository::query(), $this->app->make(Translator::class));
+    $visibilityFilter = $repositoryFilter->visibilityFilter(Repository::query(), $this->application()->make(Translator::class));
 
     $publicOption = $visibilityFilter->options->firstOrFail(static function (FilterOption $filterOption): bool {
         return $filterOption->queryParameters === [RepositoryFilter::VISIBILITY_PARAMETER => RepositoryVisibility::PUBLIC->value];
@@ -131,7 +131,7 @@ test('visibility filter counts the repositories of every visibility on a chosen 
     Repository::factory()->create(['visibility' => RepositoryVisibility::PUBLIC]);
     $repositoryFilter = new RepositoryFilter(null, RepositoryVisibility::PRIVATE);
 
-    $visibilityFilter = $repositoryFilter->visibilityFilter(Repository::query(), $this->app->make(Translator::class));
+    $visibilityFilter = $repositoryFilter->visibilityFilter(Repository::query(), $this->application()->make(Translator::class));
 
     $publicOption = $visibilityFilter->options->firstOrFail(static function (FilterOption $filterOption): bool {
         return $filterOption->queryParameters === [RepositoryFilter::VISIBILITY_PARAMETER => RepositoryVisibility::PUBLIC->value];

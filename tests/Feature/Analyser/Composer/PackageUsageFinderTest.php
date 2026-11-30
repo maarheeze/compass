@@ -19,7 +19,7 @@ test('find holds the locked packages of the projects', function (): void {
         'composer_lock_id' => ComposerLock::factory()->create(['repository_id' => $repository->id])->id,
     ]);
 
-    $packageUsageFinder = $this->app->make(PackageUsageFinder::class);
+    $packageUsageFinder = $this->application()->make(PackageUsageFinder::class);
     $packageUsages = $packageUsageFinder->find($lockedPackage->name);
 
     expect($packageUsages->lockedPackages->sole()->is($lockedPackage))
@@ -36,7 +36,7 @@ test('find leaves out the locked packages of other repositories than projects', 
         'composer_lock_id' => ComposerLock::factory()->create(['repository_id' => $repository->id])->id,
     ]);
 
-    $packageUsageFinder = $this->app->make(PackageUsageFinder::class);
+    $packageUsageFinder = $this->application()->make(PackageUsageFinder::class);
     $packageUsages = $packageUsageFinder->find($lockedPackage->name);
 
     expect($packageUsages->lockedPackages)
@@ -51,7 +51,7 @@ test('find holds the required packages of the libraries', function (): void {
     ]);
     $requiredPackage = ComposerJsonPackage::factory()->create(['composer_json_id' => $composerJson->id]);
 
-    $packageUsageFinder = $this->app->make(PackageUsageFinder::class);
+    $packageUsageFinder = $this->application()->make(PackageUsageFinder::class);
     $packageUsages = $packageUsageFinder->find($requiredPackage->name);
 
     expect($packageUsages->requiredPackages->sole()->is($requiredPackage))
@@ -66,7 +66,7 @@ test('find leaves out the required packages of other repositories than libraries
     ]);
     $requiredPackage = ComposerJsonPackage::factory()->create(['composer_json_id' => $composerJson->id]);
 
-    $packageUsageFinder = $this->app->make(PackageUsageFinder::class);
+    $packageUsageFinder = $this->application()->make(PackageUsageFinder::class);
     $packageUsages = $packageUsageFinder->find($requiredPackage->name);
 
     expect($packageUsages->requiredPackages)
@@ -84,7 +84,7 @@ test('find leaves out other packages', function (): void {
         'name' => fake()->unique()->slug(),
     ]);
 
-    $packageUsageFinder = $this->app->make(PackageUsageFinder::class);
+    $packageUsageFinder = $this->application()->make(PackageUsageFinder::class);
     $packageUsages = $packageUsageFinder->find(fake()->unique()->slug());
 
     expect($packageUsages->requiredPackages)
@@ -101,7 +101,7 @@ test('find locked packages of projects holds the locked packages of the projects
         'composer_lock_id' => ComposerLock::factory()->create(['repository_id' => $repository->id])->id,
     ]);
 
-    $packageUsageFinder = $this->app->make(PackageUsageFinder::class);
+    $packageUsageFinder = $this->application()->make(PackageUsageFinder::class);
     $lockedPackagesOfProjects = $packageUsageFinder->findLockedPackagesOfProjects($lockedPackage->name);
 
     expect($lockedPackagesOfProjects->sole()->is($lockedPackage))
@@ -118,7 +118,7 @@ test('find locked packages of projects leaves out the locked packages of other r
         'composer_lock_id' => ComposerLock::factory()->create(['repository_id' => $repository->id])->id,
     ]);
 
-    $packageUsageFinder = $this->app->make(PackageUsageFinder::class);
+    $packageUsageFinder = $this->application()->make(PackageUsageFinder::class);
     $lockedPackagesOfProjects = $packageUsageFinder->findLockedPackagesOfProjects($lockedPackage->name);
 
     expect($lockedPackagesOfProjects)
@@ -135,7 +135,7 @@ test('find locked packages of version holds the locked packages of the version o
         'composer_lock_id' => ComposerLock::factory()->create(['repository_id' => $repository->id])->id,
     ]);
 
-    $packageUsageFinder = $this->app->make(PackageUsageFinder::class);
+    $packageUsageFinder = $this->application()->make(PackageUsageFinder::class);
     $lockedPackagesOfVersion = $packageUsageFinder->findLockedPackagesOfVersion($lockedPackage->name, $lockedPackage->version);
 
     expect($lockedPackagesOfVersion->sole()->is($lockedPackage))
@@ -152,7 +152,7 @@ test('find locked packages of version leaves out the locked packages of other re
         'composer_lock_id' => ComposerLock::factory()->create(['repository_id' => $repository->id])->id,
     ]);
 
-    $packageUsageFinder = $this->app->make(PackageUsageFinder::class);
+    $packageUsageFinder = $this->application()->make(PackageUsageFinder::class);
     $lockedPackagesOfVersion = $packageUsageFinder->findLockedPackagesOfVersion($lockedPackage->name, $lockedPackage->version);
 
     expect($lockedPackagesOfVersion)
@@ -170,7 +170,7 @@ test('find locked packages of version leaves out other versions', function (): v
         'version' => fake()->unique()->semver(),
     ]);
 
-    $packageUsageFinder = $this->app->make(PackageUsageFinder::class);
+    $packageUsageFinder = $this->application()->make(PackageUsageFinder::class);
     $lockedPackagesOfVersion = $packageUsageFinder->findLockedPackagesOfVersion($lockedPackage->name, fake()->unique()->semver());
 
     expect($lockedPackagesOfVersion)

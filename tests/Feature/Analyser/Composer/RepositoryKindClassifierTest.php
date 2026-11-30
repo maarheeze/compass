@@ -10,7 +10,7 @@ use Maarheeze\Compass\Models\Repository;
 test('classify is other for a repository without a composer json', function (): void {
     $repository = Repository::factory()->create(['composer_json_version' => null]);
 
-    $repositoryKindClassifier = $this->app->make(RepositoryKindClassifier::class);
+    $repositoryKindClassifier = $this->application()->make(RepositoryKindClassifier::class);
     $repositoryKind = $repositoryKindClassifier->classify($repository);
 
     expect($repositoryKind)
@@ -24,7 +24,7 @@ test('classify is library for a composer json of type library', function (): voi
         'type' => 'library',
     ]);
 
-    $repositoryKindClassifier = $this->app->make(RepositoryKindClassifier::class);
+    $repositoryKindClassifier = $this->application()->make(RepositoryKindClassifier::class);
     $repositoryKind = $repositoryKindClassifier->classify($repository);
 
     expect($repositoryKind)
@@ -38,7 +38,7 @@ test('classify is project for a composer json of type project', function (): voi
         'type' => 'project',
     ]);
 
-    $repositoryKindClassifier = $this->app->make(RepositoryKindClassifier::class);
+    $repositoryKindClassifier = $this->application()->make(RepositoryKindClassifier::class);
     $repositoryKind = $repositoryKindClassifier->classify($repository);
 
     expect($repositoryKind)
@@ -52,7 +52,7 @@ test('classify is other for a composer json of another type', function (): void 
         'type' => fake()->word(),
     ]);
 
-    $repositoryKindClassifier = $this->app->make(RepositoryKindClassifier::class);
+    $repositoryKindClassifier = $this->application()->make(RepositoryKindClassifier::class);
     $repositoryKind = $repositoryKindClassifier->classify($repository);
 
     expect($repositoryKind)
@@ -62,7 +62,7 @@ test('classify is other for a composer json of another type', function (): void 
 test('classify is other for a composer json that is not collected yet', function (): void {
     $repository = Repository::factory()->create(['composer_json_version' => fake()->sha1()]);
 
-    $repositoryKindClassifier = $this->app->make(RepositoryKindClassifier::class);
+    $repositoryKindClassifier = $this->application()->make(RepositoryKindClassifier::class);
     $repositoryKind = $repositoryKindClassifier->classify($repository);
 
     expect($repositoryKind)

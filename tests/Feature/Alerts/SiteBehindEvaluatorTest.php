@@ -14,7 +14,7 @@ use Symfony\Component\Clock\MockClock;
 
 test('conditionObservation observes a site behind now', function (): void {
     $now = CarbonImmutable::parse(fake()->iso8601());
-    $this->app->instance(ClockInterface::class, new MockClock($now));
+    $this->application()->instance(ClockInterface::class, new MockClock($now));
     $repository = Repository::factory()->create([
         'source_url' => fake()->url(),
         'last_commit_sha' => fake()->unique()->sha1(),
@@ -26,7 +26,7 @@ test('conditionObservation observes a site behind now', function (): void {
         'auto_deploy' => false,
     ]);
 
-    $siteBehindEvaluator = $this->app->make(SiteBehindEvaluator::class);
+    $siteBehindEvaluator = $this->application()->make(SiteBehindEvaluator::class);
     $conditionObservation = $siteBehindEvaluator->conditionObservation($site);
 
     expect($conditionObservation->alertType)
@@ -41,7 +41,7 @@ test('conditionObservation observes a site behind now', function (): void {
 
 test('conditionObservation observes an up-to-date site no longer behind now', function (): void {
     $now = CarbonImmutable::parse(fake()->iso8601());
-    $this->app->instance(ClockInterface::class, new MockClock($now));
+    $this->application()->instance(ClockInterface::class, new MockClock($now));
     $repository = Repository::factory()->create(['source_url' => fake()->url()]);
     $site = Site::factory()->create([
         'repository_url' => $repository->source_url,
@@ -50,7 +50,7 @@ test('conditionObservation observes an up-to-date site no longer behind now', fu
         'deployed_commit_hash' => $repository->last_commit_sha,
     ]);
 
-    $siteBehindEvaluator = $this->app->make(SiteBehindEvaluator::class);
+    $siteBehindEvaluator = $this->application()->make(SiteBehindEvaluator::class);
     $conditionObservation = $siteBehindEvaluator->conditionObservation($site);
 
     expect($conditionObservation->alertType)
@@ -65,7 +65,7 @@ test('conditionObservation observes an up-to-date site no longer behind now', fu
 
 test('conditionObservation observes a site deploying another branch not applicable now', function (): void {
     $now = CarbonImmutable::parse(fake()->iso8601());
-    $this->app->instance(ClockInterface::class, new MockClock($now));
+    $this->application()->instance(ClockInterface::class, new MockClock($now));
     $repository = Repository::factory()->create([
         'source_url' => fake()->url(),
         'default_branch' => fake()->unique()->slug(),
@@ -75,7 +75,7 @@ test('conditionObservation observes a site deploying another branch not applicab
         'repository_branch' => fake()->unique()->slug(),
     ]);
 
-    $siteBehindEvaluator = $this->app->make(SiteBehindEvaluator::class);
+    $siteBehindEvaluator = $this->application()->make(SiteBehindEvaluator::class);
     $conditionObservation = $siteBehindEvaluator->conditionObservation($site);
 
     expect($conditionObservation->alertType)

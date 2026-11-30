@@ -20,13 +20,13 @@ test('handle observes the condition of the latest deployment now', function (
     ?DeploymentStatus $deploymentStatus,
     ConditionState $expectedCondition,
 ): void {
-    $busFake = new BusFake($this->app->make(QueueingDispatcher::class));
-    $this->app->instance(QueueingDispatcher::class, $busFake);
+    $busFake = new BusFake($this->application()->make(QueueingDispatcher::class));
+    $this->application()->instance(QueueingDispatcher::class, $busFake);
     $now = CarbonImmutable::parse(fake()->iso8601());
-    $this->app->instance(ClockInterface::class, new MockClock($now));
+    $this->application()->instance(ClockInterface::class, new MockClock($now));
     $site = Site::factory()->create(['deployment_status' => $deploymentStatus]);
 
-    $evaluateSiteDeploymentFailed = $this->app->make(EvaluateSiteDeploymentFailed::class);
+    $evaluateSiteDeploymentFailed = $this->application()->make(EvaluateSiteDeploymentFailed::class);
     $evaluateSiteDeploymentFailed->handle(new SitesCollected($site->source));
 
     $busFake->assertDispatched(
@@ -50,11 +50,11 @@ test('handle observes the condition of the latest deployment now', function (
 test('handle observes nothing for a site whose latest deployment neither succeeded nor failed', function (
     DeploymentStatus $deploymentStatus,
 ): void {
-    $busFake = new BusFake($this->app->make(QueueingDispatcher::class));
-    $this->app->instance(QueueingDispatcher::class, $busFake);
+    $busFake = new BusFake($this->application()->make(QueueingDispatcher::class));
+    $this->application()->instance(QueueingDispatcher::class, $busFake);
     $site = Site::factory()->create(['deployment_status' => $deploymentStatus]);
 
-    $evaluateSiteDeploymentFailed = $this->app->make(EvaluateSiteDeploymentFailed::class);
+    $evaluateSiteDeploymentFailed = $this->application()->make(EvaluateSiteDeploymentFailed::class);
     $evaluateSiteDeploymentFailed->handle(new SitesCollected($site->source));
 
     $busFake->assertNothingDispatched();
@@ -65,11 +65,11 @@ test('handle observes nothing for a site whose latest deployment neither succeed
 ]);
 
 test('handle observes nothing for a site of another source', function (): void {
-    $busFake = new BusFake($this->app->make(QueueingDispatcher::class));
-    $this->app->instance(QueueingDispatcher::class, $busFake);
+    $busFake = new BusFake($this->application()->make(QueueingDispatcher::class));
+    $this->application()->instance(QueueingDispatcher::class, $busFake);
     Site::factory()->create(['source' => fake()->unique()->slug()]);
 
-    $evaluateSiteDeploymentFailed = $this->app->make(EvaluateSiteDeploymentFailed::class);
+    $evaluateSiteDeploymentFailed = $this->application()->make(EvaluateSiteDeploymentFailed::class);
     $evaluateSiteDeploymentFailed->handle(new SitesCollected(fake()->unique()->slug()));
 
     $busFake->assertNothingDispatched();

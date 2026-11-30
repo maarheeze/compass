@@ -21,7 +21,7 @@ test('unmuted open alerts are the unmuted open alerts of the alerts', function (
             ->make(),
     ]);
 
-    $alertTable = $this->app->make(AlertTable::class, ['alerts' => $alerts]);
+    $alertTable = $this->application()->make(AlertTable::class, ['alerts' => $alerts]);
 
     expect($alertTable->unmutedOpenAlerts->all())
         ->toBe($alerts->unmutedOpen()->all());
@@ -41,7 +41,7 @@ test('muted or done alerts are the muted or done alerts of the alerts', function
             ->make(),
     ]);
 
-    $alertTable = $this->app->make(AlertTable::class, ['alerts' => $alerts]);
+    $alertTable = $this->application()->make(AlertTable::class, ['alerts' => $alerts]);
 
     expect($alertTable->mutedOrDoneAlerts->all())
         ->toBe($alerts->mutedOrDone()->all());
@@ -63,9 +63,9 @@ test('alert level counts are the level counts of the unmuted open alerts', funct
             ->siteEndpointDown()
             ->make(),
     ]);
-    $alertTypes = $this->app->make(AlertTypes::class);
+    $alertTypes = $this->application()->make(AlertTypes::class);
 
-    $alertTable = $this->app->make(AlertTable::class, ['alerts' => $alerts]);
+    $alertTable = $this->application()->make(AlertTable::class, ['alerts' => $alerts]);
 
     expect($alertTable->alertLevelCounts->all())
         ->toEqual($alerts->unmutedOpen()
@@ -87,7 +87,7 @@ test('muted open alert count is the count of the muted open alerts', function ()
             ->make(),
     ]);
 
-    $alertTable = $this->app->make(AlertTable::class, ['alerts' => $alerts]);
+    $alertTable = $this->application()->make(AlertTable::class, ['alerts' => $alerts]);
 
     expect($alertTable->mutedOpenAlertCount)
         ->toBe($alerts->mutedOpen()->count());
@@ -107,14 +107,14 @@ test('done alert count is the count of the done alerts', function (): void {
             ->make(),
     ]);
 
-    $alertTable = $this->app->make(AlertTable::class, ['alerts' => $alerts]);
+    $alertTable = $this->application()->make(AlertTable::class, ['alerts' => $alerts]);
 
     expect($alertTable->doneAlertCount)
         ->toBe($alerts->done()->count());
 });
 
 test('render renders the alert table view', function (): void {
-    $alertTable = $this->app->make(AlertTable::class, ['alerts' => new AlertCollection()]);
+    $alertTable = $this->application()->make(AlertTable::class, ['alerts' => new AlertCollection()]);
 
     expect($alertTable->render()->name())
         ->toBe('compass::components.alert-table');

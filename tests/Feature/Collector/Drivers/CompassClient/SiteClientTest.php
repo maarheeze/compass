@@ -28,16 +28,16 @@ test('post requests the path of the client settings of the site and its source',
         'source' => $source,
         'path' => sprintf('/%s', fake()->slug()),
     ]);
-    $http = $this->app->make(HttpFactory::class);
+    $http = $this->application()->make(HttpFactory::class);
     $http->fake();
 
     $siteClient = new SiteClient(
-        $this->app->make(CollectorSchedule::class),
+        $this->application()->make(CollectorSchedule::class),
         $http,
-        $this->app->make(HttpExchangeLogger::class),
+        $this->application()->make(HttpExchangeLogger::class),
         sprintf('/%s', fake()->slug()),
         $source,
-        $this->app->make(UrlGenerator::class),
+        $this->application()->make(UrlGenerator::class),
     );
     $siteClient->post($siteReport, fake()->sha1());
 
@@ -49,16 +49,16 @@ test('post requests the path of the client settings of the site and its source',
 test('post requests the path of the source for a site without client settings', function (): void {
     $siteReport = SiteReport::factory()->create();
     $path = sprintf('/%s', fake()->slug());
-    $http = $this->app->make(HttpFactory::class);
+    $http = $this->application()->make(HttpFactory::class);
     $http->fake();
 
     $siteClient = new SiteClient(
-        $this->app->make(CollectorSchedule::class),
+        $this->application()->make(CollectorSchedule::class),
         $http,
-        $this->app->make(HttpExchangeLogger::class),
+        $this->application()->make(HttpExchangeLogger::class),
         $path,
         $siteReport->source,
-        $this->app->make(UrlGenerator::class),
+        $this->application()->make(UrlGenerator::class),
     );
     $siteClient->post($siteReport, fake()->sha1());
 
@@ -76,16 +76,16 @@ test('post requests the path of the source for client settings without a path', 
         'path' => null,
     ]);
     $path = sprintf('/%s', fake()->slug());
-    $http = $this->app->make(HttpFactory::class);
+    $http = $this->application()->make(HttpFactory::class);
     $http->fake();
 
     $siteClient = new SiteClient(
-        $this->app->make(CollectorSchedule::class),
+        $this->application()->make(CollectorSchedule::class),
         $http,
-        $this->app->make(HttpExchangeLogger::class),
+        $this->application()->make(HttpExchangeLogger::class),
         $path,
         $source,
-        $this->app->make(UrlGenerator::class),
+        $this->application()->make(UrlGenerator::class),
     );
     $siteClient->post($siteReport, fake()->sha1());
 
@@ -102,16 +102,16 @@ test('post leaves the client settings of another source alone', function (): voi
         'path' => sprintf('/%s', fake()->slug()),
     ]);
     $path = sprintf('/%s', fake()->slug());
-    $http = $this->app->make(HttpFactory::class);
+    $http = $this->application()->make(HttpFactory::class);
     $http->fake();
 
     $siteClient = new SiteClient(
-        $this->app->make(CollectorSchedule::class),
+        $this->application()->make(CollectorSchedule::class),
         $http,
-        $this->app->make(HttpExchangeLogger::class),
+        $this->application()->make(HttpExchangeLogger::class),
         $path,
         fake()->unique()->slug(),
-        $this->app->make(UrlGenerator::class),
+        $this->application()->make(UrlGenerator::class),
     );
     $siteClient->post($siteReport, fake()->sha1());
 
@@ -126,16 +126,16 @@ test('post joins a site url ending in a slash with one slash', function (): void
     $siteReport = SiteReport::factory()
         ->for(Site::factory()->state(['url' => sprintf('https://%s/', $host)]))
         ->create();
-    $http = $this->app->make(HttpFactory::class);
+    $http = $this->application()->make(HttpFactory::class);
     $http->fake();
 
     $siteClient = new SiteClient(
-        $this->app->make(CollectorSchedule::class),
+        $this->application()->make(CollectorSchedule::class),
         $http,
-        $this->app->make(HttpExchangeLogger::class),
+        $this->application()->make(HttpExchangeLogger::class),
         sprintf('/%s', $clientPath),
         fake()->slug(),
-        $this->app->make(UrlGenerator::class),
+        $this->application()->make(UrlGenerator::class),
     );
     $siteClient->post($siteReport, fake()->sha1());
 
@@ -146,16 +146,16 @@ test('post joins a site url ending in a slash with one slash', function (): void
 
 test('post sends the key', function (): void {
     $key = fake()->sha1();
-    $http = $this->app->make(HttpFactory::class);
+    $http = $this->application()->make(HttpFactory::class);
     $http->fake();
 
     $siteClient = new SiteClient(
-        $this->app->make(CollectorSchedule::class),
+        $this->application()->make(CollectorSchedule::class),
         $http,
-        $this->app->make(HttpExchangeLogger::class),
+        $this->application()->make(HttpExchangeLogger::class),
         sprintf('/%s', fake()->slug()),
         fake()->slug(),
-        $this->app->make(UrlGenerator::class),
+        $this->application()->make(UrlGenerator::class),
     );
     $siteClient->post(SiteReport::factory()->create(), $key);
 
@@ -165,16 +165,16 @@ test('post sends the key', function (): void {
 });
 
 test('post throws when the site cannot be reached', function (): void {
-    $http = $this->app->make(HttpFactory::class);
+    $http = $this->application()->make(HttpFactory::class);
     $http->fake(['*' => HttpFactory::failedConnection()]);
 
     $siteClient = new SiteClient(
-        $this->app->make(CollectorSchedule::class),
+        $this->application()->make(CollectorSchedule::class),
         $http,
-        $this->app->make(HttpExchangeLogger::class),
+        $this->application()->make(HttpExchangeLogger::class),
         sprintf('/%s', fake()->slug()),
         fake()->slug(),
-        $this->app->make(UrlGenerator::class),
+        $this->application()->make(UrlGenerator::class),
     );
     $siteClient->post(SiteReport::factory()->create(), fake()->sha1());
 })->throws(ClientUnreachable::class);
@@ -183,17 +183,17 @@ test('post sends the url of the compass api when the site reports collector of i
     $source = fake()->slug();
     $schedule = new Schedule();
     $schedule->command(CollectCommand::SIGNATURE, [$source, CollectorType::SITE_REPORTS->value]);
-    $this->app->instance(Schedule::class, $schedule);
-    $http = $this->app->make(HttpFactory::class);
+    $this->application()->instance(Schedule::class, $schedule);
+    $http = $this->application()->make(HttpFactory::class);
     $http->fake();
 
     $siteClient = new SiteClient(
-        $this->app->make(CollectorSchedule::class),
+        $this->application()->make(CollectorSchedule::class),
         $http,
-        $this->app->make(HttpExchangeLogger::class),
+        $this->application()->make(HttpExchangeLogger::class),
         sprintf('/%s', fake()->slug()),
         $source,
-        $this->app->make(UrlGenerator::class),
+        $this->application()->make(UrlGenerator::class),
     );
     $siteClient->post(SiteReport::factory()->create(), fake()->sha1());
 
@@ -203,24 +203,24 @@ test('post sends the url of the compass api when the site reports collector of i
 });
 
 test('post sends the url of the compass api as valid until an hour after the next run of the site reports collector', function (): void {
-    $this->app->instance(ClockInterface::class, new MockClock(CarbonImmutable::instance(fake()->dateTime())));
+    $this->application()->instance(ClockInterface::class, new MockClock(CarbonImmutable::instance(fake()->dateTime())));
     $source = fake()->slug();
     $schedule = new Schedule();
     $schedule
         ->command(CollectCommand::SIGNATURE, [$source, CollectorType::SITE_REPORTS->value])
         ->hourly();
-    $this->app->instance(Schedule::class, $schedule);
-    $collectorSchedule = $this->app->make(CollectorSchedule::class);
-    $http = $this->app->make(HttpFactory::class);
+    $this->application()->instance(Schedule::class, $schedule);
+    $collectorSchedule = $this->application()->make(CollectorSchedule::class);
+    $http = $this->application()->make(HttpFactory::class);
     $http->fake();
 
     $siteClient = new SiteClient(
         $collectorSchedule,
         $http,
-        $this->app->make(HttpExchangeLogger::class),
+        $this->application()->make(HttpExchangeLogger::class),
         sprintf('/%s', fake()->slug()),
         $source,
-        $this->app->make(UrlGenerator::class),
+        $this->application()->make(UrlGenerator::class),
     );
     $siteClient->post(SiteReport::factory()->create(), fake()->sha1());
 
@@ -232,17 +232,17 @@ test('post sends the url of the compass api as valid until an hour after the nex
 });
 
 test('post leaves out the compass api when the site reports collector of its source is not scheduled', function (): void {
-    $this->app->instance(Schedule::class, new Schedule());
-    $http = $this->app->make(HttpFactory::class);
+    $this->application()->instance(Schedule::class, new Schedule());
+    $http = $this->application()->make(HttpFactory::class);
     $http->fake();
 
     $siteClient = new SiteClient(
-        $this->app->make(CollectorSchedule::class),
+        $this->application()->make(CollectorSchedule::class),
         $http,
-        $this->app->make(HttpExchangeLogger::class),
+        $this->application()->make(HttpExchangeLogger::class),
         sprintf('/%s', fake()->slug()),
         fake()->slug(),
-        $this->app->make(UrlGenerator::class),
+        $this->application()->make(UrlGenerator::class),
     );
     $siteClient->post(SiteReport::factory()->create(), fake()->sha1());
 

@@ -6,8 +6,8 @@ use Illuminate\Contracts\Translation\Translator;
 use Maarheeze\Compass\Alerts\AlertTypes;
 
 test('every registered alert type has a translation', function (): void {
-    $alertTypes = $this->app->make(AlertTypes::class);
-    $translator = $this->app->make(Translator::class);
+    $alertTypes = $this->application()->make(AlertTypes::class);
+    $translator = $this->application()->make(Translator::class);
 
     $identifiersWithoutTranslation = array_filter(
         $alertTypes->identifiers(),

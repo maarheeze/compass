@@ -10,7 +10,7 @@ test('for source refuses a request over the requests per minute of the source', 
     $requestsPerMinute = fake()->numberBetween(1, 10);
     $sourceConfig = new SourceConfig(fake()->slug(), ['requests_per_minute' => $requestsPerMinute]);
 
-    $requestBudgets = $this->app->make(RequestBudgets::class);
+    $requestBudgets = $this->application()->make(RequestBudgets::class);
     $requestBudget = $requestBudgets->forSource($sourceConfig);
 
     for ($requestNumber = 1; $requestNumber <= $requestsPerMinute; $requestNumber++) {
@@ -21,7 +21,7 @@ test('for source refuses a request over the requests per minute of the source', 
 })->throws(RequestBudgetExhausted::class);
 
 test('for source counts the requests of each source apart', function (): void {
-    $requestBudgets = $this->app->make(RequestBudgets::class);
+    $requestBudgets = $this->application()->make(RequestBudgets::class);
     $exhaustedRequestBudget = $requestBudgets->forSource(
         new SourceConfig(fake()->unique()->slug(), ['requests_per_minute' => 1]),
     );

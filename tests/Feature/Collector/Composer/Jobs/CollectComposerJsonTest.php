@@ -25,7 +25,7 @@ test('handle asks the collector of the source for the composer json at the store
     $recordingRepositoryFilesCollector = new RecordingRepositoryFilesCollector(
         json_encode(['type' => fake()->word()], JSON_THROW_ON_ERROR),
     );
-    $sourceDrivers = $this->app->make(SourceDrivers::class);
+    $sourceDrivers = $this->application()->make(SourceDrivers::class);
     $sourceDrivers->extend(
         $driverName,
         static function (
@@ -41,7 +41,7 @@ test('handle asks the collector of the source for the composer json at the store
     ]);
 
     $collectComposerJson = new CollectComposerJson($repository);
-    $this->app->call([$collectComposerJson, 'handle']);
+    $this->application()->call([$collectComposerJson, 'handle']);
 
     expect($recordingRepositoryFilesCollector->requestedFiles)
         ->toBe([
@@ -64,7 +64,7 @@ test('handle stores the composer json with its version', function (): void {
     $recordingRepositoryFilesCollector = new RecordingRepositoryFilesCollector(
         json_encode(['type' => $type], JSON_THROW_ON_ERROR),
     );
-    $sourceDrivers = $this->app->make(SourceDrivers::class);
+    $sourceDrivers = $this->application()->make(SourceDrivers::class);
     $sourceDrivers->extend(
         $driverName,
         static function (
@@ -80,7 +80,7 @@ test('handle stores the composer json with its version', function (): void {
     ]);
 
     $collectComposerJson = new CollectComposerJson($repository);
-    $this->app->call([$collectComposerJson, 'handle']);
+    $this->application()->call([$collectComposerJson, 'handle']);
 
     $this->assertDatabaseHas(ComposerJson::class, [
         'repository_id' => $repository->id,
@@ -106,7 +106,7 @@ test('handle removes the composer json when the repository no longer has one', f
     $composerJson = ComposerJson::factory()->create(['repository_id' => $repository->id]);
 
     $collectComposerJson = new CollectComposerJson($repository);
-    $this->app->call([$collectComposerJson, 'handle']);
+    $this->application()->call([$collectComposerJson, 'handle']);
 
     $this->assertDatabaseMissing(ComposerJson::class, ['id' => $composerJson->id]);
 });
@@ -127,9 +127,10 @@ test('handle adds the repository to the log context', function (): void {
     ]);
 
     $collectComposerJson = new CollectComposerJson($repository);
-    $this->app->call([$collectComposerJson, 'handle']);
+    $this->application()->call([$collectComposerJson, 'handle']);
 
-    expect($this->app->make(Context::class)->get('repository'))
+    $context = $this->application()->make(Context::class);
+    expect($context->get('repository'))
         ->toBe($repository->name);
 });
 
@@ -149,9 +150,10 @@ test('handle adds the file to the log context', function (): void {
     ]);
 
     $collectComposerJson = new CollectComposerJson($repository);
-    $this->app->call([$collectComposerJson, 'handle']);
+    $this->application()->call([$collectComposerJson, 'handle']);
 
-    expect($this->app->make(Context::class)->get('file'))
+    $context = $this->application()->make(Context::class);
+    expect($context->get('file'))
         ->toBe('composer.json');
 });
 
@@ -165,7 +167,7 @@ test('handle refuses a source without a composer files collector', function (): 
     $repository = Repository::factory()->create(['source' => $key]);
 
     $collectComposerJson = new CollectComposerJson($repository);
-    $this->app->call([$collectComposerJson, 'handle']);
+    $this->application()->call([$collectComposerJson, 'handle']);
 })->throws(InvalidArgumentException::class);
 
 test('handle raises composer json changed for the repository when its file is gone', function (): void {
@@ -178,15 +180,15 @@ test('handle raises composer json changed for the repository when its file is go
             'requests_per_minute' => fake()->numberBetween(10, 100),
         ],
     ]);
-    $eventFake = new EventFake($this->app->make(Dispatcher::class));
-    $this->app->instance(Dispatcher::class, $eventFake);
+    $eventFake = new EventFake($this->application()->make(Dispatcher::class));
+    $this->application()->instance(Dispatcher::class, $eventFake);
     $repository = Repository::factory()->create([
         'source' => $source,
         'composer_json_version' => null,
     ]);
 
     $collectComposerJson = new CollectComposerJson($repository);
-    $this->app->call([$collectComposerJson, 'handle']);
+    $this->application()->call([$collectComposerJson, 'handle']);
 
     $eventFake->assertDispatched(ComposerJsonChanged::class, static function (ComposerJsonChanged $composerJsonChanged) use ($repository): bool {
         return $composerJsonChanged->repository->is($repository);

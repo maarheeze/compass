@@ -9,9 +9,11 @@ use Maarheeze\Compass\View\Components\NotificationChannelCheckbox;
 
 test('is chosen is true with a subscription for the alert type and channel', function (): void {
     $notificationSubscription = NotificationSubscription::factory()->create();
-    $alertType = $this->app->make(AlertTypes::class)->alertType($notificationSubscription->alert_type_identifier);
+    $alertType = $this->application()
+        ->make(AlertTypes::class)
+        ->alertType($notificationSubscription->alert_type_identifier);
 
-    $notificationChannelCheckbox = $this->app->make(NotificationChannelCheckbox::class, [
+    $notificationChannelCheckbox = $this->application()->make(NotificationChannelCheckbox::class, [
         'alertType' => $alertType,
         'notificationChannel' => $notificationSubscription->channel,
         'notificationSubscriptions' => new NotificationSubscriptionCollection([$notificationSubscription]),
@@ -22,14 +24,17 @@ test('is chosen is true with a subscription for the alert type and channel', fun
 });
 
 test('is chosen is false with a subscription for another alert type only', function (): void {
-    $alertTypes = $this->app->make(AlertTypes::class);
-    [$alertTypeIdentifier, $otherAlertTypeIdentifier] = fake()->randomElements($alertTypes->identifiers(), 2);
+    $alertTypes = $this->application()->make(AlertTypes::class);
+    [$alertType, $otherAlertType] = $alertTypes
+        ->alertTypes()
+        ->random(2)
+        ->all();
     $notificationSubscription = NotificationSubscription::factory()->create([
-        'alert_type_identifier' => $otherAlertTypeIdentifier,
+        'alert_type_identifier' => $otherAlertType->identifier(),
     ]);
 
-    $notificationChannelCheckbox = $this->app->make(NotificationChannelCheckbox::class, [
-        'alertType' => $alertTypes->alertType($alertTypeIdentifier),
+    $notificationChannelCheckbox = $this->application()->make(NotificationChannelCheckbox::class, [
+        'alertType' => $alertType,
         'notificationChannel' => $notificationSubscription->channel,
         'notificationSubscriptions' => new NotificationSubscriptionCollection([$notificationSubscription]),
     ]);

@@ -6,12 +6,13 @@ use Maarheeze\Compass\Collections\CollectedSiteDomainCollection;
 use Maarheeze\Compass\Collector\SiteDomains\CollectedSiteDomain;
 use Maarheeze\Compass\Collector\SiteDomains\SiteDomainStatus;
 use Maarheeze\Compass\Collector\SiteDomains\SiteDomainType;
+use Webmozart\Assert\Assert;
 
 test('names are the names of the site domains', function (): void {
     $collectedSiteDomain = new CollectedSiteDomain(
         fake()->domainName(),
-        fake()->randomElement(SiteDomainType::cases()),
-        fake()->randomElement(SiteDomainStatus::cases()),
+        Assert::isInstanceOf(fake()->randomElement(SiteDomainType::cases()), SiteDomainType::class),
+        Assert::isInstanceOf(fake()->randomElement(SiteDomainStatus::cases()), SiteDomainStatus::class),
     );
 
     $collectedSiteDomainCollection = new CollectedSiteDomainCollection([$collectedSiteDomain]);

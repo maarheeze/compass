@@ -6,6 +6,7 @@ use Maarheeze\Compass\Collector\SiteReports\Jobs\InspectSite;
 use Maarheeze\Compass\Collector\SiteReports\Jobs\InspectSites;
 use Maarheeze\Compass\Models\Site;
 use Maarheeze\Uuid\Uuid;
+use Webmozart\Assert\Assert;
 
 test('handle adds the inspection of a collected site to its batch', function (): void {
     $source = fake()->slug();
@@ -18,11 +19,11 @@ test('handle adds the inspection of a collected site to its batch', function ():
     $site = Site::factory()->create();
 
     [$inspectSites, $batchFake] = new InspectSites($source)->withFakeBatch();
-    $this->app->call([$inspectSites, 'handle']);
+    $this->application()->call([$inspectSites, 'handle']);
 
     $addedSiteIds = array_map(
-        static function (InspectSite $inspectSite): Uuid {
-            return $inspectSite->site->id;
+        static function (mixed $inspectSite): Uuid {
+            return Assert::isInstanceOf($inspectSite, InspectSite::class)->site->id;
         },
         $batchFake->added,
     );
@@ -42,11 +43,11 @@ test('handle hands its source to the inspection of a site', function (): void {
     Site::factory()->create();
 
     [$inspectSites, $batchFake] = new InspectSites($source)->withFakeBatch();
-    $this->app->call([$inspectSites, 'handle']);
+    $this->application()->call([$inspectSites, 'handle']);
 
     $addedSources = array_map(
-        static function (InspectSite $inspectSite): string {
-            return $inspectSite->source;
+        static function (mixed $inspectSite): string {
+            return Assert::isInstanceOf($inspectSite, InspectSite::class)->source;
         },
         $batchFake->added,
     );
@@ -66,7 +67,7 @@ test('handle leaves out a missing site', function (): void {
     Site::factory()->create(['missing_at' => fake()->dateTime()]);
 
     [$inspectSites, $batchFake] = new InspectSites($source)->withFakeBatch();
-    $this->app->call([$inspectSites, 'handle']);
+    $this->application()->call([$inspectSites, 'handle']);
 
     expect($batchFake->added)
         ->toBeEmpty();
@@ -82,7 +83,7 @@ test('handle refuses a source without a site reports collector', function (): vo
     Site::factory()->create();
 
     [$inspectSites] = new InspectSites($source)->withFakeBatch();
-    $this->app->call([$inspectSites, 'handle']);
+    $this->application()->call([$inspectSites, 'handle']);
 })->throws(InvalidArgumentException::class);
 
 test('lock key is the source', function (): void {

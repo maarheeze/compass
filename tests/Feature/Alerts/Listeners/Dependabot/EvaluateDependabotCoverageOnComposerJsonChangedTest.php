@@ -12,8 +12,8 @@ use Maarheeze\Compass\Collector\Events\ComposerJsonChanged;
 use Maarheeze\Compass\Models\Repository;
 
 test('handle observes the changed repository', function (): void {
-    $busFake = new BusFake($this->app->make(QueueingDispatcher::class));
-    $this->app->instance(QueueingDispatcher::class, $busFake);
+    $busFake = new BusFake($this->application()->make(QueueingDispatcher::class));
+    $this->application()->instance(QueueingDispatcher::class, $busFake);
     $source = fake()->slug();
     $this->setConfiguration('compass.sources', [
         $source => [
@@ -25,7 +25,7 @@ test('handle observes the changed repository', function (): void {
     ]);
     $repository = Repository::factory()->create(['source' => $source]);
 
-    $evaluateDependabotCoverageOnComposerJsonChanged = $this->app->make(EvaluateDependabotCoverageOnComposerJsonChanged::class);
+    $evaluateDependabotCoverageOnComposerJsonChanged = $this->application()->make(EvaluateDependabotCoverageOnComposerJsonChanged::class);
     $evaluateDependabotCoverageOnComposerJsonChanged->handle(new ComposerJsonChanged($repository));
 
     $busFake->assertDispatched(

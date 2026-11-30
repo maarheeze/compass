@@ -20,20 +20,21 @@ use Maarheeze\Compass\Collector\RequestBudget;
 use Maarheeze\Compass\Collector\SourceConfig;
 use Maarheeze\Compass\Tests\Fixtures\CollectedIssueFactory;
 use Maarheeze\Compass\Tests\Fixtures\CollectedPullRequestFactory;
+use Webmozart\Assert\Assert;
 
 test('issues search the open issues of the unarchived repositories, oldest first', function (): void {
     $organisation = fake()->slug();
 
-    $http = $this->app->make(HttpFactory::class);
+    $http = $this->application()->make(HttpFactory::class);
     $http->fake(['*' => HttpFactory::response(['incomplete_results' => false, 'items' => []])]);
 
     $issueTypeMapping = new IssueTypeMapping(new SourceConfig(fake()->slug(), []));
     $issuesAndPullRequestsQuery = new IssuesAndPullRequestsQuery(
         new GitHubClient(
             $http,
-            $this->app->make(HttpExchangeLogger::class),
+            $this->application()->make(HttpExchangeLogger::class),
             fake()->sha1(),
-            new RequestBudget($this->app->make(RateLimiter::class), fake()->slug(), fake()->numberBetween(10, 100)),
+            new RequestBudget($this->application()->make(RateLimiter::class), fake()->slug(), fake()->numberBetween(10, 100)),
         ),
         $organisation,
     );
@@ -51,15 +52,15 @@ test('issues search the open issues of the unarchived repositories, oldest first
 test('pull requests search the open pull requests of the unarchived repositories, oldest first', function (): void {
     $organisation = fake()->slug();
 
-    $http = $this->app->make(HttpFactory::class);
+    $http = $this->application()->make(HttpFactory::class);
     $http->fake(['*' => HttpFactory::response(['incomplete_results' => false, 'items' => []])]);
 
     $issuesAndPullRequestsQuery = new IssuesAndPullRequestsQuery(
         new GitHubClient(
             $http,
-            $this->app->make(HttpExchangeLogger::class),
+            $this->application()->make(HttpExchangeLogger::class),
             fake()->sha1(),
-            new RequestBudget($this->app->make(RateLimiter::class), fake()->slug(), fake()->numberBetween(10, 100)),
+            new RequestBudget($this->application()->make(RateLimiter::class), fake()->slug(), fake()->numberBetween(10, 100)),
         ),
         $organisation,
     );
@@ -91,7 +92,7 @@ test('issues continue a full page from the creation date of its last issue', fun
         ];
     }
 
-    $http = $this->app->make(HttpFactory::class);
+    $http = $this->application()->make(HttpFactory::class);
     $responseSequence = $http->sequence();
     $responseSequence->push(['incomplete_results' => false, 'items' => $itemResponses]);
     $responseSequence->push(['incomplete_results' => false, 'items' => []]);
@@ -101,9 +102,9 @@ test('issues continue a full page from the creation date of its last issue', fun
     $issuesAndPullRequestsQuery = new IssuesAndPullRequestsQuery(
         new GitHubClient(
             $http,
-            $this->app->make(HttpExchangeLogger::class),
+            $this->application()->make(HttpExchangeLogger::class),
             fake()->sha1(),
-            new RequestBudget($this->app->make(RateLimiter::class), fake()->slug(), fake()->numberBetween(10, 100)),
+            new RequestBudget($this->application()->make(RateLimiter::class), fake()->slug(), fake()->numberBetween(10, 100)),
         ),
         fake()->slug(),
     );
@@ -111,7 +112,7 @@ test('issues continue a full page from the creation date of its last issue', fun
 
     $lastCreatedAt = $itemResponses[99]['created_at'];
     $http->assertSent(static function (HttpRequest $request) use ($lastCreatedAt): bool {
-        return str_contains($request['q'], sprintf('created:>=%s', $lastCreatedAt));
+        return str_contains(Assert::string($request['q']), sprintf('created:>=%s', $lastCreatedAt));
     });
 });
 
@@ -145,7 +146,7 @@ test('issues leave out the issues already collected at the date they continue fr
         'assignees' => [],
     ];
 
-    $http = $this->app->make(HttpFactory::class);
+    $http = $this->application()->make(HttpFactory::class);
     $responseSequence = $http->sequence();
     $responseSequence->push(['incomplete_results' => false, 'items' => $itemResponses]);
     $responseSequence->push(['incomplete_results' => false, 'items' => [$itemResponses[99], $unseenItemResponse]]);
@@ -155,9 +156,9 @@ test('issues leave out the issues already collected at the date they continue fr
     $issuesAndPullRequestsQuery = new IssuesAndPullRequestsQuery(
         new GitHubClient(
             $http,
-            $this->app->make(HttpExchangeLogger::class),
+            $this->application()->make(HttpExchangeLogger::class),
             fake()->sha1(),
-            new RequestBudget($this->app->make(RateLimiter::class), fake()->slug(), fake()->numberBetween(10, 100)),
+            new RequestBudget($this->application()->make(RateLimiter::class), fake()->slug(), fake()->numberBetween(10, 100)),
         ),
         fake()->slug(),
     );
@@ -209,7 +210,7 @@ test('issues keep leaving out the issues seen at the date they continue from acr
         'assignees' => [],
     ];
 
-    $http = $this->app->make(HttpFactory::class);
+    $http = $this->application()->make(HttpFactory::class);
     $responseSequence = $http->sequence();
     $responseSequence->push(['incomplete_results' => false, 'items' => $firstItemResponses]);
     $responseSequence->push(['incomplete_results' => false, 'items' => $secondItemResponses]);
@@ -223,9 +224,9 @@ test('issues keep leaving out the issues seen at the date they continue from acr
     $issuesAndPullRequestsQuery = new IssuesAndPullRequestsQuery(
         new GitHubClient(
             $http,
-            $this->app->make(HttpExchangeLogger::class),
+            $this->application()->make(HttpExchangeLogger::class),
             fake()->sha1(),
-            new RequestBudget($this->app->make(RateLimiter::class), fake()->slug(), fake()->numberBetween(10, 100)),
+            new RequestBudget($this->application()->make(RateLimiter::class), fake()->slug(), fake()->numberBetween(10, 100)),
         ),
         fake()->slug(),
     );
@@ -236,16 +237,16 @@ test('issues keep leaving out the issues seen at the date they continue from acr
 });
 
 test('issues end with a page that is not full', function (): void {
-    $http = $this->app->make(HttpFactory::class);
+    $http = $this->application()->make(HttpFactory::class);
     $http->fake(['*' => HttpFactory::response(['incomplete_results' => false, 'items' => []])]);
 
     $issueTypeMapping = new IssueTypeMapping(new SourceConfig(fake()->slug(), []));
     $issuesAndPullRequestsQuery = new IssuesAndPullRequestsQuery(
         new GitHubClient(
             $http,
-            $this->app->make(HttpExchangeLogger::class),
+            $this->application()->make(HttpExchangeLogger::class),
             fake()->sha1(),
-            new RequestBudget($this->app->make(RateLimiter::class), fake()->slug(), fake()->numberBetween(10, 100)),
+            new RequestBudget($this->application()->make(RateLimiter::class), fake()->slug(), fake()->numberBetween(10, 100)),
         ),
         fake()->slug(),
     );
@@ -258,44 +259,46 @@ test('issues hold the collected issues in the response', function (): void {
     $collectedIssue = CollectedIssueFactory::make();
     $issueTypeName = fake()->word();
     $number = fake()->numberBetween(1, 9999);
-    $this->app->make(HttpFactory::class)->fake([
-        '*' => HttpFactory::response([
-            'incomplete_results' => false,
-            'items' => [
-                [
-                    'node_id' => $collectedIssue->externalId,
-                    'repository_url' => sprintf(
-                        'https://api.github.com/repos/%s',
-                        $collectedIssue->repositoryLookupKey,
-                    ),
-                    'number' => $number,
-                    'title' => $collectedIssue->title,
-                    'type' => ['name' => $issueTypeName],
-                    'html_url' => $collectedIssue->sourceUrl,
-                    'user' => [
-                        'login' => $collectedIssue->authorLogin,
-                    ],
-                    'created_at' => $collectedIssue->openedAt->toIso8601String(),
-                    'assignees' => [
-                        [
-                            'login' => $collectedIssue->assignees->sole()->login,
-                            'avatar_url' => $collectedIssue->assignees->sole()->avatarUrl,
+    $this->application()
+        ->make(HttpFactory::class)
+        ->fake([
+            '*' => HttpFactory::response([
+                'incomplete_results' => false,
+                'items' => [
+                    [
+                        'node_id' => $collectedIssue->externalId,
+                        'repository_url' => sprintf(
+                            'https://api.github.com/repos/%s',
+                            $collectedIssue->repositoryLookupKey,
+                        ),
+                        'number' => $number,
+                        'title' => $collectedIssue->title,
+                        'type' => ['name' => $issueTypeName],
+                        'html_url' => $collectedIssue->sourceUrl,
+                        'user' => [
+                            'login' => $collectedIssue->authorLogin,
+                        ],
+                        'created_at' => $collectedIssue->openedAt->toIso8601String(),
+                        'assignees' => [
+                            [
+                                'login' => $collectedIssue->assignees->sole()->login,
+                                'avatar_url' => $collectedIssue->assignees->sole()->avatarUrl,
+                            ],
                         ],
                     ],
                 ],
-            ],
-        ]),
-    ]);
+            ]),
+        ]);
 
     $issueTypeMapping = new IssueTypeMapping(new SourceConfig(fake()->slug(), [
         'issue_types' => [$issueTypeName => $collectedIssue->type],
     ]));
     $issuesAndPullRequestsQuery = new IssuesAndPullRequestsQuery(
         new GitHubClient(
-            $this->app->make(HttpFactory::class),
-            $this->app->make(HttpExchangeLogger::class),
+            $this->application()->make(HttpFactory::class),
+            $this->application()->make(HttpExchangeLogger::class),
             fake()->sha1(),
-            new RequestBudget($this->app->make(RateLimiter::class), fake()->slug(), fake()->numberBetween(10, 100)),
+            new RequestBudget($this->application()->make(RateLimiter::class), fake()->slug(), fake()->numberBetween(10, 100)),
         ),
         fake()->slug(),
     );
@@ -320,41 +323,43 @@ test('issues hold the collected issues in the response', function (): void {
 test('pull requests hold the collected pull requests in the response', function (): void {
     $collectedPullRequest = CollectedPullRequestFactory::make();
     $number = fake()->numberBetween(1, 9999);
-    $this->app->make(HttpFactory::class)->fake([
-        '*' => HttpFactory::response([
-            'incomplete_results' => false,
-            'items' => [
-                [
-                    'node_id' => $collectedPullRequest->externalId,
-                    'repository_url' => sprintf(
-                        'https://api.github.com/repos/%s',
-                        $collectedPullRequest->repositoryLookupKey,
-                    ),
-                    'number' => $number,
-                    'title' => $collectedPullRequest->title,
-                    'html_url' => $collectedPullRequest->sourceUrl,
-                    'user' => [
-                        'login' => $collectedPullRequest->authorLogin,
-                    ],
-                    'draft' => $collectedPullRequest->isDraft,
-                    'created_at' => $collectedPullRequest->openedAt->toIso8601String(),
-                    'assignees' => [
-                        [
-                            'login' => $collectedPullRequest->assignees->sole()->login,
-                            'avatar_url' => $collectedPullRequest->assignees->sole()->avatarUrl,
+    $this->application()
+        ->make(HttpFactory::class)
+        ->fake([
+            '*' => HttpFactory::response([
+                'incomplete_results' => false,
+                'items' => [
+                    [
+                        'node_id' => $collectedPullRequest->externalId,
+                        'repository_url' => sprintf(
+                            'https://api.github.com/repos/%s',
+                            $collectedPullRequest->repositoryLookupKey,
+                        ),
+                        'number' => $number,
+                        'title' => $collectedPullRequest->title,
+                        'html_url' => $collectedPullRequest->sourceUrl,
+                        'user' => [
+                            'login' => $collectedPullRequest->authorLogin,
+                        ],
+                        'draft' => $collectedPullRequest->isDraft,
+                        'created_at' => $collectedPullRequest->openedAt->toIso8601String(),
+                        'assignees' => [
+                            [
+                                'login' => $collectedPullRequest->assignees->sole()->login,
+                                'avatar_url' => $collectedPullRequest->assignees->sole()->avatarUrl,
+                            ],
                         ],
                     ],
                 ],
-            ],
-        ]),
-    ]);
+            ]),
+        ]);
 
     $issuesAndPullRequestsQuery = new IssuesAndPullRequestsQuery(
         new GitHubClient(
-            $this->app->make(HttpFactory::class),
-            $this->app->make(HttpExchangeLogger::class),
+            $this->application()->make(HttpFactory::class),
+            $this->application()->make(HttpExchangeLogger::class),
             fake()->sha1(),
-            new RequestBudget($this->app->make(RateLimiter::class), fake()->slug(), fake()->numberBetween(10, 100)),
+            new RequestBudget($this->application()->make(RateLimiter::class), fake()->slug(), fake()->numberBetween(10, 100)),
         ),
         fake()->slug(),
     );
@@ -377,32 +382,34 @@ test('pull requests hold the collected pull requests in the response', function 
 });
 
 test('issues hold no author login for an issue without a user', function (): void {
-    $this->app->make(HttpFactory::class)->fake([
-        '*' => HttpFactory::response([
-            'incomplete_results' => false,
-            'items' => [
-                [
-                    'node_id' => fake()->sha1(),
-                    'repository_url' => fake()->url(),
-                    'number' => fake()->numberBetween(1, 9999),
-                    'title' => fake()->sentence(),
-                    'type' => null,
-                    'html_url' => fake()->url(),
-                    'user' => null,
-                    'created_at' => fake()->iso8601(),
-                    'assignees' => [],
+    $this->application()
+        ->make(HttpFactory::class)
+        ->fake([
+            '*' => HttpFactory::response([
+                'incomplete_results' => false,
+                'items' => [
+                    [
+                        'node_id' => fake()->sha1(),
+                        'repository_url' => fake()->url(),
+                        'number' => fake()->numberBetween(1, 9999),
+                        'title' => fake()->sentence(),
+                        'type' => null,
+                        'html_url' => fake()->url(),
+                        'user' => null,
+                        'created_at' => fake()->iso8601(),
+                        'assignees' => [],
+                    ],
                 ],
-            ],
-        ]),
-    ]);
+            ]),
+        ]);
 
     $issueTypeMapping = new IssueTypeMapping(new SourceConfig(fake()->slug(), []));
     $issuesAndPullRequestsQuery = new IssuesAndPullRequestsQuery(
         new GitHubClient(
-            $this->app->make(HttpFactory::class),
-            $this->app->make(HttpExchangeLogger::class),
+            $this->application()->make(HttpFactory::class),
+            $this->application()->make(HttpExchangeLogger::class),
             fake()->sha1(),
-            new RequestBudget($this->app->make(RateLimiter::class), fake()->slug(), fake()->numberBetween(10, 100)),
+            new RequestBudget($this->application()->make(RateLimiter::class), fake()->slug(), fake()->numberBetween(10, 100)),
         ),
         fake()->slug(),
     );
@@ -413,34 +420,36 @@ test('issues hold no author login for an issue without a user', function (): voi
 });
 
 test('issues hold no type for an issue without a type', function (): void {
-    $this->app->make(HttpFactory::class)->fake([
-        '*' => HttpFactory::response([
-            'incomplete_results' => false,
-            'items' => [
-                [
-                    'node_id' => fake()->sha1(),
-                    'repository_url' => fake()->url(),
-                    'number' => fake()->numberBetween(1, 9999),
-                    'title' => fake()->sentence(),
-                    'type' => null,
-                    'html_url' => fake()->url(),
-                    'user' => null,
-                    'created_at' => fake()->iso8601(),
-                    'assignees' => [],
+    $this->application()
+        ->make(HttpFactory::class)
+        ->fake([
+            '*' => HttpFactory::response([
+                'incomplete_results' => false,
+                'items' => [
+                    [
+                        'node_id' => fake()->sha1(),
+                        'repository_url' => fake()->url(),
+                        'number' => fake()->numberBetween(1, 9999),
+                        'title' => fake()->sentence(),
+                        'type' => null,
+                        'html_url' => fake()->url(),
+                        'user' => null,
+                        'created_at' => fake()->iso8601(),
+                        'assignees' => [],
+                    ],
                 ],
-            ],
-        ]),
-    ]);
+            ]),
+        ]);
 
     $issueTypeMapping = new IssueTypeMapping(new SourceConfig(fake()->slug(), [
-        'issue_types' => [fake()->word() => fake()->randomElement(IssueType::cases())],
+        'issue_types' => [fake()->word() => Assert::isInstanceOf(fake()->randomElement(IssueType::cases()), IssueType::class)],
     ]));
     $issuesAndPullRequestsQuery = new IssuesAndPullRequestsQuery(
         new GitHubClient(
-            $this->app->make(HttpFactory::class),
-            $this->app->make(HttpExchangeLogger::class),
+            $this->application()->make(HttpFactory::class),
+            $this->application()->make(HttpExchangeLogger::class),
             fake()->sha1(),
-            new RequestBudget($this->app->make(RateLimiter::class), fake()->slug(), fake()->numberBetween(10, 100)),
+            new RequestBudget($this->application()->make(RateLimiter::class), fake()->slug(), fake()->numberBetween(10, 100)),
         ),
         fake()->slug(),
     );
@@ -451,17 +460,19 @@ test('issues hold no type for an issue without a type', function (): void {
 });
 
 test('issues throw with github search incomplete behind it when github could not search everything', function (): void {
-    $this->app->make(HttpFactory::class)->fake([
-        '*' => HttpFactory::response(['incomplete_results' => true, 'items' => []]),
-    ]);
+    $this->application()
+        ->make(HttpFactory::class)
+        ->fake([
+            '*' => HttpFactory::response(['incomplete_results' => true, 'items' => []]),
+        ]);
 
     $issueTypeMapping = new IssueTypeMapping(new SourceConfig(fake()->slug(), []));
     $issuesAndPullRequestsQuery = new IssuesAndPullRequestsQuery(
         new GitHubClient(
-            $this->app->make(HttpFactory::class),
-            $this->app->make(HttpExchangeLogger::class),
+            $this->application()->make(HttpFactory::class),
+            $this->application()->make(HttpExchangeLogger::class),
             fake()->sha1(),
-            new RequestBudget($this->app->make(RateLimiter::class), fake()->slug(), fake()->numberBetween(10, 100)),
+            new RequestBudget($this->application()->make(RateLimiter::class), fake()->slug(), fake()->numberBetween(10, 100)),
         ),
         fake()->slug(),
     );
@@ -475,15 +486,17 @@ test('issues throw with github search incomplete behind it when github could not
 });
 
 test('issues throw when github refuses the request', function (): void {
-    $this->app->make(HttpFactory::class)->fake(['*' => HttpFactory::response(null, 401)]);
+    $this->application()
+        ->make(HttpFactory::class)
+        ->fake(['*' => HttpFactory::response(null, 401)]);
 
     $issueTypeMapping = new IssueTypeMapping(new SourceConfig(fake()->slug(), []));
     $issuesAndPullRequestsQuery = new IssuesAndPullRequestsQuery(
         new GitHubClient(
-            $this->app->make(HttpFactory::class),
-            $this->app->make(HttpExchangeLogger::class),
+            $this->application()->make(HttpFactory::class),
+            $this->application()->make(HttpExchangeLogger::class),
             fake()->sha1(),
-            new RequestBudget($this->app->make(RateLimiter::class), fake()->slug(), fake()->numberBetween(10, 100)),
+            new RequestBudget($this->application()->make(RateLimiter::class), fake()->slug(), fake()->numberBetween(10, 100)),
         ),
         fake()->slug(),
     );

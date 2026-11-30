@@ -12,10 +12,10 @@ use Maarheeze\Compass\Models\Run;
 
 test('handle broadcasts the toast of the run', function (): void {
     $run = Run::factory()->create(['status' => RunStatus::RUNNING]);
-    $eventFake = new EventFake($this->app->make(Dispatcher::class));
-    $this->app->instance(Dispatcher::class, $eventFake);
+    $eventFake = new EventFake($this->application()->make(Dispatcher::class));
+    $this->application()->instance(Dispatcher::class, $eventFake);
 
-    $broadcastRunStatus = $this->app->make(BroadcastRunStatus::class);
+    $broadcastRunStatus = $this->application()->make(BroadcastRunStatus::class);
     $broadcastRunStatus->handle(new RunSaved($run));
 
     $eventFake->assertDispatched(RunStatusChanged::class, static function (RunStatusChanged $runStatusChanged) use ($run): bool {
@@ -26,10 +26,10 @@ test('handle broadcasts the toast of the run', function (): void {
 
 test('handle broadcasts no toast for a queued run', function (): void {
     $run = Run::factory()->create(['status' => RunStatus::QUEUED]);
-    $eventFake = new EventFake($this->app->make(Dispatcher::class));
-    $this->app->instance(Dispatcher::class, $eventFake);
+    $eventFake = new EventFake($this->application()->make(Dispatcher::class));
+    $this->application()->instance(Dispatcher::class, $eventFake);
 
-    $broadcastRunStatus = $this->app->make(BroadcastRunStatus::class);
+    $broadcastRunStatus = $this->application()->make(BroadcastRunStatus::class);
     $broadcastRunStatus->handle(new RunSaved($run));
 
     $eventFake->assertDispatched(RunStatusChanged::class, static function (RunStatusChanged $runStatusChanged): bool {
@@ -41,10 +41,10 @@ test('handle broadcasts from the configured broadcast queue', function (): void 
     $broadcastQueue = fake()->slug();
     $this->setConfiguration('compass.broadcast_queue', $broadcastQueue);
     $run = Run::factory()->create();
-    $eventFake = new EventFake($this->app->make(Dispatcher::class));
-    $this->app->instance(Dispatcher::class, $eventFake);
+    $eventFake = new EventFake($this->application()->make(Dispatcher::class));
+    $this->application()->instance(Dispatcher::class, $eventFake);
 
-    $broadcastRunStatus = $this->app->make(BroadcastRunStatus::class);
+    $broadcastRunStatus = $this->application()->make(BroadcastRunStatus::class);
     $broadcastRunStatus->handle(new RunSaved($run));
 
     $eventFake->assertDispatched(RunStatusChanged::class, static function (RunStatusChanged $runStatusChanged) use ($broadcastQueue): bool {

@@ -5,9 +5,10 @@ declare(strict_types=1);
 use Maarheeze\Compass\Collector\Issues\IssueType;
 use Maarheeze\Compass\View\BadgeType;
 use Maarheeze\Compass\View\Components\IssueTypeBadge;
+use Webmozart\Assert\Assert;
 
 test('badge type follows the issue type', function (IssueType $issueType, BadgeType $badgeType): void {
-    $issueTypeBadge = $this->app->make(IssueTypeBadge::class, ['issueType' => $issueType]);
+    $issueTypeBadge = $this->application()->make(IssueTypeBadge::class, ['issueType' => $issueType]);
 
     expect($issueTypeBadge->badgeType)
         ->toBe($badgeType);
@@ -18,8 +19,8 @@ test('badge type follows the issue type', function (IssueType $issueType, BadgeT
 ]);
 
 test('render renders the issue type badge view', function (): void {
-    $issueTypeBadge = $this->app->make(IssueTypeBadge::class, [
-        'issueType' => fake()->randomElement(IssueType::cases()),
+    $issueTypeBadge = $this->application()->make(IssueTypeBadge::class, [
+        'issueType' => Assert::isInstanceOf(fake()->randomElement(IssueType::cases()), IssueType::class),
     ]);
 
     expect($issueTypeBadge->render()->name())

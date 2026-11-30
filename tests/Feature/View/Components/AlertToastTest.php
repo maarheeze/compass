@@ -16,7 +16,7 @@ test('should render is true for an entry compass records', function (): void {
         ]),
     ]);
 
-    $alertToast = $this->app->make(AlertToast::class, ['alertHistoryEntry' => $alertHistoryEntry]);
+    $alertToast = $this->application()->make(AlertToast::class, ['alertHistoryEntry' => $alertHistoryEntry]);
     $shouldRender = $alertToast->shouldRender();
 
     expect($shouldRender)
@@ -35,7 +35,7 @@ test('should render is false for an entry a person records', function (): void {
         ]),
     ]);
 
-    $alertToast = $this->app->make(AlertToast::class, ['alertHistoryEntry' => $alertHistoryEntry]);
+    $alertToast = $this->application()->make(AlertToast::class, ['alertHistoryEntry' => $alertHistoryEntry]);
     $shouldRender = $alertToast->shouldRender();
 
     expect($shouldRender)
@@ -47,7 +47,7 @@ test('toast type of an opened or recurred entry is danger', function (): void {
         'type' => fake()->randomElement([AlertHistoryEntryType::OPENED, AlertHistoryEntryType::RECURRED]),
     ]);
 
-    $alertToast = $this->app->make(AlertToast::class, ['alertHistoryEntry' => $alertHistoryEntry]);
+    $alertToast = $this->application()->make(AlertToast::class, ['alertHistoryEntry' => $alertHistoryEntry]);
 
     expect($alertToast->toastType())
         ->toBe(ToastType::DANGER);
@@ -58,7 +58,7 @@ test('toast type of a resolved entry is success', function (): void {
         ->resolved()
         ->create();
 
-    $alertToast = $this->app->make(AlertToast::class, ['alertHistoryEntry' => $alertHistoryEntry]);
+    $alertToast = $this->application()->make(AlertToast::class, ['alertHistoryEntry' => $alertHistoryEntry]);
 
     expect($alertToast->toastType())
         ->toBe(ToastType::SUCCESS);

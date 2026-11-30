@@ -10,7 +10,7 @@ use Maarheeze\Compass\View\Components\SubjectName;
 test('missing state is the missing state of the subject', function (): void {
     $site = Site::factory()->create(['missing_at' => fake()->dateTime()]);
 
-    $subjectName = $this->app->make(SubjectName::class, ['subject' => $site]);
+    $subjectName = $this->application()->make(SubjectName::class, ['subject' => $site]);
 
     expect($subjectName->missingState)
         ->toBe(MissingState::MISSING);
@@ -19,7 +19,7 @@ test('missing state is the missing state of the subject', function (): void {
 test('render renders the subject name view', function (): void {
     $repository = Repository::factory()->create();
 
-    $subjectName = $this->app->make(SubjectName::class, ['subject' => $repository]);
+    $subjectName = $this->application()->make(SubjectName::class, ['subject' => $repository]);
 
     expect($subjectName->render()->name())
         ->toBe('compass::components.subject-name');

@@ -9,7 +9,7 @@ use Maarheeze\Compass\View\Components\SiteRow;
 test('render renders the site row view', function (): void {
     $site = Site::factory()->create();
 
-    $siteRow = $this->app->make(SiteRow::class, ['site' => $site]);
+    $siteRow = $this->application()->make(SiteRow::class, ['site' => $site]);
 
     expect($siteRow->render()->name())
         ->toBe('compass::components.site-row');
@@ -18,7 +18,7 @@ test('render renders the site row view', function (): void {
 test('url is the compass page of the site', function (): void {
     $site = Site::factory()->create();
 
-    $siteRow = $this->app->make(SiteRow::class, ['site' => $site]);
+    $siteRow = $this->application()->make(SiteRow::class, ['site' => $site]);
 
     expect($siteRow->url)
         ->toBe(route(RouteName::SITE, $site));

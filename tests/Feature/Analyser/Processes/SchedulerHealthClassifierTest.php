@@ -13,7 +13,7 @@ test('classify is unknown when the client did not report', function (SiteReportS
     $siteReport = SiteReport::factory()->create(['status' => $siteReportStatus]);
     SiteScheduledTask::factory()->create(['site_report_id' => $siteReport->id]);
 
-    $schedulerHealthClassifier = $this->app->make(SchedulerHealthClassifier::class);
+    $schedulerHealthClassifier = $this->application()->make(SchedulerHealthClassifier::class);
     $schedulerHealth = $schedulerHealthClassifier->classify($siteReport);
 
     expect($schedulerHealth)
@@ -31,7 +31,7 @@ test('classify is unknown when the client did not report its scheduler', functio
     ]);
     SiteScheduledTask::factory()->create(['site_report_id' => $siteReport->id]);
 
-    $schedulerHealthClassifier = $this->app->make(SchedulerHealthClassifier::class);
+    $schedulerHealthClassifier = $this->application()->make(SchedulerHealthClassifier::class);
     $schedulerHealth = $schedulerHealthClassifier->classify($siteReport);
 
     expect($schedulerHealth)
@@ -44,7 +44,7 @@ test('classify is no tasks when the site schedules none', function (): void {
         'scheduler_reported' => true,
     ]);
 
-    $schedulerHealthClassifier = $this->app->make(SchedulerHealthClassifier::class);
+    $schedulerHealthClassifier = $this->application()->make(SchedulerHealthClassifier::class);
     $schedulerHealth = $schedulerHealthClassifier->classify($siteReport);
 
     expect($schedulerHealth)
@@ -60,7 +60,7 @@ test('classify is not running when the scheduler of a site with tasks never ran'
     ]);
     SiteScheduledTask::factory()->create(['site_report_id' => $siteReport->id]);
 
-    $schedulerHealthClassifier = $this->app->make(SchedulerHealthClassifier::class);
+    $schedulerHealthClassifier = $this->application()->make(SchedulerHealthClassifier::class);
     $schedulerHealth = $schedulerHealthClassifier->classify($siteReport);
 
     expect($schedulerHealth)
@@ -79,7 +79,7 @@ test('classify is not running when the scheduler last ran longer than its grace 
     ]);
     SiteScheduledTask::factory()->create(['site_report_id' => $siteReport->id]);
 
-    $schedulerHealthClassifier = $this->app->make(SchedulerHealthClassifier::class);
+    $schedulerHealthClassifier = $this->application()->make(SchedulerHealthClassifier::class);
     $schedulerHealth = $schedulerHealthClassifier->classify($siteReport);
 
     expect($schedulerHealth)
@@ -98,7 +98,7 @@ test('classify is running when the scheduler last ran within its grace before th
     ]);
     SiteScheduledTask::factory()->create(['site_report_id' => $siteReport->id]);
 
-    $schedulerHealthClassifier = $this->app->make(SchedulerHealthClassifier::class);
+    $schedulerHealthClassifier = $this->application()->make(SchedulerHealthClassifier::class);
     $schedulerHealth = $schedulerHealthClassifier->classify($siteReport);
 
     expect($schedulerHealth)

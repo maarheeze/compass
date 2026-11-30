@@ -18,10 +18,10 @@ use Psr\Clock\ClockInterface;
 use Symfony\Component\Clock\MockClock;
 
 test('handle observes scheduler not running now for a site whose scheduler does not run', function (): void {
-    $busFake = new BusFake($this->app->make(QueueingDispatcher::class));
-    $this->app->instance(QueueingDispatcher::class, $busFake);
+    $busFake = new BusFake($this->application()->make(QueueingDispatcher::class));
+    $this->application()->instance(QueueingDispatcher::class, $busFake);
     $now = CarbonImmutable::parse(fake()->iso8601());
-    $this->app->instance(ClockInterface::class, new MockClock($now));
+    $this->application()->instance(ClockInterface::class, new MockClock($now));
     $siteReport = SiteReport::factory()->create([
         'status' => SiteReportStatus::INSTALLED,
         'scheduler_reported' => true,
@@ -30,7 +30,7 @@ test('handle observes scheduler not running now for a site whose scheduler does 
     ]);
     SiteScheduledTask::factory()->create(['site_report_id' => $siteReport->id]);
 
-    $evaluateSchedulerNotRunning = $this->app->make(EvaluateSiteSchedulerNotRunning::class);
+    $evaluateSchedulerNotRunning = $this->application()->make(EvaluateSiteSchedulerNotRunning::class);
     $evaluateSchedulerNotRunning->handle(new SiteInspected($siteReport));
 
     $busFake->assertDispatched(
@@ -47,10 +47,10 @@ test('handle observes scheduler not running now for a site whose scheduler does 
 });
 
 test('handle observes scheduler not running resolved now for a site whose scheduler runs', function (): void {
-    $busFake = new BusFake($this->app->make(QueueingDispatcher::class));
-    $this->app->instance(QueueingDispatcher::class, $busFake);
+    $busFake = new BusFake($this->application()->make(QueueingDispatcher::class));
+    $this->application()->instance(QueueingDispatcher::class, $busFake);
     $now = CarbonImmutable::parse(fake()->iso8601());
-    $this->app->instance(ClockInterface::class, new MockClock($now));
+    $this->application()->instance(ClockInterface::class, new MockClock($now));
     $collectedAt = CarbonImmutable::instance(fake()->dateTime())->startOfSecond();
     $schedulerGraceMinutes = fake()->numberBetween(1, 60);
     $siteReport = SiteReport::factory()->create([
@@ -62,7 +62,7 @@ test('handle observes scheduler not running resolved now for a site whose schedu
     ]);
     SiteScheduledTask::factory()->create(['site_report_id' => $siteReport->id]);
 
-    $evaluateSchedulerNotRunning = $this->app->make(EvaluateSiteSchedulerNotRunning::class);
+    $evaluateSchedulerNotRunning = $this->application()->make(EvaluateSiteSchedulerNotRunning::class);
     $evaluateSchedulerNotRunning->handle(new SiteInspected($siteReport));
 
     $busFake->assertDispatched(
@@ -79,16 +79,16 @@ test('handle observes scheduler not running resolved now for a site whose schedu
 });
 
 test('handle observes scheduler not running not applicable now for a site without scheduled tasks', function (): void {
-    $busFake = new BusFake($this->app->make(QueueingDispatcher::class));
-    $this->app->instance(QueueingDispatcher::class, $busFake);
+    $busFake = new BusFake($this->application()->make(QueueingDispatcher::class));
+    $this->application()->instance(QueueingDispatcher::class, $busFake);
     $now = CarbonImmutable::parse(fake()->iso8601());
-    $this->app->instance(ClockInterface::class, new MockClock($now));
+    $this->application()->instance(ClockInterface::class, new MockClock($now));
     $siteReport = SiteReport::factory()->create([
         'status' => SiteReportStatus::INSTALLED,
         'scheduler_reported' => true,
     ]);
 
-    $evaluateSchedulerNotRunning = $this->app->make(EvaluateSiteSchedulerNotRunning::class);
+    $evaluateSchedulerNotRunning = $this->application()->make(EvaluateSiteSchedulerNotRunning::class);
     $evaluateSchedulerNotRunning->handle(new SiteInspected($siteReport));
 
     $busFake->assertDispatched(
@@ -105,8 +105,8 @@ test('handle observes scheduler not running not applicable now for a site withou
 });
 
 test('handle observes nothing for a site whose client did not report', function (): void {
-    $busFake = new BusFake($this->app->make(QueueingDispatcher::class));
-    $this->app->instance(QueueingDispatcher::class, $busFake);
+    $busFake = new BusFake($this->application()->make(QueueingDispatcher::class));
+    $this->application()->instance(QueueingDispatcher::class, $busFake);
     $siteReport = SiteReport::factory()->create([
         'status' => fake()->randomElement([
             SiteReportStatus::INCOMPATIBLE,
@@ -116,7 +116,7 @@ test('handle observes nothing for a site whose client did not report', function 
     ]);
     SiteScheduledTask::factory()->create(['site_report_id' => $siteReport->id]);
 
-    $evaluateSchedulerNotRunning = $this->app->make(EvaluateSiteSchedulerNotRunning::class);
+    $evaluateSchedulerNotRunning = $this->application()->make(EvaluateSiteSchedulerNotRunning::class);
     $evaluateSchedulerNotRunning->handle(new SiteInspected($siteReport));
 
     $busFake->assertNotDispatched(HandleConditionObservations::class);

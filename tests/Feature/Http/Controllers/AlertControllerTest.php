@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 use Illuminate\Pagination\LengthAwarePaginator;
+use Illuminate\Support\Collection;
 use Maarheeze\Compass\Alerts\AlertConfirmation;
 use Maarheeze\Compass\Alerts\AlertHistoryEntryType;
 use Maarheeze\Compass\Alerts\AlertTypes;
@@ -14,6 +15,7 @@ use Maarheeze\Compass\Models\Alert;
 use Maarheeze\Compass\Models\AlertHistoryEntry;
 use Maarheeze\Compass\Models\User;
 use Maarheeze\Compass\Providers\AuthenticationProvider;
+use Webmozart\Assert\Assert;
 
 test('show contains the alert', function (): void {
     $alert = Alert::factory()->create();
@@ -50,8 +52,8 @@ test('show contains the history entries of the alert, newest first', function ()
             $laterAlertHistoryEntry,
         ): bool {
             return $historyEntries->count() === 2
-                && $historyEntries->first()->id->equals($laterAlertHistoryEntry->id)
-                && $historyEntries->last()->id->equals($earlierAlertHistoryEntry->id);
+                && $historyEntries->first()?->id->equals($laterAlertHistoryEntry->id)
+                && $historyEntries->last()?->id->equals($earlierAlertHistoryEntry->id);
         },
     );
 });
@@ -105,7 +107,8 @@ test('mark done confirms the marking done to the signed in user', function (): v
 
     $this->post(route(RouteName::ALERT_MARK_DONE, $alert));
 
-    expect($this->app->make(AlertConfirmation::class)->confirmedEntryType())
+    $alertConfirmation = $this->application()->make(AlertConfirmation::class);
+    expect($alertConfirmation->confirmedEntryType())
         ->toBe(AlertHistoryEntryType::MARKED_DONE);
 });
 
@@ -128,7 +131,8 @@ test('mark done does not confirm a request for json', function (): void {
 
     $this->postJson(route(RouteName::ALERT_MARK_DONE, $alert));
 
-    expect($this->app->make(AlertConfirmation::class)->confirmedEntryType())
+    $alertConfirmation = $this->application()->make(AlertConfirmation::class);
+    expect($alertConfirmation->confirmedEntryType())
         ->toBeNull();
 });
 
@@ -189,7 +193,8 @@ test('reopen confirms the reopening to the signed in user', function (): void {
 
     $this->post(route(RouteName::ALERT_REOPEN, $alert));
 
-    expect($this->app->make(AlertConfirmation::class)->confirmedEntryType())
+    $alertConfirmation = $this->application()->make(AlertConfirmation::class);
+    expect($alertConfirmation->confirmedEntryType())
         ->toBe(AlertHistoryEntryType::REOPENED);
 });
 
@@ -212,7 +217,8 @@ test('reopen does not confirm a request for json', function (): void {
 
     $this->postJson(route(RouteName::ALERT_REOPEN, $alert));
 
-    expect($this->app->make(AlertConfirmation::class)->confirmedEntryType())
+    $alertConfirmation = $this->application()->make(AlertConfirmation::class);
+    expect($alertConfirmation->confirmedEntryType())
         ->toBeNull();
 });
 
@@ -262,7 +268,8 @@ test('mute confirms the muting to the signed in user', function (): void {
 
     $this->post(route(RouteName::ALERT_MUTE, $alert));
 
-    expect($this->app->make(AlertConfirmation::class)->confirmedEntryType())
+    $alertConfirmation = $this->application()->make(AlertConfirmation::class);
+    expect($alertConfirmation->confirmedEntryType())
         ->toBe(AlertHistoryEntryType::MUTED);
 });
 
@@ -285,7 +292,8 @@ test('mute does not confirm a request for json', function (): void {
 
     $this->postJson(route(RouteName::ALERT_MUTE, $alert));
 
-    expect($this->app->make(AlertConfirmation::class)->confirmedEntryType())
+    $alertConfirmation = $this->application()->make(AlertConfirmation::class);
+    expect($alertConfirmation->confirmedEntryType())
         ->toBeNull();
 });
 
@@ -339,7 +347,8 @@ test('unmute confirms the unmuting to the signed in user', function (): void {
 
     $this->post(route(RouteName::ALERT_UNMUTE, $alert));
 
-    expect($this->app->make(AlertConfirmation::class)->confirmedEntryType())
+    $alertConfirmation = $this->application()->make(AlertConfirmation::class);
+    expect($alertConfirmation->confirmedEntryType())
         ->toBe(AlertHistoryEntryType::UNMUTED);
 });
 
@@ -364,7 +373,8 @@ test('unmute does not confirm a request for json', function (): void {
 
     $this->postJson(route(RouteName::ALERT_UNMUTE, $alert));
 
-    expect($this->app->make(AlertConfirmation::class)->confirmedEntryType())
+    $alertConfirmation = $this->application()->make(AlertConfirmation::class);
+    expect($alertConfirmation->confirmedEntryType())
         ->toBeNull();
 });
 
@@ -413,7 +423,8 @@ test('assign confirms the assigning to the signed in user', function (): void {
 
     $this->post(route(RouteName::ALERT_ASSIGN, $alert));
 
-    expect($this->app->make(AlertConfirmation::class)->confirmedEntryType())
+    $alertConfirmation = $this->application()->make(AlertConfirmation::class);
+    expect($alertConfirmation->confirmedEntryType())
         ->toBe(AlertHistoryEntryType::ASSIGNED);
 });
 
@@ -436,7 +447,8 @@ test('assign does not confirm a request for json', function (): void {
 
     $this->postJson(route(RouteName::ALERT_ASSIGN, $alert));
 
-    expect($this->app->make(AlertConfirmation::class)->confirmedEntryType())
+    $alertConfirmation = $this->application()->make(AlertConfirmation::class);
+    expect($alertConfirmation->confirmedEntryType())
         ->toBeNull();
 });
 
@@ -489,7 +501,8 @@ test('unassign confirms the unassigning to the signed in user', function (): voi
 
     $this->post(route(RouteName::ALERT_UNASSIGN, $alert));
 
-    expect($this->app->make(AlertConfirmation::class)->confirmedEntryType())
+    $alertConfirmation = $this->application()->make(AlertConfirmation::class);
+    expect($alertConfirmation->confirmedEntryType())
         ->toBe(AlertHistoryEntryType::UNASSIGNED);
 });
 
@@ -514,7 +527,8 @@ test('unassign does not confirm a request for json', function (): void {
 
     $this->postJson(route(RouteName::ALERT_UNASSIGN, $alert));
 
-    expect($this->app->make(AlertConfirmation::class)->confirmedEntryType())
+    $alertConfirmation = $this->application()->make(AlertConfirmation::class);
+    expect($alertConfirmation->confirmedEntryType())
         ->toBeNull();
 });
 
@@ -536,12 +550,12 @@ test('index lists the alert history entries', function (): void {
     $response = $this->get(route(RouteName::ALERTS));
 
     $response->assertViewHas('alertHistoryEntries', static function (LengthAwarePaginator $viewAlertHistoryEntries) use ($alertHistoryEntry): bool {
-        return $viewAlertHistoryEntries->sole()->is($alertHistoryEntry);
+        return Assert::isInstanceOf($viewAlertHistoryEntries->sole(), AlertHistoryEntry::class)->is($alertHistoryEntry);
     });
 });
 
 test('index on an entry type contains only the entries of that type', function (): void {
-    [$alertHistoryEntryType, $otherAlertHistoryEntryType] = fake()->randomElements(AlertHistoryEntryType::cases(), 2);
+    [$alertHistoryEntryType, $otherAlertHistoryEntryType] = new Collection(AlertHistoryEntryType::cases())->random(2)->all();
     $alertHistoryEntry = AlertHistoryEntry::factory()->create(['type' => $alertHistoryEntryType]);
     AlertHistoryEntry::factory()->create(['type' => $otherAlertHistoryEntryType]);
     $this->actingAs(User::factory()->create(), AuthenticationProvider::GUARD);
@@ -549,15 +563,16 @@ test('index on an entry type contains only the entries of that type', function (
     $response = $this->get(route(RouteName::ALERTS, AlertHistoryEntryTypeFilter::entryTypeRouteParameters($alertHistoryEntryType)));
 
     $response->assertViewHas('alertHistoryEntries', static function (LengthAwarePaginator $viewAlertHistoryEntries) use ($alertHistoryEntry): bool {
-        return $viewAlertHistoryEntries->sole()->is($alertHistoryEntry);
+        return Assert::isInstanceOf($viewAlertHistoryEntries->sole(), AlertHistoryEntry::class)->is($alertHistoryEntry);
     });
 });
 
 test('index on an alert type contains only the entries of the alerts of that type', function (): void {
-    [$alertType, $otherAlertType] = fake()->randomElements($this->app
+    [$alertType, $otherAlertType] = $this->application()
         ->make(AlertTypes::class)
         ->alertTypes()
-        ->all(), 2);
+        ->random(2)
+        ->all();
     $alertHistoryEntry = AlertHistoryEntry::factory()
         ->for(Alert::factory()->state(['alert_type_identifier' => $alertType->identifier()]))
         ->create();
@@ -569,7 +584,7 @@ test('index on an alert type contains only the entries of the alerts of that typ
     $response = $this->get(route(RouteName::ALERTS, AlertTypeFilter::alertTypeRouteParameters($alertType)));
 
     $response->assertViewHas('alertHistoryEntries', static function (LengthAwarePaginator $viewAlertHistoryEntries) use ($alertHistoryEntry): bool {
-        return $viewAlertHistoryEntries->sole()->is($alertHistoryEntry);
+        return Assert::isInstanceOf($viewAlertHistoryEntries->sole(), AlertHistoryEntry::class)->is($alertHistoryEntry);
     });
 });
 
@@ -590,7 +605,7 @@ test('index refuses an unknown alert type', function (): void {
 });
 
 test('index on an entry type keeps the entry type on the other pages', function (): void {
-    $alertHistoryEntryType = fake()->randomElement(AlertHistoryEntryType::cases());
+    $alertHistoryEntryType = Assert::isInstanceOf(fake()->randomElement(AlertHistoryEntryType::cases()), AlertHistoryEntryType::class);
     $this->actingAs(User::factory()->create(), AuthenticationProvider::GUARD);
 
     $response = $this->get(route(RouteName::ALERTS, AlertHistoryEntryTypeFilter::entryTypeRouteParameters($alertHistoryEntryType)));

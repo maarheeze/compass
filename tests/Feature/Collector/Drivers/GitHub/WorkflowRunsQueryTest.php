@@ -12,20 +12,21 @@ use Maarheeze\Compass\Collector\HttpExchangeLogger;
 use Maarheeze\Compass\Collector\RequestBudget;
 use Maarheeze\Compass\Collector\WorkflowRuns\CollectedWorkflowRun;
 use Maarheeze\Compass\Collector\WorkflowRuns\WorkflowRunOutcome;
+use Webmozart\Assert\Assert;
 
 test('failed workflow runs asks for the runs of the repository with each outcome since the start of the window', function (): void {
     $organisation = fake()->slug();
     $repositoryName = fake()->slug();
     $since = CarbonImmutable::parse(fake()->iso8601());
-    $http = $this->app->make(HttpFactory::class);
+    $http = $this->application()->make(HttpFactory::class);
     $http->fake(['*' => HttpFactory::response(['total_count' => 0, 'workflow_runs' => []])]);
 
     $workflowRunsQuery = new WorkflowRunsQuery(
         new GitHubClient(
             $http,
-            $this->app->make(HttpExchangeLogger::class),
+            $this->application()->make(HttpExchangeLogger::class),
             fake()->sha1(),
-            new RequestBudget($this->app->make(RateLimiter::class), fake()->slug(), fake()->numberBetween(10, 100)),
+            new RequestBudget($this->application()->make(RateLimiter::class), fake()->slug(), fake()->numberBetween(10, 100)),
         ),
         $organisation,
     );
@@ -44,7 +45,7 @@ test('failed workflow runs asks for the runs of the repository with each outcome
                 return null;
             }
 
-            return $query['status'];
+            return Assert::string($query['status']);
         })
         ->all();
 
@@ -56,7 +57,7 @@ test('failed workflow runs are the runs github lists with their workflow, outcom
     $workflowPath = sprintf('.github/workflows/%s.yml', fake()->slug());
     $createdAt = CarbonImmutable::parse(fake()->iso8601());
     $url = fake()->url();
-    $http = $this->app->make(HttpFactory::class);
+    $http = $this->application()->make(HttpFactory::class);
     $http->fake(static function (HttpRequest $request) use ($createdAt, $url, $workflowPath) {
         parse_str((string) parse_url($request->url(), PHP_URL_QUERY), $query);
 
@@ -80,9 +81,9 @@ test('failed workflow runs are the runs github lists with their workflow, outcom
     $workflowRunsQuery = new WorkflowRunsQuery(
         new GitHubClient(
             $http,
-            $this->app->make(HttpExchangeLogger::class),
+            $this->application()->make(HttpExchangeLogger::class),
             fake()->sha1(),
-            new RequestBudget($this->app->make(RateLimiter::class), fake()->slug(), fake()->numberBetween(10, 100)),
+            new RequestBudget($this->application()->make(RateLimiter::class), fake()->slug(), fake()->numberBetween(10, 100)),
         ),
         fake()->slug(),
     );
@@ -98,7 +99,7 @@ test('failed workflow runs are the runs github lists with their workflow, outcom
 });
 
 test('failed workflow runs asks for the next page while a page is full', function (): void {
-    $http = $this->app->make(HttpFactory::class);
+    $http = $this->application()->make(HttpFactory::class);
     $http->fake(static function (HttpRequest $request) {
         parse_str((string) parse_url($request->url(), PHP_URL_QUERY), $query);
 
@@ -120,9 +121,9 @@ test('failed workflow runs asks for the next page while a page is full', functio
     $workflowRunsQuery = new WorkflowRunsQuery(
         new GitHubClient(
             $http,
-            $this->app->make(HttpExchangeLogger::class),
+            $this->application()->make(HttpExchangeLogger::class),
             fake()->sha1(),
-            new RequestBudget($this->app->make(RateLimiter::class), fake()->slug(), fake()->numberBetween(10, 1000)),
+            new RequestBudget($this->application()->make(RateLimiter::class), fake()->slug(), fake()->numberBetween(10, 1000)),
         ),
         fake()->slug(),
     );

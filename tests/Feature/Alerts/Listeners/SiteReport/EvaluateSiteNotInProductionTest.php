@@ -16,13 +16,13 @@ use Psr\Clock\ClockInterface;
 use Symfony\Component\Clock\MockClock;
 
 test('handle observes non production now for a site that is not in production', function (string $appEnv): void {
-    $busFake = new BusFake($this->app->make(QueueingDispatcher::class));
-    $this->app->instance(QueueingDispatcher::class, $busFake);
+    $busFake = new BusFake($this->application()->make(QueueingDispatcher::class));
+    $this->application()->instance(QueueingDispatcher::class, $busFake);
     $now = CarbonImmutable::parse(fake()->iso8601());
-    $this->app->instance(ClockInterface::class, new MockClock($now));
+    $this->application()->instance(ClockInterface::class, new MockClock($now));
     $siteReport = SiteReport::factory()->create(['app_env' => $appEnv]);
 
-    $evaluateNonProduction = $this->app->make(EvaluateSiteNotInProduction::class);
+    $evaluateNonProduction = $this->application()->make(EvaluateSiteNotInProduction::class);
     $evaluateNonProduction->handle(new SiteInspected($siteReport));
 
     $busFake->assertDispatched(
@@ -39,13 +39,13 @@ test('handle observes non production now for a site that is not in production', 
 })->with(['local', 'staging', 'testing']);
 
 test('handle observes non production resolved now for a site in production', function (): void {
-    $busFake = new BusFake($this->app->make(QueueingDispatcher::class));
-    $this->app->instance(QueueingDispatcher::class, $busFake);
+    $busFake = new BusFake($this->application()->make(QueueingDispatcher::class));
+    $this->application()->instance(QueueingDispatcher::class, $busFake);
     $now = CarbonImmutable::parse(fake()->iso8601());
-    $this->app->instance(ClockInterface::class, new MockClock($now));
+    $this->application()->instance(ClockInterface::class, new MockClock($now));
     $siteReport = SiteReport::factory()->create(['app_env' => 'production']);
 
-    $evaluateNonProduction = $this->app->make(EvaluateSiteNotInProduction::class);
+    $evaluateNonProduction = $this->application()->make(EvaluateSiteNotInProduction::class);
     $evaluateNonProduction->handle(new SiteInspected($siteReport));
 
     $busFake->assertDispatched(
@@ -62,11 +62,11 @@ test('handle observes non production resolved now for a site in production', fun
 });
 
 test('handle observes nothing for a site not checked for its environment', function (): void {
-    $busFake = new BusFake($this->app->make(QueueingDispatcher::class));
-    $this->app->instance(QueueingDispatcher::class, $busFake);
+    $busFake = new BusFake($this->application()->make(QueueingDispatcher::class));
+    $this->application()->instance(QueueingDispatcher::class, $busFake);
     $siteReport = SiteReport::factory()->create(['app_env' => null]);
 
-    $evaluateNonProduction = $this->app->make(EvaluateSiteNotInProduction::class);
+    $evaluateNonProduction = $this->application()->make(EvaluateSiteNotInProduction::class);
     $evaluateNonProduction->handle(new SiteInspected($siteReport));
 
     $busFake->assertNotDispatched(HandleConditionObservations::class);

@@ -33,7 +33,9 @@ use Maarheeze\Compass\View\LabelledEnum;
 test('label key has a translation', function (LabelledEnum $labelledEnum): void {
     $labelKey = $labelledEnum->labelKey();
 
-    $hasTranslation = $this->app->make(Translator::class)->has($labelKey);
+    $hasTranslation = $this->application()
+        ->make(Translator::class)
+        ->has($labelKey);
 
     expect($hasTranslation)
         ->toBeTrue();

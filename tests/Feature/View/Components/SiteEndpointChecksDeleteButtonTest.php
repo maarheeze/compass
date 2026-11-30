@@ -11,9 +11,9 @@ use Maarheeze\Compass\View\Components\SiteEndpointChecksDeleteButton;
 test('delete url deletes the checks of the endpoint of the site', function (): void {
     $site = Site::factory()->create();
     $endpointPath = new EndpointPath(sprintf('/%s', fake()->slug()));
-    $endpointPathRouteParameter = $this->app->make(EndpointPathRouteParameter::class);
+    $endpointPathRouteParameter = $this->application()->make(EndpointPathRouteParameter::class);
 
-    $siteEndpointChecksDeleteButton = $this->app->make(SiteEndpointChecksDeleteButton::class, [
+    $siteEndpointChecksDeleteButton = $this->application()->make(SiteEndpointChecksDeleteButton::class, [
         'site' => $site,
         'path' => $endpointPath,
     ]);

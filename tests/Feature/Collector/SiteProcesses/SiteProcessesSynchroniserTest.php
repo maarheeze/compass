@@ -9,12 +9,13 @@ use Maarheeze\Compass\Collector\SiteProcesses\SiteProcessesSynchroniser;
 use Maarheeze\Compass\Models\Site;
 use Psr\Clock\ClockInterface;
 use Symfony\Component\Clock\MockClock;
+use Webmozart\Assert\Assert;
 
 test('store site processes stores the state of the queue worker of the site', function (): void {
     $site = Site::factory()->create(['queue_worker_state' => null]);
-    $queueWorkerState = fake()->randomElement(QueueWorkerState::cases());
+    $queueWorkerState = Assert::isInstanceOf(fake()->randomElement(QueueWorkerState::cases()), QueueWorkerState::class);
 
-    $siteProcessesSynchroniser = $this->app->make(SiteProcessesSynchroniser::class);
+    $siteProcessesSynchroniser = $this->application()->make(SiteProcessesSynchroniser::class);
     $siteProcessesSynchroniser->storeSiteProcesses($site, new CollectedSiteProcesses($queueWorkerState));
 
     $this->assertDatabaseHas(Site::class, [
@@ -25,13 +26,13 @@ test('store site processes stores the state of the queue worker of the site', fu
 
 test('store site processes stamps the site with the moment its processes were collected', function (): void {
     $now = CarbonImmutable::parse(fake()->iso8601());
-    $this->app->instance(ClockInterface::class, new MockClock($now));
+    $this->application()->instance(ClockInterface::class, new MockClock($now));
     $site = Site::factory()->create(['processes_collected_at' => null]);
 
-    $siteProcessesSynchroniser = $this->app->make(SiteProcessesSynchroniser::class);
+    $siteProcessesSynchroniser = $this->application()->make(SiteProcessesSynchroniser::class);
     $siteProcessesSynchroniser->storeSiteProcesses(
         $site,
-        new CollectedSiteProcesses(fake()->randomElement(QueueWorkerState::cases())),
+        new CollectedSiteProcesses(Assert::isInstanceOf(fake()->randomElement(QueueWorkerState::cases()), QueueWorkerState::class)),
     );
 
     $this->assertDatabaseHas(Site::class, [

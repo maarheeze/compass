@@ -23,7 +23,7 @@ test('classify is behind when the deployed commit is not the last commit of the 
         'auto_deploy' => false,
     ]);
 
-    $deploymentStateClassifier = $this->app->make(DeploymentStateClassifier::class);
+    $deploymentStateClassifier = $this->application()->make(DeploymentStateClassifier::class);
     $deploymentState = $deploymentStateClassifier->classify($site);
 
     expect($deploymentState)
@@ -33,7 +33,7 @@ test('classify is behind when the deployed commit is not the last commit of the 
 test('classify is deploying when auto-deploy is still within its grace period for the last commit', function (): void {
     $autoDeployGraceMinutes = fake()->numberBetween(1, 60);
     $now = CarbonImmutable::parse(fake()->iso8601());
-    $this->app->instance(ClockInterface::class, new MockClock($now));
+    $this->application()->instance(ClockInterface::class, new MockClock($now));
     $repository = Repository::factory()->create([
         'source_url' => fake()->url(),
         'last_commit_sha' => fake()->unique()->sha1(),
@@ -47,7 +47,7 @@ test('classify is deploying when auto-deploy is still within its grace period fo
         'auto_deploy_grace_minutes' => $autoDeployGraceMinutes,
     ]);
 
-    $deploymentStateClassifier = $this->app->make(DeploymentStateClassifier::class);
+    $deploymentStateClassifier = $this->application()->make(DeploymentStateClassifier::class);
     $deploymentState = $deploymentStateClassifier->classify($site);
 
     expect($deploymentState)
@@ -57,7 +57,7 @@ test('classify is deploying when auto-deploy is still within its grace period fo
 test('classify is deployment overdue when auto-deploy has passed its grace period for the last commit', function (): void {
     $autoDeployGraceMinutes = fake()->numberBetween(1, 60);
     $now = CarbonImmutable::parse(fake()->iso8601());
-    $this->app->instance(ClockInterface::class, new MockClock($now));
+    $this->application()->instance(ClockInterface::class, new MockClock($now));
     $repository = Repository::factory()->create([
         'source_url' => fake()->url(),
         'last_commit_sha' => fake()->unique()->sha1(),
@@ -71,7 +71,7 @@ test('classify is deployment overdue when auto-deploy has passed its grace perio
         'auto_deploy_grace_minutes' => $autoDeployGraceMinutes,
     ]);
 
-    $deploymentStateClassifier = $this->app->make(DeploymentStateClassifier::class);
+    $deploymentStateClassifier = $this->application()->make(DeploymentStateClassifier::class);
     $deploymentState = $deploymentStateClassifier->classify($site);
 
     expect($deploymentState)
@@ -87,7 +87,7 @@ test('classify is up to date when the deployed commit is the last commit of the 
         'deployed_commit_hash' => $repository->last_commit_sha,
     ]);
 
-    $deploymentStateClassifier = $this->app->make(DeploymentStateClassifier::class);
+    $deploymentStateClassifier = $this->application()->make(DeploymentStateClassifier::class);
     $deploymentState = $deploymentStateClassifier->classify($site);
 
     expect($deploymentState)
@@ -109,7 +109,7 @@ test('classify is behind when the deployment of the last commit of the repositor
         'auto_deploy' => false,
     ]);
 
-    $deploymentStateClassifier = $this->app->make(DeploymentStateClassifier::class);
+    $deploymentStateClassifier = $this->application()->make(DeploymentStateClassifier::class);
     $deploymentState = $deploymentStateClassifier->classify($site);
 
     expect($deploymentState)
@@ -127,7 +127,7 @@ test('classify is unknown when the site deploys another branch than the default 
         'deployed_commit_hash' => fake()->sha1(),
     ]);
 
-    $deploymentStateClassifier = $this->app->make(DeploymentStateClassifier::class);
+    $deploymentStateClassifier = $this->application()->make(DeploymentStateClassifier::class);
     $deploymentState = $deploymentStateClassifier->classify($site);
 
     expect($deploymentState)
@@ -142,7 +142,7 @@ test('classify is unknown when the site was never deployed', function (): void {
         'deployed_commit_hash' => null,
     ]);
 
-    $deploymentStateClassifier = $this->app->make(DeploymentStateClassifier::class);
+    $deploymentStateClassifier = $this->application()->make(DeploymentStateClassifier::class);
     $deploymentState = $deploymentStateClassifier->classify($site);
 
     expect($deploymentState)
@@ -155,7 +155,7 @@ test('classify is unknown when the site has no collected repository', function (
         'deployed_commit_hash' => fake()->sha1(),
     ]);
 
-    $deploymentStateClassifier = $this->app->make(DeploymentStateClassifier::class);
+    $deploymentStateClassifier = $this->application()->make(DeploymentStateClassifier::class);
     $deploymentState = $deploymentStateClassifier->classify($site);
 
     expect($deploymentState)

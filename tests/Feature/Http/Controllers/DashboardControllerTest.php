@@ -23,8 +23,8 @@ test('show contains the alerts that are not done, newest first within a level', 
 
     $response->assertViewHas('alerts', static function (AlertCollection $alerts) use ($earlierAlert, $laterAlert): bool {
         return $alerts->count() === 2
-            && $alerts->first()->id->equals($laterAlert->id)
-            && $alerts->last()->id->equals($earlierAlert->id);
+            && $alerts->first()?->id->equals($laterAlert->id)
+            && $alerts->last()?->id->equals($earlierAlert->id);
     });
 });
 
@@ -43,8 +43,8 @@ test('show lists the alerts with the highest level first', function (): void {
 
     $response->assertViewHas('alerts', static function (AlertCollection $alerts) use ($criticalAlert, $noticeAlert): bool {
         return $alerts->count() === 2
-            && $alerts->first()->id->equals($criticalAlert->id)
-            && $alerts->last()->id->equals($noticeAlert->id);
+            && $alerts->first()?->id->equals($criticalAlert->id)
+            && $alerts->last()?->id->equals($noticeAlert->id);
     });
 });
 

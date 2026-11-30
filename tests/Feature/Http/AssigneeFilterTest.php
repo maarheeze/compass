@@ -12,7 +12,7 @@ use Maarheeze\Compass\Models\PullRequest;
 use Maarheeze\Compass\Models\PullRequestAssignee;
 
 test('assignees filter is filtered on the source and the assignee or on unassigned', function (): void {
-    $assigneesFilter = AssigneeFilter::assigneesFilter(new FilterOptionCollection(), $this->app->make(Translator::class));
+    $assigneesFilter = AssigneeFilter::assigneesFilter(new FilterOptionCollection(), $this->application()->make(Translator::class));
 
     expect($assigneesFilter->parameterNames)
         ->toBe([AssigneeFilter::SOURCE_PARAMETER, AssigneeFilter::ASSIGNEE_PARAMETER, AssigneeFilter::UNASSIGNED_PARAMETER]);
@@ -21,7 +21,7 @@ test('assignees filter is filtered on the source and the assignee or on unassign
 test('assignees filter holds the assignee filter options', function (): void {
     $assigneeFilterOptions = new FilterOptionCollection();
 
-    $assigneesFilter = AssigneeFilter::assigneesFilter($assigneeFilterOptions, $this->app->make(Translator::class));
+    $assigneesFilter = AssigneeFilter::assigneesFilter($assigneeFilterOptions, $this->application()->make(Translator::class));
 
     expect($assigneesFilter->options)
         ->toBe($assigneeFilterOptions);

@@ -27,7 +27,7 @@ test('handle asks the collector of the source for the composer lock at the store
         'packages-dev' => [],
         'platform' => [],
     ], JSON_THROW_ON_ERROR));
-    $sourceDrivers = $this->app->make(SourceDrivers::class);
+    $sourceDrivers = $this->application()->make(SourceDrivers::class);
     $sourceDrivers->extend(
         $driverName,
         static function (
@@ -43,7 +43,7 @@ test('handle asks the collector of the source for the composer lock at the store
     ]);
 
     $collectComposerLock = new CollectComposerLock($repository);
-    $this->app->call([$collectComposerLock, 'handle']);
+    $this->application()->call([$collectComposerLock, 'handle']);
 
     expect($recordingRepositoryFilesCollector->requestedFiles)
         ->toBe([
@@ -70,7 +70,7 @@ test('handle stores the composer lock with its version', function (): void {
             'php' => $phpConstraint,
         ],
     ], JSON_THROW_ON_ERROR));
-    $sourceDrivers = $this->app->make(SourceDrivers::class);
+    $sourceDrivers = $this->application()->make(SourceDrivers::class);
     $sourceDrivers->extend(
         $driverName,
         static function (
@@ -86,7 +86,7 @@ test('handle stores the composer lock with its version', function (): void {
     ]);
 
     $collectComposerLock = new CollectComposerLock($repository);
-    $this->app->call([$collectComposerLock, 'handle']);
+    $this->application()->call([$collectComposerLock, 'handle']);
 
     $this->assertDatabaseHas(ComposerLock::class, [
         'repository_id' => $repository->id,
@@ -112,7 +112,7 @@ test('handle removes the composer lock when the repository no longer has one', f
     $composerLock = ComposerLock::factory()->create(['repository_id' => $repository->id]);
 
     $collectComposerLock = new CollectComposerLock($repository);
-    $this->app->call([$collectComposerLock, 'handle']);
+    $this->application()->call([$collectComposerLock, 'handle']);
 
     $this->assertDatabaseMissing(ComposerLock::class, ['id' => $composerLock->id]);
 });
@@ -133,9 +133,10 @@ test('handle adds the repository to the log context', function (): void {
     ]);
 
     $collectComposerLock = new CollectComposerLock($repository);
-    $this->app->call([$collectComposerLock, 'handle']);
+    $this->application()->call([$collectComposerLock, 'handle']);
 
-    expect($this->app->make(Context::class)->get('repository'))
+    $context = $this->application()->make(Context::class);
+    expect($context->get('repository'))
         ->toBe($repository->name);
 });
 
@@ -155,9 +156,10 @@ test('handle adds the file to the log context', function (): void {
     ]);
 
     $collectComposerLock = new CollectComposerLock($repository);
-    $this->app->call([$collectComposerLock, 'handle']);
+    $this->application()->call([$collectComposerLock, 'handle']);
 
-    expect($this->app->make(Context::class)->get('file'))
+    $context = $this->application()->make(Context::class);
+    expect($context->get('file'))
         ->toBe('composer.lock');
 });
 
@@ -171,7 +173,7 @@ test('handle refuses a source without a composer files collector', function (): 
     $repository = Repository::factory()->create(['source' => $key]);
 
     $collectComposerLock = new CollectComposerLock($repository);
-    $this->app->call([$collectComposerLock, 'handle']);
+    $this->application()->call([$collectComposerLock, 'handle']);
 })->throws(InvalidArgumentException::class);
 
 test('handle raises composer lock changed for the repository when its file is gone', function (): void {
@@ -184,15 +186,15 @@ test('handle raises composer lock changed for the repository when its file is go
             'requests_per_minute' => fake()->numberBetween(10, 100),
         ],
     ]);
-    $eventFake = new EventFake($this->app->make(Dispatcher::class));
-    $this->app->instance(Dispatcher::class, $eventFake);
+    $eventFake = new EventFake($this->application()->make(Dispatcher::class));
+    $this->application()->instance(Dispatcher::class, $eventFake);
     $repository = Repository::factory()->create([
         'source' => $source,
         'composer_lock_version' => null,
     ]);
 
     $collectComposerLock = new CollectComposerLock($repository);
-    $this->app->call([$collectComposerLock, 'handle']);
+    $this->application()->call([$collectComposerLock, 'handle']);
 
     $eventFake->assertDispatched(ComposerLockChanged::class, static function (ComposerLockChanged $composerLockChanged) use ($repository): bool {
         return $composerLockChanged->repository->is($repository);

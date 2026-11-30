@@ -16,7 +16,7 @@ use Symfony\Component\Clock\MockClock;
 test('can ignore is true for a missing repository', function (): void {
     $repository = Repository::factory()->create(['missing_at' => fake()->dateTime()]);
 
-    $missingRepositoryResolver = $this->app->make(MissingRepositoryResolver::class);
+    $missingRepositoryResolver = $this->application()->make(MissingRepositoryResolver::class);
     $canIgnore = $missingRepositoryResolver->canIgnore($repository);
 
     expect($canIgnore)
@@ -26,7 +26,7 @@ test('can ignore is true for a missing repository', function (): void {
 test('can ignore is false for a collected repository', function (): void {
     $repository = Repository::factory()->create();
 
-    $missingRepositoryResolver = $this->app->make(MissingRepositoryResolver::class);
+    $missingRepositoryResolver = $this->application()->make(MissingRepositoryResolver::class);
     $canIgnore = $missingRepositoryResolver->canIgnore($repository);
 
     expect($canIgnore)
@@ -39,7 +39,7 @@ test('can ignore is false for a repository that is already ignored', function ()
         'missing_ignored_at' => fake()->dateTime(),
     ]);
 
-    $missingRepositoryResolver = $this->app->make(MissingRepositoryResolver::class);
+    $missingRepositoryResolver = $this->application()->make(MissingRepositoryResolver::class);
     $canIgnore = $missingRepositoryResolver->canIgnore($repository);
 
     expect($canIgnore)
@@ -49,7 +49,7 @@ test('can ignore is false for a repository that is already ignored', function ()
 test('delete deletes a missing repository', function (): void {
     $repository = Repository::factory()->create(['missing_at' => fake()->dateTime()]);
 
-    $missingRepositoryResolver = $this->app->make(MissingRepositoryResolver::class);
+    $missingRepositoryResolver = $this->application()->make(MissingRepositoryResolver::class);
     $missingRepositoryResolver->delete($repository);
 
     $this->assertModelMissing($repository);
@@ -62,7 +62,7 @@ test('delete deletes the alerts of the missing repository', function (): void {
         ->for($repository, 'subject')
         ->create();
 
-    $missingRepositoryResolver = $this->app->make(MissingRepositoryResolver::class);
+    $missingRepositoryResolver = $this->application()->make(MissingRepositoryResolver::class);
     $missingRepositoryResolver->delete($repository);
 
     $this->assertModelMissing($alert);
@@ -74,7 +74,7 @@ test('delete keeps the alerts of another repository', function (): void {
         ->repositoryMissing()
         ->create();
 
-    $missingRepositoryResolver = $this->app->make(MissingRepositoryResolver::class);
+    $missingRepositoryResolver = $this->application()->make(MissingRepositoryResolver::class);
     $missingRepositoryResolver->delete($repository);
 
     $this->assertModelExists($otherAlert);
@@ -83,16 +83,16 @@ test('delete keeps the alerts of another repository', function (): void {
 test('delete refuses a collected repository', function (): void {
     $repository = Repository::factory()->create();
 
-    $missingRepositoryResolver = $this->app->make(MissingRepositoryResolver::class);
+    $missingRepositoryResolver = $this->application()->make(MissingRepositoryResolver::class);
     $missingRepositoryResolver->delete($repository);
 })->throws(ModelNotFoundException::class);
 
 test('ignore marks a missing repository ignored now', function (): void {
     $now = CarbonImmutable::parse(fake()->iso8601());
-    $this->app->instance(ClockInterface::class, new MockClock($now));
+    $this->application()->instance(ClockInterface::class, new MockClock($now));
     $repository = Repository::factory()->create(['missing_at' => fake()->dateTime()]);
 
-    $missingRepositoryResolver = $this->app->make(MissingRepositoryResolver::class);
+    $missingRepositoryResolver = $this->application()->make(MissingRepositoryResolver::class);
     $missingRepositoryResolver->ignore($repository);
 
     $this->assertDatabaseHas(Repository::class, [
@@ -102,11 +102,11 @@ test('ignore marks a missing repository ignored now', function (): void {
 });
 
 test('ignore raises repository missing ignored with the repository', function (): void {
-    $eventFake = new EventFake($this->app->make(Dispatcher::class));
-    $this->app->instance(Dispatcher::class, $eventFake);
+    $eventFake = new EventFake($this->application()->make(Dispatcher::class));
+    $this->application()->instance(Dispatcher::class, $eventFake);
     $repository = Repository::factory()->create(['missing_at' => fake()->dateTime()]);
 
-    $missingRepositoryResolver = $this->app->make(MissingRepositoryResolver::class);
+    $missingRepositoryResolver = $this->application()->make(MissingRepositoryResolver::class);
     $missingRepositoryResolver->ignore($repository);
 
     $eventFake->assertDispatched(RepositoryMissingIgnored::class, static function (RepositoryMissingIgnored $repositoryMissingIgnored) use ($repository): bool {
@@ -117,7 +117,7 @@ test('ignore raises repository missing ignored with the repository', function ()
 test('ignore refuses a collected repository', function (): void {
     $repository = Repository::factory()->create();
 
-    $missingRepositoryResolver = $this->app->make(MissingRepositoryResolver::class);
+    $missingRepositoryResolver = $this->application()->make(MissingRepositoryResolver::class);
     $missingRepositoryResolver->ignore($repository);
 })->throws(ModelNotFoundException::class);
 
@@ -127,6 +127,6 @@ test('ignore refuses a repository that is already ignored', function (): void {
         'missing_ignored_at' => fake()->dateTime(),
     ]);
 
-    $missingRepositoryResolver = $this->app->make(MissingRepositoryResolver::class);
+    $missingRepositoryResolver = $this->application()->make(MissingRepositoryResolver::class);
     $missingRepositoryResolver->ignore($repository);
 })->throws(ModelNotFoundException::class);

@@ -11,7 +11,7 @@ use Maarheeze\Compass\Models\Site;
 use Maarheeze\Compass\Models\SiteReport;
 
 test('handle starts a site inspection run of the site with the key for each source of its reports', function (): void {
-    $this->app->instance(QueueingDispatcher::class, new BusFake($this->app->make(QueueingDispatcher::class)));
+    $this->application()->instance(QueueingDispatcher::class, new BusFake($this->application()->make(QueueingDispatcher::class)));
     $key = fake()->sha1();
     $site = Site::factory()->create(['key' => $key]);
     $siteReports = SiteReport::factory()
@@ -19,7 +19,7 @@ test('handle starts a site inspection run of the site with the key for each sour
         ->create(['site_id' => $site->id]);
 
     $inspectRequestingSite = new InspectRequestingSite($key);
-    $this->app->call([$inspectRequestingSite, 'handle']);
+    $this->application()->call([$inspectRequestingSite, 'handle']);
 
     $inspectedSources = Run::query()
         ->where('subject_type', $site->getMorphClass())
@@ -32,12 +32,12 @@ test('handle starts a site inspection run of the site with the key for each sour
 });
 
 test('handle starts nothing when no site has the key', function (): void {
-    $busFake = new BusFake($this->app->make(QueueingDispatcher::class));
-    $this->app->instance(QueueingDispatcher::class, $busFake);
+    $busFake = new BusFake($this->application()->make(QueueingDispatcher::class));
+    $this->application()->instance(QueueingDispatcher::class, $busFake);
     SiteReport::factory()->create();
 
     $inspectRequestingSite = new InspectRequestingSite(fake()->sha1());
-    $this->app->call([$inspectRequestingSite, 'handle']);
+    $this->application()->call([$inspectRequestingSite, 'handle']);
 
     $busFake->assertNothingDispatched();
 });

@@ -20,7 +20,7 @@ test('scheduled tasks are the tasks of the reports whose scheduler is judged', f
     ]);
     $siteScheduledTask = SiteScheduledTask::factory()->create(['site_report_id' => $siteReport->id]);
 
-    $siteScheduledTaskTable = $this->app->make(SiteScheduledTaskTable::class, ['site' => $siteReport->site]);
+    $siteScheduledTaskTable = $this->application()->make(SiteScheduledTaskTable::class, ['site' => $siteReport->site]);
 
     expect($siteScheduledTaskTable->scheduledTasks->modelKeys())
         ->toEqual([$siteScheduledTask->getKey()]);
@@ -36,7 +36,7 @@ test('scheduled tasks leave out the tasks of a report that is not installed', fu
     ]);
     SiteScheduledTask::factory()->create(['site_report_id' => $siteReport->id]);
 
-    $siteScheduledTaskTable = $this->app->make(SiteScheduledTaskTable::class, ['site' => $siteReport->site]);
+    $siteScheduledTaskTable = $this->application()->make(SiteScheduledTaskTable::class, ['site' => $siteReport->site]);
 
     expect($siteScheduledTaskTable->scheduledTasks)
         ->toBeEmpty();
@@ -45,7 +45,7 @@ test('scheduled tasks leave out the tasks of a report that is not installed', fu
 test('timing describes the cron expression of the task', function (): void {
     $siteScheduledTask = SiteScheduledTask::factory()->make(['expression' => '0 7 * * *']);
 
-    $siteScheduledTaskTable = $this->app->make(SiteScheduledTaskTable::class, ['site' => Site::factory()->create()]);
+    $siteScheduledTaskTable = $this->application()->make(SiteScheduledTaskTable::class, ['site' => Site::factory()->create()]);
     $timing = $siteScheduledTaskTable->timing($siteScheduledTask);
 
     expect($timing)
@@ -53,7 +53,7 @@ test('timing describes the cron expression of the task', function (): void {
 });
 
 test('render renders the site scheduled task table view', function (): void {
-    $siteScheduledTaskTable = $this->app->make(SiteScheduledTaskTable::class, ['site' => Site::factory()->create()]);
+    $siteScheduledTaskTable = $this->application()->make(SiteScheduledTaskTable::class, ['site' => Site::factory()->create()]);
 
     expect($siteScheduledTaskTable->render()->name())
         ->toBe('compass::components.site-scheduled-task-table');

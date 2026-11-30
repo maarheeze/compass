@@ -11,7 +11,7 @@ test('assignee url is the pull requests list filtered on the assignee in the sou
     $pullRequest = PullRequest::factory()->create();
     $assignee = PullRequestAssignee::factory()->create(['pull_request_id' => $pullRequest->id]);
 
-    $pullRequestRow = $this->app->make(PullRequestRow::class, ['pullRequest' => $pullRequest]);
+    $pullRequestRow = $this->application()->make(PullRequestRow::class, ['pullRequest' => $pullRequest]);
     $assigneeUrl = $pullRequestRow->assigneeUrl($assignee);
 
     expect($assigneeUrl)

@@ -21,7 +21,7 @@ test('store report stores what an installed client reported', function (): void 
     $siteReport = SiteReport::factory()->create();
     $collectedSiteReport = CollectedSiteReport::installed(fake()->boolean(), fake()->word(), fake()->company(), [], fake()->boolean(), fake()->slug(), new CollectedScheduler(null, []));
 
-    $siteReportSynchroniser = $this->app->make(SiteReportSynchroniser::class);
+    $siteReportSynchroniser = $this->application()->make(SiteReportSynchroniser::class);
     $siteReportSynchroniser->storeReport($siteReport, $collectedSiteReport, fake()->numberBetween(1, 60));
 
     $this->assertDatabaseHas(SiteReport::class, [
@@ -47,7 +47,7 @@ test('store report stores the scheduler and the queue driver an installed client
         new CollectedScheduler($schedulerLastRanAt, []),
     );
 
-    $siteReportSynchroniser = $this->app->make(SiteReportSynchroniser::class);
+    $siteReportSynchroniser = $this->application()->make(SiteReportSynchroniser::class);
     $siteReportSynchroniser->storeReport($siteReport, $collectedSiteReport, fake()->numberBetween(1, 60));
 
     $this->assertDatabaseHas(SiteReport::class, [
@@ -61,7 +61,7 @@ test('store report stores the scheduler grace minutes on the report', function (
     $siteReport = SiteReport::factory()->create();
     $schedulerGraceMinutes = fake()->numberBetween(1, 60);
 
-    $siteReportSynchroniser = $this->app->make(SiteReportSynchroniser::class);
+    $siteReportSynchroniser = $this->application()->make(SiteReportSynchroniser::class);
     $siteReportSynchroniser->storeReport($siteReport, $collectedSiteReport, $schedulerGraceMinutes);
 
     $this->assertDatabaseHas(SiteReport::class, [
@@ -93,7 +93,7 @@ test('store report stores the scheduled tasks an installed client reported', fun
         new CollectedScheduler(null, [$collectedScheduledTask]),
     );
 
-    $siteReportSynchroniser = $this->app->make(SiteReportSynchroniser::class);
+    $siteReportSynchroniser = $this->application()->make(SiteReportSynchroniser::class);
     $siteReportSynchroniser->storeReport($siteReport, $collectedSiteReport, fake()->numberBetween(1, 60));
 
     $this->assertDatabaseHas(SiteScheduledTask::class, [
@@ -107,7 +107,7 @@ test('store report deletes a scheduled task the client no longer reports', funct
     $siteScheduledTask = SiteScheduledTask::factory()->create();
     $collectedSiteReport = CollectedSiteReport::installed(fake()->boolean(), fake()->word(), fake()->company(), [], fake()->boolean(), fake()->slug(), new CollectedScheduler(null, []));
 
-    $siteReportSynchroniser = $this->app->make(SiteReportSynchroniser::class);
+    $siteReportSynchroniser = $this->application()->make(SiteReportSynchroniser::class);
     $siteReportSynchroniser->storeReport($siteScheduledTask->siteReport, $collectedSiteReport, fake()->numberBetween(1, 60));
 
     $this->assertModelMissing($siteScheduledTask);
@@ -117,7 +117,7 @@ test('store report keeps the scheduled tasks of a client that did not report its
     $siteScheduledTask = SiteScheduledTask::factory()->create();
     $collectedSiteReport = CollectedSiteReport::installed(fake()->boolean(), fake()->word(), fake()->company(), [], fake()->boolean(), fake()->slug(), null);
 
-    $siteReportSynchroniser = $this->app->make(SiteReportSynchroniser::class);
+    $siteReportSynchroniser = $this->application()->make(SiteReportSynchroniser::class);
     $siteReportSynchroniser->storeReport($siteScheduledTask->siteReport, $collectedSiteReport, fake()->numberBetween(1, 60));
 
     $this->assertModelExists($siteScheduledTask);
@@ -129,7 +129,7 @@ test('store report stores whether the client reported its scheduler', function (
 ): void {
     $siteReport = SiteReport::factory()->create();
 
-    $siteReportSynchroniser = $this->app->make(SiteReportSynchroniser::class);
+    $siteReportSynchroniser = $this->application()->make(SiteReportSynchroniser::class);
     $siteReportSynchroniser->storeReport($siteReport, $collectedSiteReport, fake()->numberBetween(1, 60));
 
     $this->assertDatabaseHas(SiteReport::class, [
@@ -153,11 +153,11 @@ test('store report stores whether the client reported its scheduler', function (
 
 test('store report stamps the report with the moment it was collected', function (): void {
     $now = CarbonImmutable::parse(fake()->iso8601());
-    $this->app->instance(ClockInterface::class, new MockClock($now));
+    $this->application()->instance(ClockInterface::class, new MockClock($now));
     $siteReport = SiteReport::factory()->create();
     $collectedSiteReport = CollectedSiteReport::installed(fake()->boolean(), fake()->word(), fake()->company(), [], fake()->boolean(), fake()->slug(), new CollectedScheduler(null, []));
 
-    $siteReportSynchroniser = $this->app->make(SiteReportSynchroniser::class);
+    $siteReportSynchroniser = $this->application()->make(SiteReportSynchroniser::class);
     $siteReportSynchroniser->storeReport($siteReport, $collectedSiteReport, fake()->numberBetween(1, 60));
 
     $this->assertDatabaseHas(SiteReport::class, [
@@ -169,7 +169,7 @@ test('store report stamps the report with the moment it was collected', function
 test('store report stores a site report not stored yet', function (CollectedSiteReport $collectedSiteReport): void {
     $siteReport = SiteReport::factory()->make();
 
-    $siteReportSynchroniser = $this->app->make(SiteReportSynchroniser::class);
+    $siteReportSynchroniser = $this->application()->make(SiteReportSynchroniser::class);
     $siteReportSynchroniser->storeReport($siteReport, $collectedSiteReport, fake()->numberBetween(1, 60));
 
     $this->assertDatabaseHas(SiteReport::class, [
@@ -194,7 +194,7 @@ test('store report stores the reported endpoints', function (): void {
     );
     $collectedSiteReport = CollectedSiteReport::installed(fake()->boolean(), fake()->word(), fake()->company(), [$collectedSiteEndpoint], fake()->boolean(), fake()->slug(), new CollectedScheduler(null, []));
 
-    $siteReportSynchroniser = $this->app->make(SiteReportSynchroniser::class);
+    $siteReportSynchroniser = $this->application()->make(SiteReportSynchroniser::class);
     $siteReportSynchroniser->storeReport($siteReport, $collectedSiteReport, fake()->numberBetween(1, 60));
 
     $this->assertDatabaseHas(SiteEndpoint::class, [
@@ -211,7 +211,7 @@ test('store report stores the reported frequency of an endpoint that is still re
         new CollectedSiteEndpoint($siteEndpoint->path, $frequencyMinutes),
     ], fake()->boolean(), fake()->slug(), new CollectedScheduler(null, []));
 
-    $siteReportSynchroniser = $this->app->make(SiteReportSynchroniser::class);
+    $siteReportSynchroniser = $this->application()->make(SiteReportSynchroniser::class);
     $siteReportSynchroniser->storeReport($siteEndpoint->siteReport, $collectedSiteReport, fake()->numberBetween(1, 60));
 
     $this->assertDatabaseHas(SiteEndpoint::class, [
@@ -222,7 +222,7 @@ test('store report stores the reported frequency of an endpoint that is still re
 
 test('store report makes a new endpoint due at once', function (): void {
     $now = CarbonImmutable::parse(fake()->iso8601());
-    $this->app->instance(ClockInterface::class, new MockClock($now));
+    $this->application()->instance(ClockInterface::class, new MockClock($now));
     $siteReport = SiteReport::factory()->create();
     $collectedSiteEndpoint = new CollectedSiteEndpoint(
         new EndpointPath(sprintf('/%s', fake()->slug())),
@@ -230,7 +230,7 @@ test('store report makes a new endpoint due at once', function (): void {
     );
     $collectedSiteReport = CollectedSiteReport::installed(fake()->boolean(), fake()->word(), fake()->company(), [$collectedSiteEndpoint], fake()->boolean(), fake()->slug(), new CollectedScheduler(null, []));
 
-    $siteReportSynchroniser = $this->app->make(SiteReportSynchroniser::class);
+    $siteReportSynchroniser = $this->application()->make(SiteReportSynchroniser::class);
     $siteReportSynchroniser->storeReport($siteReport, $collectedSiteReport, fake()->numberBetween(1, 60));
 
     $this->assertDatabaseHas(SiteEndpoint::class, [
@@ -242,7 +242,7 @@ test('store report makes a new endpoint due at once', function (): void {
 
 test('store report makes an endpoint whose frequency changed due at once', function (): void {
     $now = CarbonImmutable::parse(fake()->iso8601());
-    $this->app->instance(ClockInterface::class, new MockClock($now));
+    $this->application()->instance(ClockInterface::class, new MockClock($now));
     $siteEndpoint = SiteEndpoint::factory()->create([
         'frequency_minutes' => fake()->numberBetween(1, 30),
         'due_at' => $now->addMinutes(fake()->numberBetween(1, 60)),
@@ -251,7 +251,7 @@ test('store report makes an endpoint whose frequency changed due at once', funct
         new CollectedSiteEndpoint($siteEndpoint->path, fake()->numberBetween(31, 60)),
     ], fake()->boolean(), fake()->slug(), new CollectedScheduler(null, []));
 
-    $siteReportSynchroniser = $this->app->make(SiteReportSynchroniser::class);
+    $siteReportSynchroniser = $this->application()->make(SiteReportSynchroniser::class);
     $siteReportSynchroniser->storeReport($siteEndpoint->siteReport, $collectedSiteReport, fake()->numberBetween(1, 60));
 
     $this->assertDatabaseHas(SiteEndpoint::class, [
@@ -266,7 +266,7 @@ test('store report keeps the due time of an endpoint whose frequency did not cha
         new CollectedSiteEndpoint($siteEndpoint->path, $siteEndpoint->frequency_minutes),
     ], fake()->boolean(), fake()->slug(), new CollectedScheduler(null, []));
 
-    $siteReportSynchroniser = $this->app->make(SiteReportSynchroniser::class);
+    $siteReportSynchroniser = $this->application()->make(SiteReportSynchroniser::class);
     $siteReportSynchroniser->storeReport($siteEndpoint->siteReport, $collectedSiteReport, fake()->numberBetween(1, 60));
 
     $this->assertDatabaseHas(SiteEndpoint::class, [
@@ -281,7 +281,7 @@ test('store report keeps the endpoints that are still reported', function (): vo
         new CollectedSiteEndpoint($siteEndpoint->path, fake()->numberBetween(1, 60)),
     ], fake()->boolean(), fake()->slug(), new CollectedScheduler(null, []));
 
-    $siteReportSynchroniser = $this->app->make(SiteReportSynchroniser::class);
+    $siteReportSynchroniser = $this->application()->make(SiteReportSynchroniser::class);
     $siteReportSynchroniser->storeReport($siteEndpoint->siteReport, $collectedSiteReport, fake()->numberBetween(1, 60));
 
     $this->assertModelExists($siteEndpoint);
@@ -291,7 +291,7 @@ test('store report deletes the endpoints that are no longer reported', function 
     $siteEndpoint = SiteEndpoint::factory()->create();
     $collectedSiteReport = CollectedSiteReport::installed(fake()->boolean(), fake()->word(), fake()->company(), [], fake()->boolean(), fake()->slug(), new CollectedScheduler(null, []));
 
-    $siteReportSynchroniser = $this->app->make(SiteReportSynchroniser::class);
+    $siteReportSynchroniser = $this->application()->make(SiteReportSynchroniser::class);
     $siteReportSynchroniser->storeReport($siteEndpoint->siteReport, $collectedSiteReport, fake()->numberBetween(1, 60));
 
     $this->assertModelMissing($siteEndpoint);
@@ -301,7 +301,7 @@ test('store report keeps the endpoints of a client that did not report them', fu
     $siteEndpoint = SiteEndpoint::factory()->create();
     $collectedSiteReport = CollectedSiteReport::installed(fake()->boolean(), fake()->word(), fake()->company(), null, fake()->boolean(), fake()->slug(), new CollectedScheduler(null, []));
 
-    $siteReportSynchroniser = $this->app->make(SiteReportSynchroniser::class);
+    $siteReportSynchroniser = $this->application()->make(SiteReportSynchroniser::class);
     $siteReportSynchroniser->storeReport($siteEndpoint->siteReport, $collectedSiteReport, fake()->numberBetween(1, 60));
 
     $this->assertModelExists($siteEndpoint);
@@ -315,7 +315,7 @@ test('store report deletes the alerts of the endpoints that are no longer report
         ->create();
     $collectedSiteReport = CollectedSiteReport::installed(fake()->boolean(), fake()->word(), fake()->company(), [], fake()->boolean(), fake()->slug(), new CollectedScheduler(null, []));
 
-    $siteReportSynchroniser = $this->app->make(SiteReportSynchroniser::class);
+    $siteReportSynchroniser = $this->application()->make(SiteReportSynchroniser::class);
     $siteReportSynchroniser->storeReport($siteEndpoint->siteReport, $collectedSiteReport, fake()->numberBetween(1, 60));
 
     $this->assertModelMissing($alert);
@@ -331,7 +331,7 @@ test('store report keeps the alerts of the endpoints that are still reported', f
         new CollectedSiteEndpoint($siteEndpoint->path, fake()->numberBetween(1, 60)),
     ], fake()->boolean(), fake()->slug(), new CollectedScheduler(null, []));
 
-    $siteReportSynchroniser = $this->app->make(SiteReportSynchroniser::class);
+    $siteReportSynchroniser = $this->application()->make(SiteReportSynchroniser::class);
     $siteReportSynchroniser->storeReport($siteEndpoint->siteReport, $collectedSiteReport, fake()->numberBetween(1, 60));
 
     $this->assertModelExists($alert);
@@ -340,7 +340,7 @@ test('store report keeps the alerts of the endpoints that are still reported', f
 test('store report clears the report of a client that is not installed', function (): void {
     $siteReport = SiteReport::factory()->create();
 
-    $siteReportSynchroniser = $this->app->make(SiteReportSynchroniser::class);
+    $siteReportSynchroniser = $this->application()->make(SiteReportSynchroniser::class);
     $siteReportSynchroniser->storeReport($siteReport, CollectedSiteReport::notInstalled(), fake()->numberBetween(1, 60));
 
     $this->assertDatabaseHas(SiteReport::class, [
@@ -356,7 +356,7 @@ test('store report clears the report of a client that is not installed', functio
 test('store report deletes the endpoints of a client that is not installed', function (): void {
     $siteEndpoint = SiteEndpoint::factory()->create();
 
-    $siteReportSynchroniser = $this->app->make(SiteReportSynchroniser::class);
+    $siteReportSynchroniser = $this->application()->make(SiteReportSynchroniser::class);
     $siteReportSynchroniser->storeReport($siteEndpoint->siteReport, CollectedSiteReport::notInstalled(), fake()->numberBetween(1, 60));
 
     $this->assertModelMissing($siteEndpoint);
@@ -369,7 +369,7 @@ test('store report deletes the alerts of the endpoints of a client that is not i
         ->for($siteEndpoint, 'subject')
         ->create();
 
-    $siteReportSynchroniser = $this->app->make(SiteReportSynchroniser::class);
+    $siteReportSynchroniser = $this->application()->make(SiteReportSynchroniser::class);
     $siteReportSynchroniser->storeReport($siteEndpoint->siteReport, CollectedSiteReport::notInstalled(), fake()->numberBetween(1, 60));
 
     $this->assertModelMissing($alert);
@@ -381,7 +381,7 @@ test('store report stores the status of a client that is incompatible or refuses
 ): void {
     $siteReport = SiteReport::factory()->create();
 
-    $siteReportSynchroniser = $this->app->make(SiteReportSynchroniser::class);
+    $siteReportSynchroniser = $this->application()->make(SiteReportSynchroniser::class);
     $siteReportSynchroniser->storeReport($siteReport, $collectedSiteReport, fake()->numberBetween(1, 60));
 
     $this->assertDatabaseHas(SiteReport::class, [
@@ -401,7 +401,7 @@ test('store report clears the report of a client that is incompatible or refuses
         'maintenance_mode' => fake()->boolean(),
     ]);
 
-    $siteReportSynchroniser = $this->app->make(SiteReportSynchroniser::class);
+    $siteReportSynchroniser = $this->application()->make(SiteReportSynchroniser::class);
     $siteReportSynchroniser->storeReport($siteReport, $collectedSiteReport, fake()->numberBetween(1, 60));
 
     $this->assertDatabaseHas(SiteReport::class, [
@@ -419,7 +419,7 @@ test('store report clears the report of a client that is incompatible or refuses
 test('store report keeps the endpoints of a client that is incompatible or refuses the key', function (CollectedSiteReport $collectedSiteReport): void {
     $siteEndpoint = SiteEndpoint::factory()->create();
 
-    $siteReportSynchroniser = $this->app->make(SiteReportSynchroniser::class);
+    $siteReportSynchroniser = $this->application()->make(SiteReportSynchroniser::class);
     $siteReportSynchroniser->storeReport($siteEndpoint->siteReport, $collectedSiteReport, fake()->numberBetween(1, 60));
 
     $this->assertModelExists($siteEndpoint);

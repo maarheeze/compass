@@ -11,9 +11,9 @@ use Maarheeze\Compass\View\Components\SiteEndpointChecksLink;
 test('url is the checks page of the endpoint of the site', function (): void {
     $site = Site::factory()->create();
     $endpointPath = new EndpointPath(sprintf('/%s', fake()->slug()));
-    $endpointPathRouteParameter = $this->app->make(EndpointPathRouteParameter::class);
+    $endpointPathRouteParameter = $this->application()->make(EndpointPathRouteParameter::class);
 
-    $siteEndpointChecksLink = $this->app->make(SiteEndpointChecksLink::class, [
+    $siteEndpointChecksLink = $this->application()->make(SiteEndpointChecksLink::class, [
         'site' => $site,
         'path' => $endpointPath,
     ]);

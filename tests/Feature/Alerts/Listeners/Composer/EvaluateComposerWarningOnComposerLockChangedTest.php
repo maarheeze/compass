@@ -12,11 +12,11 @@ use Maarheeze\Compass\Collector\Events\ComposerLockChanged;
 use Maarheeze\Compass\Models\Repository;
 
 test('handle observes the changed repository', function (): void {
-    $busFake = new BusFake($this->app->make(QueueingDispatcher::class));
-    $this->app->instance(QueueingDispatcher::class, $busFake);
+    $busFake = new BusFake($this->application()->make(QueueingDispatcher::class));
+    $this->application()->instance(QueueingDispatcher::class, $busFake);
     $repository = Repository::factory()->create();
 
-    $evaluateComposerWarningOnComposerLockChanged = $this->app->make(EvaluateComposerWarningOnComposerLockChanged::class);
+    $evaluateComposerWarningOnComposerLockChanged = $this->application()->make(EvaluateComposerWarningOnComposerLockChanged::class);
     $evaluateComposerWarningOnComposerLockChanged->handle(new ComposerLockChanged($repository));
 
     $busFake->assertDispatched(

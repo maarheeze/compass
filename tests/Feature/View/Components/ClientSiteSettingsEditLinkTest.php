@@ -10,7 +10,7 @@ test('url edits the client settings of the site and source', function (): void {
     $site = Site::factory()->create();
     $source = fake()->slug();
 
-    $clientSiteSettingsEditLink = $this->app->make(ClientSiteSettingsEditLink::class, [
+    $clientSiteSettingsEditLink = $this->application()->make(ClientSiteSettingsEditLink::class, [
         'site' => $site,
         'source' => $source,
     ]);
@@ -20,7 +20,7 @@ test('url edits the client settings of the site and source', function (): void {
 });
 
 test('render renders the client site settings edit link view', function (): void {
-    $clientSiteSettingsEditLink = $this->app->make(ClientSiteSettingsEditLink::class, [
+    $clientSiteSettingsEditLink = $this->application()->make(ClientSiteSettingsEditLink::class, [
         'site' => Site::factory()->create(),
         'source' => fake()->slug(),
     ]);

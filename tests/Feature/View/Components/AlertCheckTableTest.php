@@ -12,7 +12,7 @@ test('failing alert checks are the checks that fail', function (): void {
     $failingAlertCheck->alert_is_muted = false;
     $okAlertCheck = AlertCheck::factory()->make(['condition' => ConditionState::RESOLVED]);
 
-    $alertCheckTable = $this->app->make(AlertCheckTable::class, [
+    $alertCheckTable = $this->application()->make(AlertCheckTable::class, [
         'alertChecks' => new AlertCheckCollection([$failingAlertCheck, $okAlertCheck]),
     ]);
 
@@ -25,7 +25,7 @@ test('not failing alert checks are the checks that do not fail', function (): vo
     $failingAlertCheck->alert_is_muted = false;
     $okAlertCheck = AlertCheck::factory()->make(['condition' => ConditionState::RESOLVED]);
 
-    $alertCheckTable = $this->app->make(AlertCheckTable::class, [
+    $alertCheckTable = $this->application()->make(AlertCheckTable::class, [
         'alertChecks' => new AlertCheckCollection([$failingAlertCheck, $okAlertCheck]),
     ]);
 
@@ -34,7 +34,7 @@ test('not failing alert checks are the checks that do not fail', function (): vo
 });
 
 test('render renders the alert check table view', function (): void {
-    $alertCheckTable = $this->app->make(AlertCheckTable::class, ['alertChecks' => new AlertCheckCollection()]);
+    $alertCheckTable = $this->application()->make(AlertCheckTable::class, ['alertChecks' => new AlertCheckCollection()]);
 
     expect($alertCheckTable->render()->name())
         ->toBe('compass::components.alert-check-table');

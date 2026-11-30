@@ -15,8 +15,8 @@ use Maarheeze\Compass\Models\Site;
 use Maarheeze\Compass\Models\SiteReport;
 
 test('handle observes the site of the inspected report', function (): void {
-    $busFake = new BusFake($this->app->make(QueueingDispatcher::class));
-    $this->app->instance(QueueingDispatcher::class, $busFake);
+    $busFake = new BusFake($this->application()->make(QueueingDispatcher::class));
+    $this->application()->instance(QueueingDispatcher::class, $busFake);
     $site = Site::factory()->create([
         'queue_worker_state' => fake()->randomElement([QueueWorkerState::RUNNING, QueueWorkerState::STOPPED]),
     ]);
@@ -26,7 +26,7 @@ test('handle observes the site of the inspected report', function (): void {
         'queue_driver' => fake()->randomElement(['database', 'redis']),
     ]);
 
-    $evaluateSiteQueueWorkerNotRunningOnSiteInspected = $this->app->make(EvaluateSiteQueueWorkerNotRunningOnSiteInspected::class);
+    $evaluateSiteQueueWorkerNotRunningOnSiteInspected = $this->application()->make(EvaluateSiteQueueWorkerNotRunningOnSiteInspected::class);
     $evaluateSiteQueueWorkerNotRunningOnSiteInspected->handle(new SiteInspected($siteReport));
 
     $busFake->assertDispatched(
@@ -42,8 +42,8 @@ test('handle observes the site of the inspected report', function (): void {
 });
 
 test('handle observes nothing for a site whose client did not report', function (): void {
-    $busFake = new BusFake($this->app->make(QueueingDispatcher::class));
-    $this->app->instance(QueueingDispatcher::class, $busFake);
+    $busFake = new BusFake($this->application()->make(QueueingDispatcher::class));
+    $this->application()->instance(QueueingDispatcher::class, $busFake);
     $siteReport = SiteReport::factory()->create([
         'status' => fake()->randomElement([
             SiteReportStatus::INCOMPATIBLE,
@@ -52,7 +52,7 @@ test('handle observes nothing for a site whose client did not report', function 
         ]),
     ]);
 
-    $evaluateSiteQueueWorkerNotRunningOnSiteInspected = $this->app->make(EvaluateSiteQueueWorkerNotRunningOnSiteInspected::class);
+    $evaluateSiteQueueWorkerNotRunningOnSiteInspected = $this->application()->make(EvaluateSiteQueueWorkerNotRunningOnSiteInspected::class);
     $evaluateSiteQueueWorkerNotRunningOnSiteInspected->handle(new SiteInspected($siteReport));
 
     $busFake->assertNotDispatched(HandleConditionObservations::class);

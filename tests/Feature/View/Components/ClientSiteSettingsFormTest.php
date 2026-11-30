@@ -10,7 +10,7 @@ test('update url updates the client settings of the site and source', function (
     $site = Site::factory()->create();
     $source = fake()->slug();
 
-    $clientSiteSettingsForm = $this->app->make(ClientSiteSettingsForm::class, [
+    $clientSiteSettingsForm = $this->application()->make(ClientSiteSettingsForm::class, [
         'site' => $site,
         'source' => $source,
         'path' => null,
@@ -23,7 +23,7 @@ test('update url updates the client settings of the site and source', function (
 test('cancel url is the site', function (): void {
     $site = Site::factory()->create();
 
-    $clientSiteSettingsForm = $this->app->make(ClientSiteSettingsForm::class, [
+    $clientSiteSettingsForm = $this->application()->make(ClientSiteSettingsForm::class, [
         'site' => $site,
         'source' => fake()->slug(),
         'path' => null,
@@ -34,7 +34,7 @@ test('cancel url is the site', function (): void {
 });
 
 test('render renders the client site settings form view', function (): void {
-    $clientSiteSettingsForm = $this->app->make(ClientSiteSettingsForm::class, [
+    $clientSiteSettingsForm = $this->application()->make(ClientSiteSettingsForm::class, [
         'site' => Site::factory()->create(),
         'source' => fake()->slug(),
         'path' => null,

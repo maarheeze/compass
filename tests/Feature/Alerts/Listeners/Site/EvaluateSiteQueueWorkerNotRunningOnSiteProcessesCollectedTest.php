@@ -15,8 +15,8 @@ use Maarheeze\Compass\Models\Site;
 use Maarheeze\Compass\Models\SiteReport;
 
 test('handle observes the site whose processes were collected', function (): void {
-    $busFake = new BusFake($this->app->make(QueueingDispatcher::class));
-    $this->app->instance(QueueingDispatcher::class, $busFake);
+    $busFake = new BusFake($this->application()->make(QueueingDispatcher::class));
+    $this->application()->instance(QueueingDispatcher::class, $busFake);
     $site = Site::factory()->create([
         'queue_worker_state' => fake()->randomElement([QueueWorkerState::RUNNING, QueueWorkerState::STOPPED]),
     ]);
@@ -26,7 +26,7 @@ test('handle observes the site whose processes were collected', function (): voi
         'queue_driver' => fake()->randomElement(['database', 'redis']),
     ]);
 
-    $evaluateSiteQueueWorkerNotRunningOnSiteProcessesCollected = $this->app->make(EvaluateSiteQueueWorkerNotRunningOnSiteProcessesCollected::class);
+    $evaluateSiteQueueWorkerNotRunningOnSiteProcessesCollected = $this->application()->make(EvaluateSiteQueueWorkerNotRunningOnSiteProcessesCollected::class);
     $evaluateSiteQueueWorkerNotRunningOnSiteProcessesCollected->handle(new SiteProcessesCollected($site));
 
     $busFake->assertDispatched(
@@ -41,11 +41,11 @@ test('handle observes the site whose processes were collected', function (): voi
 });
 
 test('handle observes nothing for a site without an installed report', function (): void {
-    $busFake = new BusFake($this->app->make(QueueingDispatcher::class));
-    $this->app->instance(QueueingDispatcher::class, $busFake);
+    $busFake = new BusFake($this->application()->make(QueueingDispatcher::class));
+    $this->application()->instance(QueueingDispatcher::class, $busFake);
     $site = Site::factory()->create();
 
-    $evaluateSiteQueueWorkerNotRunningOnSiteProcessesCollected = $this->app->make(EvaluateSiteQueueWorkerNotRunningOnSiteProcessesCollected::class);
+    $evaluateSiteQueueWorkerNotRunningOnSiteProcessesCollected = $this->application()->make(EvaluateSiteQueueWorkerNotRunningOnSiteProcessesCollected::class);
     $evaluateSiteQueueWorkerNotRunningOnSiteProcessesCollected->handle(new SiteProcessesCollected($site));
 
     $busFake->assertNotDispatched(HandleConditionObservations::class);

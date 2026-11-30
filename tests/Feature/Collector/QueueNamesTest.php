@@ -9,7 +9,7 @@ test('for priority gives the configured high queue for the high priority', funct
     $highQueue = fake()->slug();
     $this->setConfiguration('compass.high_queue', $highQueue);
 
-    $queueNames = $this->app->make(QueueNames::class);
+    $queueNames = $this->application()->make(QueueNames::class);
     $queueName = $queueNames->forPriority(QueuePriority::HIGH);
 
     expect($queueName)
@@ -20,7 +20,7 @@ test('for priority gives the configured low queue for the low priority', functio
     $lowQueue = fake()->slug();
     $this->setConfiguration('compass.low_queue', $lowQueue);
 
-    $queueNames = $this->app->make(QueueNames::class);
+    $queueNames = $this->application()->make(QueueNames::class);
     $queueName = $queueNames->forPriority(QueuePriority::LOW);
 
     expect($queueName)
@@ -31,7 +31,7 @@ test('for priority gives the default queue for the medium priority', function ()
     $this->setConfiguration('compass.high_queue', fake()->unique()->slug());
     $this->setConfiguration('compass.low_queue', fake()->unique()->slug());
 
-    $queueNames = $this->app->make(QueueNames::class);
+    $queueNames = $this->application()->make(QueueNames::class);
     $queueName = $queueNames->forPriority(QueuePriority::MEDIUM);
 
     expect($queueName)

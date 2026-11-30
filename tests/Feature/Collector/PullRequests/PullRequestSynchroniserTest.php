@@ -19,7 +19,7 @@ test('store pull requests stores a pull request of the source', function (): voi
     $collectedPullRequest = CollectedPullRequestFactory::make();
     $runId = Uuid::generate();
 
-    $pullRequestSynchroniser = $this->app->make(PullRequestSynchroniser::class);
+    $pullRequestSynchroniser = $this->application()->make(PullRequestSynchroniser::class);
     $pullRequestSynchroniser->storePullRequests(
         new CollectedPullRequestCollection([$collectedPullRequest]),
         $source,
@@ -41,11 +41,11 @@ test('store pull requests stores a pull request of the source', function (): voi
 
 test('store pull requests stamps a pull request with the moment it was collected', function (): void {
     $now = CarbonImmutable::parse(fake()->iso8601());
-    $this->app->instance(ClockInterface::class, new MockClock($now));
+    $this->application()->instance(ClockInterface::class, new MockClock($now));
     $source = fake()->slug();
     $collectedPullRequest = CollectedPullRequestFactory::make();
 
-    $pullRequestSynchroniser = $this->app->make(PullRequestSynchroniser::class);
+    $pullRequestSynchroniser = $this->application()->make(PullRequestSynchroniser::class);
     $pullRequestSynchroniser->storePullRequests(
         new CollectedPullRequestCollection([$collectedPullRequest]),
         $source,
@@ -74,7 +74,7 @@ test('store pull requests links a pull request to its repository of the source',
         $collectedPullRequest->assignees,
     );
 
-    $pullRequestSynchroniser = $this->app->make(PullRequestSynchroniser::class);
+    $pullRequestSynchroniser = $this->application()->make(PullRequestSynchroniser::class);
     $pullRequestSynchroniser->storePullRequests(
         new CollectedPullRequestCollection([$collectedPullRequestOfRepository]),
         $repository->source,
@@ -104,7 +104,7 @@ test('store pull requests leaves a pull request unlinked to a repository of anot
         $collectedPullRequest->assignees,
     );
 
-    $pullRequestSynchroniser = $this->app->make(PullRequestSynchroniser::class);
+    $pullRequestSynchroniser = $this->application()->make(PullRequestSynchroniser::class);
     $pullRequestSynchroniser->storePullRequests(
         new CollectedPullRequestCollection([$collectedPullRequestOfRepository]),
         $source,
@@ -122,7 +122,7 @@ test('store pull requests stores a pull request of a repository not stored witho
     $source = fake()->slug();
     $collectedPullRequest = CollectedPullRequestFactory::make();
 
-    $pullRequestSynchroniser = $this->app->make(PullRequestSynchroniser::class);
+    $pullRequestSynchroniser = $this->application()->make(PullRequestSynchroniser::class);
     $pullRequestSynchroniser->storePullRequests(
         new CollectedPullRequestCollection([$collectedPullRequest]),
         $source,
@@ -156,7 +156,7 @@ test('store pull requests links an unlinked pull request to its repository store
         $collectedPullRequest->assignees,
     );
 
-    $pullRequestSynchroniser = $this->app->make(PullRequestSynchroniser::class);
+    $pullRequestSynchroniser = $this->application()->make(PullRequestSynchroniser::class);
     $pullRequestSynchroniser->storePullRequests(
         new CollectedPullRequestCollection([$collectedPullRequestOfRepository]),
         $repository->source,
@@ -173,7 +173,7 @@ test('store pull requests stores the assignees of the pull requests', function (
     $source = fake()->slug();
     $collectedPullRequest = CollectedPullRequestFactory::make();
 
-    $pullRequestSynchroniser = $this->app->make(PullRequestSynchroniser::class);
+    $pullRequestSynchroniser = $this->application()->make(PullRequestSynchroniser::class);
     $pullRequestSynchroniser->storePullRequests(
         new CollectedPullRequestCollection([$collectedPullRequest]),
         $source,
@@ -196,7 +196,7 @@ test('store pull requests removes the assignees collected before', function (): 
     $pullRequest = PullRequest::factory()->create(['external_id' => $collectedPullRequest->externalId]);
     $assignee = PullRequestAssignee::factory()->create(['pull_request_id' => $pullRequest->id]);
 
-    $pullRequestSynchroniser = $this->app->make(PullRequestSynchroniser::class);
+    $pullRequestSynchroniser = $this->application()->make(PullRequestSynchroniser::class);
     $pullRequestSynchroniser->storePullRequests(
         new CollectedPullRequestCollection([$collectedPullRequest]),
         $pullRequest->source,
@@ -214,7 +214,7 @@ test('store pull requests keeps the assignees of a pull request of another sourc
     ]);
     $assignee = PullRequestAssignee::factory()->create(['pull_request_id' => $pullRequest->id]);
 
-    $pullRequestSynchroniser = $this->app->make(PullRequestSynchroniser::class);
+    $pullRequestSynchroniser = $this->application()->make(PullRequestSynchroniser::class);
     $pullRequestSynchroniser->storePullRequests(
         new CollectedPullRequestCollection([$collectedPullRequest]),
         fake()->unique()->slug(),
@@ -227,7 +227,7 @@ test('store pull requests keeps the assignees of a pull request of another sourc
 test('delete uncollected deletes a pull request of the source of another run', function (): void {
     $pullRequest = PullRequest::factory()->create();
 
-    $pullRequestSynchroniser = $this->app->make(PullRequestSynchroniser::class);
+    $pullRequestSynchroniser = $this->application()->make(PullRequestSynchroniser::class);
     $pullRequestSynchroniser->deleteUncollected($pullRequest->source, Uuid::generate());
 
     $this->assertModelMissing($pullRequest);
@@ -237,7 +237,7 @@ test('delete uncollected keeps a pull request of the run', function (): void {
     $runId = Uuid::generate();
     $pullRequest = PullRequest::factory()->create(['run_id' => $runId]);
 
-    $pullRequestSynchroniser = $this->app->make(PullRequestSynchroniser::class);
+    $pullRequestSynchroniser = $this->application()->make(PullRequestSynchroniser::class);
     $pullRequestSynchroniser->deleteUncollected($pullRequest->source, $runId);
 
     $this->assertModelExists($pullRequest);
@@ -246,7 +246,7 @@ test('delete uncollected keeps a pull request of the run', function (): void {
 test('delete uncollected keeps a pull request of another source', function (): void {
     $pullRequest = PullRequest::factory()->create(['source' => fake()->unique()->slug()]);
 
-    $pullRequestSynchroniser = $this->app->make(PullRequestSynchroniser::class);
+    $pullRequestSynchroniser = $this->application()->make(PullRequestSynchroniser::class);
     $pullRequestSynchroniser->deleteUncollected(fake()->unique()->slug(), Uuid::generate());
 
     $this->assertModelExists($pullRequest);

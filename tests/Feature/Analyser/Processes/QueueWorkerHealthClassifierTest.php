@@ -8,9 +8,10 @@ use Maarheeze\Compass\Collector\SiteProcesses\QueueWorkerState;
 use Maarheeze\Compass\Collector\SiteReports\SiteReportStatus;
 use Maarheeze\Compass\Models\Site;
 use Maarheeze\Compass\Models\SiteReport;
+use Webmozart\Assert\Assert;
 
 test('classify is unknown when no client reported the queue of the site', function (): void {
-    $site = Site::factory()->create(['queue_worker_state' => fake()->randomElement(QueueWorkerState::cases())]);
+    $site = Site::factory()->create(['queue_worker_state' => Assert::isInstanceOf(fake()->randomElement(QueueWorkerState::cases()), QueueWorkerState::class)]);
     SiteReport::factory()->create([
         'site_id' => $site->id,
         'status' => fake()->randomElement([
@@ -20,7 +21,7 @@ test('classify is unknown when no client reported the queue of the site', functi
         ]),
     ]);
 
-    $queueWorkerHealthClassifier = $this->app->make(QueueWorkerHealthClassifier::class);
+    $queueWorkerHealthClassifier = $this->application()->make(QueueWorkerHealthClassifier::class);
     $queueWorkerHealth = $queueWorkerHealthClassifier->classify($site);
 
     expect($queueWorkerHealth)
@@ -28,14 +29,14 @@ test('classify is unknown when no client reported the queue of the site', functi
 });
 
 test('classify is unknown when no client reported the queue driver of the site', function (): void {
-    $site = Site::factory()->create(['queue_worker_state' => fake()->randomElement(QueueWorkerState::cases())]);
+    $site = Site::factory()->create(['queue_worker_state' => Assert::isInstanceOf(fake()->randomElement(QueueWorkerState::cases()), QueueWorkerState::class)]);
     SiteReport::factory()->create([
         'site_id' => $site->id,
         'status' => SiteReportStatus::INSTALLED,
         'queue_driver' => null,
     ]);
 
-    $queueWorkerHealthClassifier = $this->app->make(QueueWorkerHealthClassifier::class);
+    $queueWorkerHealthClassifier = $this->application()->make(QueueWorkerHealthClassifier::class);
     $queueWorkerHealth = $queueWorkerHealthClassifier->classify($site);
 
     expect($queueWorkerHealth)
@@ -43,14 +44,14 @@ test('classify is unknown when no client reported the queue driver of the site',
 });
 
 test('classify is not needed when the site runs its jobs on the sync driver', function (): void {
-    $site = Site::factory()->create(['queue_worker_state' => fake()->randomElement(QueueWorkerState::cases())]);
+    $site = Site::factory()->create(['queue_worker_state' => Assert::isInstanceOf(fake()->randomElement(QueueWorkerState::cases()), QueueWorkerState::class)]);
     SiteReport::factory()->create([
         'site_id' => $site->id,
         'status' => SiteReportStatus::INSTALLED,
         'queue_driver' => 'sync',
     ]);
 
-    $queueWorkerHealthClassifier = $this->app->make(QueueWorkerHealthClassifier::class);
+    $queueWorkerHealthClassifier = $this->application()->make(QueueWorkerHealthClassifier::class);
     $queueWorkerHealth = $queueWorkerHealthClassifier->classify($site);
 
     expect($queueWorkerHealth)
@@ -68,7 +69,7 @@ test('classify follows the state of the queue worker of a site that queues jobs'
         'queue_driver' => fake()->randomElement(['database', 'redis', 'sqs']),
     ]);
 
-    $queueWorkerHealthClassifier = $this->app->make(QueueWorkerHealthClassifier::class);
+    $queueWorkerHealthClassifier = $this->application()->make(QueueWorkerHealthClassifier::class);
     $classifiedQueueWorkerHealth = $queueWorkerHealthClassifier->classify($site);
 
     expect($classifiedQueueWorkerHealth)

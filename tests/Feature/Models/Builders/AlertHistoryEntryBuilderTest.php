@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 use Illuminate\Contracts\Translation\Translator;
+use Illuminate\Support\Collection;
 use Maarheeze\Compass\Alerts\AlertHistoryEntryType;
 use Maarheeze\Compass\Alerts\AlertTypes;
 use Maarheeze\Compass\Http\AlertHistoryEntryTypeFilter;
@@ -11,6 +12,7 @@ use Maarheeze\Compass\Http\ItemsPerPage;
 use Maarheeze\Compass\Models\Alert;
 use Maarheeze\Compass\Models\AlertHistoryEntry;
 use Maarheeze\Compass\View\FilterOption;
+use Webmozart\Assert\Assert;
 
 test('listed is the entries newest first', function (): void {
     $earlierAlertHistoryEntry = AlertHistoryEntry::factory()->create([
@@ -84,7 +86,7 @@ test('listed page loads the alert of the entries', function (): void {
 });
 
 test('of type is the entries of that type', function (): void {
-    [$alertHistoryEntryType, $otherAlertHistoryEntryType] = fake()->randomElements(AlertHistoryEntryType::cases(), 2);
+    [$alertHistoryEntryType, $otherAlertHistoryEntryType] = new Collection(AlertHistoryEntryType::cases())->random(2)->all();
     $alertHistoryEntry = AlertHistoryEntry::factory()->create(['type' => $alertHistoryEntryType]);
     AlertHistoryEntry::factory()->create(['type' => $otherAlertHistoryEntryType]);
 
@@ -97,10 +99,11 @@ test('of type is the entries of that type', function (): void {
 });
 
 test('of alert type is the entries of the alerts of that type', function (): void {
-    [$alertType, $otherAlertType] = fake()->randomElements($this->app
+    [$alertType, $otherAlertType] = $this->application()
         ->make(AlertTypes::class)
         ->alertTypes()
-        ->all(), 2);
+        ->random(2)
+        ->all();
     $alertHistoryEntry = AlertHistoryEntry::factory()
         ->for(Alert::factory()->state(['alert_type_identifier' => $alertType->identifier()]))
         ->create();
@@ -117,11 +120,11 @@ test('of alert type is the entries of the alerts of that type', function (): voi
 });
 
 test('entry type filter options count the entries of each type', function (): void {
-    $alertHistoryEntryType = fake()->randomElement(AlertHistoryEntryType::cases());
+    $alertHistoryEntryType = Assert::isInstanceOf(fake()->randomElement(AlertHistoryEntryType::cases()), AlertHistoryEntryType::class);
     AlertHistoryEntry::factory()->create(['type' => $alertHistoryEntryType]);
     $entryTypeRouteParameters = AlertHistoryEntryTypeFilter::entryTypeRouteParameters($alertHistoryEntryType);
 
-    $entryTypeFilterOptions = AlertHistoryEntry::query()->entryTypeFilterOptions($this->app->make(Translator::class));
+    $entryTypeFilterOptions = AlertHistoryEntry::query()->entryTypeFilterOptions($this->application()->make(Translator::class));
 
     $entryTypeFilterOption = $entryTypeFilterOptions->firstOrFail(
         static function (FilterOption $filterOption) use ($entryTypeRouteParameters): bool {
@@ -133,14 +136,16 @@ test('entry type filter options count the entries of each type', function (): vo
 });
 
 test('alert type filter options count the entries of the alerts of each type', function (): void {
-    $alertTypes = $this->app->make(AlertTypes::class)->alertTypes();
-    $alertType = fake()->randomElement($alertTypes->all());
+    $alertTypes = $this->application()
+        ->make(AlertTypes::class)
+        ->alertTypes();
+    $alertType = $alertTypes->random();
     AlertHistoryEntry::factory()
         ->for(Alert::factory()->state(['alert_type_identifier' => $alertType->identifier()]))
         ->create();
     $alertTypeRouteParameters = AlertTypeFilter::alertTypeRouteParameters($alertType);
 
-    $alertTypeFilterOptions = AlertHistoryEntry::query()->alertTypeFilterOptions($alertTypes, $this->app->make(Translator::class));
+    $alertTypeFilterOptions = AlertHistoryEntry::query()->alertTypeFilterOptions($alertTypes, $this->application()->make(Translator::class));
 
     $alertTypeFilterOption = $alertTypeFilterOptions->firstOrFail(
         static function (FilterOption $filterOption) use ($alertTypeRouteParameters): bool {

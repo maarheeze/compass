@@ -15,7 +15,7 @@ use Symfony\Component\Clock\MockClock;
 
 test('conditionObservation observes a queue worker not running now for a site that queues jobs', function (): void {
     $now = CarbonImmutable::parse(fake()->iso8601());
-    $this->app->instance(ClockInterface::class, new MockClock($now));
+    $this->application()->instance(ClockInterface::class, new MockClock($now));
     $site = Site::factory()->create([
         'queue_worker_state' => fake()->randomElement([
             QueueWorkerState::FAILING,
@@ -29,7 +29,7 @@ test('conditionObservation observes a queue worker not running now for a site th
         'queue_driver' => fake()->randomElement(['database', 'redis']),
     ]);
 
-    $siteQueueWorkerNotRunningEvaluator = $this->app->make(SiteQueueWorkerNotRunningEvaluator::class);
+    $siteQueueWorkerNotRunningEvaluator = $this->application()->make(SiteQueueWorkerNotRunningEvaluator::class);
     $conditionObservation = $siteQueueWorkerNotRunningEvaluator->conditionObservation($site);
 
     expect($conditionObservation?->alertType)
@@ -44,7 +44,7 @@ test('conditionObservation observes a queue worker not running now for a site th
 
 test('conditionObservation observes a running queue worker no longer not running now', function (): void {
     $now = CarbonImmutable::parse(fake()->iso8601());
-    $this->app->instance(ClockInterface::class, new MockClock($now));
+    $this->application()->instance(ClockInterface::class, new MockClock($now));
     $site = Site::factory()->create(['queue_worker_state' => QueueWorkerState::RUNNING]);
     SiteReport::factory()->create([
         'site_id' => $site->id,
@@ -52,7 +52,7 @@ test('conditionObservation observes a running queue worker no longer not running
         'queue_driver' => fake()->randomElement(['database', 'redis']),
     ]);
 
-    $siteQueueWorkerNotRunningEvaluator = $this->app->make(SiteQueueWorkerNotRunningEvaluator::class);
+    $siteQueueWorkerNotRunningEvaluator = $this->application()->make(SiteQueueWorkerNotRunningEvaluator::class);
     $conditionObservation = $siteQueueWorkerNotRunningEvaluator->conditionObservation($site);
 
     expect($conditionObservation?->alertType)
@@ -67,7 +67,7 @@ test('conditionObservation observes a running queue worker no longer not running
 
 test('conditionObservation observes a queue worker not applicable now for a site that runs its jobs synchronously', function (): void {
     $now = CarbonImmutable::parse(fake()->iso8601());
-    $this->app->instance(ClockInterface::class, new MockClock($now));
+    $this->application()->instance(ClockInterface::class, new MockClock($now));
     $site = Site::factory()->create();
     SiteReport::factory()->create([
         'site_id' => $site->id,
@@ -75,7 +75,7 @@ test('conditionObservation observes a queue worker not applicable now for a site
         'queue_driver' => 'sync',
     ]);
 
-    $siteQueueWorkerNotRunningEvaluator = $this->app->make(SiteQueueWorkerNotRunningEvaluator::class);
+    $siteQueueWorkerNotRunningEvaluator = $this->application()->make(SiteQueueWorkerNotRunningEvaluator::class);
     $conditionObservation = $siteQueueWorkerNotRunningEvaluator->conditionObservation($site);
 
     expect($conditionObservation?->alertType)
@@ -91,7 +91,7 @@ test('conditionObservation observes a queue worker not applicable now for a site
 test('conditionObservation observes nothing for a site without an installed report', function (): void {
     $site = Site::factory()->create();
 
-    $siteQueueWorkerNotRunningEvaluator = $this->app->make(SiteQueueWorkerNotRunningEvaluator::class);
+    $siteQueueWorkerNotRunningEvaluator = $this->application()->make(SiteQueueWorkerNotRunningEvaluator::class);
     $conditionObservation = $siteQueueWorkerNotRunningEvaluator->conditionObservation($site);
 
     expect($conditionObservation)

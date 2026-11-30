@@ -22,23 +22,25 @@ test('handle raises the failed workflow runs of the repository', function (): vo
     ]);
     $repository = Repository::factory()->create(['source' => $source]);
     $url = fake()->url();
-    $this->app->make(HttpFactory::class)->fake(['*' => HttpFactory::response([
-        'total_count' => 1,
-        'workflow_runs' => [
-            [
-                'path' => sprintf('.github/workflows/%s.yml', fake()->slug()),
-                'conclusion' => 'failure',
-                'created_at' => CarbonImmutable::parse(fake()->iso8601())->toIso8601ZuluString(),
-                'html_url' => $url,
+    $this->application()
+        ->make(HttpFactory::class)
+        ->fake(['*' => HttpFactory::response([
+            'total_count' => 1,
+            'workflow_runs' => [
+                [
+                    'path' => sprintf('.github/workflows/%s.yml', fake()->slug()),
+                    'conclusion' => 'failure',
+                    'created_at' => CarbonImmutable::parse(fake()->iso8601())->toIso8601ZuluString(),
+                    'html_url' => $url,
+                ],
             ],
-        ],
-    ]),
-    ]);
-    $eventFake = new EventFake($this->app->make(Dispatcher::class));
-    $this->app->instance(Dispatcher::class, $eventFake);
+        ]),
+        ]);
+    $eventFake = new EventFake($this->application()->make(Dispatcher::class));
+    $this->application()->instance(Dispatcher::class, $eventFake);
 
     $collectWorkflowRuns = new CollectWorkflowRuns($repository, CarbonImmutable::parse(fake()->iso8601()));
-    $this->app->call([$collectWorkflowRuns, 'handle']);
+    $this->application()->call([$collectWorkflowRuns, 'handle']);
 
     $eventFake->assertDispatched(
         WorkflowRunsFailed::class,
@@ -63,12 +65,14 @@ test('handle raises nothing without failed workflow runs', function (): void {
         ],
     ]);
     $repository = Repository::factory()->create(['source' => $source]);
-    $this->app->make(HttpFactory::class)->fake(['*' => HttpFactory::response(['total_count' => 0, 'workflow_runs' => []])]);
-    $eventFake = new EventFake($this->app->make(Dispatcher::class));
-    $this->app->instance(Dispatcher::class, $eventFake);
+    $this->application()
+        ->make(HttpFactory::class)
+        ->fake(['*' => HttpFactory::response(['total_count' => 0, 'workflow_runs' => []])]);
+    $eventFake = new EventFake($this->application()->make(Dispatcher::class));
+    $this->application()->instance(Dispatcher::class, $eventFake);
 
     $collectWorkflowRuns = new CollectWorkflowRuns($repository, CarbonImmutable::parse(fake()->iso8601()));
-    $this->app->call([$collectWorkflowRuns, 'handle']);
+    $this->application()->call([$collectWorkflowRuns, 'handle']);
 
     $eventFake->assertNotDispatched(WorkflowRunsFailed::class);
 });

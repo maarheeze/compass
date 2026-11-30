@@ -19,8 +19,8 @@ test('job is the job that collects the collector type', function (
 ): void {
     $job = $collectorType->job(Uuid::generate(), fake()->slug());
 
-    expect($job)
-        ->toBeInstanceOf($jobClass);
+    expect($job::class)
+        ->toBe($jobClass);
 })->with([
     'issues' => [CollectorType::ISSUES, CollectIssues::class],
     'pull requests' => [CollectorType::PULL_REQUESTS, CollectPullRequests::class],

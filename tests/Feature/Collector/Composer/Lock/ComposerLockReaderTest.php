@@ -10,7 +10,7 @@ use Maarheeze\Compass\Models\ComposerLockPackage;
 test('php constraint is the php version of the platform', function (): void {
     $phpConstraint = fake()->numerify('^#.#');
 
-    $composerLockReader = $this->app->make(ComposerLockReader::class);
+    $composerLockReader = $this->application()->make(ComposerLockReader::class);
     $composerLockSummary = $composerLockReader->read(json_encode([
         'packages' => [],
         'packages-dev' => [],
@@ -24,7 +24,7 @@ test('php constraint is the php version of the platform', function (): void {
 });
 
 test('php constraint is null when the platform has no php version', function (): void {
-    $composerLockReader = $this->app->make(ComposerLockReader::class);
+    $composerLockReader = $this->application()->make(ComposerLockReader::class);
     $composerLockSummary = $composerLockReader->read(json_encode([
         'packages' => [],
         'packages-dev' => [],
@@ -47,7 +47,7 @@ test('locked packages are the packages and dev packages with their section', fun
         'section' => PackageSection::DEVELOPMENT,
     ]);
 
-    $composerLockReader = $this->app->make(ComposerLockReader::class);
+    $composerLockReader = $this->application()->make(ComposerLockReader::class);
     $composerLockSummary = $composerLockReader->read(json_encode([
         'packages' => [
             [

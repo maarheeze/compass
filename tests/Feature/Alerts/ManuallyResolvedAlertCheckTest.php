@@ -20,7 +20,7 @@ test('record resolved makes the check of an alert that does not resolve automati
             'condition' => ConditionState::ACTIVE,
         ]);
 
-    $manuallyResolvedAlertCheck = $this->app->make(ManuallyResolvedAlertCheck::class);
+    $manuallyResolvedAlertCheck = $this->application()->make(ManuallyResolvedAlertCheck::class);
     $manuallyResolvedAlertCheck->recordResolved($alert);
 
     $this->assertDatabaseHas(AlertCheck::class, [
@@ -40,7 +40,7 @@ test('record active makes the check of an alert that does not resolve automatica
             'condition' => ConditionState::RESOLVED,
         ]);
 
-    $manuallyResolvedAlertCheck = $this->app->make(ManuallyResolvedAlertCheck::class);
+    $manuallyResolvedAlertCheck = $this->application()->make(ManuallyResolvedAlertCheck::class);
     $manuallyResolvedAlertCheck->recordActive($alert);
 
     $this->assertDatabaseHas(AlertCheck::class, [
@@ -60,7 +60,7 @@ test('record resolved leaves the check of an alert that resolves automatically t
             'condition' => ConditionState::ACTIVE,
         ]);
 
-    $manuallyResolvedAlertCheck = $this->app->make(ManuallyResolvedAlertCheck::class);
+    $manuallyResolvedAlertCheck = $this->application()->make(ManuallyResolvedAlertCheck::class);
     $manuallyResolvedAlertCheck->recordResolved($alert);
 
     $this->assertDatabaseHas(AlertCheck::class, [
@@ -80,7 +80,7 @@ test('record resolved leaves the checks of other alert types of the subject alon
             'condition' => ConditionState::ACTIVE,
         ]);
 
-    $manuallyResolvedAlertCheck = $this->app->make(ManuallyResolvedAlertCheck::class);
+    $manuallyResolvedAlertCheck = $this->application()->make(ManuallyResolvedAlertCheck::class);
     $manuallyResolvedAlertCheck->recordResolved($alert);
 
     $this->assertDatabaseHas(AlertCheck::class, [

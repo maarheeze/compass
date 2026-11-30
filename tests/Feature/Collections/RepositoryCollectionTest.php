@@ -24,8 +24,8 @@ test('kind filter options count the repositories per kind in display order', fun
     ]);
 
     $kindFilterOptions = $repositories->kindFilterOptions(
-        $this->app->make(RepositoryKindClassifier::class),
-        $this->app->make(Translator::class),
+        $this->application()->make(RepositoryKindClassifier::class),
+        $this->application()->make(Translator::class),
     );
 
     expect($kindFilterOptions->all())
@@ -43,7 +43,7 @@ test('of kind is the repositories of that kind', function (): void {
         ->setRelation('composerJson', ComposerJson::factory()->make(['type' => 'project']));
     $repositories = new RepositoryCollection([$otherRepository, $projectRepository]);
 
-    $projectRepositories = $repositories->ofKind(RepositoryKind::PROJECT, $this->app->make(RepositoryKindClassifier::class));
+    $projectRepositories = $repositories->ofKind(RepositoryKind::PROJECT, $this->application()->make(RepositoryKindClassifier::class));
 
     expect($projectRepositories->sole())
         ->toBe($projectRepository);
@@ -67,7 +67,7 @@ test('visibility filter options count the repositories per visibility in display
         Repository::factory()->make(['visibility' => RepositoryVisibility::PUBLIC]),
     ]);
 
-    $visibilityFilterOptions = $repositories->visibilityFilterOptions($this->app->make(Translator::class));
+    $visibilityFilterOptions = $repositories->visibilityFilterOptions($this->application()->make(Translator::class));
 
     expect($visibilityFilterOptions->all())
         ->toEqual([

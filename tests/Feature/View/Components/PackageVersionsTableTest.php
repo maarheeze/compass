@@ -11,7 +11,7 @@ use Maarheeze\Compass\Models\Repository;
 use Maarheeze\Compass\View\Components\PackageVersionsTable;
 
 test('render renders the package versions table view', function (): void {
-    $packageVersionsTable = $this->app->make(PackageVersionsTable::class, [
+    $packageVersionsTable = $this->application()->make(PackageVersionsTable::class, [
         'packageName' => sprintf('%s/%s', fake()->slug(), fake()->slug()),
     ]);
 
@@ -22,7 +22,7 @@ test('render renders the package versions table view', function (): void {
 test('url is the compass page of the package', function (): void {
     $packageName = sprintf('%s/%s', fake()->slug(), fake()->slug());
 
-    $packageVersionsTable = $this->app->make(PackageVersionsTable::class, [
+    $packageVersionsTable = $this->application()->make(PackageVersionsTable::class, [
         'packageName' => $packageName,
     ]);
 
@@ -40,7 +40,7 @@ test('version counts are the versions of the package locked by the projects', fu
         'composer_lock_id' => ComposerLock::factory()->create(['repository_id' => $repository->id])->id,
     ]);
 
-    $packageVersionsTable = $this->app->make(PackageVersionsTable::class, [
+    $packageVersionsTable = $this->application()->make(PackageVersionsTable::class, [
         'packageName' => $lockedPackage->name,
     ]);
 

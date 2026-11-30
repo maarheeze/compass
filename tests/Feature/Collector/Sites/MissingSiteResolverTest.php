@@ -18,7 +18,7 @@ use Symfony\Component\Clock\MockClock;
 test('can ignore is true for a missing site', function (): void {
     $site = Site::factory()->create(['missing_at' => fake()->dateTime()]);
 
-    $missingSiteResolver = $this->app->make(MissingSiteResolver::class);
+    $missingSiteResolver = $this->application()->make(MissingSiteResolver::class);
     $canIgnore = $missingSiteResolver->canIgnore($site);
 
     expect($canIgnore)
@@ -28,7 +28,7 @@ test('can ignore is true for a missing site', function (): void {
 test('can ignore is false for a collected site', function (): void {
     $site = Site::factory()->create();
 
-    $missingSiteResolver = $this->app->make(MissingSiteResolver::class);
+    $missingSiteResolver = $this->application()->make(MissingSiteResolver::class);
     $canIgnore = $missingSiteResolver->canIgnore($site);
 
     expect($canIgnore)
@@ -41,7 +41,7 @@ test('can ignore is false for a site that is already ignored', function (): void
         'missing_ignored_at' => fake()->dateTime(),
     ]);
 
-    $missingSiteResolver = $this->app->make(MissingSiteResolver::class);
+    $missingSiteResolver = $this->application()->make(MissingSiteResolver::class);
     $canIgnore = $missingSiteResolver->canIgnore($site);
 
     expect($canIgnore)
@@ -51,7 +51,7 @@ test('can ignore is false for a site that is already ignored', function (): void
 test('delete deletes a missing site', function (): void {
     $site = Site::factory()->create(['missing_at' => fake()->dateTime()]);
 
-    $missingSiteResolver = $this->app->make(MissingSiteResolver::class);
+    $missingSiteResolver = $this->application()->make(MissingSiteResolver::class);
     $missingSiteResolver->delete($site);
 
     $this->assertModelMissing($site);
@@ -64,7 +64,7 @@ test('delete deletes the alerts of the missing site', function (): void {
         ->for($site, 'subject')
         ->create();
 
-    $missingSiteResolver = $this->app->make(MissingSiteResolver::class);
+    $missingSiteResolver = $this->application()->make(MissingSiteResolver::class);
     $missingSiteResolver->delete($site);
 
     $this->assertModelMissing($alert);
@@ -77,7 +77,7 @@ test('delete deletes the alerts of the reports of the missing site', function ()
         ->for(SiteReport::factory()->for($site), 'subject')
         ->create();
 
-    $missingSiteResolver = $this->app->make(MissingSiteResolver::class);
+    $missingSiteResolver = $this->application()->make(MissingSiteResolver::class);
     $missingSiteResolver->delete($site);
 
     $this->assertModelMissing($alert);
@@ -93,7 +93,7 @@ test('delete deletes the alerts of the endpoints of the missing site', function 
         ->for($siteEndpoint, 'subject')
         ->create();
 
-    $missingSiteResolver = $this->app->make(MissingSiteResolver::class);
+    $missingSiteResolver = $this->application()->make(MissingSiteResolver::class);
     $missingSiteResolver->delete($site);
 
     $this->assertModelMissing($alert);
@@ -105,7 +105,7 @@ test('delete keeps the alerts of another site', function (): void {
         ->siteMissing()
         ->create();
 
-    $missingSiteResolver = $this->app->make(MissingSiteResolver::class);
+    $missingSiteResolver = $this->application()->make(MissingSiteResolver::class);
     $missingSiteResolver->delete($site);
 
     $this->assertModelExists($otherAlert);
@@ -114,16 +114,16 @@ test('delete keeps the alerts of another site', function (): void {
 test('delete refuses a collected site', function (): void {
     $site = Site::factory()->create();
 
-    $missingSiteResolver = $this->app->make(MissingSiteResolver::class);
+    $missingSiteResolver = $this->application()->make(MissingSiteResolver::class);
     $missingSiteResolver->delete($site);
 })->throws(ModelNotFoundException::class);
 
 test('ignore marks a missing site ignored now', function (): void {
     $now = CarbonImmutable::parse(fake()->iso8601());
-    $this->app->instance(ClockInterface::class, new MockClock($now));
+    $this->application()->instance(ClockInterface::class, new MockClock($now));
     $site = Site::factory()->create(['missing_at' => fake()->dateTime()]);
 
-    $missingSiteResolver = $this->app->make(MissingSiteResolver::class);
+    $missingSiteResolver = $this->application()->make(MissingSiteResolver::class);
     $missingSiteResolver->ignore($site);
 
     $this->assertDatabaseHas(Site::class, [
@@ -133,11 +133,11 @@ test('ignore marks a missing site ignored now', function (): void {
 });
 
 test('ignore raises site missing ignored with the site', function (): void {
-    $eventFake = new EventFake($this->app->make(Dispatcher::class));
-    $this->app->instance(Dispatcher::class, $eventFake);
+    $eventFake = new EventFake($this->application()->make(Dispatcher::class));
+    $this->application()->instance(Dispatcher::class, $eventFake);
     $site = Site::factory()->create(['missing_at' => fake()->dateTime()]);
 
-    $missingSiteResolver = $this->app->make(MissingSiteResolver::class);
+    $missingSiteResolver = $this->application()->make(MissingSiteResolver::class);
     $missingSiteResolver->ignore($site);
 
     $eventFake->assertDispatched(SiteMissingIgnored::class, static function (SiteMissingIgnored $siteMissingIgnored) use ($site): bool {
@@ -148,7 +148,7 @@ test('ignore raises site missing ignored with the site', function (): void {
 test('ignore refuses a collected site', function (): void {
     $site = Site::factory()->create();
 
-    $missingSiteResolver = $this->app->make(MissingSiteResolver::class);
+    $missingSiteResolver = $this->application()->make(MissingSiteResolver::class);
     $missingSiteResolver->ignore($site);
 })->throws(ModelNotFoundException::class);
 
@@ -158,6 +158,6 @@ test('ignore refuses a site that is already ignored', function (): void {
         'missing_ignored_at' => fake()->dateTime(),
     ]);
 
-    $missingSiteResolver = $this->app->make(MissingSiteResolver::class);
+    $missingSiteResolver = $this->application()->make(MissingSiteResolver::class);
     $missingSiteResolver->ignore($site);
 })->throws(ModelNotFoundException::class);

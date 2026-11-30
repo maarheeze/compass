@@ -17,13 +17,13 @@ use Psr\Clock\ClockInterface;
 use Symfony\Component\Clock\MockClock;
 
 test('handle observes site report unauthorised now for a report whose key was refused', function (): void {
-    $busFake = new BusFake($this->app->make(QueueingDispatcher::class));
-    $this->app->instance(QueueingDispatcher::class, $busFake);
+    $busFake = new BusFake($this->application()->make(QueueingDispatcher::class));
+    $this->application()->instance(QueueingDispatcher::class, $busFake);
     $now = CarbonImmutable::parse(fake()->iso8601());
-    $this->app->instance(ClockInterface::class, new MockClock($now));
+    $this->application()->instance(ClockInterface::class, new MockClock($now));
     $siteReport = SiteReport::factory()->create(['status' => SiteReportStatus::UNAUTHORISED]);
 
-    $evaluateSiteReportUnauthorised = $this->app->make(EvaluateSiteReportUnauthorised::class);
+    $evaluateSiteReportUnauthorised = $this->application()->make(EvaluateSiteReportUnauthorised::class);
     $evaluateSiteReportUnauthorised->handle(new SiteInspected($siteReport));
 
     $busFake->assertDispatched(
@@ -40,13 +40,13 @@ test('handle observes site report unauthorised now for a report whose key was re
 });
 
 test('handle observes site report unauthorised resolved now for a report with any other status', function (SiteReportStatus $siteReportStatus): void {
-    $busFake = new BusFake($this->app->make(QueueingDispatcher::class));
-    $this->app->instance(QueueingDispatcher::class, $busFake);
+    $busFake = new BusFake($this->application()->make(QueueingDispatcher::class));
+    $this->application()->instance(QueueingDispatcher::class, $busFake);
     $now = CarbonImmutable::parse(fake()->iso8601());
-    $this->app->instance(ClockInterface::class, new MockClock($now));
+    $this->application()->instance(ClockInterface::class, new MockClock($now));
     $siteReport = SiteReport::factory()->create(['status' => $siteReportStatus]);
 
-    $evaluateSiteReportUnauthorised = $this->app->make(EvaluateSiteReportUnauthorised::class);
+    $evaluateSiteReportUnauthorised = $this->application()->make(EvaluateSiteReportUnauthorised::class);
     $evaluateSiteReportUnauthorised->handle(new SiteInspected($siteReport));
 
     $busFake->assertDispatched(

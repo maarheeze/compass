@@ -20,7 +20,7 @@ test('can mark done is true for a resolved alert', function (): void {
         ->resolved()
         ->create();
 
-    $alertDoneMarker = $this->app->make(AlertDoneMarker::class);
+    $alertDoneMarker = $this->application()->make(AlertDoneMarker::class);
     $canMarkDone = $alertDoneMarker->canMarkDone($alert);
 
     expect($canMarkDone)
@@ -32,7 +32,7 @@ test('can mark done is true for an active alert', function (): void {
         ->active()
         ->create();
 
-    $alertDoneMarker = $this->app->make(AlertDoneMarker::class);
+    $alertDoneMarker = $this->application()->make(AlertDoneMarker::class);
     $canMarkDone = $alertDoneMarker->canMarkDone($alert);
 
     expect($canMarkDone)
@@ -44,7 +44,7 @@ test('can mark done is false for a done alert', function (): void {
         ->done()
         ->create();
 
-    $alertDoneMarker = $this->app->make(AlertDoneMarker::class);
+    $alertDoneMarker = $this->application()->make(AlertDoneMarker::class);
     $canMarkDone = $alertDoneMarker->canMarkDone($alert);
 
     expect($canMarkDone)
@@ -53,12 +53,12 @@ test('can mark done is false for a done alert', function (): void {
 
 test('mark done marks a resolved alert done now', function (): void {
     $now = CarbonImmutable::parse(fake()->iso8601());
-    $this->app->instance(ClockInterface::class, new MockClock($now));
+    $this->application()->instance(ClockInterface::class, new MockClock($now));
     $alert = Alert::factory()
         ->resolved()
         ->create();
 
-    $alertDoneMarker = $this->app->make(AlertDoneMarker::class);
+    $alertDoneMarker = $this->application()->make(AlertDoneMarker::class);
     $alertDoneMarker->markDone($alert, User::factory()->create());
 
     $this->assertDatabaseHas(Alert::class, [
@@ -70,13 +70,13 @@ test('mark done marks a resolved alert done now', function (): void {
 
 test('mark done writes a marked done history entry with the user', function (): void {
     $now = CarbonImmutable::parse(fake()->iso8601());
-    $this->app->instance(ClockInterface::class, new MockClock($now));
+    $this->application()->instance(ClockInterface::class, new MockClock($now));
     $alert = Alert::factory()
         ->resolved()
         ->create();
     $user = User::factory()->create();
 
-    $alertDoneMarker = $this->app->make(AlertDoneMarker::class);
+    $alertDoneMarker = $this->application()->make(AlertDoneMarker::class);
     $alertDoneMarker->markDone($alert, $user);
 
     $this->assertDatabaseHas(AlertHistoryEntry::class, [
@@ -92,7 +92,7 @@ test('mark done marks an active alert done', function (): void {
         ->active()
         ->create();
 
-    $alertDoneMarker = $this->app->make(AlertDoneMarker::class);
+    $alertDoneMarker = $this->application()->make(AlertDoneMarker::class);
     $alertDoneMarker->markDone($alert, User::factory()->create());
 
     $this->assertDatabaseHas(Alert::class, [
@@ -106,7 +106,7 @@ test('mark done refuses a done alert', function (): void {
         ->done()
         ->create();
 
-    $alertDoneMarker = $this->app->make(AlertDoneMarker::class);
+    $alertDoneMarker = $this->application()->make(AlertDoneMarker::class);
     $alertDoneMarker->markDone($alert, User::factory()->create());
 })->throws(ModelNotFoundException::class);
 
@@ -122,7 +122,7 @@ test('mark done makes the check of an alert that does not resolve automatically 
             'condition' => ConditionState::ACTIVE,
         ]);
 
-    $alertDoneMarker = $this->app->make(AlertDoneMarker::class);
+    $alertDoneMarker = $this->application()->make(AlertDoneMarker::class);
     $alertDoneMarker->markDone($alert, User::factory()->create());
 
     $this->assertDatabaseHas(AlertCheck::class, [
@@ -133,12 +133,12 @@ test('mark done makes the check of an alert that does not resolve automatically 
 
 test('marked done is the alert done now', function (): void {
     $now = CarbonImmutable::parse(fake()->iso8601());
-    $this->app->instance(ClockInterface::class, new MockClock($now));
+    $this->application()->instance(ClockInterface::class, new MockClock($now));
     $alert = Alert::factory()
         ->active()
         ->create();
 
-    $alertDoneMarker = $this->app->make(AlertDoneMarker::class);
+    $alertDoneMarker = $this->application()->make(AlertDoneMarker::class);
     $doneAlert = $alertDoneMarker->markedDone($alert);
 
     expect($doneAlert->status)
@@ -152,7 +152,7 @@ test('marked done leaves the given alert open', function (): void {
         ->active()
         ->create();
 
-    $alertDoneMarker = $this->app->make(AlertDoneMarker::class);
+    $alertDoneMarker = $this->application()->make(AlertDoneMarker::class);
     $alertDoneMarker->markedDone($alert);
 
     expect($alert->status)

@@ -6,6 +6,7 @@ use Maarheeze\Compass\Collector\SiteProcesses\Jobs\CollectSiteProcesses;
 use Maarheeze\Compass\Collector\SiteProcesses\Jobs\CollectSiteProcessesOfSites;
 use Maarheeze\Compass\Models\Site;
 use Maarheeze\Uuid\Uuid;
+use Webmozart\Assert\Assert;
 
 test('handle adds the collection of the processes of a collected site of its source to its batch', function (): void {
     $source = fake()->slug();
@@ -21,11 +22,11 @@ test('handle adds the collection of the processes of a collected site of its sou
     $site = Site::factory()->create(['source' => $source]);
 
     [$collectSiteProcessesOfSites, $batchFake] = new CollectSiteProcessesOfSites($source)->withFakeBatch();
-    $this->app->call([$collectSiteProcessesOfSites, 'handle']);
+    $this->application()->call([$collectSiteProcessesOfSites, 'handle']);
 
     $addedSiteIds = array_map(
-        static function (CollectSiteProcesses $collectSiteProcesses): Uuid {
-            return $collectSiteProcesses->site->id;
+        static function (mixed $collectSiteProcesses): Uuid {
+            return Assert::isInstanceOf($collectSiteProcesses, CollectSiteProcesses::class)->site->id;
         },
         $batchFake->added,
     );
@@ -51,7 +52,7 @@ test('handle leaves out a missing site', function (): void {
     ]);
 
     [$collectSiteProcessesOfSites, $batchFake] = new CollectSiteProcessesOfSites($source)->withFakeBatch();
-    $this->app->call([$collectSiteProcessesOfSites, 'handle']);
+    $this->application()->call([$collectSiteProcessesOfSites, 'handle']);
 
     expect($batchFake->added)
         ->toBe([]);
@@ -71,7 +72,7 @@ test('handle leaves out a site of another source', function (): void {
     Site::factory()->create(['source' => fake()->unique()->slug()]);
 
     [$collectSiteProcessesOfSites, $batchFake] = new CollectSiteProcessesOfSites($source)->withFakeBatch();
-    $this->app->call([$collectSiteProcessesOfSites, 'handle']);
+    $this->application()->call([$collectSiteProcessesOfSites, 'handle']);
 
     expect($batchFake->added)
         ->toBe([]);
@@ -88,7 +89,7 @@ test('handle refuses a source without a site processes collector', function (): 
     Site::factory()->create(['source' => $source]);
 
     [$collectSiteProcessesOfSites] = new CollectSiteProcessesOfSites($source)->withFakeBatch();
-    $this->app->call([$collectSiteProcessesOfSites, 'handle']);
+    $this->application()->call([$collectSiteProcessesOfSites, 'handle']);
 })->throws(InvalidArgumentException::class);
 
 test('lock key is the source', function (): void {

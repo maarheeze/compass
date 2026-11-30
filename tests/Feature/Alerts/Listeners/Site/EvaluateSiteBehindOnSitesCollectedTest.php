@@ -12,11 +12,11 @@ use Maarheeze\Compass\Collector\Events\SitesCollected;
 use Maarheeze\Compass\Models\Site;
 
 test('handle observes a site of the source', function (): void {
-    $busFake = new BusFake($this->app->make(QueueingDispatcher::class));
-    $this->app->instance(QueueingDispatcher::class, $busFake);
+    $busFake = new BusFake($this->application()->make(QueueingDispatcher::class));
+    $this->application()->instance(QueueingDispatcher::class, $busFake);
     $site = Site::factory()->create();
 
-    $evaluateSiteBehindOnSitesCollected = $this->app->make(EvaluateSiteBehindOnSitesCollected::class);
+    $evaluateSiteBehindOnSitesCollected = $this->application()->make(EvaluateSiteBehindOnSitesCollected::class);
     $evaluateSiteBehindOnSitesCollected->handle(new SitesCollected($site->source));
 
     $busFake->assertDispatched(
@@ -32,11 +32,11 @@ test('handle observes a site of the source', function (): void {
 });
 
 test('handle observes nothing for a site of another source', function (): void {
-    $busFake = new BusFake($this->app->make(QueueingDispatcher::class));
-    $this->app->instance(QueueingDispatcher::class, $busFake);
+    $busFake = new BusFake($this->application()->make(QueueingDispatcher::class));
+    $this->application()->instance(QueueingDispatcher::class, $busFake);
     Site::factory()->create(['source' => fake()->unique()->slug()]);
 
-    $evaluateSiteBehindOnSitesCollected = $this->app->make(EvaluateSiteBehindOnSitesCollected::class);
+    $evaluateSiteBehindOnSitesCollected = $this->application()->make(EvaluateSiteBehindOnSitesCollected::class);
     $evaluateSiteBehindOnSitesCollected->handle(new SitesCollected(fake()->unique()->slug()));
 
     $busFake->assertNothingDispatched();

@@ -17,14 +17,14 @@ use Maarheeze\Compass\Models\SiteEndpointCheck;
 use Maarheeze\Compass\Models\SiteReport;
 
 test('handle observes the endpoint down at the check for a failed check', function (): void {
-    $busFake = new BusFake($this->app->make(QueueingDispatcher::class));
-    $this->app->instance(QueueingDispatcher::class, $busFake);
+    $busFake = new BusFake($this->application()->make(QueueingDispatcher::class));
+    $this->application()->instance(QueueingDispatcher::class, $busFake);
     $siteEndpoint = SiteEndpoint::factory()
         ->for(SiteReport::factory()->state(['maintenance_mode' => false]))
         ->create();
     $siteEndpointCheck = SiteEndpointCheck::factory()->create(['state' => SiteEndpointState::DOWN]);
 
-    $evaluateDownSiteEndpoint = $this->app->make(EvaluateSiteEndpointDown::class);
+    $evaluateDownSiteEndpoint = $this->application()->make(EvaluateSiteEndpointDown::class);
     $evaluateDownSiteEndpoint->handle(new SiteEndpointChecked($siteEndpoint, $siteEndpointCheck));
 
     $busFake->assertDispatched(
@@ -41,8 +41,8 @@ test('handle observes the endpoint down at the check for a failed check', functi
 });
 
 test('handle observes the endpoint no longer down at the check for a service unavailable check during maintenance mode', function (): void {
-    $busFake = new BusFake($this->app->make(QueueingDispatcher::class));
-    $this->app->instance(QueueingDispatcher::class, $busFake);
+    $busFake = new BusFake($this->application()->make(QueueingDispatcher::class));
+    $this->application()->instance(QueueingDispatcher::class, $busFake);
     $siteEndpoint = SiteEndpoint::factory()
         ->for(SiteReport::factory()->state(['maintenance_mode' => true]))
         ->create();
@@ -51,7 +51,7 @@ test('handle observes the endpoint no longer down at the check for a service una
         'status_code' => Response::HTTP_SERVICE_UNAVAILABLE,
     ]);
 
-    $evaluateDownSiteEndpoint = $this->app->make(EvaluateSiteEndpointDown::class);
+    $evaluateDownSiteEndpoint = $this->application()->make(EvaluateSiteEndpointDown::class);
     $evaluateDownSiteEndpoint->handle(new SiteEndpointChecked($siteEndpoint, $siteEndpointCheck));
 
     $busFake->assertDispatched(
@@ -68,8 +68,8 @@ test('handle observes the endpoint no longer down at the check for a service una
 });
 
 test('handle observes the endpoint down at the check for another failed check during maintenance mode', function (): void {
-    $busFake = new BusFake($this->app->make(QueueingDispatcher::class));
-    $this->app->instance(QueueingDispatcher::class, $busFake);
+    $busFake = new BusFake($this->application()->make(QueueingDispatcher::class));
+    $this->application()->instance(QueueingDispatcher::class, $busFake);
     $siteEndpoint = SiteEndpoint::factory()
         ->for(SiteReport::factory()->state(['maintenance_mode' => true]))
         ->create();
@@ -78,7 +78,7 @@ test('handle observes the endpoint down at the check for another failed check du
         'status_code' => Response::HTTP_INTERNAL_SERVER_ERROR,
     ]);
 
-    $evaluateDownSiteEndpoint = $this->app->make(EvaluateSiteEndpointDown::class);
+    $evaluateDownSiteEndpoint = $this->application()->make(EvaluateSiteEndpointDown::class);
     $evaluateDownSiteEndpoint->handle(new SiteEndpointChecked($siteEndpoint, $siteEndpointCheck));
 
     $busFake->assertDispatched(
@@ -95,12 +95,12 @@ test('handle observes the endpoint down at the check for another failed check du
 });
 
 test('handle observes the endpoint no longer down at the check for an up check', function (): void {
-    $busFake = new BusFake($this->app->make(QueueingDispatcher::class));
-    $this->app->instance(QueueingDispatcher::class, $busFake);
+    $busFake = new BusFake($this->application()->make(QueueingDispatcher::class));
+    $this->application()->instance(QueueingDispatcher::class, $busFake);
     $siteEndpoint = SiteEndpoint::factory()->create();
     $siteEndpointCheck = SiteEndpointCheck::factory()->create(['state' => SiteEndpointState::UP]);
 
-    $evaluateDownSiteEndpoint = $this->app->make(EvaluateSiteEndpointDown::class);
+    $evaluateDownSiteEndpoint = $this->application()->make(EvaluateSiteEndpointDown::class);
     $evaluateDownSiteEndpoint->handle(new SiteEndpointChecked($siteEndpoint, $siteEndpointCheck));
 
     $busFake->assertDispatched(

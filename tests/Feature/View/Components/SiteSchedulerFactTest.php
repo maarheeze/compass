@@ -16,7 +16,7 @@ test('scheduler health is the health of the scheduler of the report', function (
         'scheduler_reported' => true,
     ]);
 
-    $siteSchedulerFact = $this->app->make(SiteSchedulerFact::class, ['siteReport' => $siteReport]);
+    $siteSchedulerFact = $this->application()->make(SiteSchedulerFact::class, ['siteReport' => $siteReport]);
 
     expect($siteSchedulerFact->schedulerHealth)
         ->toBe(SchedulerHealth::NO_TASKS);
@@ -31,7 +31,7 @@ test('badge type is danger while the scheduler is not running', function (): voi
     ]);
     SiteScheduledTask::factory()->create(['site_report_id' => $siteReport->id]);
 
-    $siteSchedulerFact = $this->app->make(SiteSchedulerFact::class, ['siteReport' => $siteReport]);
+    $siteSchedulerFact = $this->application()->make(SiteSchedulerFact::class, ['siteReport' => $siteReport]);
 
     expect($siteSchedulerFact->badgeType)
         ->toBe(BadgeType::DANGER);
@@ -51,7 +51,7 @@ test('scheduled task count is the number of tasks of a report whose scheduler is
         ->count($scheduledTaskCount)
         ->create(['site_report_id' => $siteReport->id]);
 
-    $siteSchedulerFact = $this->app->make(SiteSchedulerFact::class, ['siteReport' => $siteReport]);
+    $siteSchedulerFact = $this->application()->make(SiteSchedulerFact::class, ['siteReport' => $siteReport]);
 
     expect($siteSchedulerFact->scheduledTaskCount)
         ->toBe($scheduledTaskCount);
@@ -67,14 +67,14 @@ test('scheduled task count is null for a report that is not installed', function
     ]);
     SiteScheduledTask::factory()->create(['site_report_id' => $siteReport->id]);
 
-    $siteSchedulerFact = $this->app->make(SiteSchedulerFact::class, ['siteReport' => $siteReport]);
+    $siteSchedulerFact = $this->application()->make(SiteSchedulerFact::class, ['siteReport' => $siteReport]);
 
     expect($siteSchedulerFact->scheduledTaskCount)
         ->toBeNull();
 });
 
 test('render renders the site scheduler fact view', function (): void {
-    $siteSchedulerFact = $this->app->make(SiteSchedulerFact::class, ['siteReport' => SiteReport::factory()->create()]);
+    $siteSchedulerFact = $this->application()->make(SiteSchedulerFact::class, ['siteReport' => SiteReport::factory()->create()]);
 
     expect($siteSchedulerFact->render()->name())
         ->toBe('compass::components.site-scheduler-fact');

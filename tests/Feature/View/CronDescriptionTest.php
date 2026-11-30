@@ -5,7 +5,7 @@ declare(strict_types=1);
 use Maarheeze\Compass\View\CronDescription;
 
 test('describe describes a cron expression in words', function (): void {
-    $cronDescription = $this->app->make(CronDescription::class);
+    $cronDescription = $this->application()->make(CronDescription::class);
     $description = $cronDescription->describe('* * * * *');
 
     expect($description)
@@ -13,7 +13,7 @@ test('describe describes a cron expression in words', function (): void {
 });
 
 test('describe writes an hour below ten with a leading zero', function (): void {
-    $cronDescription = $this->app->make(CronDescription::class);
+    $cronDescription = $this->application()->make(CronDescription::class);
     $description = $cronDescription->describe('30 7 * * *');
 
     expect($description)
@@ -23,7 +23,7 @@ test('describe writes an hour below ten with a leading zero', function (): void 
 test('describe is the expression itself when it cannot be read', function (): void {
     $expression = fake()->word();
 
-    $cronDescription = $this->app->make(CronDescription::class);
+    $cronDescription = $this->application()->make(CronDescription::class);
     $description = $cronDescription->describe($expression);
 
     expect($description)

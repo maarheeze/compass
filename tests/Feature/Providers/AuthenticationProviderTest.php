@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 use Illuminate\Contracts\Auth\Factory as AuthenticationFactory;
 use Illuminate\Contracts\Config\Repository as ConfigurationRepository;
+use Illuminate\Contracts\Session\Session;
 use Illuminate\Http\Request;
-use Illuminate\Session\SessionManager;
 use Laravel\Socialite\Two\GithubProvider;
 use Maarheeze\Compass\Http\RouteName;
 use Maarheeze\Compass\Models\User;
@@ -13,7 +13,9 @@ use Maarheeze\Compass\Providers\AuthenticationProvider;
 
 test('guard signs in compass users', function (): void {
     $user = User::factory()->create();
-    $guard = $this->app->make(AuthenticationFactory::class)->guard(AuthenticationProvider::GUARD);
+    $guard = $this->application()
+        ->make(AuthenticationFactory::class)
+        ->guard(AuthenticationProvider::GUARD);
 
     $guard->loginUsingId($user->getKey());
 
@@ -22,7 +24,9 @@ test('guard signs in compass users', function (): void {
 
 test('guard signs in compass users from their remember me cookie', function (): void {
     $user = User::factory()->create();
-    $guard = $this->app->make(AuthenticationFactory::class)->guard(AuthenticationProvider::GUARD);
+    $guard = $this->application()
+        ->make(AuthenticationFactory::class)
+        ->guard(AuthenticationProvider::GUARD);
     $this->withCookie(
         $guard->getRecallerName(),
         sprintf('%s|%s|', $user->getAuthIdentifier(), $user->getRememberToken()),
@@ -34,17 +38,19 @@ test('guard signs in compass users from their remember me cookie', function (): 
 });
 
 test('guard remembers compass users for the configured minutes', function (): void {
-    $rememberSeconds = $this->app
+    $rememberSeconds = $this->application()
         ->make(ConfigurationRepository::class)
         ->integer('compass.authentication.remember_minutes') * 60;
-    $guard = $this->app->make(AuthenticationFactory::class)->guard(AuthenticationProvider::GUARD);
+    $guard = $this->application()
+        ->make(AuthenticationFactory::class)
+        ->guard(AuthenticationProvider::GUARD);
     $signedInFrom = time();
 
     $guard->login(User::factory()->create(), true);
     $recallerExpiresAt = $guard
         ->getCookieJar()
         ->queued($guard->getRecallerName())
-        ->getExpiresTime();
+        ?->getExpiresTime();
 
     expect($recallerExpiresAt)
         ->toBeGreaterThanOrEqual($signedInFrom + $rememberSeconds)
@@ -52,10 +58,10 @@ test('guard remembers compass users for the configured minutes', function (): vo
 });
 
 test('github provider sends github back to the callback route', function (): void {
-    $request = $this->app->make(Request::class);
-    $request->setLaravelSession($this->app->make(SessionManager::class)->driver());
+    $request = $this->application()->make(Request::class);
+    $request->setLaravelSession($this->application()->make(Session::class));
 
-    $github = $this->app->make(GithubProvider::class);
+    $github = $this->application()->make(GithubProvider::class);
     $authorisationUrl = $github->redirect()->getTargetUrl();
 
     parse_str((string) parse_url($authorisationUrl, PHP_URL_QUERY), $query);
@@ -68,10 +74,10 @@ test('github provider uses the configured client id', function (): void {
     $clientId = fake()->uuid();
     $this->setConfiguration('compass.authentication.github.client_id', $clientId);
 
-    $request = $this->app->make(Request::class);
-    $request->setLaravelSession($this->app->make(SessionManager::class)->driver());
+    $request = $this->application()->make(Request::class);
+    $request->setLaravelSession($this->application()->make(Session::class));
 
-    $github = $this->app->make(GithubProvider::class);
+    $github = $this->application()->make(GithubProvider::class);
     $authorisationUrl = $github->redirect()->getTargetUrl();
 
     parse_str((string) parse_url($authorisationUrl, PHP_URL_QUERY), $query);

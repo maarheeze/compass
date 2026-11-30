@@ -1,12 +1,10 @@
-includes:
-    - vendor/larastan/larastan/extension.neon
-
 parameters:
     paths:
         - config/
         - database/
         - resources/views/
         - src/
+        - tests/
     level: max
     tmpDir: .phpstan.cache
     editorUrl: 'phpstorm://open?file=%%file%%&line=%%line%%'

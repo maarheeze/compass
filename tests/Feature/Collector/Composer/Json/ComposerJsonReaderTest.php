@@ -10,7 +10,7 @@ use Maarheeze\Compass\Models\ComposerJsonPackage;
 test('type is the type in the composer json', function (): void {
     $type = fake()->word();
 
-    $composerJsonReader = $this->app->make(ComposerJsonReader::class);
+    $composerJsonReader = $this->application()->make(ComposerJsonReader::class);
     $composerJsonSummary = $composerJsonReader->read(json_encode(['type' => $type], JSON_THROW_ON_ERROR));
 
     expect($composerJsonSummary->type)
@@ -18,7 +18,7 @@ test('type is the type in the composer json', function (): void {
 });
 
 test('type is null when the composer json has none', function (): void {
-    $composerJsonReader = $this->app->make(ComposerJsonReader::class);
+    $composerJsonReader = $this->application()->make(ComposerJsonReader::class);
     $composerJsonSummary = $composerJsonReader->read(json_encode([
         'name' => fake()->slug(),
     ], JSON_THROW_ON_ERROR));
@@ -30,7 +30,7 @@ test('type is null when the composer json has none', function (): void {
 test('php constraint is the required php version', function (): void {
     $phpConstraint = fake()->numerify('^#.#');
 
-    $composerJsonReader = $this->app->make(ComposerJsonReader::class);
+    $composerJsonReader = $this->application()->make(ComposerJsonReader::class);
     $composerJsonSummary = $composerJsonReader->read(json_encode([
         'require' => [
             'php' => $phpConstraint,
@@ -42,7 +42,7 @@ test('php constraint is the required php version', function (): void {
 });
 
 test('php constraint is null when php is not required', function (): void {
-    $composerJsonReader = $this->app->make(ComposerJsonReader::class);
+    $composerJsonReader = $this->application()->make(ComposerJsonReader::class);
     $composerJsonSummary = $composerJsonReader->read(json_encode([
         'name' => fake()->slug(),
     ], JSON_THROW_ON_ERROR));
@@ -54,7 +54,7 @@ test('php constraint is null when php is not required', function (): void {
 test('minimum stability is the minimum stability in the composer json', function (): void {
     $minimumStability = fake()->word();
 
-    $composerJsonReader = $this->app->make(ComposerJsonReader::class);
+    $composerJsonReader = $this->application()->make(ComposerJsonReader::class);
     $composerJsonSummary = $composerJsonReader->read(json_encode([
         'minimum-stability' => $minimumStability,
     ], JSON_THROW_ON_ERROR));
@@ -64,7 +64,7 @@ test('minimum stability is the minimum stability in the composer json', function
 });
 
 test('minimum stability is null when the composer json has none', function (): void {
-    $composerJsonReader = $this->app->make(ComposerJsonReader::class);
+    $composerJsonReader = $this->application()->make(ComposerJsonReader::class);
     $composerJsonSummary = $composerJsonReader->read(json_encode([
         'name' => fake()->slug(),
     ], JSON_THROW_ON_ERROR));
@@ -76,7 +76,7 @@ test('minimum stability is null when the composer json has none', function (): v
 test('prefer stable is the prefer stable in the composer json', function (): void {
     $preferStable = fake()->boolean();
 
-    $composerJsonReader = $this->app->make(ComposerJsonReader::class);
+    $composerJsonReader = $this->application()->make(ComposerJsonReader::class);
     $composerJsonSummary = $composerJsonReader->read(json_encode([
         'prefer-stable' => $preferStable,
     ], JSON_THROW_ON_ERROR));
@@ -86,7 +86,7 @@ test('prefer stable is the prefer stable in the composer json', function (): voi
 });
 
 test('prefer stable is false when the composer json has none', function (): void {
-    $composerJsonReader = $this->app->make(ComposerJsonReader::class);
+    $composerJsonReader = $this->application()->make(ComposerJsonReader::class);
     $composerJsonSummary = $composerJsonReader->read(json_encode([
         'name' => fake()->slug(),
     ], JSON_THROW_ON_ERROR));
@@ -107,7 +107,7 @@ test('required packages are the packages of require and require dev with their s
         'section' => PackageSection::DEVELOPMENT,
     ]);
 
-    $composerJsonReader = $this->app->make(ComposerJsonReader::class);
+    $composerJsonReader = $this->application()->make(ComposerJsonReader::class);
     $composerJsonSummary = $composerJsonReader->read(json_encode([
         'require' => [
             $productionPackage->name => $productionPackage->constraint,
@@ -122,7 +122,7 @@ test('required packages are the packages of require and require dev with their s
 });
 
 test('required packages leave out platform requirements', function (): void {
-    $composerJsonReader = $this->app->make(ComposerJsonReader::class);
+    $composerJsonReader = $this->application()->make(ComposerJsonReader::class);
     $composerJsonSummary = $composerJsonReader->read(json_encode([
         'require' => [
             'php' => fake()->numerify('^#.#'),

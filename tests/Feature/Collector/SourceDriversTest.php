@@ -15,7 +15,7 @@ test('collector is the driver the creator of the driver of the source makes', fu
     $this->setConfiguration('compass.sources', [$source => ['driver' => $driverName]]);
     $recordingRepositoryFilesCollector = new RecordingRepositoryFilesCollector(fake()->text());
 
-    $sourceDrivers = $this->app->make(SourceDrivers::class);
+    $sourceDrivers = $this->application()->make(SourceDrivers::class);
     $sourceDrivers->extend(
         $driverName,
         static function (
@@ -36,7 +36,7 @@ test('collector hands the creator the config of the source', function (): void {
     $this->setConfiguration('compass.sources', [$source => ['driver' => $driverName]]);
     $handedSourceConfig = null;
 
-    $sourceDrivers = $this->app->make(SourceDrivers::class);
+    $sourceDrivers = $this->application()->make(SourceDrivers::class);
     $sourceDrivers->extend(
         $driverName,
         static function (
@@ -59,7 +59,7 @@ test('collector asks the creator for a new driver each time', function (): void 
     $driverName = fake()->slug();
     $this->setConfiguration('compass.sources', [$source => ['driver' => $driverName]]);
 
-    $sourceDrivers = $this->app->make(SourceDrivers::class);
+    $sourceDrivers = $this->application()->make(SourceDrivers::class);
     $sourceDrivers->extend(
         $driverName,
         static function (Container $container, SourceConfig $sourceConfig): RecordingRepositoryFilesCollector {
@@ -75,7 +75,7 @@ test('collector asks the creator for a new driver each time', function (): void 
 test('collector refuses a key no source is configured under', function (): void {
     $this->setConfiguration('compass.sources', []);
 
-    $sourceDrivers = $this->app->make(SourceDrivers::class);
+    $sourceDrivers = $this->application()->make(SourceDrivers::class);
 
     $sourceDrivers->collector(fake()->slug(), ComposerFilesCollector::class);
 })->throws(InvalidArgumentException::class);
@@ -84,7 +84,7 @@ test('collector refuses a source whose driver has no creator', function (): void
     $source = fake()->slug();
     $this->setConfiguration('compass.sources', [$source => ['driver' => fake()->slug()]]);
 
-    $sourceDrivers = $this->app->make(SourceDrivers::class);
+    $sourceDrivers = $this->application()->make(SourceDrivers::class);
 
     $sourceDrivers->collector($source, ComposerFilesCollector::class);
 })->throws(InvalidArgumentException::class);
@@ -94,7 +94,7 @@ test('collector refuses a source whose driver does not implement the collector',
     $driverName = fake()->slug();
     $this->setConfiguration('compass.sources', [$source => ['driver' => $driverName]]);
 
-    $sourceDrivers = $this->app->make(SourceDrivers::class);
+    $sourceDrivers = $this->application()->make(SourceDrivers::class);
     $sourceDrivers->extend(
         $driverName,
         static function (Container $container, SourceConfig $sourceConfig): RecordingRepositoryFilesCollector {
@@ -110,7 +110,7 @@ test('has collector is true for a source whose driver implements the collector',
     $driverName = fake()->slug();
     $this->setConfiguration('compass.sources', [$source => ['driver' => $driverName]]);
 
-    $sourceDrivers = $this->app->make(SourceDrivers::class);
+    $sourceDrivers = $this->application()->make(SourceDrivers::class);
     $sourceDrivers->extend(
         $driverName,
         static function (Container $container, SourceConfig $sourceConfig): RecordingRepositoryFilesCollector {
@@ -128,7 +128,7 @@ test('has collector is false for a source whose driver does not implement the co
     $driverName = fake()->slug();
     $this->setConfiguration('compass.sources', [$source => ['driver' => $driverName]]);
 
-    $sourceDrivers = $this->app->make(SourceDrivers::class);
+    $sourceDrivers = $this->application()->make(SourceDrivers::class);
     $sourceDrivers->extend(
         $driverName,
         static function (Container $container, SourceConfig $sourceConfig): RecordingRepositoryFilesCollector {
@@ -145,7 +145,7 @@ test('has collector is false for a source whose driver has no creator', function
     $source = fake()->slug();
     $this->setConfiguration('compass.sources', [$source => ['driver' => fake()->slug()]]);
 
-    $sourceDrivers = $this->app->make(SourceDrivers::class);
+    $sourceDrivers = $this->application()->make(SourceDrivers::class);
     $hasCollector = $sourceDrivers->hasCollector($source, ComposerFilesCollector::class);
 
     expect($hasCollector)

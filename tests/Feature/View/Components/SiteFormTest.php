@@ -9,7 +9,7 @@ use Maarheeze\Compass\View\Components\SiteForm;
 test('update url is the update action of the site', function (): void {
     $site = Site::factory()->create();
 
-    $siteForm = $this->app->make(SiteForm::class, [
+    $siteForm = $this->application()->make(SiteForm::class, [
         'site' => $site,
         'key' => fake()->optional()->sha1(),
     ]);
@@ -21,7 +21,7 @@ test('update url is the update action of the site', function (): void {
 test('cancel url is the page of the site', function (): void {
     $site = Site::factory()->create();
 
-    $siteForm = $this->app->make(SiteForm::class, [
+    $siteForm = $this->application()->make(SiteForm::class, [
         'site' => $site,
         'key' => fake()->optional()->sha1(),
     ]);

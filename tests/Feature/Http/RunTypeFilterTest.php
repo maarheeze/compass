@@ -8,9 +8,10 @@ use Maarheeze\Compass\Collector\CollectorType;
 use Maarheeze\Compass\Collector\TaskType;
 use Maarheeze\Compass\Http\RunTypeFilter;
 use Maarheeze\Compass\Models\Run;
+use Webmozart\Assert\Assert;
 
 test('run types filter is filtered on the collector or on the task', function (): void {
-    $runTypesFilter = RunTypeFilter::runTypesFilter(new FilterOptionCollection(), $this->app->make(Translator::class));
+    $runTypesFilter = RunTypeFilter::runTypesFilter(new FilterOptionCollection(), $this->application()->make(Translator::class));
 
     expect($runTypesFilter->parameterNames)
         ->toBe([RunTypeFilter::COLLECTOR_PARAMETER, RunTypeFilter::TASK_PARAMETER]);
@@ -19,14 +20,14 @@ test('run types filter is filtered on the collector or on the task', function ()
 test('run types filter holds the run type filter options', function (): void {
     $runTypeFilterOptions = new FilterOptionCollection();
 
-    $runTypesFilter = RunTypeFilter::runTypesFilter($runTypeFilterOptions, $this->app->make(Translator::class));
+    $runTypesFilter = RunTypeFilter::runTypesFilter($runTypeFilterOptions, $this->application()->make(Translator::class));
 
     expect($runTypesFilter->options)
         ->toBe($runTypeFilterOptions);
 });
 
 test('collector type route parameters select the collector', function (): void {
-    $collectorType = fake()->randomElement(CollectorType::cases());
+    $collectorType = Assert::isInstanceOf(fake()->randomElement(CollectorType::cases()), CollectorType::class);
 
     $collectorTypeRouteParameters = RunTypeFilter::collectorTypeRouteParameters($collectorType);
 
@@ -35,7 +36,7 @@ test('collector type route parameters select the collector', function (): void {
 });
 
 test('task type route parameters select the task', function (): void {
-    $taskType = fake()->randomElement(TaskType::cases());
+    $taskType = Assert::isInstanceOf(fake()->randomElement(TaskType::cases()), TaskType::class);
 
     $taskTypeRouteParameters = RunTypeFilter::taskTypeRouteParameters($taskType);
 

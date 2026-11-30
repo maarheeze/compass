@@ -9,6 +9,7 @@ use Maarheeze\Compass\Models\Site;
 use Maarheeze\Compass\Models\SiteEndpoint;
 use Maarheeze\Compass\Models\SiteReport;
 use Maarheeze\Compass\Models\User;
+use Webmozart\Assert\Assert;
 
 test('not done keeps an open alert', function (): void {
     $openAlert = Alert::factory()
@@ -234,7 +235,9 @@ test('of same type as leaves out an alert of another type', function (): void {
 
 test('of type keeps an alert of the type', function (): void {
     $alert = Alert::factory()->create();
-    $alertType = $this->app->make(AlertTypes::class)->alertType($alert->alert_type_identifier);
+    $alertType = $this->application()
+        ->make(AlertTypes::class)
+        ->alertType($alert->alert_type_identifier);
 
     $alertsOfType = Alert::query()
         ->ofType($alertType)
@@ -266,7 +269,7 @@ test('with subject loads the site of the report of an endpoint subject', functio
         ->withSubject()
         ->sole();
 
-    expect($alertWithSubject->subject->siteReport->relationLoaded('site'))
+    expect(Assert::isInstanceOf($alertWithSubject->subject, SiteEndpoint::class)->siteReport->relationLoaded('site'))
         ->toBeTrue();
 });
 

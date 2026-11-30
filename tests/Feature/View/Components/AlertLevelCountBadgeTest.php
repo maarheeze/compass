@@ -6,11 +6,12 @@ use Maarheeze\Compass\Alerts\AlertLevel;
 use Maarheeze\Compass\Alerts\AlertLevelCount;
 use Maarheeze\Compass\View\AlertLevelBadgeType;
 use Maarheeze\Compass\View\Components\AlertLevelCountBadge;
+use Webmozart\Assert\Assert;
 
 test('badge type is the badge type of the level', function (): void {
-    $alertLevel = fake()->randomElement(AlertLevel::cases());
+    $alertLevel = Assert::isInstanceOf(fake()->randomElement(AlertLevel::cases()), AlertLevel::class);
 
-    $alertLevelCountBadge = $this->app->make(AlertLevelCountBadge::class, [
+    $alertLevelCountBadge = $this->application()->make(AlertLevelCountBadge::class, [
         'alertLevelCount' => new AlertLevelCount($alertLevel, fake()->numberBetween(1, 10)),
     ]);
 
@@ -19,7 +20,7 @@ test('badge type is the badge type of the level', function (): void {
 });
 
 test('label is the translated count of the level', function (): void {
-    $alertLevelCountBadge = $this->app->make(AlertLevelCountBadge::class, [
+    $alertLevelCountBadge = $this->application()->make(AlertLevelCountBadge::class, [
         'alertLevelCount' => new AlertLevelCount(AlertLevel::WARNING, 2),
     ]);
 
@@ -28,7 +29,7 @@ test('label is the translated count of the level', function (): void {
 });
 
 test('label counts the alerts of every level', function (AlertLevel $alertLevel): void {
-    $alertLevelCountBadge = $this->app->make(AlertLevelCountBadge::class, [
+    $alertLevelCountBadge = $this->application()->make(AlertLevelCountBadge::class, [
         'alertLevelCount' => new AlertLevelCount($alertLevel, 1),
     ]);
 
@@ -37,8 +38,8 @@ test('label counts the alerts of every level', function (AlertLevel $alertLevel)
 })->with(AlertLevel::cases());
 
 test('render renders the alert level count badge view', function (): void {
-    $alertLevelCountBadge = $this->app->make(AlertLevelCountBadge::class, [
-        'alertLevelCount' => new AlertLevelCount(fake()->randomElement(AlertLevel::cases()), fake()->numberBetween(1, 10)),
+    $alertLevelCountBadge = $this->application()->make(AlertLevelCountBadge::class, [
+        'alertLevelCount' => new AlertLevelCount(Assert::isInstanceOf(fake()->randomElement(AlertLevel::cases()), AlertLevel::class), fake()->numberBetween(1, 10)),
     ]);
 
     expect($alertLevelCountBadge->render()->name())

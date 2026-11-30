@@ -18,7 +18,7 @@ test('queue worker health is the health of the queue worker of the site', functi
         'queue_driver' => fake()->randomElement(['database', 'redis', 'sqs']),
     ]);
 
-    $siteQueueWorkerFact = $this->app->make(SiteQueueWorkerFact::class, ['site' => $site]);
+    $siteQueueWorkerFact = $this->application()->make(SiteQueueWorkerFact::class, ['site' => $site]);
 
     expect($siteQueueWorkerFact->queueWorkerHealth)
         ->toBe(QueueWorkerHealth::RUNNING);
@@ -32,7 +32,7 @@ test('badge type is danger while a needed worker is not running', function (): v
         'queue_driver' => fake()->randomElement(['database', 'redis', 'sqs']),
     ]);
 
-    $siteQueueWorkerFact = $this->app->make(SiteQueueWorkerFact::class, ['site' => $site]);
+    $siteQueueWorkerFact = $this->application()->make(SiteQueueWorkerFact::class, ['site' => $site]);
 
     expect($siteQueueWorkerFact->badgeType)
         ->toBe(BadgeType::DANGER);
@@ -51,7 +51,7 @@ test('not running queue worker state is the collected state of a worker that is 
         'queue_driver' => fake()->randomElement(['database', 'redis', 'sqs']),
     ]);
 
-    $siteQueueWorkerFact = $this->app->make(SiteQueueWorkerFact::class, ['site' => $site]);
+    $siteQueueWorkerFact = $this->application()->make(SiteQueueWorkerFact::class, ['site' => $site]);
 
     expect($siteQueueWorkerFact->notRunningQueueWorkerState)
         ->toBe($queueWorkerState);
@@ -65,7 +65,7 @@ test('not running queue worker state is null for a running worker', function ():
         'queue_driver' => fake()->randomElement(['database', 'redis', 'sqs']),
     ]);
 
-    $siteQueueWorkerFact = $this->app->make(SiteQueueWorkerFact::class, ['site' => $site]);
+    $siteQueueWorkerFact = $this->application()->make(SiteQueueWorkerFact::class, ['site' => $site]);
 
     expect($siteQueueWorkerFact->notRunningQueueWorkerState)
         ->toBeNull();
@@ -88,7 +88,7 @@ test('collected at is when the processes of a site that needs a worker were coll
         'queue_driver' => fake()->randomElement(['database', 'redis', 'sqs']),
     ]);
 
-    $siteQueueWorkerFact = $this->app->make(SiteQueueWorkerFact::class, ['site' => $site]);
+    $siteQueueWorkerFact = $this->application()->make(SiteQueueWorkerFact::class, ['site' => $site]);
 
     expect($siteQueueWorkerFact->collectedAt)
         ->toEqual($site->processes_collected_at);
@@ -102,14 +102,14 @@ test('collected at is null for a site that needs no worker', function (): void {
         'queue_driver' => 'sync',
     ]);
 
-    $siteQueueWorkerFact = $this->app->make(SiteQueueWorkerFact::class, ['site' => $site]);
+    $siteQueueWorkerFact = $this->application()->make(SiteQueueWorkerFact::class, ['site' => $site]);
 
     expect($siteQueueWorkerFact->collectedAt)
         ->toBeNull();
 });
 
 test('render renders the site queue worker fact view', function (): void {
-    $siteQueueWorkerFact = $this->app->make(SiteQueueWorkerFact::class, ['site' => Site::factory()->create()]);
+    $siteQueueWorkerFact = $this->application()->make(SiteQueueWorkerFact::class, ['site' => Site::factory()->create()]);
 
     expect($siteQueueWorkerFact->render()->name())
         ->toBe('compass::components.site-queue-worker-fact');

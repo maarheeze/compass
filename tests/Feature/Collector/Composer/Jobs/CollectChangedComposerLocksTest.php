@@ -7,6 +7,7 @@ use Maarheeze\Compass\Collector\Composer\Jobs\CollectComposerLock;
 use Maarheeze\Compass\Models\ComposerLock;
 use Maarheeze\Compass\Models\Repository;
 use Maarheeze\Uuid\Uuid;
+use Webmozart\Assert\Assert;
 
 test('handle adds collect composer lock when its version differs from the collected one', function (): void {
     $runId = Uuid::generate();
@@ -21,11 +22,11 @@ test('handle adds collect composer lock when its version differs from the collec
 
     $collectChangedComposerLocks = new CollectChangedComposerLocks($runId, fake()->slug());
     [$collectChangedComposerLocks, $batchFake] = $collectChangedComposerLocks->withFakeBatch();
-    $this->app->call([$collectChangedComposerLocks, 'handle']);
+    $this->application()->call([$collectChangedComposerLocks, 'handle']);
 
     $addedRepositoryIds = array_map(
-        static function (CollectComposerLock $collectComposerLock): Uuid {
-            return $collectComposerLock->repository->id;
+        static function (mixed $collectComposerLock): Uuid {
+            return Assert::isInstanceOf($collectComposerLock, CollectComposerLock::class)->repository->id;
         },
         $batchFake->added,
     );
@@ -44,11 +45,11 @@ test('handle adds collect composer lock when the composer lock is gone', functio
 
     $collectChangedComposerLocks = new CollectChangedComposerLocks($runId, fake()->slug());
     [$collectChangedComposerLocks, $batchFake] = $collectChangedComposerLocks->withFakeBatch();
-    $this->app->call([$collectChangedComposerLocks, 'handle']);
+    $this->application()->call([$collectChangedComposerLocks, 'handle']);
 
     $addedRepositoryIds = array_map(
-        static function (CollectComposerLock $collectComposerLock): Uuid {
-            return $collectComposerLock->repository->id;
+        static function (mixed $collectComposerLock): Uuid {
+            return Assert::isInstanceOf($collectComposerLock, CollectComposerLock::class)->repository->id;
         },
         $batchFake->added,
     );
@@ -70,7 +71,7 @@ test('handle does not add collect composer lock when its version is the collecte
 
     $collectChangedComposerLocks = new CollectChangedComposerLocks($runId, fake()->slug());
     [$collectChangedComposerLocks, $batchFake] = $collectChangedComposerLocks->withFakeBatch();
-    $this->app->call([$collectChangedComposerLocks, 'handle']);
+    $this->application()->call([$collectChangedComposerLocks, 'handle']);
 
     expect($batchFake->added)
         ->toBeEmpty();
@@ -85,7 +86,7 @@ test('handle does not add collect composer lock for a repository without one', f
 
     $collectChangedComposerLocks = new CollectChangedComposerLocks($runId, fake()->slug());
     [$collectChangedComposerLocks, $batchFake] = $collectChangedComposerLocks->withFakeBatch();
-    $this->app->call([$collectChangedComposerLocks, 'handle']);
+    $this->application()->call([$collectChangedComposerLocks, 'handle']);
 
     expect($batchFake->added)
         ->toBeEmpty();
@@ -99,7 +100,7 @@ test('handle ignores repositories of another run', function (): void {
 
     $collectChangedComposerLocks = new CollectChangedComposerLocks(Uuid::generate(), fake()->slug());
     [$collectChangedComposerLocks, $batchFake] = $collectChangedComposerLocks->withFakeBatch();
-    $this->app->call([$collectChangedComposerLocks, 'handle']);
+    $this->application()->call([$collectChangedComposerLocks, 'handle']);
 
     expect($batchFake->added)
         ->toBeEmpty();

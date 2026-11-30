@@ -17,10 +17,10 @@ use Psr\Clock\ClockInterface;
 use Symfony\Component\Clock\MockClock;
 
 test('handle observes an unstable minimum stability active now', function (): void {
-    $busFake = new BusFake($this->app->make(QueueingDispatcher::class));
-    $this->app->instance(QueueingDispatcher::class, $busFake);
+    $busFake = new BusFake($this->application()->make(QueueingDispatcher::class));
+    $this->application()->instance(QueueingDispatcher::class, $busFake);
     $now = CarbonImmutable::parse(fake()->iso8601());
-    $this->app->instance(ClockInterface::class, new MockClock($now));
+    $this->application()->instance(ClockInterface::class, new MockClock($now));
     $repository = Repository::factory()->create(['composer_json_version' => fake()->sha1()]);
     ComposerJson::factory()->create([
         'repository_id' => $repository->id,
@@ -28,7 +28,7 @@ test('handle observes an unstable minimum stability active now', function (): vo
         'prefer_stable' => false,
     ]);
 
-    $evaluateComposerMinimumStability = $this->app->make(EvaluateComposerMinimumStability::class);
+    $evaluateComposerMinimumStability = $this->application()->make(EvaluateComposerMinimumStability::class);
     $evaluateComposerMinimumStability->handle(new ComposerJsonChanged($repository));
 
     $busFake->assertDispatched(
@@ -46,17 +46,17 @@ test('handle observes an unstable minimum stability active now', function (): vo
 });
 
 test('handle observes a stable minimum stability resolved now', function (): void {
-    $busFake = new BusFake($this->app->make(QueueingDispatcher::class));
-    $this->app->instance(QueueingDispatcher::class, $busFake);
+    $busFake = new BusFake($this->application()->make(QueueingDispatcher::class));
+    $this->application()->instance(QueueingDispatcher::class, $busFake);
     $now = CarbonImmutable::parse(fake()->iso8601());
-    $this->app->instance(ClockInterface::class, new MockClock($now));
+    $this->application()->instance(ClockInterface::class, new MockClock($now));
     $repository = Repository::factory()->create(['composer_json_version' => fake()->sha1()]);
     ComposerJson::factory()->create([
         'repository_id' => $repository->id,
         'minimum_stability' => 'stable',
     ]);
 
-    $evaluateComposerMinimumStability = $this->app->make(EvaluateComposerMinimumStability::class);
+    $evaluateComposerMinimumStability = $this->application()->make(EvaluateComposerMinimumStability::class);
     $evaluateComposerMinimumStability->handle(new ComposerJsonChanged($repository));
 
     $busFake->assertDispatched(
@@ -74,13 +74,13 @@ test('handle observes a stable minimum stability resolved now', function (): voi
 });
 
 test('handle observes the minimum stability of a repository without a composer json not applicable now', function (): void {
-    $busFake = new BusFake($this->app->make(QueueingDispatcher::class));
-    $this->app->instance(QueueingDispatcher::class, $busFake);
+    $busFake = new BusFake($this->application()->make(QueueingDispatcher::class));
+    $this->application()->instance(QueueingDispatcher::class, $busFake);
     $now = CarbonImmutable::parse(fake()->iso8601());
-    $this->app->instance(ClockInterface::class, new MockClock($now));
+    $this->application()->instance(ClockInterface::class, new MockClock($now));
     $repository = Repository::factory()->create(['composer_json_version' => null]);
 
-    $evaluateComposerMinimumStability = $this->app->make(EvaluateComposerMinimumStability::class);
+    $evaluateComposerMinimumStability = $this->application()->make(EvaluateComposerMinimumStability::class);
     $evaluateComposerMinimumStability->handle(new ComposerJsonChanged($repository));
 
     $busFake->assertDispatched(

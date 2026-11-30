@@ -17,15 +17,15 @@ use Psr\Clock\ClockInterface;
 use Symfony\Component\Clock\MockClock;
 
 test('handle observes on forge domain now for a site on the forge domain out of maintenance mode', function (): void {
-    $busFake = new BusFake($this->app->make(QueueingDispatcher::class));
-    $this->app->instance(QueueingDispatcher::class, $busFake);
+    $busFake = new BusFake($this->application()->make(QueueingDispatcher::class));
+    $this->application()->instance(QueueingDispatcher::class, $busFake);
     $now = CarbonImmutable::parse(fake()->iso8601());
-    $this->app->instance(ClockInterface::class, new MockClock($now));
+    $this->application()->instance(ClockInterface::class, new MockClock($now));
     $siteReport = SiteReport::factory()
         ->for(Site::factory()->state(['url' => sprintf('https://%s.on-forge.com', fake()->slug())]))
         ->create(['maintenance_mode' => false]);
 
-    $evaluateSiteOnForgeDomain = $this->app->make(EvaluateSiteOnForgeDomain::class);
+    $evaluateSiteOnForgeDomain = $this->application()->make(EvaluateSiteOnForgeDomain::class);
     $evaluateSiteOnForgeDomain->handle(new SiteInspected($siteReport));
 
     $busFake->assertDispatched(
@@ -42,15 +42,15 @@ test('handle observes on forge domain now for a site on the forge domain out of 
 });
 
 test('handle observes on forge domain resolved now for a site on the forge domain in maintenance mode', function (): void {
-    $busFake = new BusFake($this->app->make(QueueingDispatcher::class));
-    $this->app->instance(QueueingDispatcher::class, $busFake);
+    $busFake = new BusFake($this->application()->make(QueueingDispatcher::class));
+    $this->application()->instance(QueueingDispatcher::class, $busFake);
     $now = CarbonImmutable::parse(fake()->iso8601());
-    $this->app->instance(ClockInterface::class, new MockClock($now));
+    $this->application()->instance(ClockInterface::class, new MockClock($now));
     $siteReport = SiteReport::factory()
         ->for(Site::factory()->state(['url' => sprintf('https://%s.on-forge.com', fake()->slug())]))
         ->create(['maintenance_mode' => true]);
 
-    $evaluateSiteOnForgeDomain = $this->app->make(EvaluateSiteOnForgeDomain::class);
+    $evaluateSiteOnForgeDomain = $this->application()->make(EvaluateSiteOnForgeDomain::class);
     $evaluateSiteOnForgeDomain->handle(new SiteInspected($siteReport));
 
     $busFake->assertDispatched(
@@ -67,15 +67,15 @@ test('handle observes on forge domain resolved now for a site on the forge domai
 });
 
 test('handle observes on forge domain resolved now for a site on another domain', function (): void {
-    $busFake = new BusFake($this->app->make(QueueingDispatcher::class));
-    $this->app->instance(QueueingDispatcher::class, $busFake);
+    $busFake = new BusFake($this->application()->make(QueueingDispatcher::class));
+    $this->application()->instance(QueueingDispatcher::class, $busFake);
     $now = CarbonImmutable::parse(fake()->iso8601());
-    $this->app->instance(ClockInterface::class, new MockClock($now));
+    $this->application()->instance(ClockInterface::class, new MockClock($now));
     $siteReport = SiteReport::factory()
         ->for(Site::factory()->state(['url' => sprintf('https://%s', fake()->domainName())]))
         ->create(['maintenance_mode' => false]);
 
-    $evaluateSiteOnForgeDomain = $this->app->make(EvaluateSiteOnForgeDomain::class);
+    $evaluateSiteOnForgeDomain = $this->application()->make(EvaluateSiteOnForgeDomain::class);
     $evaluateSiteOnForgeDomain->handle(new SiteInspected($siteReport));
 
     $busFake->assertDispatched(
@@ -92,11 +92,11 @@ test('handle observes on forge domain resolved now for a site on another domain'
 });
 
 test('handle observes nothing for a site not checked for maintenance mode', function (): void {
-    $busFake = new BusFake($this->app->make(QueueingDispatcher::class));
-    $this->app->instance(QueueingDispatcher::class, $busFake);
+    $busFake = new BusFake($this->application()->make(QueueingDispatcher::class));
+    $this->application()->instance(QueueingDispatcher::class, $busFake);
     $siteReport = SiteReport::factory()->create(['maintenance_mode' => null]);
 
-    $evaluateSiteOnForgeDomain = $this->app->make(EvaluateSiteOnForgeDomain::class);
+    $evaluateSiteOnForgeDomain = $this->application()->make(EvaluateSiteOnForgeDomain::class);
     $evaluateSiteOnForgeDomain->handle(new SiteInspected($siteReport));
 
     $busFake->assertNotDispatched(HandleConditionObservations::class);

@@ -26,6 +26,7 @@ use Maarheeze\Compass\Models\SiteReport;
 use Maarheeze\Compass\Models\User;
 use Maarheeze\Compass\Providers\AuthenticationProvider;
 use Maarheeze\Compass\View\Filter;
+use Webmozart\Assert\Assert;
 
 test('index contains the sites', function (): void {
     $site = Site::factory()->create();
@@ -34,7 +35,7 @@ test('index contains the sites', function (): void {
     $response = $this->get(route(RouteName::SITES));
 
     $response->assertViewHas('sites', static function (LengthAwarePaginator $viewSites) use ($site): bool {
-        return $viewSites->sole()->is($site);
+        return Assert::isInstanceOf($viewSites->sole(), Site::class)->is($site);
     });
 });
 
@@ -46,7 +47,7 @@ test('index on a server contains only the sites on that server', function (): vo
     $response = $this->get(route(RouteName::SITES, [SiteFilter::SERVER_PARAMETER => $site->server->name]));
 
     $response->assertViewHas('sites', static function (LengthAwarePaginator $viewSites) use ($site): bool {
-        return $viewSites->sole()->is($site);
+        return Assert::isInstanceOf($viewSites->sole(), Site::class)->is($site);
     });
 });
 
@@ -58,7 +59,7 @@ test('index on a php version contains only the sites on that php version', funct
     $response = $this->get(route(RouteName::SITES, [SiteFilter::PHP_VERSION_PARAMETER => 'php84']));
 
     $response->assertViewHas('sites', static function (LengthAwarePaginator $viewSites) use ($site): bool {
-        return $viewSites->sole()->is($site);
+        return Assert::isInstanceOf($viewSites->sole(), Site::class)->is($site);
     });
 });
 
@@ -138,8 +139,8 @@ test('show contains the alerts of the site and its endpoints, newest first', fun
 
     $response->assertViewHas('alerts', static function (AlertCollection $alerts) use ($earlierAlert, $laterAlert): bool {
         return $alerts->count() === 2
-            && $alerts->first()->id->equals($laterAlert->id)
-            && $alerts->last()->id->equals($earlierAlert->id);
+            && $alerts->first()?->id->equals($laterAlert->id)
+            && $alerts->last()?->id->equals($earlierAlert->id);
     });
 });
 
@@ -300,7 +301,7 @@ test('ignore sends the user back to the dashboard', function (): void {
 });
 
 test('inspect starts a site inspection run of the site for each source of its reports', function (): void {
-    $this->app->instance(QueueingDispatcher::class, new BusFake($this->app->make(QueueingDispatcher::class)));
+    $this->application()->instance(QueueingDispatcher::class, new BusFake($this->application()->make(QueueingDispatcher::class)));
     $site = Site::factory()->create();
     $siteReports = SiteReport::factory()
         ->count(2)
@@ -319,7 +320,7 @@ test('inspect starts a site inspection run of the site for each source of its re
 });
 
 test('inspect sends the user back to the site', function (): void {
-    $this->app->instance(QueueingDispatcher::class, new BusFake($this->app->make(QueueingDispatcher::class)));
+    $this->application()->instance(QueueingDispatcher::class, new BusFake($this->application()->make(QueueingDispatcher::class)));
     $site = Site::factory()->create();
     $this->actingAs(User::factory()->create(), AuthenticationProvider::GUARD);
 
@@ -329,7 +330,7 @@ test('inspect sends the user back to the site', function (): void {
 });
 
 test('inspect answers a request for json with an empty accepted', function (): void {
-    $this->app->instance(QueueingDispatcher::class, new BusFake($this->app->make(QueueingDispatcher::class)));
+    $this->application()->instance(QueueingDispatcher::class, new BusFake($this->application()->make(QueueingDispatcher::class)));
     $site = Site::factory()->create();
     $this->actingAs(User::factory()->create(), AuthenticationProvider::GUARD);
 

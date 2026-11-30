@@ -17,7 +17,7 @@ test('failing is the checks that fail', function (): void {
     $okAlertCheck = AlertCheck::factory()->make(['condition' => ConditionState::RESOLVED]);
     $alertChecks = new AlertCheckCollection([$failingAlertCheck, $mutedAlertCheck, $okAlertCheck]);
 
-    $failingAlertChecks = $alertChecks->failing($this->app->make(AlertCheckStateClassifier::class));
+    $failingAlertChecks = $alertChecks->failing($this->application()->make(AlertCheckStateClassifier::class));
 
     expect($failingAlertChecks->sole())
         ->toBe($failingAlertCheck);
@@ -31,7 +31,7 @@ test('not failing is the checks that are muted or ok', function (): void {
     $okAlertCheck = AlertCheck::factory()->make(['condition' => ConditionState::RESOLVED]);
     $alertChecks = new AlertCheckCollection([$failingAlertCheck, $mutedAlertCheck, $okAlertCheck]);
 
-    $notFailingAlertChecks = $alertChecks->notFailing($this->app->make(AlertCheckStateClassifier::class));
+    $notFailingAlertChecks = $alertChecks->notFailing($this->application()->make(AlertCheckStateClassifier::class));
 
     expect($notFailingAlertChecks->values()->all())
         ->toBe([$mutedAlertCheck, $okAlertCheck]);
@@ -44,7 +44,7 @@ test('state counts count the checks per state, most urgent first', function (): 
     $failingAlertCheck->alert_is_muted = false;
     $alertChecks = new AlertCheckCollection([$okAlertCheck, $failingAlertCheck, $otherOkAlertCheck]);
 
-    $stateCounts = $alertChecks->stateCounts($this->app->make(AlertCheckStateClassifier::class));
+    $stateCounts = $alertChecks->stateCounts($this->application()->make(AlertCheckStateClassifier::class));
 
     expect($stateCounts->all())
         ->toEqual([new AlertCheckStateCount(AlertCheckState::FAILING, 1), new AlertCheckStateCount(AlertCheckState::OK, 2)]);
@@ -53,7 +53,7 @@ test('state counts count the checks per state, most urgent first', function (): 
 test('state counts are empty without checks', function (): void {
     $alertChecks = new AlertCheckCollection();
 
-    $stateCounts = $alertChecks->stateCounts($this->app->make(AlertCheckStateClassifier::class));
+    $stateCounts = $alertChecks->stateCounts($this->application()->make(AlertCheckStateClassifier::class));
 
     expect($stateCounts)
         ->toBeEmpty();

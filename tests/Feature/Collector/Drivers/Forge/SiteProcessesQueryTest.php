@@ -16,7 +16,7 @@ use Maarheeze\Compass\Models\Site;
 test('site processes request the background processes of the site on its server', function (): void {
     $organisation = fake()->slug();
     $site = Site::factory()->create();
-    $http = $this->app->make(HttpFactory::class);
+    $http = $this->application()->make(HttpFactory::class);
     $http->fake([
         '*' => HttpFactory::response([
             'data' => [],
@@ -29,9 +29,9 @@ test('site processes request the background processes of the site on its server'
     $siteProcessesQuery = new SiteProcessesQuery(
         new ForgeClient(
             $http,
-            $this->app->make(HttpExchangeLogger::class),
+            $this->application()->make(HttpExchangeLogger::class),
             fake()->sha1(),
-            new RequestBudget($this->app->make(RateLimiter::class), fake()->slug(), fake()->numberBetween(10, 100)),
+            new RequestBudget($this->application()->make(RateLimiter::class), fake()->slug(), fake()->numberBetween(10, 100)),
         ),
         $organisation,
     );
@@ -51,7 +51,7 @@ test('site processes have the state of the queue worker forge lists', function (
     string $status,
     QueueWorkerState $queueWorkerState,
 ): void {
-    $http = $this->app->make(HttpFactory::class);
+    $http = $this->application()->make(HttpFactory::class);
     $http->fake([
         '*' => HttpFactory::response([
             'data' => [
@@ -73,9 +73,9 @@ test('site processes have the state of the queue worker forge lists', function (
     $siteProcessesQuery = new SiteProcessesQuery(
         new ForgeClient(
             $http,
-            $this->app->make(HttpExchangeLogger::class),
+            $this->application()->make(HttpExchangeLogger::class),
             fake()->sha1(),
-            new RequestBudget($this->app->make(RateLimiter::class), fake()->slug(), fake()->numberBetween(10, 100)),
+            new RequestBudget($this->application()->make(RateLimiter::class), fake()->slug(), fake()->numberBetween(10, 100)),
         ),
         fake()->slug(),
     );
@@ -98,7 +98,7 @@ test('site processes have the state of the queue worker forge lists', function (
 ]);
 
 test('site processes have the worst state of several queue workers', function (): void {
-    $http = $this->app->make(HttpFactory::class);
+    $http = $this->application()->make(HttpFactory::class);
     $http->fake([
         '*' => HttpFactory::response([
             'data' => [
@@ -128,9 +128,9 @@ test('site processes have the worst state of several queue workers', function ()
     $siteProcessesQuery = new SiteProcessesQuery(
         new ForgeClient(
             $http,
-            $this->app->make(HttpExchangeLogger::class),
+            $this->application()->make(HttpExchangeLogger::class),
             fake()->sha1(),
-            new RequestBudget($this->app->make(RateLimiter::class), fake()->slug(), fake()->numberBetween(10, 100)),
+            new RequestBudget($this->application()->make(RateLimiter::class), fake()->slug(), fake()->numberBetween(10, 100)),
         ),
         fake()->slug(),
     );
@@ -141,7 +141,7 @@ test('site processes have the worst state of several queue workers', function ()
 });
 
 test('site processes have no queue worker configured when no background process runs queue work', function (): void {
-    $http = $this->app->make(HttpFactory::class);
+    $http = $this->application()->make(HttpFactory::class);
     $http->fake([
         '*' => HttpFactory::response([
             'data' => [
@@ -163,9 +163,9 @@ test('site processes have no queue worker configured when no background process 
     $siteProcessesQuery = new SiteProcessesQuery(
         new ForgeClient(
             $http,
-            $this->app->make(HttpExchangeLogger::class),
+            $this->application()->make(HttpExchangeLogger::class),
             fake()->sha1(),
-            new RequestBudget($this->app->make(RateLimiter::class), fake()->slug(), fake()->numberBetween(10, 100)),
+            new RequestBudget($this->application()->make(RateLimiter::class), fake()->slug(), fake()->numberBetween(10, 100)),
         ),
         fake()->slug(),
     );
@@ -177,7 +177,7 @@ test('site processes have no queue worker configured when no background process 
 
 test('site processes request the next page from the cursor of the page before it', function (): void {
     $nextCursor = fake()->sha1();
-    $http = $this->app->make(HttpFactory::class);
+    $http = $this->application()->make(HttpFactory::class);
     $responseSequence = $http->sequence();
     $responseSequence->push([
         'data' => [],
@@ -196,9 +196,9 @@ test('site processes request the next page from the cursor of the page before it
     $siteProcessesQuery = new SiteProcessesQuery(
         new ForgeClient(
             $http,
-            $this->app->make(HttpExchangeLogger::class),
+            $this->application()->make(HttpExchangeLogger::class),
             fake()->sha1(),
-            new RequestBudget($this->app->make(RateLimiter::class), fake()->slug(), fake()->numberBetween(10, 100)),
+            new RequestBudget($this->application()->make(RateLimiter::class), fake()->slug(), fake()->numberBetween(10, 100)),
         ),
         fake()->slug(),
     );

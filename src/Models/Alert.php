@@ -39,7 +39,7 @@ use Maarheeze\Uuid\Uuid;
  *
  * @property-read ?User $assignee
  * @property-read AlertHistoryEntryCollection $historyEntries
- * @property-read AlertSubject $subject
+ * @property-read AlertSubject&Model $subject
  */
 class Alert extends Model
 {

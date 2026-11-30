@@ -9,6 +9,7 @@ use Maarheeze\Compass\Collector\Composer\PackageSection;
 use Maarheeze\Compass\Models\ComposerLock;
 use Maarheeze\Compass\Models\ComposerLockPackage;
 use Maarheeze\Compass\Models\Repository;
+use Webmozart\Assert\Assert;
 
 test('store stores the composer lock of the repository', function (): void {
     $repository = Repository::factory()->create();
@@ -18,7 +19,7 @@ test('store stores the composer lock of the repository', function (): void {
         new ComposerLockPackageCollection(),
     );
 
-    $composerLockSynchroniser = $this->app->make(ComposerLockSynchroniser::class);
+    $composerLockSynchroniser = $this->application()->make(ComposerLockSynchroniser::class);
     $composerLockSynchroniser->store($repository, $version, $composerLockSummary);
 
     $this->assertDatabaseHas(ComposerLock::class, [
@@ -33,10 +34,10 @@ test('store stores the locked packages', function (): void {
     $lockedPackage = new ComposerLockPackage([
         'name' => sprintf('%s/%s', fake()->slug(), fake()->slug()),
         'version' => fake()->numerify('v#.#.#'),
-        'section' => fake()->randomElement(PackageSection::cases()),
+        'section' => Assert::isInstanceOf(fake()->randomElement(PackageSection::cases()), PackageSection::class),
     ]);
 
-    $composerLockSynchroniser = $this->app->make(ComposerLockSynchroniser::class);
+    $composerLockSynchroniser = $this->application()->make(ComposerLockSynchroniser::class);
     $composerLockSynchroniser->store($repository, fake()->sha1(), new ComposerLockSummary(
         fake()->numerify('^#.#'),
         new ComposerLockPackageCollection([$lockedPackage]),
@@ -54,7 +55,7 @@ test('store replaces the composer lock collected before', function (): void {
     $composerLock = ComposerLock::factory()->create(['version' => fake()->unique()->sha1()]);
     $version = fake()->unique()->sha1();
 
-    $composerLockSynchroniser = $this->app->make(ComposerLockSynchroniser::class);
+    $composerLockSynchroniser = $this->application()->make(ComposerLockSynchroniser::class);
     $composerLockSynchroniser->store($composerLock->repository, $version, new ComposerLockSummary(
         fake()->numerify('^#.#'),
         new ComposerLockPackageCollection(),
@@ -70,7 +71,7 @@ test('store removes the packages collected before', function (): void {
     $composerLockPackage = ComposerLockPackage::factory()->create();
     $repository = $composerLockPackage->composerLock->repository;
 
-    $composerLockSynchroniser = $this->app->make(ComposerLockSynchroniser::class);
+    $composerLockSynchroniser = $this->application()->make(ComposerLockSynchroniser::class);
     $composerLockSynchroniser->store($repository, fake()->sha1(), new ComposerLockSummary(
         fake()->numerify('^#.#'),
         new ComposerLockPackageCollection(),
@@ -82,7 +83,7 @@ test('store removes the packages collected before', function (): void {
 test('delete removes the composer lock of the repository', function (): void {
     $composerLock = ComposerLock::factory()->create();
 
-    $composerLockSynchroniser = $this->app->make(ComposerLockSynchroniser::class);
+    $composerLockSynchroniser = $this->application()->make(ComposerLockSynchroniser::class);
     $composerLockSynchroniser->delete($composerLock->repository);
 
     $this->assertDatabaseMissing(ComposerLock::class, ['id' => $composerLock->id]);

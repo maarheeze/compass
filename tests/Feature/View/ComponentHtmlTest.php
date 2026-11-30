@@ -9,9 +9,9 @@ use Maarheeze\Compass\View\Components\RunToast;
 
 test('html is the rendered component', function (): void {
     $run = Run::factory()->create(['status' => RunStatus::RUNNING]);
-    $runToast = $this->app->make(RunToast::class, ['run' => $run]);
+    $runToast = $this->application()->make(RunToast::class, ['run' => $run]);
 
-    $componentHtml = $this->app->make(ComponentHtml::class);
+    $componentHtml = $this->application()->make(ComponentHtml::class);
     $html = $componentHtml->html($runToast);
 
     expect($html)
@@ -20,9 +20,9 @@ test('html is the rendered component', function (): void {
 
 test('html is null for a component that does not render', function (): void {
     $run = Run::factory()->create(['status' => RunStatus::QUEUED]);
-    $runToast = $this->app->make(RunToast::class, ['run' => $run]);
+    $runToast = $this->application()->make(RunToast::class, ['run' => $run]);
 
-    $componentHtml = $this->app->make(ComponentHtml::class);
+    $componentHtml = $this->application()->make(ComponentHtml::class);
     $html = $componentHtml->html($runToast);
 
     expect($html)

@@ -8,6 +8,7 @@ use Illuminate\Bus\PendingBatch;
 use Illuminate\Config\Repository;
 use Illuminate\Contracts\Bus\QueueingDispatcher;
 use Illuminate\Contracts\Events\Dispatcher;
+use Illuminate\Log\Logger;
 use Illuminate\Log\LogManager;
 use Illuminate\Support\Testing\Fakes\BatchFake;
 use Illuminate\Support\Testing\Fakes\BusFake;
@@ -26,21 +27,23 @@ use Maarheeze\Compass\Models\Site;
 use Maarheeze\Compass\Models\SiteReport;
 use Maarheeze\Uuid\Uuid;
 use Monolog\Handler\TestHandler;
+use Monolog\Logger as MonologLogger;
 use Monolog\LogRecord;
 use Psr\Log\LogLevel;
+use Webmozart\Assert\Assert;
 
 test('start collector chains the batch with the first job', function (): void {
-    $busFake = new BusFake($this->app->make(QueueingDispatcher::class));
-    $this->app->instance(QueueingDispatcher::class, $busFake);
+    $busFake = new BusFake($this->application()->make(QueueingDispatcher::class));
+    $this->application()->instance(QueueingDispatcher::class, $busFake);
     $runId = Uuid::generate();
 
-    $runRecorder = $this->app->make(RunRecorder::class);
+    $runRecorder = $this->application()->make(RunRecorder::class);
     $runRecorder->startCollector(
         $runId,
         fake()->slug(),
-        fake()->randomElement(CollectorType::cases()),
+        Assert::isInstanceOf(fake()->randomElement(CollectorType::cases()), CollectorType::class),
         new CheckSiteEndpoints(),
-        fake()->randomElement(QueuePriority::cases()),
+        Assert::isInstanceOf(fake()->randomElement(QueuePriority::cases()), QueuePriority::class),
     );
 
     $busFake->assertChained([
@@ -52,17 +55,17 @@ test('start collector chains the batch with the first job', function (): void {
 });
 
 test('start collector keeps the batch going when one of its jobs fails', function (): void {
-    $busFake = new BusFake($this->app->make(QueueingDispatcher::class));
-    $this->app->instance(QueueingDispatcher::class, $busFake);
+    $busFake = new BusFake($this->application()->make(QueueingDispatcher::class));
+    $this->application()->instance(QueueingDispatcher::class, $busFake);
     $runId = Uuid::generate();
 
-    $runRecorder = $this->app->make(RunRecorder::class);
+    $runRecorder = $this->application()->make(RunRecorder::class);
     $runRecorder->startCollector(
         $runId,
         fake()->slug(),
-        fake()->randomElement(CollectorType::cases()),
+        Assert::isInstanceOf(fake()->randomElement(CollectorType::cases()), CollectorType::class),
         new CheckSiteEndpoints(),
-        fake()->randomElement(QueuePriority::cases()),
+        Assert::isInstanceOf(fake()->randomElement(QueuePriority::cases()), QueuePriority::class),
     );
 
     $busFake->assertChained([
@@ -74,18 +77,18 @@ test('start collector keeps the batch going when one of its jobs fails', functio
 });
 
 test('start collector records the queued run of the collector of the source', function (): void {
-    $this->app->instance(QueueingDispatcher::class, new BusFake($this->app->make(QueueingDispatcher::class)));
+    $this->application()->instance(QueueingDispatcher::class, new BusFake($this->application()->make(QueueingDispatcher::class)));
     $runId = Uuid::generate();
     $source = fake()->slug();
-    $collectorType = fake()->randomElement(CollectorType::cases());
+    $collectorType = Assert::isInstanceOf(fake()->randomElement(CollectorType::cases()), CollectorType::class);
 
-    $runRecorder = $this->app->make(RunRecorder::class);
+    $runRecorder = $this->application()->make(RunRecorder::class);
     $runRecorder->startCollector(
         $runId,
         $source,
         $collectorType,
         new CheckSiteEndpoints(),
-        fake()->randomElement(QueuePriority::cases()),
+        Assert::isInstanceOf(fake()->randomElement(QueuePriority::cases()), QueuePriority::class),
     );
 
     $this->assertDatabaseHas(Run::class, [
@@ -98,24 +101,22 @@ test('start collector records the queued run of the collector of the source', fu
 });
 
 test('start collector records the run as running with its batch when the batch is stored', function (): void {
-    $busFake = new BusFake($this->app->make(QueueingDispatcher::class));
-    $this->app->instance(QueueingDispatcher::class, $busFake);
+    $busFake = new BusFake($this->application()->make(QueueingDispatcher::class));
+    $this->application()->instance(QueueingDispatcher::class, $busFake);
     $runId = Uuid::generate();
     $batchFake = new BatchFake(fake()->uuid(), '', 1, 1, 0, [], [], CarbonImmutable::now());
 
-    $runRecorder = $this->app->make(RunRecorder::class);
+    $runRecorder = $this->application()->make(RunRecorder::class);
     $runRecorder->startCollector(
         $runId,
         fake()->slug(),
-        fake()->randomElement(CollectorType::cases()),
+        Assert::isInstanceOf(fake()->randomElement(CollectorType::cases()), CollectorType::class),
         new CheckSiteEndpoints(),
-        fake()->randomElement(QueuePriority::cases()),
+        Assert::isInstanceOf(fake()->randomElement(QueuePriority::cases()), QueuePriority::class),
     );
-    $busFake
-        ->dispatched(ChainedBatch::class)
-        ->sole()
-        ->toPendingBatch()
-        ->beforeCallbacks()[0]($batchFake);
+    $chainedBatch = Assert::isInstanceOf($busFake->dispatched(ChainedBatch::class)->sole(), ChainedBatch::class);
+    $beforeCallback = Assert::isCallable($chainedBatch->toPendingBatch()->beforeCallbacks()[0]);
+    $beforeCallback($batchFake);
 
     $this->assertDatabaseHas(Run::class, [
         'id' => $runId,
@@ -125,26 +126,24 @@ test('start collector records the run as running with its batch when the batch i
 });
 
 test('start collector broadcasts the running run when the batch is stored', function (): void {
-    $busFake = new BusFake($this->app->make(QueueingDispatcher::class));
-    $this->app->instance(QueueingDispatcher::class, $busFake);
+    $busFake = new BusFake($this->application()->make(QueueingDispatcher::class));
+    $this->application()->instance(QueueingDispatcher::class, $busFake);
     $runId = Uuid::generate();
     $batchFake = new BatchFake(fake()->uuid(), '', 1, 1, 0, [], [], CarbonImmutable::now());
 
-    $runRecorder = $this->app->make(RunRecorder::class);
+    $runRecorder = $this->application()->make(RunRecorder::class);
     $runRecorder->startCollector(
         $runId,
         fake()->slug(),
-        fake()->randomElement(CollectorType::cases()),
+        Assert::isInstanceOf(fake()->randomElement(CollectorType::cases()), CollectorType::class),
         new CheckSiteEndpoints(),
-        fake()->randomElement(QueuePriority::cases()),
+        Assert::isInstanceOf(fake()->randomElement(QueuePriority::cases()), QueuePriority::class),
     );
-    $eventFake = new EventFake($this->app->make(Dispatcher::class), [RunStatusChanged::class]);
-    $this->app->instance(Dispatcher::class, $eventFake);
-    $busFake
-        ->dispatched(ChainedBatch::class)
-        ->sole()
-        ->toPendingBatch()
-        ->beforeCallbacks()[0]($batchFake);
+    $eventFake = new EventFake($this->application()->make(Dispatcher::class), [RunStatusChanged::class]);
+    $this->application()->instance(Dispatcher::class, $eventFake);
+    $chainedBatch = Assert::isInstanceOf($busFake->dispatched(ChainedBatch::class)->sole(), ChainedBatch::class);
+    $beforeCallback = Assert::isCallable($chainedBatch->toPendingBatch()->beforeCallbacks()[0]);
+    $beforeCallback($batchFake);
 
     $eventFake->assertDispatched(RunStatusChanged::class, static function (RunStatusChanged $runStatusChanged) use ($runId): bool {
         return $runStatusChanged->toastHtml !== null
@@ -154,17 +153,17 @@ test('start collector broadcasts the running run when the batch is stored', func
 });
 
 test('start collector finishes the run after the batch', function (): void {
-    $busFake = new BusFake($this->app->make(QueueingDispatcher::class));
-    $this->app->instance(QueueingDispatcher::class, $busFake);
+    $busFake = new BusFake($this->application()->make(QueueingDispatcher::class));
+    $this->application()->instance(QueueingDispatcher::class, $busFake);
     $runId = Uuid::generate();
 
-    $runRecorder = $this->app->make(RunRecorder::class);
+    $runRecorder = $this->application()->make(RunRecorder::class);
     $runRecorder->startCollector(
         $runId,
         fake()->slug(),
-        fake()->randomElement(CollectorType::cases()),
+        Assert::isInstanceOf(fake()->randomElement(CollectorType::cases()), CollectorType::class),
         new CheckSiteEndpoints(),
-        fake()->randomElement(QueuePriority::cases()),
+        Assert::isInstanceOf(fake()->randomElement(QueuePriority::cases()), QueuePriority::class),
     );
 
     $busFake->assertChained([
@@ -176,16 +175,16 @@ test('start collector finishes the run after the batch', function (): void {
 });
 
 test('start collector puts the batch on the queue of the priority', function (): void {
-    $busFake = new BusFake($this->app->make(QueueingDispatcher::class));
-    $this->app->instance(QueueingDispatcher::class, $busFake);
+    $busFake = new BusFake($this->application()->make(QueueingDispatcher::class));
+    $this->application()->instance(QueueingDispatcher::class, $busFake);
     $highQueue = fake()->slug();
     $this->setConfiguration('compass.high_queue', $highQueue);
 
-    $runRecorder = $this->app->make(RunRecorder::class);
+    $runRecorder = $this->application()->make(RunRecorder::class);
     $runRecorder->startCollector(
         Uuid::generate(),
         fake()->slug(),
-        fake()->randomElement(CollectorType::cases()),
+        Assert::isInstanceOf(fake()->randomElement(CollectorType::cases()), CollectorType::class),
         new CheckSiteEndpoints(),
         QueuePriority::HIGH,
     );
@@ -199,54 +198,53 @@ test('start collector puts the batch on the queue of the priority', function ():
 });
 
 test('start collector finishes the run on the queue of the priority', function (): void {
-    $busFake = new BusFake($this->app->make(QueueingDispatcher::class));
-    $this->app->instance(QueueingDispatcher::class, $busFake);
+    $busFake = new BusFake($this->application()->make(QueueingDispatcher::class));
+    $this->application()->instance(QueueingDispatcher::class, $busFake);
     $highQueue = fake()->slug();
     $this->setConfiguration('compass.high_queue', $highQueue);
 
-    $runRecorder = $this->app->make(RunRecorder::class);
+    $runRecorder = $this->application()->make(RunRecorder::class);
     $runRecorder->startCollector(
         Uuid::generate(),
         fake()->slug(),
-        fake()->randomElement(CollectorType::cases()),
+        Assert::isInstanceOf(fake()->randomElement(CollectorType::cases()), CollectorType::class),
         new CheckSiteEndpoints(),
         QueuePriority::HIGH,
     );
 
-    $chainQueue = $busFake
-        ->dispatched(ChainedBatch::class)
-        ->sole()
-        ->chainQueue;
+    $chainQueue = Assert::isInstanceOf($busFake->dispatched(ChainedBatch::class)->sole(), ChainedBatch::class)->chainQueue;
 
     expect($chainQueue)
         ->toBe($highQueue);
 });
 
 test('start collector logs the start of the run with its run id in the log context', function (): void {
-    $this->app->instance(QueueingDispatcher::class, new BusFake($this->app->make(QueueingDispatcher::class)));
+    $this->application()->instance(QueueingDispatcher::class, new BusFake($this->application()->make(QueueingDispatcher::class)));
     $channel = fake()->slug();
-    $this->app->make(Repository::class)->set(sprintf('logging.channels.%s', $channel), [
-        'driver' => 'monolog',
-        'handler' => TestHandler::class,
-        'level' => LogLevel::DEBUG,
-    ]);
+    $this->application()
+        ->make(Repository::class)
+        ->set(sprintf('logging.channels.%s', $channel), [
+            'driver' => 'monolog',
+            'handler' => TestHandler::class,
+            'level' => LogLevel::DEBUG,
+        ]);
     $this->setConfiguration('compass.log_channel', $channel);
     $runId = Uuid::generate();
 
-    $runRecorder = $this->app->make(RunRecorder::class);
+    $runRecorder = $this->application()->make(RunRecorder::class);
     $runRecorder->startCollector(
         $runId,
         fake()->slug(),
-        fake()->randomElement(CollectorType::cases()),
+        Assert::isInstanceOf(fake()->randomElement(CollectorType::cases()), CollectorType::class),
         new CheckSiteEndpoints(),
-        fake()->randomElement(QueuePriority::cases()),
+        Assert::isInstanceOf(fake()->randomElement(QueuePriority::cases()), QueuePriority::class),
     );
 
-    $testHandler = $this->app
+    $logger = Assert::isInstanceOf($this->application()
         ->make(LogManager::class)
-        ->channel($channel)
-        ->getLogger()
-        ->getHandlers()[0];
+        ->channel($channel), Logger::class);
+    $monologLogger = Assert::isInstanceOf($logger->getLogger(), MonologLogger::class);
+    $testHandler = Assert::isInstanceOf($monologLogger->getHandlers()[0], TestHandler::class);
     $hasLoggedRunStartWithRunId = $testHandler->hasInfoThatPasses(
         static function (LogRecord $logRecord) use ($runId): bool {
             return $logRecord->message === 'Run started' && $logRecord->extra['run_id'] === $runId->toString();
@@ -258,13 +256,13 @@ test('start collector logs the start of the run with its run id in the log conte
 });
 
 test('start site inspections records a queued site reports run with the site as its subject for each source of its reports', function (): void {
-    $this->app->instance(QueueingDispatcher::class, new BusFake($this->app->make(QueueingDispatcher::class)));
+    $this->application()->instance(QueueingDispatcher::class, new BusFake($this->application()->make(QueueingDispatcher::class)));
     $site = Site::factory()->create();
     $siteReports = SiteReport::factory()
         ->count(2)
         ->create(['site_id' => $site->id]);
 
-    $runRecorder = $this->app->make(RunRecorder::class);
+    $runRecorder = $this->application()->make(RunRecorder::class);
     $runRecorder->startSiteInspections($site);
 
     $inspectedSources = Run::query()
@@ -279,12 +277,12 @@ test('start site inspections records a queued site reports run with the site as 
 });
 
 test('start site inspections chains the batch of the inspection of the site for the source of its report before finishing the run', function (): void {
-    $busFake = new BusFake($this->app->make(QueueingDispatcher::class));
-    $this->app->instance(QueueingDispatcher::class, $busFake);
+    $busFake = new BusFake($this->application()->make(QueueingDispatcher::class));
+    $this->application()->instance(QueueingDispatcher::class, $busFake);
     $site = Site::factory()->create();
     $siteReport = SiteReport::factory()->create(['site_id' => $site->id]);
 
-    $runRecorder = $this->app->make(RunRecorder::class);
+    $runRecorder = $this->application()->make(RunRecorder::class);
     $runRecorder->startSiteInspections($site);
 
     $runId = Run::query()->sole()->id;
@@ -303,14 +301,14 @@ test('start site inspections chains the batch of the inspection of the site for 
 });
 
 test('start site inspections puts the batch on the high queue', function (): void {
-    $busFake = new BusFake($this->app->make(QueueingDispatcher::class));
-    $this->app->instance(QueueingDispatcher::class, $busFake);
+    $busFake = new BusFake($this->application()->make(QueueingDispatcher::class));
+    $this->application()->instance(QueueingDispatcher::class, $busFake);
     $highQueue = fake()->slug();
     $this->setConfiguration('compass.high_queue', $highQueue);
     $site = Site::factory()->create();
     SiteReport::factory()->create(['site_id' => $site->id]);
 
-    $runRecorder = $this->app->make(RunRecorder::class);
+    $runRecorder = $this->application()->make(RunRecorder::class);
     $runRecorder->startSiteInspections($site);
 
     $busFake->assertChained([
@@ -322,15 +320,15 @@ test('start site inspections puts the batch on the high queue', function (): voi
 });
 
 test('start task puts the batch of a medium priority on the default queue', function (): void {
-    $busFake = new BusFake($this->app->make(QueueingDispatcher::class));
-    $this->app->instance(QueueingDispatcher::class, $busFake);
+    $busFake = new BusFake($this->application()->make(QueueingDispatcher::class));
+    $this->application()->instance(QueueingDispatcher::class, $busFake);
     $this->setConfiguration('compass.high_queue', fake()->unique()->slug());
     $this->setConfiguration('compass.low_queue', fake()->unique()->slug());
 
-    $runRecorder = $this->app->make(RunRecorder::class);
+    $runRecorder = $this->application()->make(RunRecorder::class);
     $runRecorder->startTask(
         Uuid::generate(),
-        fake()->randomElement(TaskType::cases()),
+        Assert::isInstanceOf(fake()->randomElement(TaskType::cases()), TaskType::class),
         new CheckSiteEndpoints(),
         QueuePriority::MEDIUM,
     );
@@ -344,15 +342,15 @@ test('start task puts the batch of a medium priority on the default queue', func
 });
 
 test('start task puts the batch on the queue of the priority', function (): void {
-    $busFake = new BusFake($this->app->make(QueueingDispatcher::class));
-    $this->app->instance(QueueingDispatcher::class, $busFake);
+    $busFake = new BusFake($this->application()->make(QueueingDispatcher::class));
+    $this->application()->instance(QueueingDispatcher::class, $busFake);
     $highQueue = fake()->slug();
     $this->setConfiguration('compass.high_queue', $highQueue);
 
-    $runRecorder = $this->app->make(RunRecorder::class);
+    $runRecorder = $this->application()->make(RunRecorder::class);
     $runRecorder->startTask(
         Uuid::generate(),
-        fake()->randomElement(TaskType::cases()),
+        Assert::isInstanceOf(fake()->randomElement(TaskType::cases()), TaskType::class),
         new CheckSiteEndpoints(),
         QueuePriority::HIGH,
     );
@@ -366,12 +364,12 @@ test('start task puts the batch on the queue of the priority', function (): void
 });
 
 test('start task records the queued run of the task', function (): void {
-    $this->app->instance(QueueingDispatcher::class, new BusFake($this->app->make(QueueingDispatcher::class)));
+    $this->application()->instance(QueueingDispatcher::class, new BusFake($this->application()->make(QueueingDispatcher::class)));
     $runId = Uuid::generate();
-    $taskType = fake()->randomElement(TaskType::cases());
+    $taskType = Assert::isInstanceOf(fake()->randomElement(TaskType::cases()), TaskType::class);
 
-    $runRecorder = $this->app->make(RunRecorder::class);
-    $runRecorder->startTask($runId, $taskType, new CheckSiteEndpoints(), fake()->randomElement(QueuePriority::cases()));
+    $runRecorder = $this->application()->make(RunRecorder::class);
+    $runRecorder->startTask($runId, $taskType, new CheckSiteEndpoints(), Assert::isInstanceOf(fake()->randomElement(QueuePriority::cases()), QueuePriority::class));
 
     $this->assertDatabaseHas(Run::class, [
         'id' => $runId,
@@ -383,16 +381,16 @@ test('start task records the queued run of the task', function (): void {
 });
 
 test('start task chains the batch of the first job before finishing the run', function (): void {
-    $busFake = new BusFake($this->app->make(QueueingDispatcher::class));
-    $this->app->instance(QueueingDispatcher::class, $busFake);
+    $busFake = new BusFake($this->application()->make(QueueingDispatcher::class));
+    $this->application()->instance(QueueingDispatcher::class, $busFake);
     $runId = Uuid::generate();
 
-    $runRecorder = $this->app->make(RunRecorder::class);
+    $runRecorder = $this->application()->make(RunRecorder::class);
     $runRecorder->startTask(
         $runId,
-        fake()->randomElement(TaskType::cases()),
+        Assert::isInstanceOf(fake()->randomElement(TaskType::cases()), TaskType::class),
         new CheckSiteEndpoints(),
-        fake()->randomElement(QueuePriority::cases()),
+        Assert::isInstanceOf(fake()->randomElement(QueuePriority::cases()), QueuePriority::class),
     );
 
     $busFake->assertChained([

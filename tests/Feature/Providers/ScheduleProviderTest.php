@@ -10,21 +10,22 @@ use Maarheeze\Compass\Collector\ScheduleFrequency;
 use Maarheeze\Compass\Console\CheckMembershipsCommand;
 use Maarheeze\Compass\Console\CheckSiteEndpointsCommand;
 use Maarheeze\Compass\Console\CollectCommand;
+use Webmozart\Assert\Assert;
 
 test('a collector of a source is scheduled as a collect command of that source and collector', function (): void {
     $source = fake()->slug();
-    $collector = fake()->randomElement(CollectorType::cases())->value;
+    $collector = Assert::isInstanceOf(fake()->randomElement(CollectorType::cases()), CollectorType::class)->value;
     $this->setConfiguration('compass.sources', [
         $source => [
             'schedule' => [
-                $collector => fake()->randomElement(ScheduleFrequency::cases()),
+                $collector => Assert::isInstanceOf(fake()->randomElement(ScheduleFrequency::cases()), ScheduleFrequency::class),
             ],
         ],
     ]);
-    $schedule = $this->app->make(Schedule::class);
+    $schedule = $this->application()->make(Schedule::class);
 
     $scheduledCollectEvent = new Collection($schedule->events())->sole(static function (Event $event): bool {
-        return str_contains($event->command, CollectCommand::SIGNATURE);
+        return $event->command !== null && str_contains($event->command, CollectCommand::SIGNATURE);
     });
 
     expect($scheduledCollectEvent->command)
@@ -35,20 +36,20 @@ test('each collector in the schedule of each source is scheduled', function (): 
     $this->setConfiguration('compass.sources', [
         fake()->unique()->slug() => [
             'schedule' => [
-                CollectorType::REPOSITORIES->value => fake()->randomElement(ScheduleFrequency::cases()),
-                CollectorType::PULL_REQUESTS->value => fake()->randomElement(ScheduleFrequency::cases()),
+                CollectorType::REPOSITORIES->value => Assert::isInstanceOf(fake()->randomElement(ScheduleFrequency::cases()), ScheduleFrequency::class),
+                CollectorType::PULL_REQUESTS->value => Assert::isInstanceOf(fake()->randomElement(ScheduleFrequency::cases()), ScheduleFrequency::class),
             ],
         ],
         fake()->unique()->slug() => [
             'schedule' => [
-                CollectorType::SITES->value => fake()->randomElement(ScheduleFrequency::cases()),
+                CollectorType::SITES->value => Assert::isInstanceOf(fake()->randomElement(ScheduleFrequency::cases()), ScheduleFrequency::class),
             ],
         ],
     ]);
-    $schedule = $this->app->make(Schedule::class);
+    $schedule = $this->application()->make(Schedule::class);
 
     $scheduledCollectEvents = new Collection($schedule->events())->filter(static function (Event $event): bool {
-        return str_contains($event->command, CollectCommand::SIGNATURE);
+        return $event->command !== null && str_contains($event->command, CollectCommand::SIGNATURE);
     });
 
     expect($scheduledCollectEvents)
@@ -61,10 +62,10 @@ test('a source without a schedule is not scheduled', function (): void {
             'driver' => 'github',
         ],
     ]);
-    $schedule = $this->app->make(Schedule::class);
+    $schedule = $this->application()->make(Schedule::class);
 
     $scheduledCollectEvents = new Collection($schedule->events())->filter(static function (Event $event): bool {
-        return str_contains($event->command, CollectCommand::SIGNATURE);
+        return $event->command !== null && str_contains($event->command, CollectCommand::SIGNATURE);
     });
 
     expect($scheduledCollectEvents)
@@ -78,14 +79,14 @@ test('a frequency is scheduled at its cron expression', function (
     $this->setConfiguration('compass.sources', [
         fake()->slug() => [
             'schedule' => [
-                fake()->randomElement(CollectorType::cases())->value => $scheduleFrequency,
+                Assert::isInstanceOf(fake()->randomElement(CollectorType::cases()), CollectorType::class)->value => $scheduleFrequency,
             ],
         ],
     ]);
-    $schedule = $this->app->make(Schedule::class);
+    $schedule = $this->application()->make(Schedule::class);
 
     $scheduledCollectEvent = new Collection($schedule->events())->sole(static function (Event $event): bool {
-        return str_contains($event->command, CollectCommand::SIGNATURE);
+        return $event->command !== null && str_contains($event->command, CollectCommand::SIGNATURE);
     });
 
     expect($scheduledCollectEvent->expression)
@@ -101,10 +102,10 @@ test('a frequency is scheduled at its cron expression', function (
 
 test('the endpoint checks are scheduled every minute', function (): void {
     $this->setConfiguration('compass.sources', []);
-    $schedule = $this->app->make(Schedule::class);
+    $schedule = $this->application()->make(Schedule::class);
 
     $scheduledEvent = new Collection($schedule->events())->sole(static function (Event $event): bool {
-        return str_ends_with($event->command, CheckSiteEndpointsCommand::SIGNATURE);
+        return $event->command !== null && str_ends_with($event->command, CheckSiteEndpointsCommand::SIGNATURE);
     });
 
     expect($scheduledEvent->expression)
@@ -113,10 +114,10 @@ test('the endpoint checks are scheduled every minute', function (): void {
 
 test('the membership check is scheduled at its configured frequency', function (): void {
     $this->setConfiguration('compass.authentication.membership_check.schedule', ScheduleFrequency::HOURLY);
-    $schedule = $this->app->make(Schedule::class);
+    $schedule = $this->application()->make(Schedule::class);
 
     $scheduledEvent = new Collection($schedule->events())->sole(static function (Event $event): bool {
-        return str_ends_with($event->command, CheckMembershipsCommand::SIGNATURE);
+        return $event->command !== null && str_ends_with($event->command, CheckMembershipsCommand::SIGNATURE);
     });
 
     expect($scheduledEvent->expression)

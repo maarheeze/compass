@@ -9,7 +9,7 @@ use Maarheeze\Compass\View\Components\SiteEndpointCheck\Details;
 test('render renders the site endpoint check details view', function (): void {
     $siteEndpointCheck = SiteEndpointCheck::factory()->make();
 
-    $details = $this->app->make(Details::class, ['siteEndpointCheck' => $siteEndpointCheck]);
+    $details = $this->application()->make(Details::class, ['siteEndpointCheck' => $siteEndpointCheck]);
 
     expect($details->render()->name())
         ->toBe('compass::components.site-endpoint-check.details');
@@ -23,7 +23,7 @@ test('online since is when the endpoint came online before the check', function 
         'online_since' => $onlineSince,
     ]);
 
-    $details = $this->app->make(Details::class, ['siteEndpointCheck' => $siteEndpointCheck]);
+    $details = $this->application()->make(Details::class, ['siteEndpointCheck' => $siteEndpointCheck]);
 
     expect($details->onlineSince)
         ->toEqual($onlineSince);
@@ -36,7 +36,7 @@ test('online since is empty when the endpoint came online at the check', functio
         'online_since' => $createdAt,
     ]);
 
-    $details = $this->app->make(Details::class, ['siteEndpointCheck' => $siteEndpointCheck]);
+    $details = $this->application()->make(Details::class, ['siteEndpointCheck' => $siteEndpointCheck]);
 
     expect($details->onlineSince)
         ->toBeNull();
@@ -45,7 +45,7 @@ test('online since is empty when the endpoint came online at the check', functio
 test('online since is empty when the endpoint is not online', function (): void {
     $siteEndpointCheck = SiteEndpointCheck::factory()->make(['online_since' => null]);
 
-    $details = $this->app->make(Details::class, ['siteEndpointCheck' => $siteEndpointCheck]);
+    $details = $this->application()->make(Details::class, ['siteEndpointCheck' => $siteEndpointCheck]);
 
     expect($details->onlineSince)
         ->toBeNull();

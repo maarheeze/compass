@@ -12,6 +12,7 @@ use Maarheeze\Compass\Tests\Fixtures\CollectedRepositoryFactory;
 use Maarheeze\Uuid\Uuid;
 use Psr\Clock\ClockInterface;
 use Symfony\Component\Clock\MockClock;
+use Webmozart\Assert\Assert;
 
 test('collected repositories with changed package json holds a known repository whose package json version changed', function (): void {
     $repository = Repository::factory()->create(['package_json_version' => fake()->unique()->sha1()]);
@@ -23,14 +24,14 @@ test('collected repositories with changed package json holds a known repository 
         fake()->word(),
         fake()->sha1(),
         CarbonImmutable::parse(fake()->iso8601()),
-        fake()->randomElement(RepositoryVisibility::cases()),
+        Assert::isInstanceOf(fake()->randomElement(RepositoryVisibility::cases()), RepositoryVisibility::class),
         $repository->composer_json_version,
         $repository->composer_lock_version,
         fake()->unique()->sha1(),
         $repository->dependabot_yml_version,
     );
 
-    $repositorySynchroniser = $this->app->make(RepositorySynchroniser::class);
+    $repositorySynchroniser = $this->application()->make(RepositorySynchroniser::class);
     $collectedRepositoriesWithChangedPackageJson = $repositorySynchroniser->collectedRepositoriesWithChangedPackageJson(
         new CollectedRepositoryCollection([$collectedRepository]),
         $repository->source,
@@ -43,7 +44,7 @@ test('collected repositories with changed package json holds a known repository 
 test('collected repositories with changed package json holds a new repository with a package json', function (): void {
     $collectedRepository = CollectedRepositoryFactory::make();
 
-    $repositorySynchroniser = $this->app->make(RepositorySynchroniser::class);
+    $repositorySynchroniser = $this->application()->make(RepositorySynchroniser::class);
     $collectedRepositoriesWithChangedPackageJson = $repositorySynchroniser->collectedRepositoriesWithChangedPackageJson(
         new CollectedRepositoryCollection([$collectedRepository]),
         fake()->slug(),
@@ -56,7 +57,7 @@ test('collected repositories with changed package json holds a new repository wi
 test('collected repositories with changed package json leaves out a repository whose package json version is unchanged', function (): void {
     $repository = Repository::factory()->create();
 
-    $repositorySynchroniser = $this->app->make(RepositorySynchroniser::class);
+    $repositorySynchroniser = $this->application()->make(RepositorySynchroniser::class);
     $collectedRepositoriesWithChangedPackageJson = $repositorySynchroniser->collectedRepositoriesWithChangedPackageJson(
         new CollectedRepositoryCollection([CollectedRepositoryFactory::forRepository($repository)]),
         $repository->source,
@@ -71,7 +72,7 @@ test('store repositories creates a repository for a new collected repository', f
     $source = fake()->slug();
     $runId = Uuid::generate();
 
-    $repositorySynchroniser = $this->app->make(RepositorySynchroniser::class);
+    $repositorySynchroniser = $this->application()->make(RepositorySynchroniser::class);
     $repositorySynchroniser->storeRepositories(
         new CollectedRepositoryCollection([$collectedRepository]),
         $source,
@@ -98,11 +99,11 @@ test('store repositories creates a repository for a new collected repository', f
 
 test('store repositories stamps a repository with the moment it was collected', function (): void {
     $now = CarbonImmutable::parse(fake()->iso8601());
-    $this->app->instance(ClockInterface::class, new MockClock($now));
+    $this->application()->instance(ClockInterface::class, new MockClock($now));
     $collectedRepository = CollectedRepositoryFactory::make();
     $source = fake()->slug();
 
-    $repositorySynchroniser = $this->app->make(RepositorySynchroniser::class);
+    $repositorySynchroniser = $this->application()->make(RepositorySynchroniser::class);
     $repositorySynchroniser->storeRepositories(
         new CollectedRepositoryCollection([$collectedRepository]),
         $source,
@@ -120,7 +121,7 @@ test('store repositories updates the default branch of a known repository', func
     $repository = Repository::factory()->create(['default_branch' => fake()->unique()->word()]);
     $collectedRepository = CollectedRepositoryFactory::forRepository($repository);
 
-    $repositorySynchroniser = $this->app->make(RepositorySynchroniser::class);
+    $repositorySynchroniser = $this->application()->make(RepositorySynchroniser::class);
     $repositorySynchroniser->storeRepositories(
         new CollectedRepositoryCollection([$collectedRepository]),
         $repository->source,
@@ -137,7 +138,7 @@ test('store repositories updates the last commit sha of a known repository', fun
     $repository = Repository::factory()->create();
     $collectedRepository = CollectedRepositoryFactory::forRepository($repository);
 
-    $repositorySynchroniser = $this->app->make(RepositorySynchroniser::class);
+    $repositorySynchroniser = $this->application()->make(RepositorySynchroniser::class);
     $repositorySynchroniser->storeRepositories(
         new CollectedRepositoryCollection([$collectedRepository]),
         $repository->source,
@@ -160,14 +161,14 @@ test('store repositories updates the name of a known repository', function (): v
         fake()->word(),
         fake()->sha1(),
         CarbonImmutable::parse(fake()->iso8601()),
-        fake()->randomElement(RepositoryVisibility::cases()),
+        Assert::isInstanceOf(fake()->randomElement(RepositoryVisibility::cases()), RepositoryVisibility::class),
         fake()->sha1(),
         fake()->sha1(),
         fake()->sha1(),
         fake()->sha1(),
     );
 
-    $repositorySynchroniser = $this->app->make(RepositorySynchroniser::class);
+    $repositorySynchroniser = $this->application()->make(RepositorySynchroniser::class);
     $repositorySynchroniser->storeRepositories(
         new CollectedRepositoryCollection([$collectedRepository]),
         $repository->source,
@@ -190,14 +191,14 @@ test('store repositories updates the full name of a known repository', function 
         fake()->word(),
         fake()->sha1(),
         CarbonImmutable::parse(fake()->iso8601()),
-        fake()->randomElement(RepositoryVisibility::cases()),
+        Assert::isInstanceOf(fake()->randomElement(RepositoryVisibility::cases()), RepositoryVisibility::class),
         fake()->sha1(),
         fake()->sha1(),
         fake()->sha1(),
         fake()->sha1(),
     );
 
-    $repositorySynchroniser = $this->app->make(RepositorySynchroniser::class);
+    $repositorySynchroniser = $this->application()->make(RepositorySynchroniser::class);
     $repositorySynchroniser->storeRepositories(
         new CollectedRepositoryCollection([$collectedRepository]),
         $repository->source,
@@ -217,7 +218,7 @@ test('store repositories clears the missing marks of a known repository', functi
     ]);
     $collectedRepository = CollectedRepositoryFactory::forRepository($repository);
 
-    $repositorySynchroniser = $this->app->make(RepositorySynchroniser::class);
+    $repositorySynchroniser = $this->application()->make(RepositorySynchroniser::class);
     $repositorySynchroniser->storeRepositories(
         new CollectedRepositoryCollection([$collectedRepository]),
         $repository->source,
@@ -236,7 +237,7 @@ test('store repositories creates a repository for a known external id of another
     $collectedRepository = CollectedRepositoryFactory::forRepository($repository);
     $otherSource = fake()->unique()->slug();
 
-    $repositorySynchroniser = $this->app->make(RepositorySynchroniser::class);
+    $repositorySynchroniser = $this->application()->make(RepositorySynchroniser::class);
     $repositorySynchroniser->storeRepositories(
         new CollectedRepositoryCollection([$collectedRepository]),
         $otherSource,
@@ -251,10 +252,10 @@ test('store repositories creates a repository for a known external id of another
 
 test('mark uncollected missing marks a repository of another run missing now', function (): void {
     $now = CarbonImmutable::parse(fake()->iso8601());
-    $this->app->instance(ClockInterface::class, new MockClock($now));
+    $this->application()->instance(ClockInterface::class, new MockClock($now));
     $repository = Repository::factory()->create();
 
-    $repositorySynchroniser = $this->app->make(RepositorySynchroniser::class);
+    $repositorySynchroniser = $this->application()->make(RepositorySynchroniser::class);
     $repositorySynchroniser->markUncollectedMissing($repository->source, Uuid::generate());
 
     $this->assertDatabaseHas(Repository::class, [
@@ -267,7 +268,7 @@ test('mark uncollected missing keeps the moment a repository went missing', func
     $missingAt = fake()->dateTime();
     $repository = Repository::factory()->create(['missing_at' => $missingAt]);
 
-    $repositorySynchroniser = $this->app->make(RepositorySynchroniser::class);
+    $repositorySynchroniser = $this->application()->make(RepositorySynchroniser::class);
     $repositorySynchroniser->markUncollectedMissing($repository->source, Uuid::generate());
 
     $this->assertDatabaseHas(Repository::class, [
@@ -280,7 +281,7 @@ test('mark uncollected missing leaves a repository of the run unmarked', functio
     $runId = Uuid::generate();
     $repository = Repository::factory()->create(['run_id' => $runId]);
 
-    $repositorySynchroniser = $this->app->make(RepositorySynchroniser::class);
+    $repositorySynchroniser = $this->application()->make(RepositorySynchroniser::class);
     $repositorySynchroniser->markUncollectedMissing($repository->source, $runId);
 
     $this->assertDatabaseHas(Repository::class, [
@@ -292,7 +293,7 @@ test('mark uncollected missing leaves a repository of the run unmarked', functio
 test('mark uncollected missing leaves a repository of another source unmarked', function (): void {
     $repository = Repository::factory()->create(['source' => fake()->unique()->slug()]);
 
-    $repositorySynchroniser = $this->app->make(RepositorySynchroniser::class);
+    $repositorySynchroniser = $this->application()->make(RepositorySynchroniser::class);
     $repositorySynchroniser->markUncollectedMissing(fake()->unique()->slug(), Uuid::generate());
 
     $this->assertDatabaseHas(Repository::class, [

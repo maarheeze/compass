@@ -12,14 +12,14 @@ use Maarheeze\Compass\Collector\Events\RepositoryMissingIgnored;
 use Maarheeze\Compass\Models\Repository;
 
 test('handle observes the ignored repository', function (): void {
-    $busFake = new BusFake($this->app->make(QueueingDispatcher::class));
-    $this->app->instance(QueueingDispatcher::class, $busFake);
+    $busFake = new BusFake($this->application()->make(QueueingDispatcher::class));
+    $this->application()->instance(QueueingDispatcher::class, $busFake);
     $repository = Repository::factory()->create([
         'missing_at' => fake()->dateTimeBetween('-2 months', '-1 month'),
         'missing_ignored_at' => fake()->dateTimeBetween('-1 month'),
     ]);
 
-    $evaluateRepositoryMissingOnRepositoryMissingIgnored = $this->app->make(EvaluateRepositoryMissingOnRepositoryMissingIgnored::class);
+    $evaluateRepositoryMissingOnRepositoryMissingIgnored = $this->application()->make(EvaluateRepositoryMissingOnRepositoryMissingIgnored::class);
     $evaluateRepositoryMissingOnRepositoryMissingIgnored->handle(new RepositoryMissingIgnored($repository));
 
     $busFake->assertDispatched(

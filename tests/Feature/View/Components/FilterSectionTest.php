@@ -10,7 +10,7 @@ use Maarheeze\Compass\View\FilterOption;
 
 test('option url is the current page with the query parameters of the option', function (): void {
     $filterOption = new FilterOption(fake()->word(), fake()->randomDigitNotZero(), ['server' => 'web-1'], null);
-    $filterSection = $this->app->make(FilterSection::class, [
+    $filterSection = $this->application()->make(FilterSection::class, [
         'filter' => new Filter(fake()->word(), ['server'], new FilterOptionCollection([$filterOption])),
         'request' => Request::create('https://compass.test/sites?php=php84'),
     ]);
@@ -23,7 +23,7 @@ test('option url is the current page with the query parameters of the option', f
 
 test('option url replaces the current choice of the filter', function (): void {
     $filterOption = new FilterOption(fake()->word(), fake()->randomDigitNotZero(), ['unassigned' => 'true'], null);
-    $filterSection = $this->app->make(FilterSection::class, [
+    $filterSection = $this->application()->make(FilterSection::class, [
         'filter' => new Filter(fake()->word(), ['source', 'assignee', 'unassigned'], new FilterOptionCollection([$filterOption])),
         'request' => Request::create('https://compass.test/issues?source=github&assignee=octocat'),
     ]);
@@ -36,7 +36,7 @@ test('option url replaces the current choice of the filter', function (): void {
 
 test('option url starts at the first page', function (): void {
     $filterOption = new FilterOption(fake()->word(), fake()->randomDigitNotZero(), ['unassigned' => 'true'], null);
-    $filterSection = $this->app->make(FilterSection::class, [
+    $filterSection = $this->application()->make(FilterSection::class, [
         'filter' => new Filter(fake()->word(), ['source', 'assignee', 'unassigned'], new FilterOptionCollection([$filterOption])),
         'request' => Request::create('https://compass.test/issues?page=2'),
     ]);
@@ -49,7 +49,7 @@ test('option url starts at the first page', function (): void {
 
 test('is selected is true when the page has every query parameter of the option', function (): void {
     $filterOption = new FilterOption(fake()->word(), fake()->randomDigitNotZero(), ['source' => 'github', 'assignee' => 'octocat'], null);
-    $filterSection = $this->app->make(FilterSection::class, [
+    $filterSection = $this->application()->make(FilterSection::class, [
         'filter' => new Filter(fake()->word(), ['source', 'assignee'], new FilterOptionCollection([$filterOption])),
         'request' => Request::create('https://compass.test/issues?source=github&assignee=octocat'),
     ]);
@@ -62,7 +62,7 @@ test('is selected is true when the page has every query parameter of the option'
 
 test('is selected is false when the page lacks a query parameter of the option', function (): void {
     $filterOption = new FilterOption(fake()->word(), fake()->randomDigitNotZero(), ['source' => 'github', 'assignee' => 'octocat'], null);
-    $filterSection = $this->app->make(FilterSection::class, [
+    $filterSection = $this->application()->make(FilterSection::class, [
         'filter' => new Filter(fake()->word(), ['source', 'assignee'], new FilterOptionCollection([$filterOption])),
         'request' => Request::create('https://compass.test/issues?source=gitlab&assignee=octocat'),
     ]);
@@ -74,7 +74,7 @@ test('is selected is false when the page lacks a query parameter of the option',
 });
 
 test('is filtered is true when the page has a parameter of the filter', function (): void {
-    $filterSection = $this->app->make(FilterSection::class, [
+    $filterSection = $this->application()->make(FilterSection::class, [
         'filter' => new Filter(fake()->word(), ['server'], new FilterOptionCollection()),
         'request' => Request::create('https://compass.test/sites?server=web-1'),
     ]);
@@ -84,7 +84,7 @@ test('is filtered is true when the page has a parameter of the filter', function
 });
 
 test('is filtered is false when the page has no parameter of the filter', function (): void {
-    $filterSection = $this->app->make(FilterSection::class, [
+    $filterSection = $this->application()->make(FilterSection::class, [
         'filter' => new Filter(fake()->word(), ['server'], new FilterOptionCollection()),
         'request' => Request::create('https://compass.test/sites?php=php84'),
     ]);
@@ -94,7 +94,7 @@ test('is filtered is false when the page has no parameter of the filter', functi
 });
 
 test('unfiltered url is the current page without the parameters of the filter', function (): void {
-    $filterSection = $this->app->make(FilterSection::class, [
+    $filterSection = $this->application()->make(FilterSection::class, [
         'filter' => new Filter(fake()->word(), ['source', 'assignee'], new FilterOptionCollection()),
         'request' => Request::create('https://compass.test/issues?source=github&assignee=octocat&page=2'),
     ]);
@@ -104,7 +104,7 @@ test('unfiltered url is the current page without the parameters of the filter', 
 });
 
 test('render renders the filter section view', function (): void {
-    $filterSection = $this->app->make(FilterSection::class, [
+    $filterSection = $this->application()->make(FilterSection::class, [
         'filter' => new Filter(fake()->word(), [fake()->word()], new FilterOptionCollection()),
     ]);
 

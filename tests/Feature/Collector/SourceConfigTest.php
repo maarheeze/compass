@@ -5,6 +5,7 @@ declare(strict_types=1);
 use Maarheeze\Compass\Collector\CollectorType;
 use Maarheeze\Compass\Collector\ScheduleFrequency;
 use Maarheeze\Compass\Collector\SourceConfig;
+use Webmozart\Assert\Assert;
 
 test('driver is the driver the source names', function (): void {
     $driverName = fake()->slug();
@@ -134,8 +135,8 @@ test('map setting refuses a setting that is not a map', function (mixed $setting
 ]);
 
 test('schedule is the frequency of each collector the source schedules', function (): void {
-    $collector = fake()->randomElement(CollectorType::cases())->value;
-    $scheduleFrequency = fake()->randomElement(ScheduleFrequency::cases());
+    $collector = Assert::isInstanceOf(fake()->randomElement(CollectorType::cases()), CollectorType::class)->value;
+    $scheduleFrequency = Assert::isInstanceOf(fake()->randomElement(ScheduleFrequency::cases()), ScheduleFrequency::class);
     $sourceConfig = new SourceConfig(fake()->slug(), ['schedule' => [$collector => $scheduleFrequency]]);
 
     $schedule = $sourceConfig->schedule();
@@ -156,7 +157,7 @@ test('schedule is empty for a source without a schedule', function (): void {
 test('schedule refuses a frequency that is not a schedule frequency', function (): void {
     $sourceConfig = new SourceConfig(fake()->slug(), [
         'schedule' => [
-            fake()->randomElement(CollectorType::cases())->value => fake()->word(),
+            Assert::isInstanceOf(fake()->randomElement(CollectorType::cases()), CollectorType::class)->value => fake()->word(),
         ],
     ]);
 

@@ -10,6 +10,7 @@ use Maarheeze\Compass\Models\PullRequestAssignee;
 use Maarheeze\Compass\Models\User;
 use Maarheeze\Compass\Providers\AuthenticationProvider;
 use Maarheeze\Compass\View\Filter;
+use Webmozart\Assert\Assert;
 
 test('index contains the open pull requests', function (): void {
     $pullRequest = PullRequest::factory()->create();
@@ -20,7 +21,7 @@ test('index contains the open pull requests', function (): void {
     $response->assertViewHas(
         'pullRequests',
         static function (LengthAwarePaginator $viewPullRequests) use ($pullRequest): bool {
-            return $viewPullRequests->sole()->is($pullRequest);
+            return Assert::isInstanceOf($viewPullRequests->sole(), PullRequest::class)->is($pullRequest);
         },
     );
 });
@@ -39,7 +40,7 @@ test('index on an assignee contains only the pull requests assigned to them', fu
     $response->assertViewHas(
         'pullRequests',
         static function (LengthAwarePaginator $viewPullRequests) use ($pullRequest): bool {
-            return $viewPullRequests->sole()->is($pullRequest);
+            return Assert::isInstanceOf($viewPullRequests->sole(), PullRequest::class)->is($pullRequest);
         },
     );
 });
@@ -68,7 +69,7 @@ test('index on unassigned contains only the pull requests without an assignee', 
     $response = $this->get(route(RouteName::PULL_REQUESTS, AssigneeFilter::unassignedRouteParameters()));
 
     $response->assertViewHas('pullRequests', static function (LengthAwarePaginator $viewPullRequests) use ($unassignedPullRequest): bool {
-        return $viewPullRequests->sole()->is($unassignedPullRequest);
+        return Assert::isInstanceOf($viewPullRequests->sole(), PullRequest::class)->is($unassignedPullRequest);
     });
 });
 

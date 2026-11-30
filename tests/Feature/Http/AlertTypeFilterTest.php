@@ -10,7 +10,7 @@ use Maarheeze\Compass\Models\Alert;
 use Maarheeze\Compass\Models\AlertHistoryEntry;
 
 test('alert types filter is filtered on the alert type', function (): void {
-    $alertTypesFilter = AlertTypeFilter::alertTypesFilter(new FilterOptionCollection(), $this->app->make(Translator::class));
+    $alertTypesFilter = AlertTypeFilter::alertTypesFilter(new FilterOptionCollection(), $this->application()->make(Translator::class));
 
     expect($alertTypesFilter->parameterNames)
         ->toBe([AlertTypeFilter::ALERT_TYPE_PARAMETER]);
@@ -19,17 +19,17 @@ test('alert types filter is filtered on the alert type', function (): void {
 test('alert types filter holds the alert type filter options', function (): void {
     $alertTypeFilterOptions = new FilterOptionCollection();
 
-    $alertTypesFilter = AlertTypeFilter::alertTypesFilter($alertTypeFilterOptions, $this->app->make(Translator::class));
+    $alertTypesFilter = AlertTypeFilter::alertTypesFilter($alertTypeFilterOptions, $this->application()->make(Translator::class));
 
     expect($alertTypesFilter->options)
         ->toBe($alertTypeFilterOptions);
 });
 
 test('alert type route parameters select the alert type', function (): void {
-    $alertType = fake()->randomElement($this->app
+    $alertType = $this->application()
         ->make(AlertTypes::class)
         ->alertTypes()
-        ->all());
+        ->random();
 
     $alertTypeRouteParameters = AlertTypeFilter::alertTypeRouteParameters($alertType);
 
@@ -50,10 +50,11 @@ test('alert history entries of every alert type are all the entries', function (
 });
 
 test('alert history entries of an alert type are the entries of the alerts of that type', function (): void {
-    [$alertType, $otherAlertType] = fake()->randomElements($this->app
+    [$alertType, $otherAlertType] = $this->application()
         ->make(AlertTypes::class)
         ->alertTypes()
-        ->all(), 2);
+        ->random(2)
+        ->all();
     $alertHistoryEntry = AlertHistoryEntry::factory()
         ->for(Alert::factory()->state(['alert_type_identifier' => $alertType->identifier()]))
         ->create();

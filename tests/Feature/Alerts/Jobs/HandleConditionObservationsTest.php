@@ -29,7 +29,7 @@ test('handle handles each of its condition observations', function (): void {
             CarbonImmutable::now(),
         ),
     ]));
-    $this->app->call([$handleConditionObservations, 'handle']);
+    $this->application()->call([$handleConditionObservations, 'handle']);
 
     $this->assertDatabaseHas(Alert::class, [
         'subject_type' => $firstSiteEndpoint->getMorphClass(),

@@ -12,6 +12,7 @@ use Maarheeze\Compass\Models\RunFailure;
 use Maarheeze\Compass\Models\RunResult;
 use Maarheeze\Compass\Models\SiteEndpoint;
 use Maarheeze\Compass\View\FilterOption;
+use Webmozart\Assert\Assert;
 
 test('listed is the runs newest first', function (): void {
     $earlierRun = Run::factory()->create(['created_at' => fake()->dateTimeBetween('-2 months', '-1 month')]);
@@ -19,7 +20,7 @@ test('listed is the runs newest first', function (): void {
 
     $listedRuns = Run::query()->listed(new ItemsPerPage(fake()->numberBetween(2, 100)));
 
-    expect($listedRuns->first()->id->equals($laterRun->id) && $listedRuns->last()->id->equals($earlierRun->id))
+    expect($listedRuns->first()?->id->equals($laterRun->id) && $listedRuns->last()?->id->equals($earlierRun->id))
         ->toBeTrue();
 });
 
@@ -54,13 +55,12 @@ test('listed loads the site of the endpoint a result is of', function (): void {
 
     $listedRuns = Run::query()->listed(new ItemsPerPage(fake()->numberBetween(1, 100)));
 
-    $isSiteLoaded = $listedRuns
+    $resultSubject = $listedRuns
         ->sole()
         ->results
         ->sole()
-        ->subject
-        ->siteReport
-        ->relationLoaded('site');
+        ->subject;
+    $isSiteLoaded = Assert::isInstanceOf($resultSubject, SiteEndpoint::class)->siteReport->relationLoaded('site');
 
     expect($isSiteLoaded)
         ->toBeTrue();
@@ -104,7 +104,7 @@ test('run type filter options count the runs of each collector and task in displ
         'task' => TaskType::SITE_ENDPOINTS,
     ]);
 
-    $runTypeFilterOptions = Run::query()->runTypeFilterOptions($this->app->make(Translator::class));
+    $runTypeFilterOptions = Run::query()->runTypeFilterOptions($this->application()->make(Translator::class));
 
     expect($runTypeFilterOptions->all())
         ->toEqual([

@@ -17,7 +17,7 @@ use Maarheeze\Compass\Tests\Fixtures\CollectedSiteFactory;
 test('pages request the sites of the forge organisation', function (): void {
     $organisation = fake()->slug();
 
-    $http = $this->app->make(HttpFactory::class);
+    $http = $this->application()->make(HttpFactory::class);
     $http->fake([
         '*' => HttpFactory::response([
             'data' => [],
@@ -30,9 +30,9 @@ test('pages request the sites of the forge organisation', function (): void {
     $sitesQuery = new SitesQuery(
         new ForgeClient(
             $http,
-            $this->app->make(HttpExchangeLogger::class),
+            $this->application()->make(HttpExchangeLogger::class),
             fake()->sha1(),
-            new RequestBudget($this->app->make(RateLimiter::class), fake()->slug(), fake()->numberBetween(10, 100)),
+            new RequestBudget($this->application()->make(RateLimiter::class), fake()->slug(), fake()->numberBetween(10, 100)),
         ),
         $organisation,
     );
@@ -46,7 +46,7 @@ test('pages request the sites of the forge organisation', function (): void {
 test('pages request the next page with their server and latest deployment from the cursor of the page before it', function (): void {
     $nextCursor = fake()->sha1();
 
-    $http = $this->app->make(HttpFactory::class);
+    $http = $this->application()->make(HttpFactory::class);
     $responseSequence = $http->sequence();
     $responseSequence->push([
         'data' => [],
@@ -65,9 +65,9 @@ test('pages request the next page with their server and latest deployment from t
     $sitesQuery = new SitesQuery(
         new ForgeClient(
             $http,
-            $this->app->make(HttpExchangeLogger::class),
+            $this->application()->make(HttpExchangeLogger::class),
             fake()->sha1(),
-            new RequestBudget($this->app->make(RateLimiter::class), fake()->slug(), fake()->numberBetween(10, 100)),
+            new RequestBudget($this->application()->make(RateLimiter::class), fake()->slug(), fake()->numberBetween(10, 100)),
         ),
         fake()->slug(),
     );
@@ -87,7 +87,7 @@ test('pages hold the collected sites in the response', function (): void {
     $organisation = fake()->slug();
     $serverSlug = fake()->slug();
     $deploymentId = fake()->numerify('####');
-    $http = $this->app->make(HttpFactory::class);
+    $http = $this->application()->make(HttpFactory::class);
     $http->fake([
         '*' => HttpFactory::response([
             'data' => [
@@ -154,9 +154,9 @@ test('pages hold the collected sites in the response', function (): void {
     $sitesQuery = new SitesQuery(
         new ForgeClient(
             $http,
-            $this->app->make(HttpExchangeLogger::class),
+            $this->application()->make(HttpExchangeLogger::class),
             fake()->sha1(),
-            new RequestBudget($this->app->make(RateLimiter::class), fake()->slug(), fake()->numberBetween(10, 100)),
+            new RequestBudget($this->application()->make(RateLimiter::class), fake()->slug(), fake()->numberBetween(10, 100)),
         ),
         $organisation,
     );
@@ -190,75 +190,77 @@ test('pages map the deployment status of forge to the deployment status of the c
 ): void {
     $serverId = fake()->numerify('####');
     $deploymentId = fake()->numerify('####');
-    $this->app->make(HttpFactory::class)->fake([
-        '*' => HttpFactory::response([
-            'data' => [
-                [
-                    'id' => fake()->numerify('#######'),
-                    'type' => 'sites',
-                    'attributes' => [
-                        'name' => fake()->domainName(),
-                        'url' => fake()->url(),
-                        'status' => fake()->slug(),
-                        'php_version' => null,
-                        'quick_deploy' => null,
-                        'repository' => [
-                            'url' => null,
-                            'branch' => null,
-                        ],
-                    ],
-                    'relationships' => [
-                        'server' => [
-                            'data' => [
-                                'type' => 'servers',
-                                'id' => $serverId,
+    $this->application()
+        ->make(HttpFactory::class)
+        ->fake([
+            '*' => HttpFactory::response([
+                'data' => [
+                    [
+                        'id' => fake()->numerify('#######'),
+                        'type' => 'sites',
+                        'attributes' => [
+                            'name' => fake()->domainName(),
+                            'url' => fake()->url(),
+                            'status' => fake()->slug(),
+                            'php_version' => null,
+                            'quick_deploy' => null,
+                            'repository' => [
+                                'url' => null,
+                                'branch' => null,
                             ],
                         ],
-                        'latestDeployment' => [
-                            'data' => [
-                                'type' => 'deployments',
-                                'id' => $deploymentId,
+                        'relationships' => [
+                            'server' => [
+                                'data' => [
+                                    'type' => 'servers',
+                                    'id' => $serverId,
+                                ],
+                            ],
+                            'latestDeployment' => [
+                                'data' => [
+                                    'type' => 'deployments',
+                                    'id' => $deploymentId,
+                                ],
                             ],
                         ],
                     ],
                 ],
-            ],
-            'included' => [
-                [
-                    'id' => $serverId,
-                    'type' => 'servers',
-                    'attributes' => [
-                        'slug' => fake()->slug(),
-                        'name' => fake()->slug(),
-                        'ip_address' => fake()->ipv4(),
-                    ],
-                ],
-                [
-                    'id' => $deploymentId,
-                    'type' => 'deployments',
-                    'attributes' => [
-                        'commit' => [
-                            'hash' => fake()->sha1(),
-                            'message' => fake()->sentence(),
+                'included' => [
+                    [
+                        'id' => $serverId,
+                        'type' => 'servers',
+                        'attributes' => [
+                            'slug' => fake()->slug(),
+                            'name' => fake()->slug(),
+                            'ip_address' => fake()->ipv4(),
                         ],
-                        'status' => $forgeDeploymentStatus,
-                        'started_at' => fake()->iso8601(),
-                        'ended_at' => null,
+                    ],
+                    [
+                        'id' => $deploymentId,
+                        'type' => 'deployments',
+                        'attributes' => [
+                            'commit' => [
+                                'hash' => fake()->sha1(),
+                                'message' => fake()->sentence(),
+                            ],
+                            'status' => $forgeDeploymentStatus,
+                            'started_at' => fake()->iso8601(),
+                            'ended_at' => null,
+                        ],
                     ],
                 ],
-            ],
-            'meta' => [
-                'next_cursor' => null,
-            ],
-        ]),
-    ]);
+                'meta' => [
+                    'next_cursor' => null,
+                ],
+            ]),
+        ]);
 
     $sitesQuery = new SitesQuery(
         new ForgeClient(
-            $this->app->make(HttpFactory::class),
-            $this->app->make(HttpExchangeLogger::class),
+            $this->application()->make(HttpFactory::class),
+            $this->application()->make(HttpExchangeLogger::class),
             fake()->sha1(),
-            new RequestBudget($this->app->make(RateLimiter::class), fake()->slug(), fake()->numberBetween(10, 100)),
+            new RequestBudget($this->application()->make(RateLimiter::class), fake()->slug(), fake()->numberBetween(10, 100)),
         ),
         fake()->slug(),
     );
@@ -278,59 +280,61 @@ test('pages map the deployment status of forge to the deployment status of the c
 
 test('pages hold no deployment for a site that was never deployed', function (): void {
     $serverId = fake()->numerify('####');
-    $this->app->make(HttpFactory::class)->fake([
-        '*' => HttpFactory::response([
-            'data' => [
-                [
-                    'id' => fake()->numerify('#######'),
-                    'type' => 'sites',
-                    'attributes' => [
-                        'name' => fake()->domainName(),
-                        'url' => fake()->url(),
-                        'status' => 'never-deployed',
-                        'php_version' => null,
-                        'quick_deploy' => null,
-                        'repository' => [
-                            'url' => null,
-                            'branch' => null,
-                        ],
-                    ],
-                    'relationships' => [
-                        'server' => [
-                            'data' => [
-                                'type' => 'servers',
-                                'id' => $serverId,
+    $this->application()
+        ->make(HttpFactory::class)
+        ->fake([
+            '*' => HttpFactory::response([
+                'data' => [
+                    [
+                        'id' => fake()->numerify('#######'),
+                        'type' => 'sites',
+                        'attributes' => [
+                            'name' => fake()->domainName(),
+                            'url' => fake()->url(),
+                            'status' => 'never-deployed',
+                            'php_version' => null,
+                            'quick_deploy' => null,
+                            'repository' => [
+                                'url' => null,
+                                'branch' => null,
                             ],
                         ],
-                        'latestDeployment' => [
-                            'data' => null,
+                        'relationships' => [
+                            'server' => [
+                                'data' => [
+                                    'type' => 'servers',
+                                    'id' => $serverId,
+                                ],
+                            ],
+                            'latestDeployment' => [
+                                'data' => null,
+                            ],
                         ],
                     ],
                 ],
-            ],
-            'included' => [
-                [
-                    'id' => $serverId,
-                    'type' => 'servers',
-                    'attributes' => [
-                        'slug' => fake()->slug(),
-                        'name' => fake()->slug(),
-                        'ip_address' => fake()->ipv4(),
+                'included' => [
+                    [
+                        'id' => $serverId,
+                        'type' => 'servers',
+                        'attributes' => [
+                            'slug' => fake()->slug(),
+                            'name' => fake()->slug(),
+                            'ip_address' => fake()->ipv4(),
+                        ],
                     ],
                 ],
-            ],
-            'meta' => [
-                'next_cursor' => null,
-            ],
-        ]),
-    ]);
+                'meta' => [
+                    'next_cursor' => null,
+                ],
+            ]),
+        ]);
 
     $sitesQuery = new SitesQuery(
         new ForgeClient(
-            $this->app->make(HttpFactory::class),
-            $this->app->make(HttpExchangeLogger::class),
+            $this->application()->make(HttpFactory::class),
+            $this->application()->make(HttpExchangeLogger::class),
             fake()->sha1(),
-            new RequestBudget($this->app->make(RateLimiter::class), fake()->slug(), fake()->numberBetween(10, 100)),
+            new RequestBudget($this->application()->make(RateLimiter::class), fake()->slug(), fake()->numberBetween(10, 100)),
         ),
         fake()->slug(),
     );
@@ -352,75 +356,77 @@ test('pages hold no deployment for a site that was never deployed', function ():
 test('pages hold no end time for a deployment that has not ended', function (): void {
     $serverId = fake()->numerify('####');
     $deploymentId = fake()->numerify('####');
-    $this->app->make(HttpFactory::class)->fake([
-        '*' => HttpFactory::response([
-            'data' => [
-                [
-                    'id' => fake()->numerify('#######'),
-                    'type' => 'sites',
-                    'attributes' => [
-                        'name' => fake()->domainName(),
-                        'url' => fake()->url(),
-                        'status' => 'deploying',
-                        'php_version' => null,
-                        'quick_deploy' => null,
-                        'repository' => [
-                            'url' => null,
-                            'branch' => null,
-                        ],
-                    ],
-                    'relationships' => [
-                        'server' => [
-                            'data' => [
-                                'type' => 'servers',
-                                'id' => $serverId,
+    $this->application()
+        ->make(HttpFactory::class)
+        ->fake([
+            '*' => HttpFactory::response([
+                'data' => [
+                    [
+                        'id' => fake()->numerify('#######'),
+                        'type' => 'sites',
+                        'attributes' => [
+                            'name' => fake()->domainName(),
+                            'url' => fake()->url(),
+                            'status' => 'deploying',
+                            'php_version' => null,
+                            'quick_deploy' => null,
+                            'repository' => [
+                                'url' => null,
+                                'branch' => null,
                             ],
                         ],
-                        'latestDeployment' => [
-                            'data' => [
-                                'type' => 'deployments',
-                                'id' => $deploymentId,
+                        'relationships' => [
+                            'server' => [
+                                'data' => [
+                                    'type' => 'servers',
+                                    'id' => $serverId,
+                                ],
+                            ],
+                            'latestDeployment' => [
+                                'data' => [
+                                    'type' => 'deployments',
+                                    'id' => $deploymentId,
+                                ],
                             ],
                         ],
                     ],
                 ],
-            ],
-            'included' => [
-                [
-                    'id' => $serverId,
-                    'type' => 'servers',
-                    'attributes' => [
-                        'slug' => fake()->slug(),
-                        'name' => fake()->slug(),
-                        'ip_address' => fake()->ipv4(),
-                    ],
-                ],
-                [
-                    'id' => $deploymentId,
-                    'type' => 'deployments',
-                    'attributes' => [
-                        'commit' => [
-                            'hash' => fake()->sha1(),
-                            'message' => fake()->sentence(),
+                'included' => [
+                    [
+                        'id' => $serverId,
+                        'type' => 'servers',
+                        'attributes' => [
+                            'slug' => fake()->slug(),
+                            'name' => fake()->slug(),
+                            'ip_address' => fake()->ipv4(),
                         ],
-                        'status' => 'deploying',
-                        'started_at' => fake()->iso8601(),
-                        'ended_at' => null,
+                    ],
+                    [
+                        'id' => $deploymentId,
+                        'type' => 'deployments',
+                        'attributes' => [
+                            'commit' => [
+                                'hash' => fake()->sha1(),
+                                'message' => fake()->sentence(),
+                            ],
+                            'status' => 'deploying',
+                            'started_at' => fake()->iso8601(),
+                            'ended_at' => null,
+                        ],
                     ],
                 ],
-            ],
-            'meta' => [
-                'next_cursor' => null,
-            ],
-        ]),
-    ]);
+                'meta' => [
+                    'next_cursor' => null,
+                ],
+            ]),
+        ]);
 
     $sitesQuery = new SitesQuery(
         new ForgeClient(
-            $this->app->make(HttpFactory::class),
-            $this->app->make(HttpExchangeLogger::class),
+            $this->application()->make(HttpFactory::class),
+            $this->application()->make(HttpExchangeLogger::class),
             fake()->sha1(),
-            new RequestBudget($this->app->make(RateLimiter::class), fake()->slug(), fake()->numberBetween(10, 100)),
+            new RequestBudget($this->application()->make(RateLimiter::class), fake()->slug(), fake()->numberBetween(10, 100)),
         ),
         fake()->slug(),
     );
@@ -431,7 +437,7 @@ test('pages hold no end time for a deployment that has not ended', function (): 
 });
 
 test('pages end with the page without a next cursor', function (): void {
-    $http = $this->app->make(HttpFactory::class);
+    $http = $this->application()->make(HttpFactory::class);
     $http->fake([
         '*' => HttpFactory::response([
             'data' => [],
@@ -444,9 +450,9 @@ test('pages end with the page without a next cursor', function (): void {
     $sitesQuery = new SitesQuery(
         new ForgeClient(
             $http,
-            $this->app->make(HttpExchangeLogger::class),
+            $this->application()->make(HttpExchangeLogger::class),
             fake()->sha1(),
-            new RequestBudget($this->app->make(RateLimiter::class), fake()->slug(), fake()->numberBetween(10, 100)),
+            new RequestBudget($this->application()->make(RateLimiter::class), fake()->slug(), fake()->numberBetween(10, 100)),
         ),
         fake()->slug(),
     );

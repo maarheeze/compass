@@ -18,7 +18,7 @@ test('down site endpoints are the endpoints whose latest check failed', function
         ->make()
         ->setRelation('latestCheck', SiteEndpointCheck::factory()->make(['state' => SiteEndpointState::UP]));
 
-    $siteEndpointTable = $this->app->make(SiteEndpointTable::class, [
+    $siteEndpointTable = $this->application()->make(SiteEndpointTable::class, [
         'site' => Site::factory()->make(),
         'reportedSiteEndpoints' => new SiteEndpointCollection([$downSiteEndpoint, $upSiteEndpoint]),
         'inactiveSiteEndpointChecks' => new SiteEndpointCheckCollection(),
@@ -36,7 +36,7 @@ test('not down site endpoints are the endpoints whose latest check did not fail'
         ->make()
         ->setRelation('latestCheck', SiteEndpointCheck::factory()->make(['state' => SiteEndpointState::UP]));
 
-    $siteEndpointTable = $this->app->make(SiteEndpointTable::class, [
+    $siteEndpointTable = $this->application()->make(SiteEndpointTable::class, [
         'site' => Site::factory()->make(),
         'reportedSiteEndpoints' => new SiteEndpointCollection([$downSiteEndpoint, $upSiteEndpoint]),
         'inactiveSiteEndpointChecks' => new SiteEndpointCheckCollection(),
@@ -59,7 +59,7 @@ test('down site endpoint count counts the endpoints whose latest check failed', 
             ->setRelation('latestCheck', null),
     ]);
 
-    $siteEndpointTable = $this->app->make(SiteEndpointTable::class, [
+    $siteEndpointTable = $this->application()->make(SiteEndpointTable::class, [
         'site' => Site::factory()->make(),
         'reportedSiteEndpoints' => $reportedSiteEndpoints,
         'inactiveSiteEndpointChecks' => new SiteEndpointCheckCollection(),
@@ -82,7 +82,7 @@ test('up site endpoint count counts the endpoints whose latest check succeeded',
             ->setRelation('latestCheck', null),
     ]);
 
-    $siteEndpointTable = $this->app->make(SiteEndpointTable::class, [
+    $siteEndpointTable = $this->application()->make(SiteEndpointTable::class, [
         'site' => Site::factory()->make(),
         'reportedSiteEndpoints' => $reportedSiteEndpoints,
         'inactiveSiteEndpointChecks' => new SiteEndpointCheckCollection(),
@@ -93,7 +93,7 @@ test('up site endpoint count counts the endpoints whose latest check succeeded',
 });
 
 test('render renders the site endpoint table view', function (): void {
-    $siteEndpointTable = $this->app->make(SiteEndpointTable::class, [
+    $siteEndpointTable = $this->application()->make(SiteEndpointTable::class, [
         'site' => Site::factory()->make(),
         'reportedSiteEndpoints' => new SiteEndpointCollection(),
         'inactiveSiteEndpointChecks' => new SiteEndpointCheckCollection(),

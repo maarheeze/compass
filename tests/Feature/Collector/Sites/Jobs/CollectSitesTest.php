@@ -28,55 +28,57 @@ test('handle stores the sites of the page', function (): void {
     $externalId = fake()->numerify('#######');
     $serverId = fake()->numerify('####');
     $runId = Uuid::generate();
-    $this->app->make(HttpFactory::class)->fake([
-        '*' => HttpFactory::response([
-            'data' => [
-                [
-                    'id' => $externalId,
-                    'type' => 'sites',
-                    'attributes' => [
-                        'name' => fake()->domainName(),
-                        'url' => fake()->url(),
-                        'status' => 'deployed',
-                        'php_version' => null,
-                        'quick_deploy' => null,
-                        'repository' => [
-                            'url' => null,
-                            'branch' => null,
-                        ],
-                    ],
-                    'relationships' => [
-                        'server' => [
-                            'data' => [
-                                'type' => 'servers',
-                                'id' => $serverId,
+    $this->application()
+        ->make(HttpFactory::class)
+        ->fake([
+            '*' => HttpFactory::response([
+                'data' => [
+                    [
+                        'id' => $externalId,
+                        'type' => 'sites',
+                        'attributes' => [
+                            'name' => fake()->domainName(),
+                            'url' => fake()->url(),
+                            'status' => 'deployed',
+                            'php_version' => null,
+                            'quick_deploy' => null,
+                            'repository' => [
+                                'url' => null,
+                                'branch' => null,
                             ],
                         ],
-                        'latestDeployment' => [
-                            'data' => null,
+                        'relationships' => [
+                            'server' => [
+                                'data' => [
+                                    'type' => 'servers',
+                                    'id' => $serverId,
+                                ],
+                            ],
+                            'latestDeployment' => [
+                                'data' => null,
+                            ],
                         ],
                     ],
                 ],
-            ],
-            'included' => [
-                [
-                    'id' => $serverId,
-                    'type' => 'servers',
-                    'attributes' => [
-                        'slug' => fake()->slug(),
-                        'name' => fake()->slug(),
-                        'ip_address' => null,
+                'included' => [
+                    [
+                        'id' => $serverId,
+                        'type' => 'servers',
+                        'attributes' => [
+                            'slug' => fake()->slug(),
+                            'name' => fake()->slug(),
+                            'ip_address' => null,
+                        ],
                     ],
                 ],
-            ],
-            'meta' => [
-                'next_cursor' => null,
-            ],
-        ]),
-    ]);
+                'meta' => [
+                    'next_cursor' => null,
+                ],
+            ]),
+        ]);
 
     [$collectSites] = new CollectSites($runId, $source)->withFakeBatch();
-    $this->app->call([$collectSites, 'handle']);
+    $this->application()->call([$collectSites, 'handle']);
 
     $this->assertDatabaseHas(Site::class, [
         'source' => $source,
@@ -98,17 +100,19 @@ test('handle marks the sites of another run missing on the last page', function 
         ],
     ]);
     $site = Site::factory()->create(['source' => $source]);
-    $this->app->make(HttpFactory::class)->fake([
-        '*' => HttpFactory::response([
-            'data' => [],
-            'meta' => [
-                'next_cursor' => null,
-            ],
-        ]),
-    ]);
+    $this->application()
+        ->make(HttpFactory::class)
+        ->fake([
+            '*' => HttpFactory::response([
+                'data' => [],
+                'meta' => [
+                    'next_cursor' => null,
+                ],
+            ]),
+        ]);
 
     [$collectSites] = new CollectSites(Uuid::generate(), $source)->withFakeBatch();
-    $this->app->call([$collectSites, 'handle']);
+    $this->application()->call([$collectSites, 'handle']);
 
     expect($site->refresh()->missing_at)
         ->toBeInstanceOf(CarbonImmutable::class);
@@ -127,17 +131,19 @@ test('handle deletes a server of the source no site is on any more', function ()
         ],
     ]);
     $server = Server::factory()->create(['source' => $source]);
-    $this->app->make(HttpFactory::class)->fake([
-        '*' => HttpFactory::response([
-            'data' => [],
-            'meta' => [
-                'next_cursor' => null,
-            ],
-        ]),
-    ]);
+    $this->application()
+        ->make(HttpFactory::class)
+        ->fake([
+            '*' => HttpFactory::response([
+                'data' => [],
+                'meta' => [
+                    'next_cursor' => null,
+                ],
+            ]),
+        ]);
 
     [$collectSites] = new CollectSites(Uuid::generate(), $source)->withFakeBatch();
-    $this->app->call([$collectSites, 'handle']);
+    $this->application()->call([$collectSites, 'handle']);
 
     $this->assertModelMissing($server);
 });
@@ -151,7 +157,7 @@ test('handle refuses a source without a sites collector', function (): void {
     ]);
 
     [$collectSites] = new CollectSites(Uuid::generate(), $key)->withFakeBatch();
-    $this->app->call([$collectSites, 'handle']);
+    $this->application()->call([$collectSites, 'handle']);
 })->throws(InvalidArgumentException::class);
 
 test('handle refuses a source without auto deploy grace minutes before collecting', function (): void {
@@ -165,10 +171,12 @@ test('handle refuses a source without auto deploy grace minutes before collectin
             'server_pattern' => '/.*/',
         ],
     ]);
-    $this->app->make(HttpFactory::class)->preventStrayRequests();
+    $this->application()
+        ->make(HttpFactory::class)
+        ->preventStrayRequests();
 
     [$collectSites] = new CollectSites(Uuid::generate(), $source)->withFakeBatch();
-    $this->app->call([$collectSites, 'handle']);
+    $this->application()->call([$collectSites, 'handle']);
 })->throws(InvalidArgumentException::class);
 
 test('handle raises sites collected', function (): void {
@@ -183,19 +191,21 @@ test('handle raises sites collected', function (): void {
             'server_pattern' => '/.*/',
         ],
     ]);
-    $eventFake = new EventFake($this->app->make(Dispatcher::class));
-    $this->app->instance(Dispatcher::class, $eventFake);
-    $this->app->make(HttpFactory::class)->fake([
-        '*' => HttpFactory::response([
-            'data' => [],
-            'meta' => [
-                'next_cursor' => null,
-            ],
-        ]),
-    ]);
+    $eventFake = new EventFake($this->application()->make(Dispatcher::class));
+    $this->application()->instance(Dispatcher::class, $eventFake);
+    $this->application()
+        ->make(HttpFactory::class)
+        ->fake([
+            '*' => HttpFactory::response([
+                'data' => [],
+                'meta' => [
+                    'next_cursor' => null,
+                ],
+            ]),
+        ]);
 
     [$collectSites] = new CollectSites(Uuid::generate(), $source)->withFakeBatch();
-    $this->app->call([$collectSites, 'handle']);
+    $this->application()->call([$collectSites, 'handle']);
 
     $eventFake->assertDispatched(
         SitesCollected::class,
@@ -217,19 +227,21 @@ test('handle adds the collection of the site domains to its batch', function ():
             'server_pattern' => '/.*/',
         ],
     ]);
-    $this->app->make(HttpFactory::class)->fake([
-        '*' => HttpFactory::response([
-            'data' => [],
-            'meta' => [
-                'next_cursor' => null,
-            ],
-        ]),
-    ]);
+    $this->application()
+        ->make(HttpFactory::class)
+        ->fake([
+            '*' => HttpFactory::response([
+                'data' => [],
+                'meta' => [
+                    'next_cursor' => null,
+                ],
+            ]),
+        ]);
 
     [$collectSites, $batchFake] = new CollectSites(Uuid::generate(), $source)->withFakeBatch();
-    $this->app->call([$collectSites, 'handle']);
+    $this->application()->call([$collectSites, 'handle']);
 
-    expect(array_map(get_class(...), $batchFake->added))
+    expect(array_map(get_debug_type(...), $batchFake->added))
         ->toBe([CollectSiteDomainsOfSites::class]);
 });
 

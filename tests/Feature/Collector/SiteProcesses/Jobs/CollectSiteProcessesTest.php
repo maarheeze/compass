@@ -25,26 +25,28 @@ test('handle stores the state of the queue worker forge lists for the site', fun
         'source' => $source,
         'queue_worker_state' => null,
     ]);
-    $this->app->make(HttpFactory::class)->fake([
-        '*' => HttpFactory::response([
-            'data' => [
-                [
-                    'id' => fake()->numerify('####'),
-                    'type' => 'backgroundProcesses',
-                    'attributes' => [
-                        'command' => 'php artisan queue:work',
-                        'status' => 'running',
+    $this->application()
+        ->make(HttpFactory::class)
+        ->fake([
+            '*' => HttpFactory::response([
+                'data' => [
+                    [
+                        'id' => fake()->numerify('####'),
+                        'type' => 'backgroundProcesses',
+                        'attributes' => [
+                            'command' => 'php artisan queue:work',
+                            'status' => 'running',
+                        ],
                     ],
                 ],
-            ],
-            'meta' => [
-                'next_cursor' => null,
-            ],
-        ]),
-    ]);
+                'meta' => [
+                    'next_cursor' => null,
+                ],
+            ]),
+        ]);
 
     $collectSiteProcesses = new CollectSiteProcesses($site);
-    $this->app->call([$collectSiteProcesses, 'handle']);
+    $this->application()->call([$collectSiteProcesses, 'handle']);
 
     $this->assertDatabaseHas(Site::class, [
         'id' => $site->id,
@@ -63,20 +65,22 @@ test('handle raises that the processes of the site were collected', function ():
             'server_pattern' => '/.*/',
         ],
     ]);
-    $eventFake = new EventFake($this->app->make(Dispatcher::class));
-    $this->app->instance(Dispatcher::class, $eventFake);
+    $eventFake = new EventFake($this->application()->make(Dispatcher::class));
+    $this->application()->instance(Dispatcher::class, $eventFake);
     $site = Site::factory()->create(['source' => $source]);
-    $this->app->make(HttpFactory::class)->fake([
-        '*' => HttpFactory::response([
-            'data' => [],
-            'meta' => [
-                'next_cursor' => null,
-            ],
-        ]),
-    ]);
+    $this->application()
+        ->make(HttpFactory::class)
+        ->fake([
+            '*' => HttpFactory::response([
+                'data' => [],
+                'meta' => [
+                    'next_cursor' => null,
+                ],
+            ]),
+        ]);
 
     $collectSiteProcesses = new CollectSiteProcesses($site);
-    $this->app->call([$collectSiteProcesses, 'handle']);
+    $this->application()->call([$collectSiteProcesses, 'handle']);
 
     $eventFake->assertDispatched(SiteProcessesCollected::class, static function (SiteProcessesCollected $siteProcessesCollected) use ($site): bool {
         return $siteProcessesCollected->site === $site;

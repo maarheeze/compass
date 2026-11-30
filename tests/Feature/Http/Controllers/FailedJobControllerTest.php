@@ -10,14 +10,16 @@ use Maarheeze\Compass\Collector\SiteReports\Jobs\InspectSite;
 use Maarheeze\Compass\Http\RouteName;
 use Maarheeze\Compass\Models\User;
 use Maarheeze\Compass\Providers\AuthenticationProvider;
+use Maarheeze\Compass\Queue\FailedJob;
+use Webmozart\Assert\Assert;
 
 test('index lists the failed jobs of compass', function (): void {
     $fileFailedJobProvider = new FileFailedJobProvider(sprintf('%s/%s.json', sys_get_temp_dir(), fake()->uuid()));
-    $this->app->instance('queue.failer', $fileFailedJobProvider);
+    $this->application()->instance('queue.failer', $fileFailedJobProvider);
     $failedJobId = $fileFailedJobProvider->log(
         fake()->word(),
         fake()->word(),
-        json_encode(['uuid' => fake()->uuid(), 'displayName' => InspectSite::class]),
+        json_encode(['uuid' => fake()->uuid(), 'displayName' => InspectSite::class], JSON_THROW_ON_ERROR),
         new RuntimeException(fake()->sentence()),
     );
     $this->actingAs(User::factory()->create(), AuthenticationProvider::GUARD);
@@ -25,7 +27,7 @@ test('index lists the failed jobs of compass', function (): void {
     $response = $this->get(route(RouteName::FAILED_JOBS));
 
     $response->assertViewHas('failedJobs', static function (LengthAwarePaginator $viewFailedJobs) use ($failedJobId): bool {
-        return $viewFailedJobs->sole()->id === $failedJobId;
+        return Assert::isInstanceOf($viewFailedJobs->sole(), FailedJob::class)->id === $failedJobId;
     });
 });
 
@@ -44,17 +46,17 @@ test('index shows the configured number of failed jobs per page', function (): v
 test('index shows the failed jobs past the first page on the next page', function (): void {
     $this->setConfiguration('compass.items_per_page', 1);
     $fileFailedJobProvider = new FileFailedJobProvider(sprintf('%s/%s.json', sys_get_temp_dir(), fake()->uuid()));
-    $this->app->instance('queue.failer', $fileFailedJobProvider);
+    $this->application()->instance('queue.failer', $fileFailedJobProvider);
     $firstFailedJobId = $fileFailedJobProvider->log(
         fake()->word(),
         fake()->word(),
-        json_encode(['uuid' => fake()->uuid(), 'displayName' => InspectSite::class]),
+        json_encode(['uuid' => fake()->uuid(), 'displayName' => InspectSite::class], JSON_THROW_ON_ERROR),
         new RuntimeException(fake()->sentence()),
     );
     $fileFailedJobProvider->log(
         fake()->word(),
         fake()->word(),
-        json_encode(['uuid' => fake()->uuid(), 'displayName' => InspectSite::class]),
+        json_encode(['uuid' => fake()->uuid(), 'displayName' => InspectSite::class], JSON_THROW_ON_ERROR),
         new RuntimeException(fake()->sentence()),
     );
     $this->actingAs(User::factory()->create(), AuthenticationProvider::GUARD);
@@ -62,19 +64,19 @@ test('index shows the failed jobs past the first page on the next page', functio
     $response = $this->get(route(RouteName::FAILED_JOBS, ['page' => 2]));
 
     $response->assertViewHas('failedJobs', static function (LengthAwarePaginator $viewFailedJobs) use ($firstFailedJobId): bool {
-        return $viewFailedJobs->sole()->id === $firstFailedJobId;
+        return Assert::isInstanceOf($viewFailedJobs->sole(), FailedJob::class)->id === $firstFailedJobId;
     });
 });
 
 test('retry puts the failed job back onto its queue', function (): void {
     $fileFailedJobProvider = new FileFailedJobProvider(sprintf('%s/%s.json', sys_get_temp_dir(), fake()->uuid()));
-    $this->app->instance('queue.failer', $fileFailedJobProvider);
-    $queueFake = new QueueFake($this->app);
-    $this->app->instance('queue', $queueFake);
+    $this->application()->instance('queue.failer', $fileFailedJobProvider);
+    $queueFake = new QueueFake($this->application());
+    $this->application()->instance('queue', $queueFake);
     $failedJobId = $fileFailedJobProvider->log(
         fake()->word(),
         fake()->word(),
-        json_encode(['uuid' => fake()->uuid(), 'displayName' => InspectSite::class]),
+        json_encode(['uuid' => fake()->uuid(), 'displayName' => InspectSite::class], JSON_THROW_ON_ERROR),
         new RuntimeException(fake()->sentence()),
     );
     $this->actingAs(User::factory()->create(), AuthenticationProvider::GUARD);
@@ -87,12 +89,12 @@ test('retry puts the failed job back onto its queue', function (): void {
 
 test('retry redirects to the failed jobs', function (): void {
     $fileFailedJobProvider = new FileFailedJobProvider(sprintf('%s/%s.json', sys_get_temp_dir(), fake()->uuid()));
-    $this->app->instance('queue.failer', $fileFailedJobProvider);
-    $this->app->instance('queue', new QueueFake($this->app));
+    $this->application()->instance('queue.failer', $fileFailedJobProvider);
+    $this->application()->instance('queue', new QueueFake($this->application()));
     $failedJobId = $fileFailedJobProvider->log(
         fake()->word(),
         fake()->word(),
-        json_encode(['uuid' => fake()->uuid(), 'displayName' => InspectSite::class]),
+        json_encode(['uuid' => fake()->uuid(), 'displayName' => InspectSite::class], JSON_THROW_ON_ERROR),
         new RuntimeException(fake()->sentence()),
     );
     $this->actingAs(User::factory()->create(), AuthenticationProvider::GUARD);
@@ -104,12 +106,12 @@ test('retry redirects to the failed jobs', function (): void {
 
 test('retry answers a request for json with accepted', function (): void {
     $fileFailedJobProvider = new FileFailedJobProvider(sprintf('%s/%s.json', sys_get_temp_dir(), fake()->uuid()));
-    $this->app->instance('queue.failer', $fileFailedJobProvider);
-    $this->app->instance('queue', new QueueFake($this->app));
+    $this->application()->instance('queue.failer', $fileFailedJobProvider);
+    $this->application()->instance('queue', new QueueFake($this->application()));
     $failedJobId = $fileFailedJobProvider->log(
         fake()->word(),
         fake()->word(),
-        json_encode(['uuid' => fake()->uuid(), 'displayName' => InspectSite::class]),
+        json_encode(['uuid' => fake()->uuid(), 'displayName' => InspectSite::class], JSON_THROW_ON_ERROR),
         new RuntimeException(fake()->sentence()),
     );
     $this->actingAs(User::factory()->create(), AuthenticationProvider::GUARD);
@@ -121,12 +123,12 @@ test('retry answers a request for json with accepted', function (): void {
 
 test('retry does not find a failed job of the host', function (): void {
     $fileFailedJobProvider = new FileFailedJobProvider(sprintf('%s/%s.json', sys_get_temp_dir(), fake()->uuid()));
-    $this->app->instance('queue.failer', $fileFailedJobProvider);
-    $this->app->instance('queue', new QueueFake($this->app));
+    $this->application()->instance('queue.failer', $fileFailedJobProvider);
+    $this->application()->instance('queue', new QueueFake($this->application()));
     $failedJobId = $fileFailedJobProvider->log(
         fake()->word(),
         fake()->word(),
-        json_encode(['uuid' => fake()->uuid(), 'displayName' => sprintf('App\\Jobs\\%s', ucfirst(fake()->word()))]),
+        json_encode(['uuid' => fake()->uuid(), 'displayName' => sprintf('App\\Jobs\\%s', ucfirst(fake()->word()))], JSON_THROW_ON_ERROR),
         new RuntimeException(fake()->sentence()),
     );
     $this->actingAs(User::factory()->create(), AuthenticationProvider::GUARD);
@@ -138,11 +140,11 @@ test('retry does not find a failed job of the host', function (): void {
 
 test('delete removes the failed job from the store', function (): void {
     $fileFailedJobProvider = new FileFailedJobProvider(sprintf('%s/%s.json', sys_get_temp_dir(), fake()->uuid()));
-    $this->app->instance('queue.failer', $fileFailedJobProvider);
+    $this->application()->instance('queue.failer', $fileFailedJobProvider);
     $failedJobId = $fileFailedJobProvider->log(
         fake()->word(),
         fake()->word(),
-        json_encode(['uuid' => fake()->uuid(), 'displayName' => InspectSite::class]),
+        json_encode(['uuid' => fake()->uuid(), 'displayName' => InspectSite::class], JSON_THROW_ON_ERROR),
         new RuntimeException(fake()->sentence()),
     );
     $this->actingAs(User::factory()->create(), AuthenticationProvider::GUARD);
@@ -155,11 +157,11 @@ test('delete removes the failed job from the store', function (): void {
 
 test('delete redirects to the failed jobs', function (): void {
     $fileFailedJobProvider = new FileFailedJobProvider(sprintf('%s/%s.json', sys_get_temp_dir(), fake()->uuid()));
-    $this->app->instance('queue.failer', $fileFailedJobProvider);
+    $this->application()->instance('queue.failer', $fileFailedJobProvider);
     $failedJobId = $fileFailedJobProvider->log(
         fake()->word(),
         fake()->word(),
-        json_encode(['uuid' => fake()->uuid(), 'displayName' => InspectSite::class]),
+        json_encode(['uuid' => fake()->uuid(), 'displayName' => InspectSite::class], JSON_THROW_ON_ERROR),
         new RuntimeException(fake()->sentence()),
     );
     $this->actingAs(User::factory()->create(), AuthenticationProvider::GUARD);
@@ -171,11 +173,11 @@ test('delete redirects to the failed jobs', function (): void {
 
 test('delete answers a request for json with accepted', function (): void {
     $fileFailedJobProvider = new FileFailedJobProvider(sprintf('%s/%s.json', sys_get_temp_dir(), fake()->uuid()));
-    $this->app->instance('queue.failer', $fileFailedJobProvider);
+    $this->application()->instance('queue.failer', $fileFailedJobProvider);
     $failedJobId = $fileFailedJobProvider->log(
         fake()->word(),
         fake()->word(),
-        json_encode(['uuid' => fake()->uuid(), 'displayName' => InspectSite::class]),
+        json_encode(['uuid' => fake()->uuid(), 'displayName' => InspectSite::class], JSON_THROW_ON_ERROR),
         new RuntimeException(fake()->sentence()),
     );
     $this->actingAs(User::factory()->create(), AuthenticationProvider::GUARD);
@@ -187,11 +189,11 @@ test('delete answers a request for json with accepted', function (): void {
 
 test('delete leaves a failed job of the host in the store', function (): void {
     $fileFailedJobProvider = new FileFailedJobProvider(sprintf('%s/%s.json', sys_get_temp_dir(), fake()->uuid()));
-    $this->app->instance('queue.failer', $fileFailedJobProvider);
+    $this->application()->instance('queue.failer', $fileFailedJobProvider);
     $failedJobId = $fileFailedJobProvider->log(
         fake()->word(),
         fake()->word(),
-        json_encode(['uuid' => fake()->uuid(), 'displayName' => sprintf('App\\Jobs\\%s', ucfirst(fake()->word()))]),
+        json_encode(['uuid' => fake()->uuid(), 'displayName' => sprintf('App\\Jobs\\%s', ucfirst(fake()->word()))], JSON_THROW_ON_ERROR),
         new RuntimeException(fake()->sentence()),
     );
     $this->actingAs(User::factory()->create(), AuthenticationProvider::GUARD);

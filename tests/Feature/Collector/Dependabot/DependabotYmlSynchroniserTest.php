@@ -10,9 +10,9 @@ use Maarheeze\Compass\Models\Repository;
 test('store stores the dependabot yml of the repository', function (): void {
     $repository = Repository::factory()->create();
     $version = fake()->sha1();
-    $packageEcosystems = new Collection(fake()->randomElements(['composer', 'docker', 'github-actions', 'npm'], 2));
+    $packageEcosystems = new Collection(['composer', 'docker', 'github-actions', 'npm'])->random(2);
 
-    $dependabotYmlSynchroniser = $this->app->make(DependabotYmlSynchroniser::class);
+    $dependabotYmlSynchroniser = $this->application()->make(DependabotYmlSynchroniser::class);
     $dependabotYmlSynchroniser->store($repository, $version, $packageEcosystems);
 
     $this->assertDatabaseHas(DependabotYml::class, [
@@ -26,7 +26,7 @@ test('store replaces the dependabot yml the repository already has', function ()
     $dependabotYml = DependabotYml::factory()->create();
     $version = fake()->unique()->sha1();
 
-    $dependabotYmlSynchroniser = $this->app->make(DependabotYmlSynchroniser::class);
+    $dependabotYmlSynchroniser = $this->application()->make(DependabotYmlSynchroniser::class);
     $dependabotYmlSynchroniser->store($dependabotYml->repository, $version, new Collection());
 
     $this->assertDatabaseHas(DependabotYml::class, [
@@ -38,7 +38,7 @@ test('store replaces the dependabot yml the repository already has', function ()
 test('delete removes the dependabot yml of the repository', function (): void {
     $dependabotYml = DependabotYml::factory()->create();
 
-    $dependabotYmlSynchroniser = $this->app->make(DependabotYmlSynchroniser::class);
+    $dependabotYmlSynchroniser = $this->application()->make(DependabotYmlSynchroniser::class);
     $dependabotYmlSynchroniser->delete($dependabotYml->repository);
 
     $this->assertDatabaseMissing(DependabotYml::class, ['id' => $dependabotYml->id]);

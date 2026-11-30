@@ -15,7 +15,7 @@ test('should render for a subject with an alert that is not done', function (): 
         ->for($repository, 'subject')
         ->create();
 
-    $alertIcon = $this->app->make(AlertIcon::class, ['alertSubject' => $repository]);
+    $alertIcon = $this->application()->make(AlertIcon::class, ['alertSubject' => $repository]);
 
     expect($alertIcon->shouldRender())
         ->toBeTrue();
@@ -29,7 +29,7 @@ test('should render for a site with an alert of its report that is not done', fu
         ->for($siteReport, 'subject')
         ->create();
 
-    $alertIcon = $this->app->make(AlertIcon::class, ['alertSubject' => $siteReport->site]);
+    $alertIcon = $this->application()->make(AlertIcon::class, ['alertSubject' => $siteReport->site]);
 
     expect($alertIcon->shouldRender())
         ->toBeTrue();
@@ -43,7 +43,7 @@ test('should not render for a subject with only done alerts', function (): void 
         ->for($repository, 'subject')
         ->create();
 
-    $alertIcon = $this->app->make(AlertIcon::class, ['alertSubject' => $repository]);
+    $alertIcon = $this->application()->make(AlertIcon::class, ['alertSubject' => $repository]);
 
     expect($alertIcon->shouldRender())
         ->toBeFalse();
@@ -63,7 +63,7 @@ test('alert level counts count the alerts of the subject that are not muted', fu
         ->for($repository, 'subject')
         ->create();
 
-    $alertIcon = $this->app->make(AlertIcon::class, ['alertSubject' => $repository]);
+    $alertIcon = $this->application()->make(AlertIcon::class, ['alertSubject' => $repository]);
 
     expect($alertIcon->alertLevelCounts->sole()->count)
         ->toBe(1);
@@ -78,14 +78,14 @@ test('alert level counts are empty for a subject with only muted alerts', functi
         ->for($repository, 'subject')
         ->create();
 
-    $alertIcon = $this->app->make(AlertIcon::class, ['alertSubject' => $repository]);
+    $alertIcon = $this->application()->make(AlertIcon::class, ['alertSubject' => $repository]);
 
     expect($alertIcon->alertLevelCounts)
         ->toBeEmpty();
 });
 
 test('render renders the alert icon view', function (): void {
-    $alertIcon = $this->app->make(AlertIcon::class, ['alertSubject' => Repository::factory()->create()]);
+    $alertIcon = $this->application()->make(AlertIcon::class, ['alertSubject' => Repository::factory()->create()]);
 
     expect($alertIcon->render()->name())
         ->toBe('compass::components.alert-icon');

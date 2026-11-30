@@ -9,6 +9,7 @@ use Maarheeze\Compass\Collections\CollectedAssigneeCollection;
 use Maarheeze\Compass\Collector\CollectedAssignee;
 use Maarheeze\Compass\Collector\Issues\CollectedIssue;
 use Maarheeze\Compass\Collector\Issues\IssueType;
+use Webmozart\Assert\Assert;
 
 use function fake;
 use function sprintf;
@@ -22,7 +23,7 @@ class CollectedIssueFactory
             sprintf('%s/%s', fake()->slug(), fake()->slug()),
             sprintf('#%d', fake()->numberBetween(1, 9999)),
             fake()->sentence(),
-            fake()->randomElement(IssueType::cases()),
+            Assert::isInstanceOf(fake()->randomElement(IssueType::cases()), IssueType::class),
             fake()->url(),
             fake()->userName(),
             CarbonImmutable::parse(fake()->iso8601()),

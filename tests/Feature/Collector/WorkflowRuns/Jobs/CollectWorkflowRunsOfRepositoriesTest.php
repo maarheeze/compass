@@ -10,6 +10,7 @@ use Maarheeze\Compass\Collector\WorkflowRuns\Jobs\CollectWorkflowRunsOfRepositor
 use Maarheeze\Compass\Models\Repository;
 use Psr\Clock\ClockInterface;
 use Symfony\Component\Clock\MockClock;
+use Webmozart\Assert\Assert;
 
 test('handle adds the collection of the workflow runs of a collected repository of the source to its batch', function (): void {
     $source = fake()->slug();
@@ -19,7 +20,7 @@ test('handle adds the collection of the workflow runs of a collected repository 
             'organisation' => fake()->slug(),
             'token' => fake()->sha1(),
             'requests_per_minute' => fake()->numberBetween(10, 100),
-            'schedule' => [CollectorType::WORKFLOW_RUNS->value => fake()->randomElement(ScheduleFrequency::cases())],
+            'schedule' => [CollectorType::WORKFLOW_RUNS->value => Assert::isInstanceOf(fake()->randomElement(ScheduleFrequency::cases()), ScheduleFrequency::class)],
         ],
     ]);
     $repository = Repository::factory()->create(['source' => $source, 'missing_at' => null]);
@@ -27,11 +28,11 @@ test('handle adds the collection of the workflow runs of a collected repository 
     Repository::factory()->create(['source' => fake()->unique()->slug(), 'missing_at' => null]);
 
     [$collectWorkflowRunsOfRepositories, $batchFake] = new CollectWorkflowRunsOfRepositories($source)->withFakeBatch();
-    $this->app->call([$collectWorkflowRunsOfRepositories, 'handle']);
+    $this->application()->call([$collectWorkflowRunsOfRepositories, 'handle']);
 
     $addedRepositoryIds = array_map(
-        static function (CollectWorkflowRuns $collectWorkflowRuns): string {
-            return $collectWorkflowRuns->repository->id->toString();
+        static function (mixed $collectWorkflowRuns): string {
+            return Assert::isInstanceOf($collectWorkflowRuns, CollectWorkflowRuns::class)->repository->id->toString();
         },
         $batchFake->added,
     );
@@ -42,8 +43,8 @@ test('handle adds the collection of the workflow runs of a collected repository 
 
 test('handle starts the window an interval of the schedule and an hour ago', function (): void {
     $now = CarbonImmutable::parse(fake()->iso8601());
-    $this->app->instance(ClockInterface::class, new MockClock($now));
-    $scheduleFrequency = fake()->randomElement(ScheduleFrequency::cases());
+    $this->application()->instance(ClockInterface::class, new MockClock($now));
+    $scheduleFrequency = Assert::isInstanceOf(fake()->randomElement(ScheduleFrequency::cases()), ScheduleFrequency::class);
     $source = fake()->slug();
     $this->setConfiguration('compass.sources', [
         $source => [
@@ -57,9 +58,9 @@ test('handle starts the window an interval of the schedule and an hour ago', fun
     Repository::factory()->create(['source' => $source, 'missing_at' => null]);
 
     [$collectWorkflowRunsOfRepositories, $batchFake] = new CollectWorkflowRunsOfRepositories($source)->withFakeBatch();
-    $this->app->call([$collectWorkflowRunsOfRepositories, 'handle']);
+    $this->application()->call([$collectWorkflowRunsOfRepositories, 'handle']);
 
-    expect($batchFake->added[0]->since->getTimestamp())
+    expect(Assert::isInstanceOf($batchFake->added[0], CollectWorkflowRuns::class)->since->getTimestamp())
         ->toBe($now->subMinutes($scheduleFrequency->minutes() + 60)->getTimestamp());
 });
 

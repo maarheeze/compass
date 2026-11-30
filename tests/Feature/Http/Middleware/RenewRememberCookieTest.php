@@ -11,7 +11,9 @@ use Webmozart\Assert\Assert;
 
 test('the remember cookie is sent back with its value', function (): void {
     $sessionGuard = Assert::isInstanceOf(
-        $this->app->make(AuthenticationFactory::class)->guard(AuthenticationProvider::GUARD),
+        $this->application()
+            ->make(AuthenticationFactory::class)
+            ->guard(AuthenticationProvider::GUARD),
         SessionGuard::class,
     );
     $rememberCookieValue = fake()->sha256();
@@ -28,7 +30,9 @@ test('the remember cookie is sent back to expire after the remember minutes', fu
     $rememberMinutes = fake()->numberBetween(60, 10080);
     $this->setConfiguration('compass.authentication.remember_minutes', $rememberMinutes);
     $sessionGuard = Assert::isInstanceOf(
-        $this->app->make(AuthenticationFactory::class)->guard(AuthenticationProvider::GUARD),
+        $this->application()
+            ->make(AuthenticationFactory::class)
+            ->guard(AuthenticationProvider::GUARD),
         SessionGuard::class,
     );
     $this->actingAs(User::factory()->create(), AuthenticationProvider::GUARD);
@@ -38,14 +42,16 @@ test('the remember cookie is sent back to expire after the remember minutes', fu
         ->withCookie($sessionGuard->getRecallerName(), fake()->sha256())
         ->get(route(RouteName::DASHBOARD));
 
-    expect($response->getCookie($sessionGuard->getRecallerName(), false)->getExpiresTime())
+    expect($response->getCookie($sessionGuard->getRecallerName(), false)?->getExpiresTime())
         ->toBeGreaterThanOrEqual($requestedAt + $rememberMinutes * 60)
         ->toBeLessThanOrEqual(time() + $rememberMinutes * 60);
 });
 
 test('no remember cookie is sent for a request without one', function (): void {
     $sessionGuard = Assert::isInstanceOf(
-        $this->app->make(AuthenticationFactory::class)->guard(AuthenticationProvider::GUARD),
+        $this->application()
+            ->make(AuthenticationFactory::class)
+            ->guard(AuthenticationProvider::GUARD),
         SessionGuard::class,
     );
     $this->actingAs(User::factory()->create(), AuthenticationProvider::GUARD);

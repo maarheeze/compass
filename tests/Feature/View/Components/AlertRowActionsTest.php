@@ -13,7 +13,7 @@ test('assigned to me is the alert assigned to the signed in user', function (): 
     $this->actingAs($user, AuthenticationProvider::GUARD);
     $alert = Alert::factory()->create(['assignee_id' => null]);
 
-    $alertRowActions = $this->app->make(AlertRowActions::class, ['alert' => $alert]);
+    $alertRowActions = $this->application()->make(AlertRowActions::class, ['alert' => $alert]);
     $assignedAlert = $alertRowActions->assignedToMe();
 
     expect($assignedAlert->assignee_id)
@@ -24,7 +24,7 @@ test('unassigned is the alert without an assignee', function (): void {
     $this->actingAs(User::factory()->create(), AuthenticationProvider::GUARD);
     $alert = Alert::factory()->create(['assignee_id' => User::factory()]);
 
-    $alertRowActions = $this->app->make(AlertRowActions::class, ['alert' => $alert]);
+    $alertRowActions = $this->application()->make(AlertRowActions::class, ['alert' => $alert]);
     $unassignedAlert = $alertRowActions->unassigned();
 
     expect($unassignedAlert->assignee_id)
@@ -35,7 +35,7 @@ test('muted is the alert muted', function (): void {
     $this->actingAs(User::factory()->create(), AuthenticationProvider::GUARD);
     $alert = Alert::factory()->create(['is_muted' => false]);
 
-    $alertRowActions = $this->app->make(AlertRowActions::class, ['alert' => $alert]);
+    $alertRowActions = $this->application()->make(AlertRowActions::class, ['alert' => $alert]);
     $mutedAlert = $alertRowActions->muted();
 
     expect($mutedAlert->is_muted)
@@ -46,7 +46,7 @@ test('unmuted is the alert unmuted', function (): void {
     $this->actingAs(User::factory()->create(), AuthenticationProvider::GUARD);
     $alert = Alert::factory()->create(['is_muted' => true]);
 
-    $alertRowActions = $this->app->make(AlertRowActions::class, ['alert' => $alert]);
+    $alertRowActions = $this->application()->make(AlertRowActions::class, ['alert' => $alert]);
     $unmutedAlert = $alertRowActions->unmuted();
 
     expect($unmutedAlert->is_muted)
@@ -59,7 +59,7 @@ test('marked done is the alert done', function (): void {
         ->active()
         ->create();
 
-    $alertRowActions = $this->app->make(AlertRowActions::class, ['alert' => $alert]);
+    $alertRowActions = $this->application()->make(AlertRowActions::class, ['alert' => $alert]);
     $doneAlert = $alertRowActions->markedDone();
 
     expect($doneAlert->status)
@@ -72,7 +72,7 @@ test('reopened is the alert open again', function (): void {
         ->done()
         ->create();
 
-    $alertRowActions = $this->app->make(AlertRowActions::class, ['alert' => $alert]);
+    $alertRowActions = $this->application()->make(AlertRowActions::class, ['alert' => $alert]);
     $reopenedAlert = $alertRowActions->reopened();
 
     expect($reopenedAlert->status)

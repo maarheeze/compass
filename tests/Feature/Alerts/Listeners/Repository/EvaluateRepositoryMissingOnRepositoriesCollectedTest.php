@@ -12,11 +12,11 @@ use Maarheeze\Compass\Collector\Events\RepositoriesCollected;
 use Maarheeze\Compass\Models\Repository;
 
 test('handle observes a repository of the source', function (): void {
-    $busFake = new BusFake($this->app->make(QueueingDispatcher::class));
-    $this->app->instance(QueueingDispatcher::class, $busFake);
+    $busFake = new BusFake($this->application()->make(QueueingDispatcher::class));
+    $this->application()->instance(QueueingDispatcher::class, $busFake);
     $repository = Repository::factory()->create();
 
-    $evaluateRepositoryMissingOnRepositoriesCollected = $this->app->make(EvaluateRepositoryMissingOnRepositoriesCollected::class);
+    $evaluateRepositoryMissingOnRepositoriesCollected = $this->application()->make(EvaluateRepositoryMissingOnRepositoriesCollected::class);
     $evaluateRepositoryMissingOnRepositoriesCollected->handle(new RepositoriesCollected($repository->source));
 
     $busFake->assertDispatched(
@@ -32,11 +32,11 @@ test('handle observes a repository of the source', function (): void {
 });
 
 test('handle observes nothing for a repository of another source', function (): void {
-    $busFake = new BusFake($this->app->make(QueueingDispatcher::class));
-    $this->app->instance(QueueingDispatcher::class, $busFake);
+    $busFake = new BusFake($this->application()->make(QueueingDispatcher::class));
+    $this->application()->instance(QueueingDispatcher::class, $busFake);
     Repository::factory()->create(['source' => fake()->unique()->slug()]);
 
-    $evaluateRepositoryMissingOnRepositoriesCollected = $this->app->make(EvaluateRepositoryMissingOnRepositoriesCollected::class);
+    $evaluateRepositoryMissingOnRepositoriesCollected = $this->application()->make(EvaluateRepositoryMissingOnRepositoriesCollected::class);
     $evaluateRepositoryMissingOnRepositoriesCollected->handle(new RepositoriesCollected(fake()->unique()->slug()));
 
     $busFake->assertNothingDispatched();

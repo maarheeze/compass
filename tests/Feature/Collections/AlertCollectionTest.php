@@ -40,7 +40,7 @@ test('level counts count the alerts per level, highest level first', function ()
             ->make(),
     ]);
 
-    $levelCounts = $alerts->levelCounts($this->app->make(AlertTypes::class));
+    $levelCounts = $alerts->levelCounts($this->application()->make(AlertTypes::class));
 
     expect($levelCounts->all())
         ->toEqual([new AlertLevelCount(AlertLevel::CRITICAL, 1), new AlertLevelCount(AlertLevel::NOTICE, 2)]);
@@ -49,7 +49,7 @@ test('level counts count the alerts per level, highest level first', function ()
 test('level counts are empty without alerts', function (): void {
     $alerts = new AlertCollection();
 
-    $levelCounts = $alerts->levelCounts($this->app->make(AlertTypes::class));
+    $levelCounts = $alerts->levelCounts($this->application()->make(AlertTypes::class));
 
     expect($levelCounts)
         ->toBeEmpty();
@@ -67,7 +67,7 @@ test('sorted by level is the alerts with the highest level first', function (): 
         ->make();
     $alerts = new AlertCollection([$noticeAlert, $criticalAlert, $warningAlert]);
 
-    $alertsSortedByLevel = $alerts->sortedByLevel($this->app->make(AlertTypes::class));
+    $alertsSortedByLevel = $alerts->sortedByLevel($this->application()->make(AlertTypes::class));
 
     expect($alertsSortedByLevel->all())
         ->toBe([$criticalAlert, $warningAlert, $noticeAlert]);
@@ -82,7 +82,7 @@ test('sorted by level keeps the order of the alerts within a level', function ()
         ->make();
     $alerts = new AlertCollection([$firstAlert, $secondAlert]);
 
-    $alertsSortedByLevel = $alerts->sortedByLevel($this->app->make(AlertTypes::class));
+    $alertsSortedByLevel = $alerts->sortedByLevel($this->application()->make(AlertTypes::class));
 
     expect($alertsSortedByLevel->all())
         ->toBe([$firstAlert, $secondAlert]);

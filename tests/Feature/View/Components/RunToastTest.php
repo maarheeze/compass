@@ -10,7 +10,7 @@ use Maarheeze\Compass\View\ToastType;
 test('should render is false for a queued run', function (): void {
     $run = Run::factory()->create(['status' => RunStatus::QUEUED]);
 
-    $runToast = $this->app->make(RunToast::class, ['run' => $run]);
+    $runToast = $this->application()->make(RunToast::class, ['run' => $run]);
     $shouldRender = $runToast->shouldRender();
 
     expect($shouldRender)
@@ -20,7 +20,7 @@ test('should render is false for a queued run', function (): void {
 test('should render is true for a running run', function (): void {
     $run = Run::factory()->create(['status' => RunStatus::RUNNING]);
 
-    $runToast = $this->app->make(RunToast::class, ['run' => $run]);
+    $runToast = $this->application()->make(RunToast::class, ['run' => $run]);
     $shouldRender = $runToast->shouldRender();
 
     expect($shouldRender)
@@ -30,7 +30,7 @@ test('should render is true for a running run', function (): void {
 test('toast type of a running run is neutral', function (): void {
     $run = Run::factory()->create(['status' => RunStatus::RUNNING]);
 
-    $runToast = $this->app->make(RunToast::class, ['run' => $run]);
+    $runToast = $this->application()->make(RunToast::class, ['run' => $run]);
 
     expect($runToast->toastType())
         ->toBe(ToastType::NEUTRAL);
@@ -39,7 +39,7 @@ test('toast type of a running run is neutral', function (): void {
 test('toast type of a succeeded run is success', function (): void {
     $run = Run::factory()->create(['status' => RunStatus::SUCCEEDED]);
 
-    $runToast = $this->app->make(RunToast::class, ['run' => $run]);
+    $runToast = $this->application()->make(RunToast::class, ['run' => $run]);
 
     expect($runToast->toastType())
         ->toBe(ToastType::SUCCESS);
@@ -48,7 +48,7 @@ test('toast type of a succeeded run is success', function (): void {
 test('toast type of a failed run is danger', function (): void {
     $run = Run::factory()->create(['status' => RunStatus::FAILED]);
 
-    $runToast = $this->app->make(RunToast::class, ['run' => $run]);
+    $runToast = $this->application()->make(RunToast::class, ['run' => $run]);
 
     expect($runToast->toastType())
         ->toBe(ToastType::DANGER);
@@ -57,7 +57,7 @@ test('toast type of a failed run is danger', function (): void {
 test('stays open is true for a running run', function (): void {
     $run = Run::factory()->create(['status' => RunStatus::RUNNING]);
 
-    $runToast = $this->app->make(RunToast::class, ['run' => $run]);
+    $runToast = $this->application()->make(RunToast::class, ['run' => $run]);
     $staysOpen = $runToast->staysOpen();
 
     expect($staysOpen)
@@ -67,7 +67,7 @@ test('stays open is true for a running run', function (): void {
 test('stays open is false for a finished run', function (): void {
     $run = Run::factory()->create(['status' => fake()->randomElement([RunStatus::SUCCEEDED, RunStatus::FAILED])]);
 
-    $runToast = $this->app->make(RunToast::class, ['run' => $run]);
+    $runToast = $this->application()->make(RunToast::class, ['run' => $run]);
     $staysOpen = $runToast->staysOpen();
 
     expect($staysOpen)

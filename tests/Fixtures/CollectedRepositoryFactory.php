@@ -8,6 +8,7 @@ use Carbon\CarbonImmutable;
 use Maarheeze\Compass\Collector\Repositories\CollectedRepository;
 use Maarheeze\Compass\Collector\Repositories\RepositoryVisibility;
 use Maarheeze\Compass\Models\Repository;
+use Webmozart\Assert\Assert;
 
 use function fake;
 use function sprintf;
@@ -24,7 +25,7 @@ class CollectedRepositoryFactory
             fake()->unique()->word(),
             fake()->sha1(),
             CarbonImmutable::parse(fake()->iso8601()),
-            fake()->randomElement(RepositoryVisibility::cases()),
+            Assert::isInstanceOf(fake()->randomElement(RepositoryVisibility::cases()), RepositoryVisibility::class),
             $repository->composer_json_version,
             $repository->composer_lock_version,
             $repository->package_json_version,
@@ -34,7 +35,7 @@ class CollectedRepositoryFactory
 
     public static function make(): CollectedRepository
     {
-        return self::withVisibility(fake()->randomElement(RepositoryVisibility::cases()));
+        return self::withVisibility(Assert::isInstanceOf(fake()->randomElement(RepositoryVisibility::cases()), RepositoryVisibility::class));
     }
 
     public static function withVisibility(RepositoryVisibility $visibility): CollectedRepository

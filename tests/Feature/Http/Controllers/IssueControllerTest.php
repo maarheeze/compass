@@ -13,6 +13,7 @@ use Maarheeze\Compass\Models\User;
 use Maarheeze\Compass\Providers\AuthenticationProvider;
 use Maarheeze\Compass\View\Filter;
 use Maarheeze\Compass\View\FilterOption;
+use Webmozart\Assert\Assert;
 
 test('index contains the open issues', function (): void {
     $issue = Issue::factory()->create();
@@ -21,7 +22,7 @@ test('index contains the open issues', function (): void {
     $response = $this->get(route(RouteName::ISSUES));
 
     $response->assertViewHas('issues', static function (LengthAwarePaginator $viewIssues) use ($issue): bool {
-        return $viewIssues->sole()->is($issue);
+        return Assert::isInstanceOf($viewIssues->sole(), Issue::class)->is($issue);
     });
 });
 
@@ -39,7 +40,7 @@ test('index on an assignee contains only the issues assigned to them', function 
     $response->assertViewHas(
         'issues',
         static function (LengthAwarePaginator $viewIssues) use ($issue): bool {
-            return $viewIssues->sole()->is($issue);
+            return Assert::isInstanceOf($viewIssues->sole(), Issue::class)->is($issue);
         },
     );
 });
@@ -68,7 +69,7 @@ test('index on unassigned contains only the issues without an assignee', functio
     $response = $this->get(route(RouteName::ISSUES, AssigneeFilter::unassignedRouteParameters()));
 
     $response->assertViewHas('issues', static function (LengthAwarePaginator $viewIssues) use ($unassignedIssue): bool {
-        return $viewIssues->sole()->is($unassignedIssue);
+        return Assert::isInstanceOf($viewIssues->sole(), Issue::class)->is($unassignedIssue);
     });
 });
 
@@ -99,12 +100,8 @@ test('index orders the issues by the configured issue type order', function (): 
     $response->assertViewHas(
         'issues',
         static function (LengthAwarePaginator $viewIssues) use ($bugIssue, $featureIssue): bool {
-            return $viewIssues->getCollection()
-                ->first()
-                ->is($bugIssue)
-                && $viewIssues->getCollection()
-                ->last()
-                ->is($featureIssue);
+            return Assert::isInstanceOf($viewIssues->getCollection()->first(), Issue::class)->is($bugIssue)
+                && Assert::isInstanceOf($viewIssues->getCollection()->last(), Issue::class)->is($featureIssue);
         },
     );
 });
@@ -117,19 +114,19 @@ test('index on an issue type contains only the issues of that type', function ()
     $response = $this->get(route(RouteName::ISSUES, IssueTypeFilter::issueTypeRouteParameters(IssueType::BUG)));
 
     $response->assertViewHas('issues', static function (LengthAwarePaginator $viewIssues) use ($bugIssue): bool {
-        return $viewIssues->sole()->is($bugIssue);
+        return Assert::isInstanceOf($viewIssues->sole(), Issue::class)->is($bugIssue);
     });
 });
 
 test('index on untyped contains only the issues without a type', function (): void {
     $untypedIssue = Issue::factory()->create(['type' => null]);
-    Issue::factory()->create(['type' => fake()->randomElement(IssueType::cases())]);
+    Issue::factory()->create(['type' => Assert::isInstanceOf(fake()->randomElement(IssueType::cases()), IssueType::class)]);
     $this->actingAs(User::factory()->create(), AuthenticationProvider::GUARD);
 
     $response = $this->get(route(RouteName::ISSUES, IssueTypeFilter::untypedRouteParameters()));
 
     $response->assertViewHas('issues', static function (LengthAwarePaginator $viewIssues) use ($untypedIssue): bool {
-        return $viewIssues->sole()->is($untypedIssue);
+        return Assert::isInstanceOf($viewIssues->sole(), Issue::class)->is($untypedIssue);
     });
 });
 
@@ -154,7 +151,7 @@ test('index on an issue type and an assignee contains only the issues of both', 
     ]));
 
     $response->assertViewHas('issues', static function (LengthAwarePaginator $viewIssues) use ($issue): bool {
-        return $viewIssues->sole()->is($issue);
+        return Assert::isInstanceOf($viewIssues->sole(), Issue::class)->is($issue);
     });
 });
 

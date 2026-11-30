@@ -7,7 +7,7 @@ use Maarheeze\Compass\Http\RouteName;
 use Maarheeze\Compass\View\Components\PackageVersionRow;
 
 test('render renders the package version row view', function (): void {
-    $packageVersionRow = $this->app->make(PackageVersionRow::class, [
+    $packageVersionRow = $this->application()->make(PackageVersionRow::class, [
         'packageName' => sprintf('%s/%s', fake()->slug(), fake()->slug()),
         'versionCount' => new PackageVersionCount(fake()->semver(), fake()->numberBetween(1, 10)),
     ]);
@@ -20,7 +20,7 @@ test('url is the compass page of the version of the package', function (): void 
     $packageName = sprintf('%s/%s', fake()->slug(), fake()->slug());
     $versionCount = new PackageVersionCount(fake()->semver(), fake()->numberBetween(1, 10));
 
-    $packageVersionRow = $this->app->make(PackageVersionRow::class, [
+    $packageVersionRow = $this->application()->make(PackageVersionRow::class, [
         'packageName' => $packageName,
         'versionCount' => $versionCount,
     ]);

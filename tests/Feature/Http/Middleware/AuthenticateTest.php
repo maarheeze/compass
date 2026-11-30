@@ -14,7 +14,7 @@ test('guests are sent to the login page', function (): void {
 });
 
 test('guests leave the default guard of the host alone', function (): void {
-    $configuration = $this->app->make(ConfigurationRepository::class);
+    $configuration = $this->application()->make(ConfigurationRepository::class);
     $defaultGuard = $configuration->get('auth.defaults.guard');
 
     $this->get(route(RouteName::DASHBOARD));

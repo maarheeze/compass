@@ -11,7 +11,7 @@ test('classify is ok for a resolved check', function (): void {
     $alertCheck = AlertCheck::factory()->make(['condition' => ConditionState::RESOLVED]);
     $alertCheck->alert_is_muted = fake()->optional()->boolean();
 
-    $alertCheckStateClassifier = $this->app->make(AlertCheckStateClassifier::class);
+    $alertCheckStateClassifier = $this->application()->make(AlertCheckStateClassifier::class);
     $alertCheckState = $alertCheckStateClassifier->classify($alertCheck);
 
     expect($alertCheckState)
@@ -22,7 +22,7 @@ test('classify is failing for an active check whose alert is not muted', functio
     $alertCheck = AlertCheck::factory()->make(['condition' => ConditionState::ACTIVE]);
     $alertCheck->alert_is_muted = false;
 
-    $alertCheckStateClassifier = $this->app->make(AlertCheckStateClassifier::class);
+    $alertCheckStateClassifier = $this->application()->make(AlertCheckStateClassifier::class);
     $alertCheckState = $alertCheckStateClassifier->classify($alertCheck);
 
     expect($alertCheckState)
@@ -33,7 +33,7 @@ test('classify is failing for an active check without an open alert', function (
     $alertCheck = AlertCheck::factory()->make(['condition' => ConditionState::ACTIVE]);
     $alertCheck->alert_is_muted = null;
 
-    $alertCheckStateClassifier = $this->app->make(AlertCheckStateClassifier::class);
+    $alertCheckStateClassifier = $this->application()->make(AlertCheckStateClassifier::class);
     $alertCheckState = $alertCheckStateClassifier->classify($alertCheck);
 
     expect($alertCheckState)
@@ -44,7 +44,7 @@ test('classify is muted for an active check whose alert is muted', function (): 
     $alertCheck = AlertCheck::factory()->make(['condition' => ConditionState::ACTIVE]);
     $alertCheck->alert_is_muted = true;
 
-    $alertCheckStateClassifier = $this->app->make(AlertCheckStateClassifier::class);
+    $alertCheckStateClassifier = $this->application()->make(AlertCheckStateClassifier::class);
     $alertCheckState = $alertCheckStateClassifier->classify($alertCheck);
 
     expect($alertCheckState)
@@ -54,6 +54,6 @@ test('classify is muted for an active check whose alert is muted', function (): 
 test('classify refuses a check that does not apply', function (): void {
     $alertCheck = AlertCheck::factory()->make(['condition' => ConditionState::NOT_APPLICABLE]);
 
-    $alertCheckStateClassifier = $this->app->make(AlertCheckStateClassifier::class);
+    $alertCheckStateClassifier = $this->application()->make(AlertCheckStateClassifier::class);
     $alertCheckStateClassifier->classify($alertCheck);
 })->throws(LogicException::class);

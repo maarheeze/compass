@@ -9,11 +9,13 @@ use Maarheeze\Compass\Models\User;
 use Symfony\Component\HttpFoundation\Response;
 
 test('handle signs out a user who is no longer an active member', function (): void {
-    $this->app->make(HttpFactory::class)->fake(['*' => HttpFactory::response(null, Response::HTTP_NOT_FOUND)]);
+    $this->application()
+        ->make(HttpFactory::class)
+        ->fake(['*' => HttpFactory::response(null, Response::HTTP_NOT_FOUND)]);
     $user = User::factory()->create();
 
     $checkMembership = new CheckMembership($user);
-    $this->app->call([$checkMembership, 'handle']);
+    $this->application()->call([$checkMembership, 'handle']);
 
     $this->assertDatabaseMissing(User::class, [
         'id' => $user->id,
@@ -22,11 +24,13 @@ test('handle signs out a user who is no longer an active member', function (): v
 });
 
 test('handle leaves an active member signed in', function (): void {
-    $this->app->make(HttpFactory::class)->fake(['*' => HttpFactory::response(['state' => 'active'])]);
+    $this->application()
+        ->make(HttpFactory::class)
+        ->fake(['*' => HttpFactory::response(['state' => 'active'])]);
     $user = User::factory()->create();
 
     $checkMembership = new CheckMembership($user);
-    $this->app->call([$checkMembership, 'handle']);
+    $this->application()->call([$checkMembership, 'handle']);
 
     $this->assertDatabaseHas(User::class, [
         'id' => $user->id,
@@ -35,20 +39,24 @@ test('handle leaves an active member signed in', function (): void {
 });
 
 test('handle fails collecting when github does not answer the membership', function (): void {
-    $this->app->make(HttpFactory::class)->fake(['*' => HttpFactory::response(null, Response::HTTP_INTERNAL_SERVER_ERROR)]);
+    $this->application()
+        ->make(HttpFactory::class)
+        ->fake(['*' => HttpFactory::response(null, Response::HTTP_INTERNAL_SERVER_ERROR)]);
 
     $checkMembership = new CheckMembership(User::factory()->create());
-    $this->app->call([$checkMembership, 'handle']);
+    $this->application()->call([$checkMembership, 'handle']);
 })->throws(CollectingFailed::class);
 
 test('handle leaves a user signed in when github does not answer the membership', function (): void {
-    $this->app->make(HttpFactory::class)->fake(['*' => HttpFactory::response(null, Response::HTTP_INTERNAL_SERVER_ERROR)]);
+    $this->application()
+        ->make(HttpFactory::class)
+        ->fake(['*' => HttpFactory::response(null, Response::HTTP_INTERNAL_SERVER_ERROR)]);
     $user = User::factory()->create();
 
     $checkMembership = new CheckMembership($user);
 
     expect(function () use ($checkMembership): void {
-        $this->app->call([$checkMembership, 'handle']);
+        $this->application()->call([$checkMembership, 'handle']);
     })
         ->toThrow(CollectingFailed::class);
     $this->assertDatabaseHas(User::class, [

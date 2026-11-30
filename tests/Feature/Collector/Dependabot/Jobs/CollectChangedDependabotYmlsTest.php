@@ -7,6 +7,7 @@ use Maarheeze\Compass\Collector\Dependabot\Jobs\CollectDependabotYml;
 use Maarheeze\Compass\Models\DependabotYml;
 use Maarheeze\Compass\Models\Repository;
 use Maarheeze\Uuid\Uuid;
+use Webmozart\Assert\Assert;
 
 test('handle adds collect dependabot yml when its version differs from the collected one', function (): void {
     $runId = Uuid::generate();
@@ -21,11 +22,11 @@ test('handle adds collect dependabot yml when its version differs from the colle
 
     $collectChangedDependabotYmls = new CollectChangedDependabotYmls($runId, fake()->slug());
     [$collectChangedDependabotYmls, $batchFake] = $collectChangedDependabotYmls->withFakeBatch();
-    $this->app->call([$collectChangedDependabotYmls, 'handle']);
+    $this->application()->call([$collectChangedDependabotYmls, 'handle']);
 
     $addedRepositoryIds = array_map(
-        static function (CollectDependabotYml $collectDependabotYml): Uuid {
-            return $collectDependabotYml->repository->id;
+        static function (mixed $collectDependabotYml): Uuid {
+            return Assert::isInstanceOf($collectDependabotYml, CollectDependabotYml::class)->repository->id;
         },
         $batchFake->added,
     );
@@ -44,11 +45,11 @@ test('handle adds collect dependabot yml when the dependabot yml is gone', funct
 
     $collectChangedDependabotYmls = new CollectChangedDependabotYmls($runId, fake()->slug());
     [$collectChangedDependabotYmls, $batchFake] = $collectChangedDependabotYmls->withFakeBatch();
-    $this->app->call([$collectChangedDependabotYmls, 'handle']);
+    $this->application()->call([$collectChangedDependabotYmls, 'handle']);
 
     $addedRepositoryIds = array_map(
-        static function (CollectDependabotYml $collectDependabotYml): Uuid {
-            return $collectDependabotYml->repository->id;
+        static function (mixed $collectDependabotYml): Uuid {
+            return Assert::isInstanceOf($collectDependabotYml, CollectDependabotYml::class)->repository->id;
         },
         $batchFake->added,
     );
@@ -70,7 +71,7 @@ test('handle does not add collect dependabot yml when its version is the collect
 
     $collectChangedDependabotYmls = new CollectChangedDependabotYmls($runId, fake()->slug());
     [$collectChangedDependabotYmls, $batchFake] = $collectChangedDependabotYmls->withFakeBatch();
-    $this->app->call([$collectChangedDependabotYmls, 'handle']);
+    $this->application()->call([$collectChangedDependabotYmls, 'handle']);
 
     expect($batchFake->added)
         ->toBeEmpty();
@@ -85,7 +86,7 @@ test('handle does not add collect dependabot yml for a repository without one', 
 
     $collectChangedDependabotYmls = new CollectChangedDependabotYmls($runId, fake()->slug());
     [$collectChangedDependabotYmls, $batchFake] = $collectChangedDependabotYmls->withFakeBatch();
-    $this->app->call([$collectChangedDependabotYmls, 'handle']);
+    $this->application()->call([$collectChangedDependabotYmls, 'handle']);
 
     expect($batchFake->added)
         ->toBeEmpty();
@@ -99,7 +100,7 @@ test('handle ignores repositories of another run', function (): void {
 
     $collectChangedDependabotYmls = new CollectChangedDependabotYmls(Uuid::generate(), fake()->slug());
     [$collectChangedDependabotYmls, $batchFake] = $collectChangedDependabotYmls->withFakeBatch();
-    $this->app->call([$collectChangedDependabotYmls, 'handle']);
+    $this->application()->call([$collectChangedDependabotYmls, 'handle']);
 
     expect($batchFake->added)
         ->toBeEmpty();

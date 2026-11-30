@@ -12,6 +12,7 @@ use Maarheeze\Compass\Http\IssueTypeFilter;
 use Maarheeze\Compass\Models\Issue;
 use Maarheeze\Compass\Models\IssueAssignee;
 use Maarheeze\Compass\View\FilterOption;
+use Webmozart\Assert\Assert;
 
 test('assignee filter options count the issues per assignee', function (): void {
     $source = fake()->slug();
@@ -30,7 +31,7 @@ test('assignee filter options count the issues per assignee', function (): void 
             ])),
     ]);
 
-    $assigneeFilterOptions = $issues->assigneeFilterOptions($this->app->make(Translator::class));
+    $assigneeFilterOptions = $issues->assigneeFilterOptions($this->application()->make(Translator::class));
 
     expect($assigneeFilterOptions->all())
         ->toEqual([
@@ -49,7 +50,7 @@ test('assignee filter options start with the issues without an assignee', functi
             ->setRelation('assignees', new IssueAssigneeCollection()),
     ]);
 
-    $assigneeFilterOptions = $issues->assigneeFilterOptions($this->app->make(Translator::class));
+    $assigneeFilterOptions = $issues->assigneeFilterOptions($this->application()->make(Translator::class));
 
     expect($assigneeFilterOptions->first())
         ->toEqual(new FilterOption('Unassigned', 1, AssigneeFilter::unassignedRouteParameters(), null));
@@ -77,7 +78,7 @@ test('issue type filter options count the issues per type in display order, then
         Issue::factory()->make(['type' => null]),
     ]);
 
-    $issueTypeFilterOptions = $issues->issueTypeFilterOptions($this->app->make(Translator::class));
+    $issueTypeFilterOptions = $issues->issueTypeFilterOptions($this->application()->make(Translator::class));
 
     expect($issueTypeFilterOptions->all())
         ->toEqual([
@@ -105,7 +106,7 @@ test('untyped is the issues without a type', function (): void {
     $untypedIssue = Issue::factory()->make(['type' => null]);
     $issues = new IssueCollection([
         $untypedIssue,
-        Issue::factory()->make(['type' => fake()->randomElement(IssueType::cases())]),
+        Issue::factory()->make(['type' => Assert::isInstanceOf(fake()->randomElement(IssueType::cases()), IssueType::class)]),
     ]);
 
     $untypedIssues = $issues->untyped();

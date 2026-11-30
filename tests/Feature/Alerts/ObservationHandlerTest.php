@@ -29,7 +29,7 @@ use Webmozart\Assert\Assert;
 test('handle opens an alert for an active condition without an alert', function (): void {
     $siteEndpoint = SiteEndpoint::factory()->create();
 
-    $observationHandler = $this->app->make(ObservationHandler::class);
+    $observationHandler = $this->application()->make(ObservationHandler::class);
     $observationHandler->handle(new ConditionObservation(
         new SiteEndpointDown(),
         $siteEndpoint,
@@ -75,7 +75,7 @@ test('handle refuses an observation of an alert type that is not registered', fu
         }
     };
 
-    $observationHandler = $this->app->make(ObservationHandler::class);
+    $observationHandler = $this->application()->make(ObservationHandler::class);
 
     $observationHandler->handle(new ConditionObservation(
         $unregisteredAlertType,
@@ -86,11 +86,11 @@ test('handle refuses an observation of an alert type that is not registered', fu
 })->throws(LogicException::class);
 
 test('handle raises alert opened with the opened alert', function (): void {
-    $eventFake = new EventFake($this->app->make(Dispatcher::class));
-    $this->app->instance(Dispatcher::class, $eventFake);
+    $eventFake = new EventFake($this->application()->make(Dispatcher::class));
+    $this->application()->instance(Dispatcher::class, $eventFake);
     $siteEndpoint = SiteEndpoint::factory()->create();
 
-    $observationHandler = $this->app->make(ObservationHandler::class);
+    $observationHandler = $this->application()->make(ObservationHandler::class);
     $observationHandler->handle(new ConditionObservation(
         new SiteEndpointDown(),
         $siteEndpoint,
@@ -111,7 +111,7 @@ test('handle writes an opened history entry for the opened alert', function (): 
     $siteEndpoint = SiteEndpoint::factory()->create();
     $observedAt = CarbonImmutable::now();
 
-    $observationHandler = $this->app->make(ObservationHandler::class);
+    $observationHandler = $this->application()->make(ObservationHandler::class);
     $observationHandler->handle(new ConditionObservation(
         new SiteEndpointDown(),
         $siteEndpoint,
@@ -131,13 +131,13 @@ test('handle writes an opened history entry for the opened alert', function (): 
 });
 
 test('handle raises no alert opened when its change is rolled back', function (): void {
-    $eventFake = new EventFake($this->app->make(Dispatcher::class));
-    $this->app->instance(Dispatcher::class, $eventFake);
+    $eventFake = new EventFake($this->application()->make(Dispatcher::class));
+    $this->application()->instance(Dispatcher::class, $eventFake);
     $siteEndpoint = SiteEndpoint::factory()->create();
-    $connection = $this->app->make(ConnectionInterface::class);
+    $connection = $this->application()->make(ConnectionInterface::class);
     $connection->beginTransaction();
 
-    $observationHandler = $this->app->make(ObservationHandler::class);
+    $observationHandler = $this->application()->make(ObservationHandler::class);
     $observationHandler->handle(new ConditionObservation(
         new SiteEndpointDown(),
         $siteEndpoint,
@@ -155,7 +155,7 @@ test('handle opens an alert for an active condition when another subject has an 
         ->siteEndpointDown()
         ->create();
 
-    $observationHandler = $this->app->make(ObservationHandler::class);
+    $observationHandler = $this->application()->make(ObservationHandler::class);
     $observationHandler->handle(new ConditionObservation(
         new SiteEndpointDown(),
         $siteEndpoint,
@@ -175,7 +175,7 @@ test('handle opens no second alert for an active condition with an active alert'
         ->for($siteEndpoint, 'subject')
         ->create();
 
-    $observationHandler = $this->app->make(ObservationHandler::class);
+    $observationHandler = $this->application()->make(ObservationHandler::class);
     $observationHandler->handle(new ConditionObservation(
         new SiteEndpointDown(),
         $siteEndpoint,
@@ -195,7 +195,7 @@ test('handle opens a new alert for an active condition with only a done alert', 
         ->for($siteEndpoint, 'subject')
         ->create();
 
-    $observationHandler = $this->app->make(ObservationHandler::class);
+    $observationHandler = $this->application()->make(ObservationHandler::class);
     $observationHandler->handle(new ConditionObservation(
         new SiteEndpointDown(),
         $siteEndpoint,
@@ -222,7 +222,7 @@ test('handle opens a new alert for an active condition with an alert marked done
             'resolved_at' => null,
         ]);
 
-    $observationHandler = $this->app->make(ObservationHandler::class);
+    $observationHandler = $this->application()->make(ObservationHandler::class);
     $observationHandler->handle(new ConditionObservation(
         new SiteEndpointDown(),
         $siteEndpoint,
@@ -239,8 +239,8 @@ test('handle opens a new alert for an active condition with an alert marked done
 });
 
 test('handle raises nothing for an active condition with an active alert', function (): void {
-    $eventFake = new EventFake($this->app->make(Dispatcher::class));
-    $this->app->instance(Dispatcher::class, $eventFake);
+    $eventFake = new EventFake($this->application()->make(Dispatcher::class));
+    $this->application()->instance(Dispatcher::class, $eventFake);
     $siteEndpoint = SiteEndpoint::factory()->create();
     Alert::factory()
         ->siteEndpointDown()
@@ -248,7 +248,7 @@ test('handle raises nothing for an active condition with an active alert', funct
         ->for($siteEndpoint, 'subject')
         ->create();
 
-    $observationHandler = $this->app->make(ObservationHandler::class);
+    $observationHandler = $this->application()->make(ObservationHandler::class);
     $observationHandler->handle(new ConditionObservation(
         new SiteEndpointDown(),
         $siteEndpoint,
@@ -268,7 +268,7 @@ test('handle resolves an active alert for a resolved condition', function (): vo
         ->create();
     $observedAt = CarbonImmutable::now();
 
-    $observationHandler = $this->app->make(ObservationHandler::class);
+    $observationHandler = $this->application()->make(ObservationHandler::class);
     $observationHandler->handle(new ConditionObservation(
         new SiteEndpointDown(),
         $siteEndpoint,
@@ -292,7 +292,7 @@ test('handle resolves an active alert for a not applicable condition', function 
         ->create();
     $observedAt = CarbonImmutable::now();
 
-    $observationHandler = $this->app->make(ObservationHandler::class);
+    $observationHandler = $this->application()->make(ObservationHandler::class);
     $observationHandler->handle(new ConditionObservation(
         new SiteEndpointDown(),
         $siteEndpoint,
@@ -308,8 +308,8 @@ test('handle resolves an active alert for a not applicable condition', function 
 });
 
 test('handle raises alert resolved with the resolved alert', function (): void {
-    $eventFake = new EventFake($this->app->make(Dispatcher::class));
-    $this->app->instance(Dispatcher::class, $eventFake);
+    $eventFake = new EventFake($this->application()->make(Dispatcher::class));
+    $this->application()->instance(Dispatcher::class, $eventFake);
     $siteEndpoint = SiteEndpoint::factory()->create();
     $storedAlert = Alert::factory()
         ->siteEndpointDown()
@@ -317,7 +317,7 @@ test('handle raises alert resolved with the resolved alert', function (): void {
         ->for($siteEndpoint, 'subject')
         ->create();
 
-    $observationHandler = $this->app->make(ObservationHandler::class);
+    $observationHandler = $this->application()->make(ObservationHandler::class);
     $observationHandler->handle(new ConditionObservation(
         new SiteEndpointDown(),
         $siteEndpoint,
@@ -339,7 +339,7 @@ test('handle writes a resolved history entry for the resolved alert', function (
         ->create();
     $observedAt = CarbonImmutable::now();
 
-    $observationHandler = $this->app->make(ObservationHandler::class);
+    $observationHandler = $this->application()->make(ObservationHandler::class);
     $observationHandler->handle(new ConditionObservation(
         new SiteEndpointDown(),
         $siteEndpoint,
@@ -355,18 +355,18 @@ test('handle writes a resolved history entry for the resolved alert', function (
 });
 
 test('handle raises no alert resolved when its change is rolled back', function (): void {
-    $eventFake = new EventFake($this->app->make(Dispatcher::class));
-    $this->app->instance(Dispatcher::class, $eventFake);
+    $eventFake = new EventFake($this->application()->make(Dispatcher::class));
+    $this->application()->instance(Dispatcher::class, $eventFake);
     $siteEndpoint = SiteEndpoint::factory()->create();
     Alert::factory()
         ->siteEndpointDown()
         ->active()
         ->for($siteEndpoint, 'subject')
         ->create();
-    $connection = $this->app->make(ConnectionInterface::class);
+    $connection = $this->application()->make(ConnectionInterface::class);
     $connection->beginTransaction();
 
-    $observationHandler = $this->app->make(ObservationHandler::class);
+    $observationHandler = $this->application()->make(ObservationHandler::class);
     $observationHandler->handle(new ConditionObservation(
         new SiteEndpointDown(),
         $siteEndpoint,
@@ -379,11 +379,11 @@ test('handle raises no alert resolved when its change is rolled back', function 
 });
 
 test('handle raises nothing for a resolved condition without an alert', function (): void {
-    $eventFake = new EventFake($this->app->make(Dispatcher::class));
-    $this->app->instance(Dispatcher::class, $eventFake);
+    $eventFake = new EventFake($this->application()->make(Dispatcher::class));
+    $this->application()->instance(Dispatcher::class, $eventFake);
     $siteEndpoint = SiteEndpoint::factory()->create();
 
-    $observationHandler = $this->app->make(ObservationHandler::class);
+    $observationHandler = $this->application()->make(ObservationHandler::class);
     $observationHandler->handle(new ConditionObservation(
         new SiteEndpointDown(),
         $siteEndpoint,
@@ -402,7 +402,7 @@ test('handle recurs a resolved alert for an active condition', function (): void
         ->for($siteEndpoint, 'subject')
         ->create();
 
-    $observationHandler = $this->app->make(ObservationHandler::class);
+    $observationHandler = $this->application()->make(ObservationHandler::class);
     $observationHandler->handle(new ConditionObservation(
         new SiteEndpointDown(),
         $siteEndpoint,
@@ -418,8 +418,8 @@ test('handle recurs a resolved alert for an active condition', function (): void
 });
 
 test('handle raises alert recurred with the recurred alert', function (): void {
-    $eventFake = new EventFake($this->app->make(Dispatcher::class));
-    $this->app->instance(Dispatcher::class, $eventFake);
+    $eventFake = new EventFake($this->application()->make(Dispatcher::class));
+    $this->application()->instance(Dispatcher::class, $eventFake);
     $siteEndpoint = SiteEndpoint::factory()->create();
     $storedAlert = Alert::factory()
         ->siteEndpointDown()
@@ -427,7 +427,7 @@ test('handle raises alert recurred with the recurred alert', function (): void {
         ->for($siteEndpoint, 'subject')
         ->create();
 
-    $observationHandler = $this->app->make(ObservationHandler::class);
+    $observationHandler = $this->application()->make(ObservationHandler::class);
     $observationHandler->handle(new ConditionObservation(
         new SiteEndpointDown(),
         $siteEndpoint,
@@ -449,7 +449,7 @@ test('handle writes a recurred history entry for the recurred alert', function (
         ->create();
     $observedAt = CarbonImmutable::now();
 
-    $observationHandler = $this->app->make(ObservationHandler::class);
+    $observationHandler = $this->application()->make(ObservationHandler::class);
     $observationHandler->handle(new ConditionObservation(
         new SiteEndpointDown(),
         $siteEndpoint,
@@ -465,18 +465,18 @@ test('handle writes a recurred history entry for the recurred alert', function (
 });
 
 test('handle raises no alert recurred when its change is rolled back', function (): void {
-    $eventFake = new EventFake($this->app->make(Dispatcher::class));
-    $this->app->instance(Dispatcher::class, $eventFake);
+    $eventFake = new EventFake($this->application()->make(Dispatcher::class));
+    $this->application()->instance(Dispatcher::class, $eventFake);
     $siteEndpoint = SiteEndpoint::factory()->create();
     Alert::factory()
         ->siteEndpointDown()
         ->resolved()
         ->for($siteEndpoint, 'subject')
         ->create();
-    $connection = $this->app->make(ConnectionInterface::class);
+    $connection = $this->application()->make(ConnectionInterface::class);
     $connection->beginTransaction();
 
-    $observationHandler = $this->app->make(ObservationHandler::class);
+    $observationHandler = $this->application()->make(ObservationHandler::class);
     $observationHandler->handle(new ConditionObservation(
         new SiteEndpointDown(),
         $siteEndpoint,
@@ -496,15 +496,17 @@ test('handle holds the lock of the alert type and subject while it changes the a
         $siteEndpoint->getMorphClass(),
         $siteEndpoint->id->toString(),
     );
-    $lockProvider = Assert::isInstanceOf($this->app->make(CacheRepository::class)->getStore(), LockProvider::class);
+    $lockProvider = Assert::isInstanceOf($this->application()
+        ->make(CacheRepository::class)
+        ->getStore(), LockProvider::class);
     $isLockFree = null;
-    $this->app
+    $this->application()
         ->make(Dispatcher::class)
         ->listen(AlertOpened::class, static function () use ($lockKey, $lockProvider, &$isLockFree): void {
             $isLockFree = $lockProvider->lock($lockKey)->get();
         });
 
-    $observationHandler = $this->app->make(ObservationHandler::class);
+    $observationHandler = $this->application()->make(ObservationHandler::class);
     $observationHandler->handle(new ConditionObservation(
         new SiteEndpointDown(),
         $siteEndpoint,
@@ -525,15 +527,17 @@ test('handle leaves the lock of another subject free', function (): void {
         $otherSiteEndpoint->getMorphClass(),
         $otherSiteEndpoint->id->toString(),
     );
-    $lockProvider = Assert::isInstanceOf($this->app->make(CacheRepository::class)->getStore(), LockProvider::class);
+    $lockProvider = Assert::isInstanceOf($this->application()
+        ->make(CacheRepository::class)
+        ->getStore(), LockProvider::class);
     $isLockFree = null;
-    $this->app
+    $this->application()
         ->make(Dispatcher::class)
         ->listen(AlertOpened::class, static function () use ($lockKey, $lockProvider, &$isLockFree): void {
             $isLockFree = $lockProvider->lock($lockKey)->get();
         });
 
-    $observationHandler = $this->app->make(ObservationHandler::class);
+    $observationHandler = $this->application()->make(ObservationHandler::class);
     $observationHandler->handle(new ConditionObservation(
         new SiteEndpointDown(),
         $siteEndpoint,
@@ -549,7 +553,7 @@ test('handle stores a resolved condition without an alert as an alert check', fu
     $siteEndpoint = SiteEndpoint::factory()->create();
     $observedAt = CarbonImmutable::now();
 
-    $observationHandler = $this->app->make(ObservationHandler::class);
+    $observationHandler = $this->application()->make(ObservationHandler::class);
     $observationHandler->handle(new ConditionObservation(
         new SiteEndpointDown(),
         $siteEndpoint,
@@ -576,7 +580,7 @@ test('handle stores the observed condition on the existing alert check', functio
         ]);
     $observedAt = CarbonImmutable::now();
 
-    $observationHandler = $this->app->make(ObservationHandler::class);
+    $observationHandler = $this->application()->make(ObservationHandler::class);
     $observationHandler->handle(new ConditionObservation(
         new SiteEndpointDown(),
         $siteEndpoint,
@@ -597,11 +601,11 @@ test('handle adds no second alert check for an alert type and subject with an al
         ->for($siteEndpoint, 'subject')
         ->create(['alert_type_identifier' => new SiteEndpointDown()->identifier()]);
 
-    $observationHandler = $this->app->make(ObservationHandler::class);
+    $observationHandler = $this->application()->make(ObservationHandler::class);
     $observationHandler->handle(new ConditionObservation(
         new SiteEndpointDown(),
         $siteEndpoint,
-        fake()->randomElement(ConditionState::cases()),
+        Assert::isInstanceOf(fake()->randomElement(ConditionState::cases()), ConditionState::class),
         CarbonImmutable::now(),
     ));
 

@@ -8,6 +8,7 @@ use Carbon\CarbonImmutable;
 use Maarheeze\Compass\Collector\Sites\CollectedSite;
 use Maarheeze\Compass\Collector\Sites\DeploymentStatus;
 use Maarheeze\Compass\Models\Site;
+use Webmozart\Assert\Assert;
 
 use function fake;
 
@@ -36,7 +37,7 @@ class CollectedSiteFactory
 
     public static function make(): CollectedSite
     {
-        return self::withDeploymentStatus(fake()->randomElement(DeploymentStatus::cases()));
+        return self::withDeploymentStatus(Assert::isInstanceOf(fake()->randomElement(DeploymentStatus::cases()), DeploymentStatus::class));
     }
 
     public static function neverDeployed(): CollectedSite

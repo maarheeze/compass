@@ -18,10 +18,12 @@ use Maarheeze\Compass\Models\SiteReport;
 test('handle stores the status code of the endpoint', function (): void {
     $siteEndpoint = SiteEndpoint::factory()->create();
     $statusCode = fake()->numberBetween(200, 599);
-    $this->app->make(HttpFactory::class)->fake(['*' => HttpFactory::response(null, $statusCode)]);
+    $this->application()
+        ->make(HttpFactory::class)
+        ->fake(['*' => HttpFactory::response(null, $statusCode)]);
 
     $checkSiteEndpoint = new CheckSiteEndpoint($siteEndpoint);
-    $this->app->call([$checkSiteEndpoint, 'handle']);
+    $this->application()->call([$checkSiteEndpoint, 'handle']);
 
     $this->assertDatabaseHas(SiteEndpointCheck::class, [
         'site_id' => $siteEndpoint->siteReport->site_id,
@@ -32,10 +34,12 @@ test('handle stores the status code of the endpoint', function (): void {
 
 test('handle makes the endpoint due its frequency after the check', function (): void {
     $siteEndpoint = SiteEndpoint::factory()->create();
-    $this->app->make(HttpFactory::class)->fake();
+    $this->application()
+        ->make(HttpFactory::class)
+        ->fake();
 
     $checkSiteEndpoint = new CheckSiteEndpoint($siteEndpoint);
-    $this->app->call([$checkSiteEndpoint, 'handle']);
+    $this->application()->call([$checkSiteEndpoint, 'handle']);
 
     $siteEndpointCheck = SiteEndpointCheck::query()->sole();
     $this->assertDatabaseHas(SiteEndpoint::class, [
@@ -48,10 +52,12 @@ test('handle stores the checked url', function (): void {
     $siteEndpoint = SiteEndpoint::factory()
         ->for(SiteReport::factory()->for(Site::factory()->state(['url' => 'https://example.com/'])))
         ->create(['path' => new EndpointPath('/up')]);
-    $this->app->make(HttpFactory::class)->fake();
+    $this->application()
+        ->make(HttpFactory::class)
+        ->fake();
 
     $checkSiteEndpoint = new CheckSiteEndpoint($siteEndpoint);
-    $this->app->call([$checkSiteEndpoint, 'handle']);
+    $this->application()->call([$checkSiteEndpoint, 'handle']);
 
     $this->assertDatabaseHas(SiteEndpointCheck::class, [
         'site_id' => $siteEndpoint->siteReport->site_id,
@@ -61,10 +67,12 @@ test('handle stores the checked url', function (): void {
 
 test('handle does not follow a redirect', function (): void {
     $siteEndpoint = SiteEndpoint::factory()->create();
-    $this->app->make(HttpFactory::class)->fake(['*' => HttpFactory::response(null, 301, ['Location' => fake()->url()])]);
+    $this->application()
+        ->make(HttpFactory::class)
+        ->fake(['*' => HttpFactory::response(null, 301, ['Location' => fake()->url()])]);
 
     $checkSiteEndpoint = new CheckSiteEndpoint($siteEndpoint);
-    $this->app->call([$checkSiteEndpoint, 'handle']);
+    $this->application()->call([$checkSiteEndpoint, 'handle']);
 
     $this->assertDatabaseHas(SiteEndpointCheck::class, [
         'site_id' => $siteEndpoint->siteReport->site_id,
@@ -74,10 +82,12 @@ test('handle does not follow a redirect', function (): void {
 
 test('handle stores no status code for an endpoint that cannot be reached', function (): void {
     $siteEndpoint = SiteEndpoint::factory()->create();
-    $this->app->make(HttpFactory::class)->fake(['*' => HttpFactory::failedConnection()]);
+    $this->application()
+        ->make(HttpFactory::class)
+        ->fake(['*' => HttpFactory::failedConnection()]);
 
     $checkSiteEndpoint = new CheckSiteEndpoint($siteEndpoint);
-    $this->app->call([$checkSiteEndpoint, 'handle']);
+    $this->application()->call([$checkSiteEndpoint, 'handle']);
 
     $this->assertDatabaseHas(SiteEndpointCheck::class, [
         'site_id' => $siteEndpoint->siteReport->site_id,
@@ -87,12 +97,15 @@ test('handle stores no status code for an endpoint that cannot be reached', func
 
 test('handle adds the site and path of the endpoint to the log context', function (): void {
     $siteEndpoint = SiteEndpoint::factory()->create();
-    $this->app->make(HttpFactory::class)->fake();
+    $this->application()
+        ->make(HttpFactory::class)
+        ->fake();
 
     $checkSiteEndpoint = new CheckSiteEndpoint($siteEndpoint);
-    $this->app->call([$checkSiteEndpoint, 'handle']);
+    $this->application()->call([$checkSiteEndpoint, 'handle']);
 
-    expect($this->app->make(Context::class)->only(['site', 'path']))
+    $context = $this->application()->make(Context::class);
+    expect($context->only(['site', 'path']))
         ->toBe([
             'site' => $siteEndpoint->siteReport->site->name,
             'path' => $siteEndpoint->path->toString(),
@@ -101,10 +114,12 @@ test('handle adds the site and path of the endpoint to the log context', functio
 
 test('handle records a check of an endpoint that responds with a 2xx status code as up', function (): void {
     $siteEndpoint = SiteEndpoint::factory()->create();
-    $this->app->make(HttpFactory::class)->fake(['*' => HttpFactory::response(null, fake()->numberBetween(200, 299))]);
+    $this->application()
+        ->make(HttpFactory::class)
+        ->fake(['*' => HttpFactory::response(null, fake()->numberBetween(200, 299))]);
 
     $checkSiteEndpoint = new CheckSiteEndpoint($siteEndpoint);
-    $this->app->call([$checkSiteEndpoint, 'handle']);
+    $this->application()->call([$checkSiteEndpoint, 'handle']);
 
     $this->assertDatabaseHas(SiteEndpointCheck::class, [
         'site_id' => $siteEndpoint->siteReport->site_id,
@@ -115,10 +130,12 @@ test('handle records a check of an endpoint that responds with a 2xx status code
 
 test('handle records a check of an endpoint that responds with another status code as down', function (): void {
     $siteEndpoint = SiteEndpoint::factory()->create();
-    $this->app->make(HttpFactory::class)->fake(['*' => HttpFactory::response(null, fake()->numberBetween(300, 599))]);
+    $this->application()
+        ->make(HttpFactory::class)
+        ->fake(['*' => HttpFactory::response(null, fake()->numberBetween(300, 599))]);
 
     $checkSiteEndpoint = new CheckSiteEndpoint($siteEndpoint);
-    $this->app->call([$checkSiteEndpoint, 'handle']);
+    $this->application()->call([$checkSiteEndpoint, 'handle']);
 
     $this->assertDatabaseHas(SiteEndpointCheck::class, [
         'site_id' => $siteEndpoint->siteReport->site_id,
@@ -129,10 +146,12 @@ test('handle records a check of an endpoint that responds with another status co
 
 test('handle records a check of an endpoint that cannot be reached as down', function (): void {
     $siteEndpoint = SiteEndpoint::factory()->create();
-    $this->app->make(HttpFactory::class)->fake(['*' => HttpFactory::failedConnection()]);
+    $this->application()
+        ->make(HttpFactory::class)
+        ->fake(['*' => HttpFactory::failedConnection()]);
 
     $checkSiteEndpoint = new CheckSiteEndpoint($siteEndpoint);
-    $this->app->call([$checkSiteEndpoint, 'handle']);
+    $this->application()->call([$checkSiteEndpoint, 'handle']);
 
     $this->assertDatabaseHas(SiteEndpointCheck::class, [
         'site_id' => $siteEndpoint->siteReport->site_id,
@@ -142,13 +161,15 @@ test('handle records a check of an endpoint that cannot be reached as down', fun
 });
 
 test('handle raises site endpoint checked with the endpoint and the stored check', function (): void {
-    $eventFake = new EventFake($this->app->make(Dispatcher::class));
-    $this->app->instance(Dispatcher::class, $eventFake);
+    $eventFake = new EventFake($this->application()->make(Dispatcher::class));
+    $this->application()->instance(Dispatcher::class, $eventFake);
     $siteEndpoint = SiteEndpoint::factory()->create();
-    $this->app->make(HttpFactory::class)->fake();
+    $this->application()
+        ->make(HttpFactory::class)
+        ->fake();
 
     $checkSiteEndpoint = new CheckSiteEndpoint($siteEndpoint);
-    $this->app->call([$checkSiteEndpoint, 'handle']);
+    $this->application()->call([$checkSiteEndpoint, 'handle']);
 
     $siteEndpointCheck = SiteEndpointCheck::query()
         ->where('site_id', $siteEndpoint->siteReport->site_id)

@@ -12,13 +12,13 @@ use Symfony\Component\Clock\MockClock;
 
 test('conditionObservation observes a missing, not ignored site missing now', function (): void {
     $now = CarbonImmutable::parse(fake()->iso8601());
-    $this->app->instance(ClockInterface::class, new MockClock($now));
+    $this->application()->instance(ClockInterface::class, new MockClock($now));
     $site = Site::factory()->create([
         'missing_at' => fake()->dateTime(),
         'missing_ignored_at' => null,
     ]);
 
-    $siteMissingEvaluator = $this->app->make(SiteMissingEvaluator::class);
+    $siteMissingEvaluator = $this->application()->make(SiteMissingEvaluator::class);
     $conditionObservation = $siteMissingEvaluator->conditionObservation($site);
 
     expect($conditionObservation->alertType)
@@ -33,13 +33,13 @@ test('conditionObservation observes a missing, not ignored site missing now', fu
 
 test('conditionObservation observes a collected site no longer missing now', function (): void {
     $now = CarbonImmutable::parse(fake()->iso8601());
-    $this->app->instance(ClockInterface::class, new MockClock($now));
+    $this->application()->instance(ClockInterface::class, new MockClock($now));
     $site = Site::factory()->create([
         'missing_at' => null,
         'missing_ignored_at' => null,
     ]);
 
-    $siteMissingEvaluator = $this->app->make(SiteMissingEvaluator::class);
+    $siteMissingEvaluator = $this->application()->make(SiteMissingEvaluator::class);
     $conditionObservation = $siteMissingEvaluator->conditionObservation($site);
 
     expect($conditionObservation->alertType)
@@ -58,7 +58,7 @@ test('conditionObservation observes a missing, ignored site no longer missing', 
         'missing_ignored_at' => fake()->dateTimeBetween('-1 month'),
     ]);
 
-    $siteMissingEvaluator = $this->app->make(SiteMissingEvaluator::class);
+    $siteMissingEvaluator = $this->application()->make(SiteMissingEvaluator::class);
     $conditionObservation = $siteMissingEvaluator->conditionObservation($site);
 
     expect($conditionObservation->condition)

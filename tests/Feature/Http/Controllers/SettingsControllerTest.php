@@ -9,13 +9,16 @@ use Maarheeze\Compass\Http\RouteName;
 use Maarheeze\Compass\Models\NotificationSubscription;
 use Maarheeze\Compass\Models\User;
 use Maarheeze\Compass\Providers\AuthenticationProvider;
+use Webmozart\Assert\Assert;
 
 test('edit contains the registered alert types', function (): void {
     $this->actingAs(User::factory()->create(), AuthenticationProvider::GUARD);
 
     $response = $this->get(route(RouteName::SETTINGS_EDIT));
 
-    $response->assertViewHas('alertTypes', $this->app->make(AlertTypes::class)->alertTypes());
+    $response->assertViewHas('alertTypes', $this->application()
+        ->make(AlertTypes::class)
+        ->alertTypes());
 });
 
 test('edit contains every notification channel', function (): void {
@@ -46,8 +49,12 @@ test('edit contains the notification subscriptions of the signed in user', funct
 
 test('update stores the chosen notification channels of the signed in user', function (): void {
     $user = User::factory()->create();
-    $alertTypeIdentifier = fake()->randomElement($this->app->make(AlertTypes::class)->identifiers());
-    $notificationChannel = fake()->randomElement(NotificationChannel::cases());
+    $alertTypeIdentifier = $this->application()
+        ->make(AlertTypes::class)
+        ->alertTypes()
+        ->random()
+        ->identifier();
+    $notificationChannel = Assert::isInstanceOf(fake()->randomElement(NotificationChannel::cases()), NotificationChannel::class);
     $this->actingAs($user, AuthenticationProvider::GUARD);
 
     $this->patch(route(RouteName::SETTINGS_UPDATE), [
@@ -77,14 +84,18 @@ test('update refuses an unknown alert type', function (): void {
     $this->actingAs(User::factory()->create(), AuthenticationProvider::GUARD);
 
     $response = $this->patch(route(RouteName::SETTINGS_UPDATE), [
-        'notification_channels' => [fake()->slug() => [fake()->randomElement(NotificationChannel::cases())->value]],
+        'notification_channels' => [fake()->slug() => [Assert::isInstanceOf(fake()->randomElement(NotificationChannel::cases()), NotificationChannel::class)->value]],
     ]);
 
     $response->assertSessionHasErrors('notification_channels');
 });
 
 test('update refuses an unknown notification channel', function (): void {
-    $alertTypeIdentifier = fake()->randomElement($this->app->make(AlertTypes::class)->identifiers());
+    $alertTypeIdentifier = $this->application()
+        ->make(AlertTypes::class)
+        ->alertTypes()
+        ->random()
+        ->identifier();
     $this->actingAs(User::factory()->create(), AuthenticationProvider::GUARD);
 
     $response = $this->patch(route(RouteName::SETTINGS_UPDATE), [
@@ -95,8 +106,12 @@ test('update refuses an unknown notification channel', function (): void {
 });
 
 test('update refuses a notification channel chosen twice for one alert type', function (): void {
-    $alertTypeIdentifier = fake()->randomElement($this->app->make(AlertTypes::class)->identifiers());
-    $notificationChannel = fake()->randomElement(NotificationChannel::cases());
+    $alertTypeIdentifier = $this->application()
+        ->make(AlertTypes::class)
+        ->alertTypes()
+        ->random()
+        ->identifier();
+    $notificationChannel = Assert::isInstanceOf(fake()->randomElement(NotificationChannel::cases()), NotificationChannel::class);
     $this->actingAs(User::factory()->create(), AuthenticationProvider::GUARD);
 
     $response = $this->patch(route(RouteName::SETTINGS_UPDATE), [

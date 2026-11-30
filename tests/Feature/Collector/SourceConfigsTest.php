@@ -14,7 +14,7 @@ test('get is the config of the source under the key', function (): void {
         ],
     ]);
 
-    $sourceConfigs = $this->app->make(SourceConfigs::class);
+    $sourceConfigs = $this->application()->make(SourceConfigs::class);
     $sourceConfig = $sourceConfigs->get($source);
 
     expect($sourceConfig->driver())
@@ -24,7 +24,7 @@ test('get is the config of the source under the key', function (): void {
 test('get refuses a key no source is configured under', function (): void {
     $this->setConfiguration('compass.sources', []);
 
-    $sourceConfigs = $this->app->make(SourceConfigs::class);
+    $sourceConfigs = $this->application()->make(SourceConfigs::class);
 
     $sourceConfigs->get(fake()->slug());
 })->throws(InvalidArgumentException::class);
@@ -40,7 +40,7 @@ test('all is the config of every source, by its key', function (): void {
         ],
     ]);
 
-    $sourceConfigs = $this->app->make(SourceConfigs::class);
+    $sourceConfigs = $this->application()->make(SourceConfigs::class);
     $allSourceConfigs = $sourceConfigs->all();
 
     $allSources = array_map(static function (SourceConfig $sourceConfig): string {

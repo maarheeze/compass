@@ -7,9 +7,11 @@ use Maarheeze\Compass\View\Components\Brand;
 
 test('brand shows the configured application name', function (): void {
     $applicationName = fake()->company();
-    $this->app->make(Config::class)->set('app.name', $applicationName);
+    $this->application()
+        ->make(Config::class)
+        ->set('app.name', $applicationName);
 
-    $brand = $this->app->make(Brand::class);
+    $brand = $this->application()->make(Brand::class);
 
     expect($brand->applicationName)
         ->toBe($applicationName);

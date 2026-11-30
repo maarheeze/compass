@@ -24,7 +24,7 @@ test('handle asks the collector of the source for the dependabot yml at the stor
         ],
     ]);
     $recordingRepositoryFilesCollector = new RecordingRepositoryFilesCollector(Yaml::dump(['version' => 2]));
-    $sourceDrivers = $this->app->make(SourceDrivers::class);
+    $sourceDrivers = $this->application()->make(SourceDrivers::class);
     $sourceDrivers->extend(
         $driverName,
         static function (
@@ -40,7 +40,7 @@ test('handle asks the collector of the source for the dependabot yml at the stor
     ]);
 
     $collectDependabotYml = new CollectDependabotYml($repository);
-    $this->app->call([$collectDependabotYml, 'handle']);
+    $this->application()->call([$collectDependabotYml, 'handle']);
 
     expect($recordingRepositoryFilesCollector->requestedFiles)
         ->toBe([
@@ -69,7 +69,7 @@ test('handle stores the package ecosystems of the dependabot yml with its versio
             ],
         ],
     ]));
-    $sourceDrivers = $this->app->make(SourceDrivers::class);
+    $sourceDrivers = $this->application()->make(SourceDrivers::class);
     $sourceDrivers->extend(
         $driverName,
         static function (
@@ -85,7 +85,7 @@ test('handle stores the package ecosystems of the dependabot yml with its versio
     ]);
 
     $collectDependabotYml = new CollectDependabotYml($repository);
-    $this->app->call([$collectDependabotYml, 'handle']);
+    $this->application()->call([$collectDependabotYml, 'handle']);
 
     $this->assertDatabaseHas(DependabotYml::class, [
         'repository_id' => $repository->id,
@@ -111,7 +111,7 @@ test('handle removes the dependabot yml when the repository no longer has one', 
     $dependabotYml = DependabotYml::factory()->create(['repository_id' => $repository->id]);
 
     $collectDependabotYml = new CollectDependabotYml($repository);
-    $this->app->call([$collectDependabotYml, 'handle']);
+    $this->application()->call([$collectDependabotYml, 'handle']);
 
     $this->assertDatabaseMissing(DependabotYml::class, ['id' => $dependabotYml->id]);
 });
@@ -132,9 +132,10 @@ test('handle adds the repository to the log context', function (): void {
     ]);
 
     $collectDependabotYml = new CollectDependabotYml($repository);
-    $this->app->call([$collectDependabotYml, 'handle']);
+    $this->application()->call([$collectDependabotYml, 'handle']);
 
-    expect($this->app->make(Context::class)->get('repository'))
+    $context = $this->application()->make(Context::class);
+    expect($context->get('repository'))
         ->toBe($repository->name);
 });
 
@@ -148,7 +149,7 @@ test('handle refuses a source without a Dependabot files collector', function ()
     $repository = Repository::factory()->create(['source' => $key]);
 
     $collectDependabotYml = new CollectDependabotYml($repository);
-    $this->app->call([$collectDependabotYml, 'handle']);
+    $this->application()->call([$collectDependabotYml, 'handle']);
 })->throws(InvalidArgumentException::class);
 
 test('handle raises dependabot yml changed for the repository when its file is gone', function (): void {
@@ -161,15 +162,15 @@ test('handle raises dependabot yml changed for the repository when its file is g
             'requests_per_minute' => fake()->numberBetween(10, 100),
         ],
     ]);
-    $eventFake = new EventFake($this->app->make(Dispatcher::class));
-    $this->app->instance(Dispatcher::class, $eventFake);
+    $eventFake = new EventFake($this->application()->make(Dispatcher::class));
+    $this->application()->instance(Dispatcher::class, $eventFake);
     $repository = Repository::factory()->create([
         'source' => $source,
         'dependabot_yml_version' => null,
     ]);
 
     $collectDependabotYml = new CollectDependabotYml($repository);
-    $this->app->call([$collectDependabotYml, 'handle']);
+    $this->application()->call([$collectDependabotYml, 'handle']);
 
     $eventFake->assertDispatched(DependabotYmlChanged::class, static function (DependabotYmlChanged $dependabotYmlChanged) use ($repository): bool {
         return $dependabotYmlChanged->repository->is($repository);

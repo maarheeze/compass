@@ -13,7 +13,7 @@ use Symfony\Component\Clock\MockClock;
 test('clear deletes the checks of the path of the site', function (): void {
     $siteEndpointCheck = SiteEndpointCheck::factory()->create();
 
-    $endpointCheckHistory = $this->app->make(EndpointCheckHistory::class);
+    $endpointCheckHistory = $this->application()->make(EndpointCheckHistory::class);
     $endpointCheckHistory->clear($siteEndpointCheck->site, $siteEndpointCheck->path);
 
     $this->assertModelMissing($siteEndpointCheck);
@@ -21,10 +21,10 @@ test('clear deletes the checks of the path of the site', function (): void {
 
 test('clear makes the endpoint of the path due at once', function (): void {
     $now = CarbonImmutable::parse(fake()->iso8601());
-    $this->app->instance(ClockInterface::class, new MockClock($now));
+    $this->application()->instance(ClockInterface::class, new MockClock($now));
     $siteEndpoint = SiteEndpoint::factory()->create(['due_at' => $now->addMinutes(fake()->numberBetween(1, 60))]);
 
-    $endpointCheckHistory = $this->app->make(EndpointCheckHistory::class);
+    $endpointCheckHistory = $this->application()->make(EndpointCheckHistory::class);
     $endpointCheckHistory->clear($siteEndpoint->siteReport->site, $siteEndpoint->path);
 
     $this->assertDatabaseHas(SiteEndpoint::class, [
@@ -35,11 +35,11 @@ test('clear makes the endpoint of the path due at once', function (): void {
 
 test('clear leaves the due time of the endpoint of another site', function (): void {
     $now = CarbonImmutable::parse(fake()->iso8601());
-    $this->app->instance(ClockInterface::class, new MockClock($now));
+    $this->application()->instance(ClockInterface::class, new MockClock($now));
     $dueAt = $now->addMinutes(fake()->numberBetween(1, 60));
     $siteEndpoint = SiteEndpoint::factory()->create(['due_at' => $dueAt]);
 
-    $endpointCheckHistory = $this->app->make(EndpointCheckHistory::class);
+    $endpointCheckHistory = $this->application()->make(EndpointCheckHistory::class);
     $endpointCheckHistory->clear(Site::factory()->create(), $siteEndpoint->path);
 
     $this->assertDatabaseHas(SiteEndpoint::class, [

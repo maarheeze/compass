@@ -27,9 +27,11 @@ test('callback sends a member to the dashboard', function (): void {
             'email' => fake()->safeEmail(),
             'avatar' => fake()->imageUrl(),
         ]);
-    $this->app->instance(GithubProvider::class, new FakeGithubProvider($this->app->make(Request::class), $oauthUser));
+    $this->application()->instance(GithubProvider::class, new FakeGithubProvider($this->application()->make(Request::class), $oauthUser));
 
-    $this->app->make(HttpFactory::class)->fake(['*' => HttpFactory::response(['state' => 'active'])]);
+    $this->application()
+        ->make(HttpFactory::class)
+        ->fake(['*' => HttpFactory::response(['state' => 'active'])]);
 
     $response = $this->get(route(RouteName::GITHUB_CALLBACK));
 
@@ -54,9 +56,11 @@ test('callback sends a non member back to the login page', function (): void {
             'email' => fake()->safeEmail(),
             'avatar' => fake()->imageUrl(),
         ]);
-    $this->app->instance(GithubProvider::class, new FakeGithubProvider($this->app->make(Request::class), $oauthUser));
+    $this->application()->instance(GithubProvider::class, new FakeGithubProvider($this->application()->make(Request::class), $oauthUser));
 
-    $this->app->make(HttpFactory::class)->fake(['*' => HttpFactory::response(null, 404)]);
+    $this->application()
+        ->make(HttpFactory::class)
+        ->fake(['*' => HttpFactory::response(null, 404)]);
 
     $response = $this->get(route(RouteName::GITHUB_CALLBACK));
 
@@ -75,9 +79,11 @@ test('callback sends a member without a verified email back to the login page', 
             'email' => null,
             'avatar' => fake()->imageUrl(),
         ]);
-    $this->app->instance(GithubProvider::class, new FakeGithubProvider($this->app->make(Request::class), $oauthUser));
+    $this->application()->instance(GithubProvider::class, new FakeGithubProvider($this->application()->make(Request::class), $oauthUser));
 
-    $this->app->make(HttpFactory::class)->fake(['*' => HttpFactory::response(['state' => 'active'])]);
+    $this->application()
+        ->make(HttpFactory::class)
+        ->fake(['*' => HttpFactory::response(['state' => 'active'])]);
 
     $response = $this->get(route(RouteName::GITHUB_CALLBACK));
 
