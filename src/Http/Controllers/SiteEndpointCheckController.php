@@ -42,7 +42,8 @@ readonly class SiteEndpointCheckController
                 ->endpointChecks()
                 ->ofPath($endpointPath)
                 ->latest('id')
-                ->paginate($this->itemsPerPage->value),
+                ->paginate($this->itemsPerPage->value)
+                ->withQueryString(),
             'endpointPath' => $endpointPath,
             'site' => $site,
         ]);

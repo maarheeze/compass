@@ -117,3 +117,26 @@ test('index shows the configured number of checks per page', function (): void {
         },
     );
 });
+
+test('index keeps the query on the other pages', function (): void {
+    $query = [fake()->word() => fake()->word()];
+    $siteEndpointCheck = SiteEndpointCheck::factory()->create();
+    $encodedEndpointPath = $this->app
+        ->make(EndpointPathRouteParameter::class)
+        ->encode($siteEndpointCheck->path);
+    $this->actingAs(User::factory()->create(), AuthenticationProvider::GUARD);
+
+    $response = $this->get(route(RouteName::SITE_ENDPOINT_CHECKS, [$siteEndpointCheck->site, $encodedEndpointPath, ...$query]));
+
+    $response->assertViewHas(
+        'siteEndpointChecks',
+        static function (LengthAwarePaginator $viewSiteEndpointChecks) use ($encodedEndpointPath, $query, $siteEndpointCheck): bool {
+            return $viewSiteEndpointChecks->url(2) === route(RouteName::SITE_ENDPOINT_CHECKS, [
+                $siteEndpointCheck->site,
+                $encodedEndpointPath,
+                ...$query,
+                'page' => 2,
+            ]);
+        },
+    );
+});

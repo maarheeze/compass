@@ -211,3 +211,17 @@ test('run refuses a mutex name of no scheduled command', function (): void {
 
     $response->assertSessionHasErrors('mutex_name');
 });
+
+test('index on a collector type keeps the collector type on the other pages', function (): void {
+    $collectorType = fake()->randomElement(CollectorType::cases());
+    $this->actingAs(User::factory()->create(), AuthenticationProvider::GUARD);
+
+    $response = $this->get(route(RouteName::RUNS, RunTypeFilter::collectorTypeRouteParameters($collectorType)));
+
+    $response->assertViewHas('runs', static function (LengthAwarePaginator $viewRuns) use ($collectorType): bool {
+        return $viewRuns->url(2) === route(RouteName::RUNS, [
+            ...RunTypeFilter::collectorTypeRouteParameters($collectorType),
+            'page' => 2,
+        ]);
+    });
+});

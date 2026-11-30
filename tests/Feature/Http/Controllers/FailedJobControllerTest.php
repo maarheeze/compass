@@ -201,3 +201,14 @@ test('delete leaves a failed job of the host in the store', function (): void {
     expect($fileFailedJobProvider->find($failedJobId))
         ->not->toBeNull();
 });
+
+test('index keeps the query on the other pages', function (): void {
+    $query = [fake()->word() => fake()->word()];
+    $this->actingAs(User::factory()->create(), AuthenticationProvider::GUARD);
+
+    $response = $this->get(route(RouteName::FAILED_JOBS, $query));
+
+    $response->assertViewHas('failedJobs', static function (LengthAwarePaginator $viewFailedJobs) use ($query): bool {
+        return $viewFailedJobs->url(2) === route(RouteName::FAILED_JOBS, [...$query, 'page' => 2]);
+    });
+});

@@ -72,13 +72,15 @@ readonly class FailedJobs
         $failedJobs = $this->all();
         $currentPage = LengthAwarePaginator::resolveCurrentPage();
 
-        return new LengthAwarePaginator(
+        $failedJobsPage = new LengthAwarePaginator(
             $failedJobs->forPage($currentPage, $itemsPerPage->value)->values(),
             $failedJobs->count(),
             $itemsPerPage->value,
             $currentPage,
             ['path' => LengthAwarePaginator::resolveCurrentPath()],
         );
+
+        return $failedJobsPage->withQueryString();
     }
 
     public function retry(FailedJob $failedJob): void

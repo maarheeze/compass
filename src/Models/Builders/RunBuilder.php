@@ -36,7 +36,10 @@ class RunBuilder extends Builder
             'subject',
         ]);
 
-        return $this->latest()->paginate($itemsPerPage->value);
+        return $this
+            ->latest()
+            ->paginate($itemsPerPage->value)
+            ->withQueryString();
     }
 
     public function ofCollectorType(CollectorType $collectorType): self

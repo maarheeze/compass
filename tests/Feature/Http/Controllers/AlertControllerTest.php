@@ -2,9 +2,13 @@
 
 declare(strict_types=1);
 
+use Illuminate\Pagination\LengthAwarePaginator;
 use Maarheeze\Compass\Alerts\AlertConfirmation;
 use Maarheeze\Compass\Alerts\AlertHistoryEntryType;
+use Maarheeze\Compass\Alerts\AlertTypes;
 use Maarheeze\Compass\Collections\AlertHistoryEntryCollection;
+use Maarheeze\Compass\Http\AlertHistoryEntryTypeFilter;
+use Maarheeze\Compass\Http\AlertTypeFilter;
 use Maarheeze\Compass\Http\RouteName;
 use Maarheeze\Compass\Models\Alert;
 use Maarheeze\Compass\Models\AlertHistoryEntry;
@@ -523,4 +527,78 @@ test('unassign refuses an alert that is not assigned', function (): void {
     $response = $this->post(route(RouteName::ALERT_UNASSIGN, $alert));
 
     $response->assertSessionHasErrors('alert');
+});
+
+test('index lists the alert history entries', function (): void {
+    $alertHistoryEntry = AlertHistoryEntry::factory()->create();
+    $this->actingAs(User::factory()->create(), AuthenticationProvider::GUARD);
+
+    $response = $this->get(route(RouteName::ALERTS));
+
+    $response->assertViewHas('alertHistoryEntries', static function (LengthAwarePaginator $viewAlertHistoryEntries) use ($alertHistoryEntry): bool {
+        return $viewAlertHistoryEntries->sole()->is($alertHistoryEntry);
+    });
+});
+
+test('index on an entry type contains only the entries of that type', function (): void {
+    [$alertHistoryEntryType, $otherAlertHistoryEntryType] = fake()->randomElements(AlertHistoryEntryType::cases(), 2);
+    $alertHistoryEntry = AlertHistoryEntry::factory()->create(['type' => $alertHistoryEntryType]);
+    AlertHistoryEntry::factory()->create(['type' => $otherAlertHistoryEntryType]);
+    $this->actingAs(User::factory()->create(), AuthenticationProvider::GUARD);
+
+    $response = $this->get(route(RouteName::ALERTS, AlertHistoryEntryTypeFilter::entryTypeRouteParameters($alertHistoryEntryType)));
+
+    $response->assertViewHas('alertHistoryEntries', static function (LengthAwarePaginator $viewAlertHistoryEntries) use ($alertHistoryEntry): bool {
+        return $viewAlertHistoryEntries->sole()->is($alertHistoryEntry);
+    });
+});
+
+test('index on an alert type contains only the entries of the alerts of that type', function (): void {
+    [$alertType, $otherAlertType] = fake()->randomElements($this->app
+        ->make(AlertTypes::class)
+        ->alertTypes()
+        ->all(), 2);
+    $alertHistoryEntry = AlertHistoryEntry::factory()
+        ->for(Alert::factory()->state(['alert_type_identifier' => $alertType->identifier()]))
+        ->create();
+    AlertHistoryEntry::factory()
+        ->for(Alert::factory()->state(['alert_type_identifier' => $otherAlertType->identifier()]))
+        ->create();
+    $this->actingAs(User::factory()->create(), AuthenticationProvider::GUARD);
+
+    $response = $this->get(route(RouteName::ALERTS, AlertTypeFilter::alertTypeRouteParameters($alertType)));
+
+    $response->assertViewHas('alertHistoryEntries', static function (LengthAwarePaginator $viewAlertHistoryEntries) use ($alertHistoryEntry): bool {
+        return $viewAlertHistoryEntries->sole()->is($alertHistoryEntry);
+    });
+});
+
+test('index refuses an unknown entry type', function (): void {
+    $this->actingAs(User::factory()->create(), AuthenticationProvider::GUARD);
+
+    $response = $this->get(route(RouteName::ALERTS, [AlertHistoryEntryTypeFilter::ENTRY_TYPE_PARAMETER => fake()->word()]));
+
+    $response->assertInvalid(AlertHistoryEntryTypeFilter::ENTRY_TYPE_PARAMETER);
+});
+
+test('index refuses an unknown alert type', function (): void {
+    $this->actingAs(User::factory()->create(), AuthenticationProvider::GUARD);
+
+    $response = $this->get(route(RouteName::ALERTS, [AlertTypeFilter::ALERT_TYPE_PARAMETER => fake()->word()]));
+
+    $response->assertInvalid(AlertTypeFilter::ALERT_TYPE_PARAMETER);
+});
+
+test('index on an entry type keeps the entry type on the other pages', function (): void {
+    $alertHistoryEntryType = fake()->randomElement(AlertHistoryEntryType::cases());
+    $this->actingAs(User::factory()->create(), AuthenticationProvider::GUARD);
+
+    $response = $this->get(route(RouteName::ALERTS, AlertHistoryEntryTypeFilter::entryTypeRouteParameters($alertHistoryEntryType)));
+
+    $response->assertViewHas('alertHistoryEntries', static function (LengthAwarePaginator $viewAlertHistoryEntries) use ($alertHistoryEntryType): bool {
+        return $viewAlertHistoryEntries->url(2) === route(RouteName::ALERTS, [
+            ...AlertHistoryEntryTypeFilter::entryTypeRouteParameters($alertHistoryEntryType),
+            'page' => 2,
+        ]);
+    });
 });

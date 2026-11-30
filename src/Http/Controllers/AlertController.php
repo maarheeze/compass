@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Maarheeze\Compass\Http\Controllers;
 
 use Illuminate\Contracts\Routing\ResponseFactory;
+use Illuminate\Contracts\Translation\Translator;
 use Illuminate\Contracts\View\Factory as ViewFactory;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\RedirectResponse;
@@ -16,8 +17,14 @@ use Maarheeze\Compass\Alerts\AlertDoneMarker;
 use Maarheeze\Compass\Alerts\AlertHistoryEntryType;
 use Maarheeze\Compass\Alerts\AlertMuter;
 use Maarheeze\Compass\Alerts\AlertReopener;
+use Maarheeze\Compass\Alerts\AlertTypes;
 use Maarheeze\Compass\Authentication\AuthenticatedUser;
+use Maarheeze\Compass\Http\AlertHistoryEntryTypeFilter;
+use Maarheeze\Compass\Http\AlertTypeFilter;
+use Maarheeze\Compass\Http\ItemsPerPage;
 use Maarheeze\Compass\Http\Requests\AlertActionRequest;
+use Maarheeze\Compass\Http\Requests\AlertHistoryEntryTypeFilterRequest;
+use Maarheeze\Compass\Http\Requests\AlertTypeFilterRequest;
 use Maarheeze\Compass\Http\Requests\AssignAlertRequest;
 use Maarheeze\Compass\Http\Requests\MarkAlertDoneRequest;
 use Maarheeze\Compass\Http\Requests\MuteAlertRequest;
@@ -26,6 +33,7 @@ use Maarheeze\Compass\Http\Requests\UnassignAlertRequest;
 use Maarheeze\Compass\Http\Requests\UnmuteAlertRequest;
 use Maarheeze\Compass\Http\RouteName;
 use Maarheeze\Compass\Models\Alert;
+use Maarheeze\Compass\Models\AlertHistoryEntry;
 use Throwable;
 
 readonly class AlertController
@@ -36,9 +44,12 @@ readonly class AlertController
         private AlertDoneMarker $alertDoneMarker,
         private AlertMuter $alertMuter,
         private AlertReopener $alertReopener,
+        private AlertTypes $alertTypes,
         private AuthenticatedUser $authenticatedUser,
+        private ItemsPerPage $itemsPerPage,
         private Redirector $redirector,
         private ResponseFactory $responseFactory,
+        private Translator $translator,
         private ViewFactory $view,
     ) {
     }
@@ -55,6 +66,30 @@ readonly class AlertController
             AlertHistoryEntryType::ASSIGNED,
             $this->redirector->route(RouteName::ALERT, $alert),
         );
+    }
+
+    public function index(
+        AlertHistoryEntryTypeFilterRequest $alertHistoryEntryTypeFilterRequest,
+        AlertTypeFilterRequest $alertTypeFilterRequest,
+    ): View {
+        $alertHistoryEntriesOfAlertType = $alertTypeFilterRequest
+            ->alertTypeFilter($this->alertTypes)
+            ->alertHistoryEntries(AlertHistoryEntry::query());
+
+        return $this->view->make('compass::alerts.index', [
+            'alertHistoryEntries' => $alertHistoryEntryTypeFilterRequest
+                ->alertHistoryEntryTypeFilter()
+                ->alertHistoryEntries($alertHistoryEntriesOfAlertType)
+                ->listedPage($this->itemsPerPage),
+            'alertTypesFilter' => AlertTypeFilter::alertTypesFilter(
+                AlertHistoryEntry::query()->alertTypeFilterOptions($this->alertTypes->alertTypes(), $this->translator),
+                $this->translator,
+            ),
+            'entryTypesFilter' => AlertHistoryEntryTypeFilter::entryTypesFilter(
+                AlertHistoryEntry::query()->entryTypeFilterOptions($this->translator),
+                $this->translator,
+            ),
+        ]);
     }
 
     /**
