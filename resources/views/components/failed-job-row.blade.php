@@ -1,6 +1,6 @@
 @props(['failedJob'])
 
-<tr>
+<tr data-compass-action-row>
     <td class="px-4 py-3">
         <div class="flex flex-wrap items-start justify-between gap-2">
             <div class="min-w-0">

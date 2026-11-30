@@ -8,3 +8,6 @@
         <x-compass::run-toast :run="$runningRun" />
     @endforeach
 </div>
+<template data-compass-action-failed-toast>
+    <x-compass::toast type="danger">{{ __('compass::toast.action_failed') }}</x-compass::toast>
+</template>

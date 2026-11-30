@@ -123,15 +123,37 @@ async function refreshLiveRegions() {
     }
 }
 
-async function sendWithoutRefresh(form) {
-    const response = await fetch(form.action, {
+function applyEffect(form) {
+    if (form.getAttribute('data-compass-sends-without-refresh') === 'remove') {
+        form.closest('[data-compass-action-row]').remove();
+    }
+}
+
+function showActionFailedToast(toastStack) {
+    const actionFailedToast = document.querySelector('[data-compass-action-failed-toast]');
+
+    showToast(toastStack, actionFailedToast.innerHTML);
+}
+
+async function sendWithoutRefresh(form, toastStack) {
+    const request = {
         method: form.method,
         body: new FormData(form),
         headers: { Accept: 'application/json' },
-    });
+    };
 
-    if (!response.ok) {
-        form.submit();
+    applyEffect(form);
+
+    try {
+        const response = await fetch(form.action, request);
+
+        if (!response.ok) {
+            showActionFailedToast(toastStack);
+
+            return;
+        }
+    } catch {
+        showActionFailedToast(toastStack);
 
         return;
     }
@@ -152,7 +174,7 @@ function listen(toastStack) {
         if (form !== null) {
             event.preventDefault();
 
-            sendWithoutRefresh(form);
+            sendWithoutRefresh(form, toastStack);
         }
     });
 
