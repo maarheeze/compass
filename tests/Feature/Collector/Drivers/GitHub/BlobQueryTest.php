@@ -7,6 +7,7 @@ use Illuminate\Http\Client\Factory as HttpFactory;
 use Illuminate\Http\Client\Request as HttpRequest;
 use Maarheeze\Compass\Collector\Drivers\GitHub\BlobQuery;
 use Maarheeze\Compass\Collector\Drivers\GitHub\GitHubClient;
+use Maarheeze\Compass\Collector\HttpExchangeLogger;
 use Maarheeze\Compass\Collector\RequestBudget;
 
 test('text is requested for the blob of the repository in the organisation', function (): void {
@@ -25,6 +26,7 @@ test('text is requested for the blob of the repository in the organisation', fun
     $blobQuery = new BlobQuery(
         new GitHubClient(
             $http,
+            $this->app->make(HttpExchangeLogger::class),
             fake()->sha1(),
             new RequestBudget($this->app->make(RateLimiter::class), fake()->slug(), fake()->numberBetween(10, 100)),
         ),
@@ -54,6 +56,7 @@ test('text is the decoded content of the blob in the response', function (): voi
     $blobQuery = new BlobQuery(
         new GitHubClient(
             $this->app->make(HttpFactory::class),
+            $this->app->make(HttpExchangeLogger::class),
             fake()->sha1(),
             new RequestBudget($this->app->make(RateLimiter::class), fake()->slug(), fake()->numberBetween(10, 100)),
         ),

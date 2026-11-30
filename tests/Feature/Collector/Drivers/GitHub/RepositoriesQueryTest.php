@@ -9,6 +9,7 @@ use Maarheeze\Compass\Collections\CollectedRepositoryCollection;
 use Maarheeze\Compass\Collector\Drivers\GitHub\GitHubClient;
 use Maarheeze\Compass\Collector\Drivers\GitHub\GitHubQueryFailed;
 use Maarheeze\Compass\Collector\Drivers\GitHub\RepositoriesQuery;
+use Maarheeze\Compass\Collector\HttpExchangeLogger;
 use Maarheeze\Compass\Collector\Repositories\RepositoryVisibility;
 use Maarheeze\Compass\Collector\RequestBudget;
 use Maarheeze\Compass\Tests\Fixtures\CollectedRepositoryFactory;
@@ -34,6 +35,7 @@ test('pages are queried at the github graphql api', function (): void {
     $repositoriesQuery = new RepositoriesQuery(
         new GitHubClient(
             $http,
+            $this->app->make(HttpExchangeLogger::class),
             fake()->sha1(),
             new RequestBudget($this->app->make(RateLimiter::class), fake()->slug(), fake()->numberBetween(10, 100)),
         ),
@@ -73,6 +75,7 @@ test('pages query the first page for the organisation without a cursor', functio
     $repositoriesQuery = new RepositoriesQuery(
         new GitHubClient(
             $http,
+            $this->app->make(HttpExchangeLogger::class),
             fake()->sha1(),
             new RequestBudget($this->app->make(RateLimiter::class), fake()->slug(), fake()->numberBetween(10, 100)),
         ),
@@ -124,6 +127,7 @@ test('pages query the next page from the end cursor of the page before it', func
     $repositoriesQuery = new RepositoriesQuery(
         new GitHubClient(
             $http,
+            $this->app->make(HttpExchangeLogger::class),
             fake()->sha1(),
             new RequestBudget($this->app->make(RateLimiter::class), fake()->slug(), fake()->numberBetween(10, 100)),
         ),
@@ -184,6 +188,7 @@ test('pages hold the collected repositories in the response', function (): void 
     $repositoriesQuery = new RepositoriesQuery(
         new GitHubClient(
             $this->app->make(HttpFactory::class),
+            $this->app->make(HttpExchangeLogger::class),
             fake()->sha1(),
             new RequestBudget($this->app->make(RateLimiter::class), fake()->slug(), fake()->numberBetween(10, 100)),
         ),
@@ -238,6 +243,7 @@ test('pages map the visibility of github to the visibility of the collected repo
     $repositoriesQuery = new RepositoriesQuery(
         new GitHubClient(
             $http,
+            $this->app->make(HttpExchangeLogger::class),
             fake()->sha1(),
             new RequestBudget($this->app->make(RateLimiter::class), fake()->slug(), fake()->numberBetween(10, 100)),
         ),
@@ -285,6 +291,7 @@ test('pages skip repositories without a default branch', function (): void {
     $repositoriesQuery = new RepositoriesQuery(
         new GitHubClient(
             $this->app->make(HttpFactory::class),
+            $this->app->make(HttpExchangeLogger::class),
             fake()->sha1(),
             new RequestBudget($this->app->make(RateLimiter::class), fake()->slug(), fake()->numberBetween(10, 100)),
         ),
@@ -317,6 +324,7 @@ test('pages end with the page without a next page', function (): void {
     $repositoriesQuery = new RepositoriesQuery(
         new GitHubClient(
             $http,
+            $this->app->make(HttpExchangeLogger::class),
             fake()->sha1(),
             new RequestBudget($this->app->make(RateLimiter::class), fake()->slug(), fake()->numberBetween(10, 100)),
         ),
@@ -344,6 +352,7 @@ test('pages throw when github answers with errors', function (): void {
     $repositoriesQuery = new RepositoriesQuery(
         new GitHubClient(
             $this->app->make(HttpFactory::class),
+            $this->app->make(HttpExchangeLogger::class),
             fake()->sha1(),
             new RequestBudget($this->app->make(RateLimiter::class), fake()->slug(), fake()->numberBetween(10, 100)),
         ),
@@ -358,6 +367,7 @@ test('pages throw when github refuses the request', function (): void {
     $repositoriesQuery = new RepositoriesQuery(
         new GitHubClient(
             $this->app->make(HttpFactory::class),
+            $this->app->make(HttpExchangeLogger::class),
             fake()->sha1(),
             new RequestBudget($this->app->make(RateLimiter::class), fake()->slug(), fake()->numberBetween(10, 100)),
         ),

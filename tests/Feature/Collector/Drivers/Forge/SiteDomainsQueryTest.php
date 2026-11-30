@@ -8,6 +8,7 @@ use Illuminate\Http\Client\Request as HttpRequest;
 use Maarheeze\Compass\Collections\CollectedSiteDomainCollection;
 use Maarheeze\Compass\Collector\Drivers\Forge\ForgeClient;
 use Maarheeze\Compass\Collector\Drivers\Forge\SiteDomainsQuery;
+use Maarheeze\Compass\Collector\HttpExchangeLogger;
 use Maarheeze\Compass\Collector\RequestBudget;
 use Maarheeze\Compass\Collector\SiteDomains\CollectedSiteDomain;
 use Maarheeze\Compass\Collector\SiteDomains\SiteDomainStatus;
@@ -30,6 +31,7 @@ test('site domains request the domains of the site on its server', function (): 
     $siteDomainsQuery = new SiteDomainsQuery(
         new ForgeClient(
             $http,
+            $this->app->make(HttpExchangeLogger::class),
             fake()->sha1(),
             new RequestBudget($this->app->make(RateLimiter::class), fake()->slug(), fake()->numberBetween(10, 100)),
         ),
@@ -76,6 +78,7 @@ test('site domains hold the domains in the response', function (): void {
     $siteDomainsQuery = new SiteDomainsQuery(
         new ForgeClient(
             $http,
+            $this->app->make(HttpExchangeLogger::class),
             fake()->sha1(),
             new RequestBudget($this->app->make(RateLimiter::class), fake()->slug(), fake()->numberBetween(10, 100)),
         ),
@@ -108,6 +111,7 @@ test('site domains request the next page from the cursor of the page before it',
     $siteDomainsQuery = new SiteDomainsQuery(
         new ForgeClient(
             $http,
+            $this->app->make(HttpExchangeLogger::class),
             fake()->sha1(),
             new RequestBudget($this->app->make(RateLimiter::class), fake()->slug(), fake()->numberBetween(10, 100)),
         ),

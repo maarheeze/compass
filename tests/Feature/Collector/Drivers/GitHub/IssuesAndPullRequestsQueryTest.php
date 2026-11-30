@@ -11,6 +11,7 @@ use Maarheeze\Compass\Collector\Drivers\GitHub\GitHubClient;
 use Maarheeze\Compass\Collector\Drivers\GitHub\GitHubQueryFailed;
 use Maarheeze\Compass\Collector\Drivers\GitHub\GitHubSearchIncomplete;
 use Maarheeze\Compass\Collector\Drivers\GitHub\IssuesAndPullRequestsQuery;
+use Maarheeze\Compass\Collector\HttpExchangeLogger;
 use Maarheeze\Compass\Collector\Issues\CollectedIssue;
 use Maarheeze\Compass\Collector\Issues\IssueType;
 use Maarheeze\Compass\Collector\Issues\IssueTypeMapping;
@@ -30,6 +31,7 @@ test('issues search the open issues of the unarchived repositories, oldest first
     $issuesAndPullRequestsQuery = new IssuesAndPullRequestsQuery(
         new GitHubClient(
             $http,
+            $this->app->make(HttpExchangeLogger::class),
             fake()->sha1(),
             new RequestBudget($this->app->make(RateLimiter::class), fake()->slug(), fake()->numberBetween(10, 100)),
         ),
@@ -55,6 +57,7 @@ test('pull requests search the open pull requests of the unarchived repositories
     $issuesAndPullRequestsQuery = new IssuesAndPullRequestsQuery(
         new GitHubClient(
             $http,
+            $this->app->make(HttpExchangeLogger::class),
             fake()->sha1(),
             new RequestBudget($this->app->make(RateLimiter::class), fake()->slug(), fake()->numberBetween(10, 100)),
         ),
@@ -98,6 +101,7 @@ test('issues continue a full page from the creation date of its last issue', fun
     $issuesAndPullRequestsQuery = new IssuesAndPullRequestsQuery(
         new GitHubClient(
             $http,
+            $this->app->make(HttpExchangeLogger::class),
             fake()->sha1(),
             new RequestBudget($this->app->make(RateLimiter::class), fake()->slug(), fake()->numberBetween(10, 100)),
         ),
@@ -151,6 +155,7 @@ test('issues leave out the issues already collected at the date they continue fr
     $issuesAndPullRequestsQuery = new IssuesAndPullRequestsQuery(
         new GitHubClient(
             $http,
+            $this->app->make(HttpExchangeLogger::class),
             fake()->sha1(),
             new RequestBudget($this->app->make(RateLimiter::class), fake()->slug(), fake()->numberBetween(10, 100)),
         ),
@@ -218,6 +223,7 @@ test('issues keep leaving out the issues seen at the date they continue from acr
     $issuesAndPullRequestsQuery = new IssuesAndPullRequestsQuery(
         new GitHubClient(
             $http,
+            $this->app->make(HttpExchangeLogger::class),
             fake()->sha1(),
             new RequestBudget($this->app->make(RateLimiter::class), fake()->slug(), fake()->numberBetween(10, 100)),
         ),
@@ -237,6 +243,7 @@ test('issues end with a page that is not full', function (): void {
     $issuesAndPullRequestsQuery = new IssuesAndPullRequestsQuery(
         new GitHubClient(
             $http,
+            $this->app->make(HttpExchangeLogger::class),
             fake()->sha1(),
             new RequestBudget($this->app->make(RateLimiter::class), fake()->slug(), fake()->numberBetween(10, 100)),
         ),
@@ -286,6 +293,7 @@ test('issues hold the collected issues in the response', function (): void {
     $issuesAndPullRequestsQuery = new IssuesAndPullRequestsQuery(
         new GitHubClient(
             $this->app->make(HttpFactory::class),
+            $this->app->make(HttpExchangeLogger::class),
             fake()->sha1(),
             new RequestBudget($this->app->make(RateLimiter::class), fake()->slug(), fake()->numberBetween(10, 100)),
         ),
@@ -344,6 +352,7 @@ test('pull requests hold the collected pull requests in the response', function 
     $issuesAndPullRequestsQuery = new IssuesAndPullRequestsQuery(
         new GitHubClient(
             $this->app->make(HttpFactory::class),
+            $this->app->make(HttpExchangeLogger::class),
             fake()->sha1(),
             new RequestBudget($this->app->make(RateLimiter::class), fake()->slug(), fake()->numberBetween(10, 100)),
         ),
@@ -391,6 +400,7 @@ test('issues hold no author login for an issue without a user', function (): voi
     $issuesAndPullRequestsQuery = new IssuesAndPullRequestsQuery(
         new GitHubClient(
             $this->app->make(HttpFactory::class),
+            $this->app->make(HttpExchangeLogger::class),
             fake()->sha1(),
             new RequestBudget($this->app->make(RateLimiter::class), fake()->slug(), fake()->numberBetween(10, 100)),
         ),
@@ -428,6 +438,7 @@ test('issues hold no type for an issue without a type', function (): void {
     $issuesAndPullRequestsQuery = new IssuesAndPullRequestsQuery(
         new GitHubClient(
             $this->app->make(HttpFactory::class),
+            $this->app->make(HttpExchangeLogger::class),
             fake()->sha1(),
             new RequestBudget($this->app->make(RateLimiter::class), fake()->slug(), fake()->numberBetween(10, 100)),
         ),
@@ -448,6 +459,7 @@ test('issues throw with github search incomplete behind it when github could not
     $issuesAndPullRequestsQuery = new IssuesAndPullRequestsQuery(
         new GitHubClient(
             $this->app->make(HttpFactory::class),
+            $this->app->make(HttpExchangeLogger::class),
             fake()->sha1(),
             new RequestBudget($this->app->make(RateLimiter::class), fake()->slug(), fake()->numberBetween(10, 100)),
         ),
@@ -469,6 +481,7 @@ test('issues throw when github refuses the request', function (): void {
     $issuesAndPullRequestsQuery = new IssuesAndPullRequestsQuery(
         new GitHubClient(
             $this->app->make(HttpFactory::class),
+            $this->app->make(HttpExchangeLogger::class),
             fake()->sha1(),
             new RequestBudget($this->app->make(RateLimiter::class), fake()->slug(), fake()->numberBetween(10, 100)),
         ),

@@ -7,6 +7,7 @@ use Illuminate\Http\Client\Factory as HttpFactory;
 use Illuminate\Http\Client\Request as HttpRequest;
 use Maarheeze\Compass\Collector\Drivers\Forge\ForgeClient;
 use Maarheeze\Compass\Collector\Drivers\Forge\ForgeRequestFailed;
+use Maarheeze\Compass\Collector\HttpExchangeLogger;
 use Maarheeze\Compass\Collector\RequestBudget;
 use Maarheeze\Compass\Collector\RequestBudgetExhausted;
 
@@ -18,6 +19,7 @@ test('get is sent to the forge api at its path', function (): void {
 
     $forgeClient = new ForgeClient(
         $http,
+        $this->app->make(HttpExchangeLogger::class),
         fake()->sha1(),
         new RequestBudget($this->app->make(RateLimiter::class), fake()->slug(), fake()->numberBetween(10, 100)),
     );
@@ -40,6 +42,7 @@ test('get is sent with the forge token', function (): void {
 
     $forgeClient = new ForgeClient(
         $http,
+        $this->app->make(HttpExchangeLogger::class),
         $token,
         new RequestBudget($this->app->make(RateLimiter::class), fake()->slug(), fake()->numberBetween(10, 100)),
     );
@@ -58,6 +61,7 @@ test('get is sent with its query', function (): void {
 
     $forgeClient = new ForgeClient(
         $http,
+        $this->app->make(HttpExchangeLogger::class),
         fake()->sha1(),
         new RequestBudget($this->app->make(RateLimiter::class), fake()->slug(), fake()->numberBetween(10, 100)),
     );
@@ -73,6 +77,7 @@ test('get throws when forge refuses the request', function (): void {
 
     $forgeClient = new ForgeClient(
         $this->app->make(HttpFactory::class),
+        $this->app->make(HttpExchangeLogger::class),
         fake()->sha1(),
         new RequestBudget($this->app->make(RateLimiter::class), fake()->slug(), fake()->numberBetween(10, 100)),
     );
@@ -84,6 +89,7 @@ test('get throws when forge cannot be reached', function (): void {
 
     $forgeClient = new ForgeClient(
         $this->app->make(HttpFactory::class),
+        $this->app->make(HttpExchangeLogger::class),
         fake()->sha1(),
         new RequestBudget($this->app->make(RateLimiter::class), fake()->slug(), fake()->numberBetween(10, 100)),
     );
@@ -96,7 +102,12 @@ test('get sends nothing while the request budget is exhausted', function (): voi
     $requestBudget = new RequestBudget($this->app->make(RateLimiter::class), fake()->slug(), 1);
     $requestBudget->reserveRequest();
 
-    $forgeClient = new ForgeClient($http, fake()->sha1(), $requestBudget);
+    $forgeClient = new ForgeClient(
+        $http,
+        $this->app->make(HttpExchangeLogger::class),
+        fake()->sha1(),
+        $requestBudget,
+    );
 
     expect(static function () use ($forgeClient): void {
         $forgeClient->get(fake()->slug(), []);
@@ -110,6 +121,7 @@ test('get waits when forge answers with too many requests', function (): void {
 
     $forgeClient = new ForgeClient(
         $this->app->make(HttpFactory::class),
+        $this->app->make(HttpExchangeLogger::class),
         fake()->sha1(),
         new RequestBudget($this->app->make(RateLimiter::class), fake()->slug(), fake()->numberBetween(10, 100)),
     );

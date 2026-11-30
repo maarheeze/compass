@@ -8,6 +8,7 @@ use Maarheeze\Compass\Collections\CollectedSiteCollection;
 use Maarheeze\Compass\Collector\CollectingFailed;
 use Maarheeze\Compass\Collector\Drivers\Forge\ForgeClient;
 use Maarheeze\Compass\Collector\Drivers\Forge\ForgeDriver;
+use Maarheeze\Compass\Collector\HttpExchangeLogger;
 use Maarheeze\Compass\Collector\RequestBudget;
 use Maarheeze\Compass\Models\Site;
 
@@ -18,6 +19,7 @@ test('site domains throws collecting failed when forge fails', function (): void
     $forgeDriver = new ForgeDriver(
         new ForgeClient(
             $http,
+            $this->app->make(HttpExchangeLogger::class),
             fake()->sha1(),
             new RequestBudget($this->app->make(RateLimiter::class), fake()->slug(), fake()->numberBetween(10, 100)),
         ),
@@ -34,6 +36,7 @@ test('site processes throws collecting failed when forge fails', function (): vo
     $forgeDriver = new ForgeDriver(
         new ForgeClient(
             $http,
+            $this->app->make(HttpExchangeLogger::class),
             fake()->sha1(),
             new RequestBudget($this->app->make(RateLimiter::class), fake()->slug(), fake()->numberBetween(10, 100)),
         ),
@@ -63,6 +66,7 @@ test('sites yields the collected sites of each page', function (): void {
     $forgeDriver = new ForgeDriver(
         new ForgeClient(
             $http,
+            $this->app->make(HttpExchangeLogger::class),
             fake()->sha1(),
             new RequestBudget($this->app->make(RateLimiter::class), fake()->slug(), fake()->numberBetween(10, 100)),
         ),
@@ -128,6 +132,7 @@ test('sites yields only the collected sites on servers matching the server patte
     $forgeDriver = new ForgeDriver(
         new ForgeClient(
             $http,
+            $this->app->make(HttpExchangeLogger::class),
             fake()->sha1(),
             new RequestBudget($this->app->make(RateLimiter::class), fake()->slug(), fake()->numberBetween(10, 100)),
         ),
@@ -146,6 +151,7 @@ test('sites throws collecting failed when forge fails', function (): void {
     $forgeDriver = new ForgeDriver(
         new ForgeClient(
             $http,
+            $this->app->make(HttpExchangeLogger::class),
             fake()->sha1(),
             new RequestBudget($this->app->make(RateLimiter::class), fake()->slug(), fake()->numberBetween(10, 100)),
         ),

@@ -11,6 +11,7 @@ use Maarheeze\Compass\Collector\CollectorSchedule;
 use Maarheeze\Compass\Collector\CollectorType;
 use Maarheeze\Compass\Collector\Drivers\CompassClient\ClientUnreachable;
 use Maarheeze\Compass\Collector\Drivers\CompassClient\SiteClient;
+use Maarheeze\Compass\Collector\HttpExchangeLogger;
 use Maarheeze\Compass\Console\CollectCommand;
 use Maarheeze\Compass\Http\RouteName;
 use Maarheeze\Compass\Models\ClientSiteSettings;
@@ -33,6 +34,7 @@ test('post requests the path of the client settings of the site and its source',
     $siteClient = new SiteClient(
         $this->app->make(CollectorSchedule::class),
         $http,
+        $this->app->make(HttpExchangeLogger::class),
         sprintf('/%s', fake()->slug()),
         $source,
         $this->app->make(UrlGenerator::class),
@@ -53,6 +55,7 @@ test('post requests the path of the source for a site without client settings', 
     $siteClient = new SiteClient(
         $this->app->make(CollectorSchedule::class),
         $http,
+        $this->app->make(HttpExchangeLogger::class),
         $path,
         $siteReport->source,
         $this->app->make(UrlGenerator::class),
@@ -79,6 +82,7 @@ test('post requests the path of the source for client settings without a path', 
     $siteClient = new SiteClient(
         $this->app->make(CollectorSchedule::class),
         $http,
+        $this->app->make(HttpExchangeLogger::class),
         $path,
         $source,
         $this->app->make(UrlGenerator::class),
@@ -104,6 +108,7 @@ test('post leaves the client settings of another source alone', function (): voi
     $siteClient = new SiteClient(
         $this->app->make(CollectorSchedule::class),
         $http,
+        $this->app->make(HttpExchangeLogger::class),
         $path,
         fake()->unique()->slug(),
         $this->app->make(UrlGenerator::class),
@@ -127,6 +132,7 @@ test('post joins a site url ending in a slash with one slash', function (): void
     $siteClient = new SiteClient(
         $this->app->make(CollectorSchedule::class),
         $http,
+        $this->app->make(HttpExchangeLogger::class),
         sprintf('/%s', $clientPath),
         fake()->slug(),
         $this->app->make(UrlGenerator::class),
@@ -146,6 +152,7 @@ test('post sends the key', function (): void {
     $siteClient = new SiteClient(
         $this->app->make(CollectorSchedule::class),
         $http,
+        $this->app->make(HttpExchangeLogger::class),
         sprintf('/%s', fake()->slug()),
         fake()->slug(),
         $this->app->make(UrlGenerator::class),
@@ -164,6 +171,7 @@ test('post throws when the site cannot be reached', function (): void {
     $siteClient = new SiteClient(
         $this->app->make(CollectorSchedule::class),
         $http,
+        $this->app->make(HttpExchangeLogger::class),
         sprintf('/%s', fake()->slug()),
         fake()->slug(),
         $this->app->make(UrlGenerator::class),
@@ -182,6 +190,7 @@ test('post sends the url of the compass api when the site reports collector of i
     $siteClient = new SiteClient(
         $this->app->make(CollectorSchedule::class),
         $http,
+        $this->app->make(HttpExchangeLogger::class),
         sprintf('/%s', fake()->slug()),
         $source,
         $this->app->make(UrlGenerator::class),
@@ -208,6 +217,7 @@ test('post sends the url of the compass api as valid until an hour after the nex
     $siteClient = new SiteClient(
         $collectorSchedule,
         $http,
+        $this->app->make(HttpExchangeLogger::class),
         sprintf('/%s', fake()->slug()),
         $source,
         $this->app->make(UrlGenerator::class),
@@ -229,6 +239,7 @@ test('post leaves out the compass api when the site reports collector of its sou
     $siteClient = new SiteClient(
         $this->app->make(CollectorSchedule::class),
         $http,
+        $this->app->make(HttpExchangeLogger::class),
         sprintf('/%s', fake()->slug()),
         fake()->slug(),
         $this->app->make(UrlGenerator::class),

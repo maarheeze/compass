@@ -10,6 +10,7 @@ use Maarheeze\Compass\Collector\CollectingFailed;
 use Maarheeze\Compass\Collector\CollectorSchedule;
 use Maarheeze\Compass\Collector\Drivers\CompassClient\CompassClientDriver;
 use Maarheeze\Compass\Collector\Drivers\CompassClient\SiteClient;
+use Maarheeze\Compass\Collector\HttpExchangeLogger;
 use Maarheeze\Compass\Collector\SiteEndpoint\EndpointPath;
 use Maarheeze\Compass\Collector\SiteReports\CollectedScheduledTask;
 use Maarheeze\Compass\Collector\SiteReports\CollectedScheduler;
@@ -63,6 +64,7 @@ test('site report holds what the client reported', function (): void {
         new SiteClient(
             $this->app->make(CollectorSchedule::class),
             $http,
+            $this->app->make(HttpExchangeLogger::class),
             sprintf('/%s', fake()->slug()),
             fake()->slug(),
             $this->app->make(UrlGenerator::class),
@@ -96,6 +98,7 @@ test('site report is incompatible when the client reports a scheduler without it
         new SiteClient(
             $this->app->make(CollectorSchedule::class),
             $http,
+            $this->app->make(HttpExchangeLogger::class),
             sprintf('/%s', fake()->slug()),
             fake()->slug(),
             $this->app->make(UrlGenerator::class),
@@ -116,6 +119,7 @@ test('site report is not installed when the site has no client', function (): vo
         new SiteClient(
             $this->app->make(CollectorSchedule::class),
             $http,
+            $this->app->make(HttpExchangeLogger::class),
             sprintf('/%s', fake()->slug()),
             fake()->slug(),
             $this->app->make(UrlGenerator::class),
@@ -140,6 +144,7 @@ test('site report is not installed without asking the site when its repository d
         new SiteClient(
             $this->app->make(CollectorSchedule::class),
             $http,
+            $this->app->make(HttpExchangeLogger::class),
             sprintf('/%s', fake()->slug()),
             fake()->slug(),
             $this->app->make(UrlGenerator::class),
@@ -169,6 +174,7 @@ test('site report is incompatible when the client its repository locks does not 
         new SiteClient(
             $this->app->make(CollectorSchedule::class),
             $http,
+            $this->app->make(HttpExchangeLogger::class),
             sprintf('/%s', fake()->slug()),
             fake()->slug(),
             $this->app->make(UrlGenerator::class),
@@ -193,6 +199,7 @@ test('site report is unauthorised when the client refuses the key', function ():
         new SiteClient(
             $this->app->make(CollectorSchedule::class),
             $http,
+            $this->app->make(HttpExchangeLogger::class),
             sprintf('/%s', fake()->slug()),
             fake()->slug(),
             $this->app->make(UrlGenerator::class),
@@ -213,6 +220,7 @@ test('site report throws collecting failed when the site cannot be reached', fun
         new SiteClient(
             $this->app->make(CollectorSchedule::class),
             $http,
+            $this->app->make(HttpExchangeLogger::class),
             sprintf('/%s', fake()->slug()),
             fake()->slug(),
             $this->app->make(UrlGenerator::class),
@@ -231,6 +239,7 @@ test('site report asks the site with its key', function (): void {
         new SiteClient(
             $this->app->make(CollectorSchedule::class),
             $http,
+            $this->app->make(HttpExchangeLogger::class),
             sprintf('/%s', fake()->slug()),
             fake()->slug(),
             $this->app->make(UrlGenerator::class),
@@ -253,6 +262,7 @@ test('site report gives a site without a key a new one', function (): void {
         new SiteClient(
             $this->app->make(CollectorSchedule::class),
             $http,
+            $this->app->make(HttpExchangeLogger::class),
             sprintf('/%s', fake()->slug()),
             fake()->slug(),
             $this->app->make(UrlGenerator::class),
@@ -274,6 +284,7 @@ test('site report asks a site without a key with the key it gave it', function (
         new SiteClient(
             $this->app->make(CollectorSchedule::class),
             $http,
+            $this->app->make(HttpExchangeLogger::class),
             sprintf('/%s', fake()->slug()),
             fake()->slug(),
             $this->app->make(UrlGenerator::class),

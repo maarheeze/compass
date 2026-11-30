@@ -7,6 +7,7 @@ use Illuminate\Http\Client\Factory as HttpFactory;
 use Illuminate\Http\Client\Request as HttpRequest;
 use Maarheeze\Compass\Collector\Drivers\Forge\ForgeClient;
 use Maarheeze\Compass\Collector\Drivers\Forge\SiteProcessesQuery;
+use Maarheeze\Compass\Collector\HttpExchangeLogger;
 use Maarheeze\Compass\Collector\RequestBudget;
 use Maarheeze\Compass\Collector\SiteProcesses\CollectedSiteProcesses;
 use Maarheeze\Compass\Collector\SiteProcesses\QueueWorkerState;
@@ -28,6 +29,7 @@ test('site processes request the background processes of the site on its server'
     $siteProcessesQuery = new SiteProcessesQuery(
         new ForgeClient(
             $http,
+            $this->app->make(HttpExchangeLogger::class),
             fake()->sha1(),
             new RequestBudget($this->app->make(RateLimiter::class), fake()->slug(), fake()->numberBetween(10, 100)),
         ),
@@ -71,6 +73,7 @@ test('site processes have the state of the queue worker forge lists', function (
     $siteProcessesQuery = new SiteProcessesQuery(
         new ForgeClient(
             $http,
+            $this->app->make(HttpExchangeLogger::class),
             fake()->sha1(),
             new RequestBudget($this->app->make(RateLimiter::class), fake()->slug(), fake()->numberBetween(10, 100)),
         ),
@@ -125,6 +128,7 @@ test('site processes have the worst state of several queue workers', function ()
     $siteProcessesQuery = new SiteProcessesQuery(
         new ForgeClient(
             $http,
+            $this->app->make(HttpExchangeLogger::class),
             fake()->sha1(),
             new RequestBudget($this->app->make(RateLimiter::class), fake()->slug(), fake()->numberBetween(10, 100)),
         ),
@@ -159,6 +163,7 @@ test('site processes have no queue worker configured when no background process 
     $siteProcessesQuery = new SiteProcessesQuery(
         new ForgeClient(
             $http,
+            $this->app->make(HttpExchangeLogger::class),
             fake()->sha1(),
             new RequestBudget($this->app->make(RateLimiter::class), fake()->slug(), fake()->numberBetween(10, 100)),
         ),
@@ -191,6 +196,7 @@ test('site processes request the next page from the cursor of the page before it
     $siteProcessesQuery = new SiteProcessesQuery(
         new ForgeClient(
             $http,
+            $this->app->make(HttpExchangeLogger::class),
             fake()->sha1(),
             new RequestBudget($this->app->make(RateLimiter::class), fake()->slug(), fake()->numberBetween(10, 100)),
         ),

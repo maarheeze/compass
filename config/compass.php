@@ -25,8 +25,8 @@ return [
     |--------------------------------------------------------------------------
     |
     | The log channel the collector writes what it did to: an info line when
-    | a collector starts and ends, a debug line per page, composer file,
-    | site and endpoint.
+    | a collector starts and ends, and at debug level a trace of everything
+    | it does, including each request and its answer.
     | Null writes to the default channel of the application.
     |
     */

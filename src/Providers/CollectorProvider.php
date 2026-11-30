@@ -17,6 +17,7 @@ use Maarheeze\Compass\Collector\Drivers\Forge\ForgeClient;
 use Maarheeze\Compass\Collector\Drivers\Forge\ForgeDriver;
 use Maarheeze\Compass\Collector\Drivers\GitHub\GitHubClient;
 use Maarheeze\Compass\Collector\Drivers\GitHub\GitHubDriver;
+use Maarheeze\Compass\Collector\HttpExchangeLogger;
 use Maarheeze\Compass\Collector\Issues\IssueTypeMapping;
 use Maarheeze\Compass\Collector\JobLock;
 use Maarheeze\Compass\Collector\RequestBudgets;
@@ -75,6 +76,7 @@ class CollectorProvider extends ServiceProvider
                 new SiteClient(
                     $container->make(CollectorSchedule::class),
                     $container->make(HttpFactory::class),
+                    $container->make(HttpExchangeLogger::class),
                     $sourceConfig->setting('path'),
                     $sourceConfig->key,
                     $container->make(UrlGenerator::class),
@@ -92,6 +94,7 @@ class CollectorProvider extends ServiceProvider
             return new ForgeDriver(
                 new ForgeClient(
                     $container->make(HttpFactory::class),
+                    $container->make(HttpExchangeLogger::class),
                     $sourceConfig->setting('token'),
                     $container->make(RequestBudgets::class)->forSource($sourceConfig),
                 ),
@@ -110,6 +113,7 @@ class CollectorProvider extends ServiceProvider
             return new GitHubDriver(
                 new GitHubClient(
                     $container->make(HttpFactory::class),
+                    $container->make(HttpExchangeLogger::class),
                     $sourceConfig->setting('token'),
                     $container->make(RequestBudgets::class)->forSource($sourceConfig),
                 ),

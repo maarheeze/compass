@@ -7,6 +7,7 @@ namespace Maarheeze\Compass\Authentication;
 use Illuminate\Http\Client\ConnectionException;
 use Illuminate\Http\Client\Factory as HttpFactory;
 use Illuminate\Http\Client\Response as ClientResponse;
+use Maarheeze\Compass\Collector\HttpExchangeLogger;
 use Symfony\Component\HttpFoundation\Response;
 
 use function in_array;
@@ -22,6 +23,7 @@ readonly class OrganisationMembership
 
     public function __construct(
         private HttpFactory $http,
+        private HttpExchangeLogger $httpExchangeLogger,
         private string $organisation,
     ) {
     }
@@ -33,6 +35,7 @@ readonly class OrganisationMembership
     {
         try {
             $membership = $this->http
+                ->withMiddleware($this->httpExchangeLogger)
                 ->withToken($githubToken)
                 ->acceptJson()
                 ->get(sprintf('https://api.github.com/user/memberships/orgs/%s', $this->organisation));

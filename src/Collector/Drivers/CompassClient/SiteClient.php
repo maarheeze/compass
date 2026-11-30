@@ -10,6 +10,7 @@ use Illuminate\Http\Client\Factory as HttpFactory;
 use Illuminate\Http\Client\Response;
 use Maarheeze\Compass\Collector\CollectorSchedule;
 use Maarheeze\Compass\Collector\CollectorType;
+use Maarheeze\Compass\Collector\HttpExchangeLogger;
 use Maarheeze\Compass\Http\RouteName;
 use Maarheeze\Compass\Models\ClientSiteSettings;
 use Maarheeze\Compass\Models\SiteReport;
@@ -19,6 +20,7 @@ readonly class SiteClient
     public function __construct(
         private CollectorSchedule $collectorSchedule,
         private HttpFactory $http,
+        private HttpExchangeLogger $httpExchangeLogger,
         private string $path,
         private string $source,
         private UrlGenerator $urlGenerator,
@@ -33,6 +35,7 @@ readonly class SiteClient
         try {
             return $this->http
                 ->baseUrl($siteReport->site->url)
+                ->withMiddleware($this->httpExchangeLogger)
                 ->withToken($key)
                 ->acceptJson()
                 ->timeout(10)

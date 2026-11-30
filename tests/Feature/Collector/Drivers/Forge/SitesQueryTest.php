@@ -8,6 +8,7 @@ use Illuminate\Http\Client\Request as HttpRequest;
 use Maarheeze\Compass\Collections\CollectedSiteCollection;
 use Maarheeze\Compass\Collector\Drivers\Forge\ForgeClient;
 use Maarheeze\Compass\Collector\Drivers\Forge\SitesQuery;
+use Maarheeze\Compass\Collector\HttpExchangeLogger;
 use Maarheeze\Compass\Collector\RequestBudget;
 use Maarheeze\Compass\Collector\Sites\CollectedSite;
 use Maarheeze\Compass\Collector\Sites\DeploymentStatus;
@@ -29,6 +30,7 @@ test('pages request the sites of the forge organisation', function (): void {
     $sitesQuery = new SitesQuery(
         new ForgeClient(
             $http,
+            $this->app->make(HttpExchangeLogger::class),
             fake()->sha1(),
             new RequestBudget($this->app->make(RateLimiter::class), fake()->slug(), fake()->numberBetween(10, 100)),
         ),
@@ -63,6 +65,7 @@ test('pages request the next page with their server and latest deployment from t
     $sitesQuery = new SitesQuery(
         new ForgeClient(
             $http,
+            $this->app->make(HttpExchangeLogger::class),
             fake()->sha1(),
             new RequestBudget($this->app->make(RateLimiter::class), fake()->slug(), fake()->numberBetween(10, 100)),
         ),
@@ -151,6 +154,7 @@ test('pages hold the collected sites in the response', function (): void {
     $sitesQuery = new SitesQuery(
         new ForgeClient(
             $http,
+            $this->app->make(HttpExchangeLogger::class),
             fake()->sha1(),
             new RequestBudget($this->app->make(RateLimiter::class), fake()->slug(), fake()->numberBetween(10, 100)),
         ),
@@ -252,6 +256,7 @@ test('pages map the deployment status of forge to the deployment status of the c
     $sitesQuery = new SitesQuery(
         new ForgeClient(
             $this->app->make(HttpFactory::class),
+            $this->app->make(HttpExchangeLogger::class),
             fake()->sha1(),
             new RequestBudget($this->app->make(RateLimiter::class), fake()->slug(), fake()->numberBetween(10, 100)),
         ),
@@ -323,6 +328,7 @@ test('pages hold no deployment for a site that was never deployed', function ():
     $sitesQuery = new SitesQuery(
         new ForgeClient(
             $this->app->make(HttpFactory::class),
+            $this->app->make(HttpExchangeLogger::class),
             fake()->sha1(),
             new RequestBudget($this->app->make(RateLimiter::class), fake()->slug(), fake()->numberBetween(10, 100)),
         ),
@@ -412,6 +418,7 @@ test('pages hold no end time for a deployment that has not ended', function (): 
     $sitesQuery = new SitesQuery(
         new ForgeClient(
             $this->app->make(HttpFactory::class),
+            $this->app->make(HttpExchangeLogger::class),
             fake()->sha1(),
             new RequestBudget($this->app->make(RateLimiter::class), fake()->slug(), fake()->numberBetween(10, 100)),
         ),
@@ -437,6 +444,7 @@ test('pages end with the page without a next cursor', function (): void {
     $sitesQuery = new SitesQuery(
         new ForgeClient(
             $http,
+            $this->app->make(HttpExchangeLogger::class),
             fake()->sha1(),
             new RequestBudget($this->app->make(RateLimiter::class), fake()->slug(), fake()->numberBetween(10, 100)),
         ),

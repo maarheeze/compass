@@ -13,6 +13,7 @@ use Maarheeze\Compass\Collector\Drivers\CompassClient\ClientUnauthorised;
 use Maarheeze\Compass\Collector\Drivers\CompassClient\ClientUnreachable;
 use Maarheeze\Compass\Collector\Drivers\CompassClient\SiteClient;
 use Maarheeze\Compass\Collector\Drivers\CompassClient\SiteQuery;
+use Maarheeze\Compass\Collector\HttpExchangeLogger;
 use Maarheeze\Compass\Collector\SiteEndpoint\EndpointPath;
 use Maarheeze\Compass\Collector\SiteReports\CollectedScheduledTask;
 use Maarheeze\Compass\Collector\SiteReports\CollectedScheduler;
@@ -58,6 +59,7 @@ test('report holds what the client reported', function (): void {
     $siteQuery = new SiteQuery(new SiteClient(
         $this->app->make(CollectorSchedule::class),
         $http,
+        $this->app->make(HttpExchangeLogger::class),
         sprintf('/%s', fake()->slug()),
         fake()->slug(),
         $this->app->make(UrlGenerator::class),
@@ -88,6 +90,7 @@ test('report holds nothing for the fields the client did not report', function (
     $siteQuery = new SiteQuery(new SiteClient(
         $this->app->make(CollectorSchedule::class),
         $http,
+        $this->app->make(HttpExchangeLogger::class),
         sprintf('/%s', fake()->slug()),
         fake()->slug(),
         $this->app->make(UrlGenerator::class),
@@ -128,6 +131,7 @@ test('report holds no last run when the scheduler never ran', function (): void 
     $siteQuery = new SiteQuery(new SiteClient(
         $this->app->make(CollectorSchedule::class),
         $http,
+        $this->app->make(HttpExchangeLogger::class),
         sprintf('/%s', fake()->slug()),
         fake()->slug(),
         $this->app->make(UrlGenerator::class),
@@ -161,6 +165,7 @@ test('report throws when the client reports a scheduled task without an expressi
     $siteQuery = new SiteQuery(new SiteClient(
         $this->app->make(CollectorSchedule::class),
         $http,
+        $this->app->make(HttpExchangeLogger::class),
         sprintf('/%s', fake()->slug()),
         fake()->slug(),
         $this->app->make(UrlGenerator::class),
@@ -191,6 +196,7 @@ test('report throws when the client reports an endpoint without a frequency', fu
     $siteQuery = new SiteQuery(new SiteClient(
         $this->app->make(CollectorSchedule::class),
         $http,
+        $this->app->make(HttpExchangeLogger::class),
         sprintf('/%s', fake()->slug()),
         fake()->slug(),
         $this->app->make(UrlGenerator::class),
@@ -217,6 +223,7 @@ test('report throws when the client reports an endpoint as a bare path', functio
     $siteQuery = new SiteQuery(new SiteClient(
         $this->app->make(CollectorSchedule::class),
         $http,
+        $this->app->make(HttpExchangeLogger::class),
         sprintf('/%s', fake()->slug()),
         fake()->slug(),
         $this->app->make(UrlGenerator::class),
@@ -231,6 +238,7 @@ test('report throws when the site has no client', function (): void {
     $siteQuery = new SiteQuery(new SiteClient(
         $this->app->make(CollectorSchedule::class),
         $http,
+        $this->app->make(HttpExchangeLogger::class),
         sprintf('/%s', fake()->slug()),
         fake()->slug(),
         $this->app->make(UrlGenerator::class),
@@ -245,6 +253,7 @@ test('report throws when the site answers without a site report', function (): v
     $siteQuery = new SiteQuery(new SiteClient(
         $this->app->make(CollectorSchedule::class),
         $http,
+        $this->app->make(HttpExchangeLogger::class),
         sprintf('/%s', fake()->slug()),
         fake()->slug(),
         $this->app->make(UrlGenerator::class),
@@ -264,6 +273,7 @@ test('report throws when the client reports a scheduler without its tasks', func
     $siteQuery = new SiteQuery(new SiteClient(
         $this->app->make(CollectorSchedule::class),
         $http,
+        $this->app->make(HttpExchangeLogger::class),
         sprintf('/%s', fake()->slug()),
         fake()->slug(),
         $this->app->make(UrlGenerator::class),
@@ -290,6 +300,7 @@ test('report throws when the client reports a field of another type', function (
     $siteQuery = new SiteQuery(new SiteClient(
         $this->app->make(CollectorSchedule::class),
         $http,
+        $this->app->make(HttpExchangeLogger::class),
         sprintf('/%s', fake()->slug()),
         fake()->slug(),
         $this->app->make(UrlGenerator::class),
@@ -304,6 +315,7 @@ test('report throws when the client reports none of the known fields', function 
     $siteQuery = new SiteQuery(new SiteClient(
         $this->app->make(CollectorSchedule::class),
         $http,
+        $this->app->make(HttpExchangeLogger::class),
         sprintf('/%s', fake()->slug()),
         fake()->slug(),
         $this->app->make(UrlGenerator::class),
@@ -318,6 +330,7 @@ test('report throws when the client answers with a list', function (): void {
     $siteQuery = new SiteQuery(new SiteClient(
         $this->app->make(CollectorSchedule::class),
         $http,
+        $this->app->make(HttpExchangeLogger::class),
         sprintf('/%s', fake()->slug()),
         fake()->slug(),
         $this->app->make(UrlGenerator::class),
@@ -332,6 +345,7 @@ test('report throws when the client refuses the key', function (): void {
     $siteQuery = new SiteQuery(new SiteClient(
         $this->app->make(CollectorSchedule::class),
         $http,
+        $this->app->make(HttpExchangeLogger::class),
         sprintf('/%s', fake()->slug()),
         fake()->slug(),
         $this->app->make(UrlGenerator::class),
@@ -346,6 +360,7 @@ test('report throws when the client forbids the request', function (): void {
     $siteQuery = new SiteQuery(new SiteClient(
         $this->app->make(CollectorSchedule::class),
         $http,
+        $this->app->make(HttpExchangeLogger::class),
         sprintf('/%s', fake()->slug()),
         fake()->slug(),
         $this->app->make(UrlGenerator::class),
@@ -360,6 +375,7 @@ test('report throws when the client does not take the request method, as an outd
     $siteQuery = new SiteQuery(new SiteClient(
         $this->app->make(CollectorSchedule::class),
         $http,
+        $this->app->make(HttpExchangeLogger::class),
         sprintf('/%s', fake()->slug()),
         fake()->slug(),
         $this->app->make(UrlGenerator::class),
@@ -374,6 +390,7 @@ test('report throws when the site fails', function (): void {
     $siteQuery = new SiteQuery(new SiteClient(
         $this->app->make(CollectorSchedule::class),
         $http,
+        $this->app->make(HttpExchangeLogger::class),
         sprintf('/%s', fake()->slug()),
         fake()->slug(),
         $this->app->make(UrlGenerator::class),
@@ -390,6 +407,7 @@ test('report puts the error of the response behind the failure of the site', fun
     $siteQuery = new SiteQuery(new SiteClient(
         $this->app->make(CollectorSchedule::class),
         $http,
+        $this->app->make(HttpExchangeLogger::class),
         sprintf('/%s', fake()->slug()),
         fake()->slug(),
         $this->app->make(UrlGenerator::class),

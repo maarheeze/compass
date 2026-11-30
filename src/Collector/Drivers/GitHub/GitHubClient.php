@@ -8,6 +8,7 @@ use Illuminate\Http\Client\ConnectionException;
 use Illuminate\Http\Client\Factory as HttpFactory;
 use Illuminate\Http\Client\RequestException;
 use Illuminate\Http\Client\Response;
+use Maarheeze\Compass\Collector\HttpExchangeLogger;
 use Maarheeze\Compass\Collector\RequestBudget;
 use Maarheeze\Compass\Collector\RequestBudgetExhausted;
 use Webmozart\Assert\Assert;
@@ -18,6 +19,7 @@ readonly class GitHubClient
 {
     public function __construct(
         private HttpFactory $http,
+        private HttpExchangeLogger $httpExchangeLogger,
         private string $token,
         private RequestBudget $requestBudget,
     ) {
@@ -34,6 +36,7 @@ readonly class GitHubClient
         try {
             $response = $this->http
                 ->baseUrl('https://api.github.com')
+                ->withMiddleware($this->httpExchangeLogger)
                 ->withToken($this->token)
                 ->acceptJson()
                 ->get($url);
@@ -57,6 +60,7 @@ readonly class GitHubClient
         try {
             $response = $this->http
                 ->baseUrl('https://api.github.com')
+                ->withMiddleware($this->httpExchangeLogger)
                 ->withToken($this->token)
                 ->acceptJson()
                 ->post('graphql', [

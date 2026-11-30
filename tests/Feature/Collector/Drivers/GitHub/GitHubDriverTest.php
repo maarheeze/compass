@@ -11,6 +11,7 @@ use Maarheeze\Compass\Collections\CollectedRepositoryCollection;
 use Maarheeze\Compass\Collector\CollectingFailed;
 use Maarheeze\Compass\Collector\Drivers\GitHub\GitHubClient;
 use Maarheeze\Compass\Collector\Drivers\GitHub\GitHubDriver;
+use Maarheeze\Compass\Collector\HttpExchangeLogger;
 use Maarheeze\Compass\Collector\Issues\IssueTypeMapping;
 use Maarheeze\Compass\Collector\RequestBudget;
 use Maarheeze\Compass\Collector\SourceConfig;
@@ -28,6 +29,7 @@ test('content is the content of the file at its version', function (): void {
     $gitHubDriver = new GitHubDriver(
         new GitHubClient(
             $http,
+            $this->app->make(HttpExchangeLogger::class),
             fake()->sha1(),
             new RequestBudget($this->app->make(RateLimiter::class), fake()->slug(), fake()->numberBetween(10, 100)),
         ),
@@ -46,6 +48,7 @@ test('content throws collecting failed when github fails', function (): void {
     $gitHubDriver = new GitHubDriver(
         new GitHubClient(
             $http,
+            $this->app->make(HttpExchangeLogger::class),
             fake()->sha1(),
             new RequestBudget($this->app->make(RateLimiter::class), fake()->slug(), fake()->numberBetween(10, 100)),
         ),
@@ -62,6 +65,7 @@ test('issues yields the collected issues of each page', function (): void {
     $gitHubDriver = new GitHubDriver(
         new GitHubClient(
             $http,
+            $this->app->make(HttpExchangeLogger::class),
             fake()->sha1(),
             new RequestBudget($this->app->make(RateLimiter::class), fake()->slug(), fake()->numberBetween(10, 100)),
         ),
@@ -81,6 +85,7 @@ test('issues throws collecting failed when github fails', function (): void {
     $gitHubDriver = new GitHubDriver(
         new GitHubClient(
             $http,
+            $this->app->make(HttpExchangeLogger::class),
             fake()->sha1(),
             new RequestBudget($this->app->make(RateLimiter::class), fake()->slug(), fake()->numberBetween(10, 100)),
         ),
@@ -97,6 +102,7 @@ test('pull requests yields the collected pull requests of each page', function (
     $gitHubDriver = new GitHubDriver(
         new GitHubClient(
             $http,
+            $this->app->make(HttpExchangeLogger::class),
             fake()->sha1(),
             new RequestBudget($this->app->make(RateLimiter::class), fake()->slug(), fake()->numberBetween(10, 100)),
         ),
@@ -116,6 +122,7 @@ test('pull requests throws collecting failed when github fails', function (): vo
     $gitHubDriver = new GitHubDriver(
         new GitHubClient(
             $http,
+            $this->app->make(HttpExchangeLogger::class),
             fake()->sha1(),
             new RequestBudget($this->app->make(RateLimiter::class), fake()->slug(), fake()->numberBetween(10, 100)),
         ),
@@ -159,6 +166,7 @@ test('repositories yields the collected repositories of each page', function ():
     $gitHubDriver = new GitHubDriver(
         new GitHubClient(
             $http,
+            $this->app->make(HttpExchangeLogger::class),
             fake()->sha1(),
             new RequestBudget($this->app->make(RateLimiter::class), fake()->slug(), fake()->numberBetween(10, 100)),
         ),
@@ -178,6 +186,7 @@ test('repositories throws collecting failed when github fails', function (): voi
     $gitHubDriver = new GitHubDriver(
         new GitHubClient(
             $http,
+            $this->app->make(HttpExchangeLogger::class),
             fake()->sha1(),
             new RequestBudget($this->app->make(RateLimiter::class), fake()->slug(), fake()->numberBetween(10, 100)),
         ),
@@ -206,6 +215,7 @@ test('failed workflow runs are the failed runs github lists for the repository',
     $gitHubDriver = new GitHubDriver(
         new GitHubClient(
             $http,
+            $this->app->make(HttpExchangeLogger::class),
             fake()->sha1(),
             new RequestBudget($this->app->make(RateLimiter::class), fake()->slug(), fake()->numberBetween(10, 100)),
         ),
@@ -230,6 +240,7 @@ test('failed workflow runs throws collecting failed when github fails', function
     $gitHubDriver = new GitHubDriver(
         new GitHubClient(
             $http,
+            $this->app->make(HttpExchangeLogger::class),
             fake()->sha1(),
             new RequestBudget($this->app->make(RateLimiter::class), fake()->slug(), fake()->numberBetween(10, 100)),
         ),

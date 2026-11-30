@@ -8,6 +8,7 @@ use Illuminate\Http\Client\ConnectionException;
 use Illuminate\Http\Client\Factory as HttpFactory;
 use Illuminate\Http\Client\RequestException;
 use Illuminate\Http\Client\Response;
+use Maarheeze\Compass\Collector\HttpExchangeLogger;
 use Maarheeze\Compass\Collector\RequestBudget;
 use Maarheeze\Compass\Collector\RequestBudgetExhausted;
 
@@ -15,6 +16,7 @@ readonly class ForgeClient
 {
     public function __construct(
         private HttpFactory $http,
+        private HttpExchangeLogger $httpExchangeLogger,
         private string $token,
         private RequestBudget $requestBudget,
     ) {
@@ -33,6 +35,7 @@ readonly class ForgeClient
         try {
             $response = $this->http
                 ->baseUrl('https://forge.laravel.com/api')
+                ->withMiddleware($this->httpExchangeLogger)
                 ->withToken($this->token)
                 ->acceptJson()
                 ->get($path, $query);

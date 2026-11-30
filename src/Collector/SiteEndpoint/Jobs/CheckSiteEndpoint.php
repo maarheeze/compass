@@ -18,6 +18,7 @@ use Maarheeze\Compass\Alerts\AlertSubject;
 use Maarheeze\Compass\Collector\CollectorLogger;
 use Maarheeze\Compass\Collector\Concerns\RetriesWhileLocked;
 use Maarheeze\Compass\Collector\Events\SiteEndpointChecked;
+use Maarheeze\Compass\Collector\HttpExchangeLogger;
 use Maarheeze\Compass\Collector\SiteEndpoint\SiteEndpointState;
 use Maarheeze\Compass\Collector\SubjectJob;
 use Maarheeze\Compass\Models\SiteEndpoint;
@@ -47,6 +48,7 @@ class CheckSiteEndpoint implements SubjectJob
         Context $context,
         Dispatcher $events,
         HttpFactory $http,
+        HttpExchangeLogger $httpExchangeLogger,
     ): void {
         $site = $this->siteEndpoint->siteReport->site;
         $url = sprintf('%s/%s', rtrim($site->url, '/'), ltrim($this->siteEndpoint->path->toString(), '/'));
@@ -54,7 +56,7 @@ class CheckSiteEndpoint implements SubjectJob
         $context->add('site', $site->name);
         $context->add('path', $this->siteEndpoint->path->toString());
 
-        $response = $this->getResponse($http, $url);
+        $response = $this->getResponse($http, $httpExchangeLogger, $url);
 
         $siteEndpointCheck = SiteEndpointCheck::query()->create([
             'site_id' => $site->id,
@@ -91,10 +93,11 @@ class CheckSiteEndpoint implements SubjectJob
         return $this->siteEndpoint;
     }
 
-    private function getResponse(HttpFactory $http, string $url): ?Response
+    private function getResponse(HttpFactory $http, HttpExchangeLogger $httpExchangeLogger, string $url): ?Response
     {
         try {
             return $http
+                ->withMiddleware($httpExchangeLogger)
                 ->withoutRedirecting()
                 ->timeout(10)
                 ->get($url);
