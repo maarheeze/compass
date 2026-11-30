@@ -12,7 +12,7 @@ test('badge type follows the site endpoint state', function (SiteEndpointState $
         'siteEndpointCheck' => SiteEndpointCheck::factory()->make(['state' => $siteEndpointState]),
     ]);
 
-    expect($statusLabel->badgeType())
+    expect($statusLabel->badgeType)
         ->toBe($badgeType);
 })->with([
     'down' => [SiteEndpointState::DOWN, BadgeType::DANGER],

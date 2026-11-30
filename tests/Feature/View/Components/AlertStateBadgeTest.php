@@ -15,7 +15,7 @@ test('badge type is neutral for a done alert', function (): void {
 
     $alertStateBadge = $this->app->make(AlertStateBadge::class, ['alert' => $alert]);
 
-    expect($alertStateBadge->badgeType())
+    expect($alertStateBadge->badgeType)
         ->toBe(BadgeType::NEUTRAL);
 });
 
@@ -26,7 +26,7 @@ test('badge type is danger for an active alert', function (): void {
 
     $alertStateBadge = $this->app->make(AlertStateBadge::class, ['alert' => $alert]);
 
-    expect($alertStateBadge->badgeType())
+    expect($alertStateBadge->badgeType)
         ->toBe(BadgeType::DANGER);
 });
 
@@ -37,7 +37,7 @@ test('badge type is success for a resolved alert', function (): void {
 
     $alertStateBadge = $this->app->make(AlertStateBadge::class, ['alert' => $alert]);
 
-    expect($alertStateBadge->badgeType())
+    expect($alertStateBadge->badgeType)
         ->toBe(BadgeType::SUCCESS);
 });
 
@@ -48,7 +48,7 @@ test('state is done for a done alert', function (): void {
 
     $alertStateBadge = $this->app->make(AlertStateBadge::class, ['alert' => $alert]);
 
-    expect($alertStateBadge->state())
+    expect($alertStateBadge->state)
         ->toBe(AlertStatus::DONE);
 });
 
@@ -59,7 +59,7 @@ test('state is the condition of an open alert', function (): void {
 
     $alertStateBadge = $this->app->make(AlertStateBadge::class, ['alert' => $alert]);
 
-    expect($alertStateBadge->state())
+    expect($alertStateBadge->state)
         ->toBe(ConditionState::ACTIVE);
 });
 

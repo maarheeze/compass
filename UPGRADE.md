@@ -10,6 +10,15 @@ Stop the scheduler and let the queue workers finish their jobs before you
 deploy 2.0. Queued jobs are stored with their class name, and some job classes
 have moved, so a job queued by 1.x fails under 2.0 and leaves its run running.
 
+### Badge components hand over their type as a property
+
+In an overridden badge template, read `$badgeType` instead of calling
+`$badgeType()`, and `$state` instead of `$state()` in `alert-state-badge` and
+`alert-check-state-badge`. `DeploymentStatusBadgeType` and
+`SiteReportStatusBadgeType` are removed: their badge works out its type itself.
+The badge now refuses a `type` that names no `BadgeType`, instead of rendering
+uncoloured.
+
 ### Client settings moved off the site reports
 
 A site's own client `path` is now kept in `ClientSiteSettings`, per site and

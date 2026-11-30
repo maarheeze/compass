@@ -12,15 +12,13 @@ use Maarheeze\Compass\View\BadgeType;
 
 class RunResultStatusBadge extends Component
 {
+    public readonly BadgeType $badgeType;
+
     public function __construct(
         public readonly RunResultStatus $status,
         private readonly ViewFactory $view,
     ) {
-    }
-
-    public function badgeType(): BadgeType
-    {
-        return match ($this->status) {
+        $this->badgeType = match ($status) {
             RunResultStatus::FAILED => BadgeType::DANGER,
             RunResultStatus::SUCCEEDED => BadgeType::SUCCESS,
         };

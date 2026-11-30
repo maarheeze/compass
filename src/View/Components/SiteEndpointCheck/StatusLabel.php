@@ -13,15 +13,13 @@ use Maarheeze\Compass\View\BadgeType;
 
 class StatusLabel extends Component
 {
+    public readonly BadgeType $badgeType;
+
     public function __construct(
         public readonly SiteEndpointCheck $siteEndpointCheck,
         private readonly ViewFactory $view,
     ) {
-    }
-
-    public function badgeType(): BadgeType
-    {
-        return match ($this->siteEndpointCheck->state) {
+        $this->badgeType = match ($siteEndpointCheck->state) {
             SiteEndpointState::DOWN => BadgeType::DANGER,
             SiteEndpointState::UP => BadgeType::SUCCESS,
         };

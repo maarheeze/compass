@@ -9,7 +9,6 @@ use Illuminate\Contracts\View\View;
 use Illuminate\View\Component;
 use Maarheeze\Compass\Collector\Sites\DeploymentStatus;
 use Maarheeze\Compass\View\BadgeType;
-use Maarheeze\Compass\View\DeploymentStatusBadgeType;
 
 class DeploymentStatusBadge extends Component
 {
@@ -17,10 +16,14 @@ class DeploymentStatusBadge extends Component
 
     public function __construct(
         public readonly DeploymentStatus $status,
-        DeploymentStatusBadgeType $deploymentStatusBadgeType,
         private readonly ViewFactory $view,
     ) {
-        $this->badgeType = $deploymentStatusBadgeType->badgeType($status);
+        $this->badgeType = match ($status) {
+            DeploymentStatus::CANCELLED => BadgeType::NEUTRAL,
+            DeploymentStatus::FAILED => BadgeType::DANGER,
+            DeploymentStatus::QUEUED, DeploymentStatus::RUNNING => BadgeType::INFO,
+            DeploymentStatus::SUCCEEDED => BadgeType::SUCCESS,
+        };
     }
 
     public function render(): View

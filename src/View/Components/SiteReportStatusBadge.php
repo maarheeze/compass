@@ -9,20 +9,20 @@ use Illuminate\Contracts\View\View;
 use Illuminate\View\Component;
 use Maarheeze\Compass\Collector\SiteReports\SiteReportStatus;
 use Maarheeze\Compass\View\BadgeType;
-use Maarheeze\Compass\View\SiteReportStatusBadgeType;
 
 class SiteReportStatusBadge extends Component
 {
+    public readonly BadgeType $badgeType;
+
     public function __construct(
         public readonly SiteReportStatus $status,
-        private readonly SiteReportStatusBadgeType $siteReportStatusBadgeType,
         private readonly ViewFactory $view,
     ) {
-    }
-
-    public function badgeType(): BadgeType
-    {
-        return $this->siteReportStatusBadgeType->badgeType($this->status);
+        $this->badgeType = match ($status) {
+            SiteReportStatus::INCOMPATIBLE, SiteReportStatus::UNAUTHORISED => BadgeType::DANGER,
+            SiteReportStatus::INSTALLED => BadgeType::SUCCESS,
+            SiteReportStatus::NOT_INSTALLED => BadgeType::NEUTRAL,
+        };
     }
 
     public function render(): View

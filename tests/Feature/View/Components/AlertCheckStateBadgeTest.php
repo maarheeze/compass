@@ -14,7 +14,7 @@ test('badge type is danger for a failing check', function (): void {
 
     $alertCheckStateBadge = $this->app->make(AlertCheckStateBadge::class, ['alertCheck' => $alertCheck]);
 
-    expect($alertCheckStateBadge->badgeType())
+    expect($alertCheckStateBadge->badgeType)
         ->toBe(BadgeType::DANGER);
 });
 
@@ -24,7 +24,7 @@ test('badge type is neutral for a muted check', function (): void {
 
     $alertCheckStateBadge = $this->app->make(AlertCheckStateBadge::class, ['alertCheck' => $alertCheck]);
 
-    expect($alertCheckStateBadge->badgeType())
+    expect($alertCheckStateBadge->badgeType)
         ->toBe(BadgeType::NEUTRAL);
 });
 
@@ -33,7 +33,7 @@ test('badge type is success for an ok check', function (): void {
 
     $alertCheckStateBadge = $this->app->make(AlertCheckStateBadge::class, ['alertCheck' => $alertCheck]);
 
-    expect($alertCheckStateBadge->badgeType())
+    expect($alertCheckStateBadge->badgeType)
         ->toBe(BadgeType::SUCCESS);
 });
 
@@ -42,7 +42,7 @@ test('state is the state of the check', function (): void {
 
     $alertCheckStateBadge = $this->app->make(AlertCheckStateBadge::class, ['alertCheck' => $alertCheck]);
 
-    expect($alertCheckStateBadge->state())
+    expect($alertCheckStateBadge->state)
         ->toBe(AlertCheckState::OK);
 });
 

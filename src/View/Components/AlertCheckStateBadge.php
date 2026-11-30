@@ -15,26 +15,21 @@ use Maarheeze\Compass\View\BadgeType;
 
 class AlertCheckStateBadge extends Component
 {
+    public readonly BadgeType $badgeType;
+    public readonly AlertCheckState $state;
+
     public function __construct(
-        public readonly AlertCheck $alertCheck,
-        private readonly AlertCheckStateBadgeType $alertCheckStateBadgeType,
-        private readonly AlertCheckStateClassifier $alertCheckStateClassifier,
+        AlertCheck $alertCheck,
+        AlertCheckStateBadgeType $alertCheckStateBadgeType,
+        AlertCheckStateClassifier $alertCheckStateClassifier,
         private readonly ViewFactory $view,
     ) {
-    }
-
-    public function badgeType(): BadgeType
-    {
-        return $this->alertCheckStateBadgeType->badgeType($this->state());
+        $this->state = $alertCheckStateClassifier->classify($alertCheck);
+        $this->badgeType = $alertCheckStateBadgeType->badgeType($this->state);
     }
 
     public function render(): View
     {
         return $this->view->make('compass::components.alert-check-state-badge');
-    }
-
-    public function state(): AlertCheckState
-    {
-        return $this->alertCheckStateClassifier->classify($this->alertCheck);
     }
 }
