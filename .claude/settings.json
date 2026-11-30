@@ -1,0 +1,5 @@
+{
+    "env": {
+        "CONTEXT_REPOSITORIES": "maarheeze/guidelines"
+    }
+}

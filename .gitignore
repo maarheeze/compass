@@ -1,4 +1,5 @@
-/.claude
+/.claude/*
+!/.claude/settings.json
 /.phpcs.cache
 /.phpstan.cache
 /.idea
