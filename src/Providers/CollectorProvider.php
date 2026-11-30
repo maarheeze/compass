@@ -10,6 +10,7 @@ use Illuminate\Contracts\Container\Container;
 use Illuminate\Contracts\Routing\UrlGenerator;
 use Illuminate\Http\Client\Factory as HttpFactory;
 use Illuminate\Support\ServiceProvider;
+use Maarheeze\Compass\Collector\CollectorLogger;
 use Maarheeze\Compass\Collector\CollectorSchedule;
 use Maarheeze\Compass\Collector\Drivers\CompassClient\CompassClientDriver;
 use Maarheeze\Compass\Collector\Drivers\CompassClient\SiteClient;
@@ -72,6 +73,7 @@ class CollectorProvider extends ServiceProvider
     {
         return static function (Container $container, SourceConfig $sourceConfig): CompassClientDriver {
             return new CompassClientDriver(
+                $container->make(CollectorLogger::class),
                 $container->make(Randomizer::class),
                 new SiteClient(
                     $container->make(CollectorSchedule::class),

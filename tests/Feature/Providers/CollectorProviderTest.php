@@ -386,7 +386,11 @@ test('a compass client source asks a site for its report at its path', function 
 
     $sourceDrivers = $this->app->make(SourceDrivers::class);
     $sourceDrivers->collector($source, SiteReportsCollector::class)
-        ->siteReport(SiteReport::factory()->create());
+        ->siteReport(
+            SiteReport::factory()
+                ->for(Site::factory()->deployed())
+                ->create(),
+        );
 
     $http->assertSent(static function (HttpRequest $request) use ($path): bool {
         return str_ends_with($request->url(), $path);

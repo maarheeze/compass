@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Maarheeze\Compass\Collector\Drivers\CompassClient;
 
 use Maarheeze\Compass\Collector\CollectingFailed;
+use Maarheeze\Compass\Collector\CollectorLogger;
 use Maarheeze\Compass\Collector\SiteReports\CollectedSiteReport;
 use Maarheeze\Compass\Collector\SiteReports\SiteReportsCollector;
 use Maarheeze\Compass\Models\ComposerLockPackage;
@@ -19,6 +20,7 @@ readonly class CompassClientDriver implements SiteReportsCollector
     private const string CLIENT_PACKAGE_NAME = 'maarheeze/compass-client-laravel';
 
     public function __construct(
+        private CollectorLogger $collectorLogger,
         private Randomizer $randomizer,
         private SiteClient $siteClient,
     ) {
@@ -60,16 +62,32 @@ readonly class CompassClientDriver implements SiteReportsCollector
 
     private function mayHaveClient(Site $site): bool
     {
+        if (!$site->hasDeployment()) {
+            $this->collectorLogger->debug('Site report skipped for a site without a deployment', [
+                'site' => $site->name,
+            ]);
+
+            return false;
+        }
+
         $repository = $site->repository;
 
         if ($repository === null) {
             return true;
         }
 
-        return ComposerLockPackage::query()
+        $locksClient = ComposerLockPackage::query()
             ->ofRepository($repository)
             ->named(self::CLIENT_PACKAGE_NAME)
             ->exists();
+
+        if (!$locksClient) {
+            $this->collectorLogger->debug('Site report skipped for a site whose repository lacks the client', [
+                'site' => $site->name,
+            ]);
+        }
+
+        return $locksClient;
     }
 
     private function siteKey(Site $site): string

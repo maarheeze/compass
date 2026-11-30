@@ -49,4 +49,11 @@ class SiteFactory extends Factory
             'collected_at' => fake()->dateTime(),
         ];
     }
+
+    public function deployed(): static
+    {
+        return $this->state([
+            'deployment_status' => fake()->randomElement(DeploymentStatus::cases()),
+        ]);
+    }
 }

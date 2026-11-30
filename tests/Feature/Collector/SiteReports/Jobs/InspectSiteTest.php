@@ -23,7 +23,9 @@ test('handle stores the report the collector of its source collected', function 
             'scheduler_grace_minutes' => fake()->numberBetween(1, 60),
         ],
     ]);
-    $site = Site::factory()->create();
+    $site = Site::factory()
+        ->deployed()
+        ->create();
     $this->app->make(HttpFactory::class)->fake(['*' => HttpFactory::response([
         'app_debug' => fake()->boolean(),
         'app_env' => fake()->word(),
@@ -80,7 +82,9 @@ test('handle asks the site with its key', function (): void {
             'scheduler_grace_minutes' => fake()->numberBetween(1, 60),
         ],
     ]);
-    $site = Site::factory()->create(['key' => fake()->sha1()]);
+    $site = Site::factory()
+        ->deployed()
+        ->create(['key' => fake()->sha1()]);
     $http = $this->app->make(HttpFactory::class);
     $http->fake(['*' => HttpFactory::response(null, 404)]);
 
@@ -101,9 +105,12 @@ test('handle fails when the site cannot be reached', function (): void {
             'scheduler_grace_minutes' => fake()->numberBetween(1, 60),
         ],
     ]);
+    $site = Site::factory()
+        ->deployed()
+        ->create();
     $this->app->make(HttpFactory::class)->fake(['*' => HttpFactory::failedConnection()]);
 
-    $inspectSite = new InspectSite(Site::factory()->create(), $source);
+    $inspectSite = new InspectSite($site, $source);
     $this->app->call([$inspectSite, 'handle']);
 })->throws(CollectingFailed::class);
 

@@ -172,6 +172,11 @@ class Site extends Model implements AlertSubject
         return Alert::query()->ofSite($this);
     }
 
+    public function hasDeployment(): bool
+    {
+        return $this->deployment_status !== null;
+    }
+
     public function latestDeploymentTime(): ?CarbonImmutable
     {
         if ($this->deployment_ended_at !== null) {
