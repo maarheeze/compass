@@ -15,6 +15,7 @@ use function array_values;
 readonly class RecordRunFailure
 {
     public function __construct(
+        private CollectorLogger $collectorLogger,
         private Context $context,
         private ExceptionMessages $exceptionMessages,
     ) {
@@ -34,11 +35,15 @@ readonly class RecordRunFailure
         try {
             $next($lockedJob);
         } catch (CollectingFailed $collectingFailed) {
+            $messages = $this->exceptionMessages->messages($collectingFailed);
+
             RunFailure::query()->create([
                 'run_id' => Uuid::fromString(Assert::string($this->context->get(RunRecorder::RUN_ID_CONTEXT_KEY))),
                 'context' => array_values($this->context->except([RunRecorder::RUN_ID_CONTEXT_KEY])),
-                'messages' => $this->exceptionMessages->messages($collectingFailed),
+                'messages' => $messages,
             ]);
+
+            $this->collectorLogger->debug('Collecting failed', ['messages' => $messages]);
         }
     }
 }

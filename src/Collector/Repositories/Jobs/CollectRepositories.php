@@ -60,7 +60,7 @@ class CollectRepositories implements LockedJob
 
             $repositorySynchroniser->storeRepositories($collectedRepositories, $this->source, $this->runId);
 
-            $this->dispatchPackageJsonChanged($events, $collectedRepositoriesWithChangedPackageJson);
+            $this->dispatchPackageJsonChanged($collectorLogger, $events, $collectedRepositoriesWithChangedPackageJson);
 
             $collectorLogger->debug('Repositories page collected', [
                 'repository_count' => $collectedRepositories->count(),
@@ -87,6 +87,7 @@ class CollectRepositories implements LockedJob
     }
 
     private function dispatchPackageJsonChanged(
+        CollectorLogger $collectorLogger,
         Dispatcher $events,
         CollectedRepositoryCollection $collectedRepositoriesWithChangedPackageJson,
     ): void {
@@ -97,6 +98,8 @@ class CollectRepositories implements LockedJob
 
         foreach ($repositoriesWithChangedPackageJson as $repositoryWithChangedPackageJson) {
             $events->dispatch(new PackageJsonChanged($repositoryWithChangedPackageJson));
+
+            $collectorLogger->debug('Package json changed', ['repository' => $repositoryWithChangedPackageJson->name]);
         }
     }
 }

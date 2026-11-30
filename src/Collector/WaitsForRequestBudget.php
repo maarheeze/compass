@@ -8,6 +8,11 @@ use Closure;
 
 readonly class WaitsForRequestBudget
 {
+    public function __construct(
+        private CollectorLogger $collectorLogger,
+    ) {
+    }
+
     /**
      * @param Closure(LockedJob): mixed $next
      */
@@ -17,6 +22,10 @@ readonly class WaitsForRequestBudget
             $next($lockedJob);
         } catch (RequestBudgetExhausted $requestBudgetExhausted) {
             $lockedJob->releaseAfter($requestBudgetExhausted->secondsUntilRoom);
+
+            $this->collectorLogger->debug('Job released, request budget exhausted', [
+                'seconds_until_room' => $requestBudgetExhausted->secondsUntilRoom,
+            ]);
         }
     }
 }

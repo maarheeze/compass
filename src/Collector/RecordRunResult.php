@@ -13,6 +13,7 @@ use Webmozart\Assert\Assert;
 readonly class RecordRunResult
 {
     public function __construct(
+        private CollectorLogger $collectorLogger,
         private Context $context,
         private ExceptionMessages $exceptionMessages,
     ) {
@@ -32,11 +33,11 @@ readonly class RecordRunResult
         try {
             $next($lockedJob);
         } catch (CollectingFailed $collectingFailed) {
-            $this->storeRunResult(
-                $lockedJob,
-                RunResultStatus::FAILED,
-                $this->exceptionMessages->messages($collectingFailed),
-            );
+            $messages = $this->exceptionMessages->messages($collectingFailed);
+
+            $this->storeRunResult($lockedJob, RunResultStatus::FAILED, $messages);
+
+            $this->collectorLogger->debug('Collecting failed', ['messages' => $messages]);
 
             return;
         }
