@@ -46,7 +46,9 @@ readonly class RepositorySynchroniser
             ->collected();
 
         $this->collectorLogger->debug('Repositories marked missing', [
-            'repositories' => $uncollectedRepositoryQuery->clone()->pluck('full_name')->all(),
+            'repositories' => $uncollectedRepositoryQuery->clone()
+                ->pluck('full_name')
+                ->all(),
         ]);
 
         $uncollectedRepositoryQuery->update(['missing_at' => $missingAt]);

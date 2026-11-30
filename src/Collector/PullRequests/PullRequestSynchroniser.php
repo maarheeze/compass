@@ -28,7 +28,9 @@ readonly class PullRequestSynchroniser
             ->notReturnedByRun($runId);
 
         $this->collectorLogger->debug('Pull requests deleted', [
-            'pull_requests' => $uncollectedPullRequestQuery->clone()->pluck('external_reference')->all(),
+            'pull_requests' => $uncollectedPullRequestQuery->clone()
+                ->pluck('external_reference')
+                ->all(),
         ]);
 
         $uncollectedPullRequestQuery->delete();

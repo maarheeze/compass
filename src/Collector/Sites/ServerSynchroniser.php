@@ -25,7 +25,9 @@ readonly class ServerSynchroniser
             ->whereDoesntHave('sites');
 
         $this->collectorLogger->debug('Servers deleted', [
-            'servers' => $serverWithoutSitesQuery->clone()->pluck('name')->all(),
+            'servers' => $serverWithoutSitesQuery->clone()
+                ->pluck('name')
+                ->all(),
         ]);
 
         $serverWithoutSitesQuery->delete();
@@ -52,7 +54,9 @@ readonly class ServerSynchroniser
         Server::query()->upsert(array_values($serverValues), ['source', 'external_id']);
 
         $this->collectorLogger->debug('Servers stored', [
-            'created' => $collectedServerQuery->whereKeyNot($storedServerNames->keys())->pluck('name')->all(),
+            'created' => $collectedServerQuery->whereKeyNot($storedServerNames->keys())
+                ->pluck('name')
+                ->all(),
             'updated' => $storedServerNames->values()->all(),
         ]);
     }

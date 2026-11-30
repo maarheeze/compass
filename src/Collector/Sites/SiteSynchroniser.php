@@ -30,7 +30,9 @@ readonly class SiteSynchroniser
             ->collected();
 
         $this->collectorLogger->debug('Sites marked missing', [
-            'sites' => $uncollectedSiteQuery->clone()->pluck('name')->all(),
+            'sites' => $uncollectedSiteQuery->clone()
+                ->pluck('name')
+                ->all(),
         ]);
 
         $uncollectedSiteQuery->update(['missing_at' => $missingAt]);
@@ -79,7 +81,9 @@ readonly class SiteSynchroniser
         Site::query()->upsert($siteValues, ['source', 'external_id']);
 
         $this->collectorLogger->debug('Sites stored', [
-            'created' => $collectedSiteQuery->whereKeyNot($storedSiteNames->keys())->pluck('name')->all(),
+            'created' => $collectedSiteQuery->whereKeyNot($storedSiteNames->keys())
+                ->pluck('name')
+                ->all(),
             'updated' => $storedSiteNames->values()->all(),
         ]);
     }

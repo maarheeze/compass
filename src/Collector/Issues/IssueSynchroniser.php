@@ -28,7 +28,9 @@ readonly class IssueSynchroniser
             ->notReturnedByRun($runId);
 
         $this->collectorLogger->debug('Issues deleted', [
-            'issues' => $uncollectedIssueQuery->clone()->pluck('external_reference')->all(),
+            'issues' => $uncollectedIssueQuery->clone()
+                ->pluck('external_reference')
+                ->all(),
         ]);
 
         $uncollectedIssueQuery->delete();
