@@ -68,6 +68,8 @@ function refreshRelativeTimes() {
 
 let isRefreshing = false;
 let isRefreshPending = false;
+let sendingActionCount = 0;
+let startedActionCount = 0;
 
 function keepCollapsibleToggles(liveRegion, refreshedLiveRegion) {
     const refreshedUnnamedToggles = refreshedLiveRegion.querySelectorAll('[data-compass-collapsible-toggle=""]');
@@ -88,8 +90,22 @@ function keepCollapsibleToggles(liveRegion, refreshedLiveRegion) {
     });
 }
 
+function replaceLiveRegions(refreshedDocument) {
+    document.querySelectorAll('[data-compass-live-region]').forEach((liveRegion) => {
+        const liveRegionName = liveRegion.getAttribute('data-compass-live-region');
+        const refreshedLiveRegion = refreshedDocument.querySelector(`[data-compass-live-region="${liveRegionName}"]`);
+
+        if (refreshedLiveRegion !== null) {
+            keepCollapsibleToggles(liveRegion, refreshedLiveRegion);
+            liveRegion.replaceWith(refreshedLiveRegion);
+        }
+    });
+
+    refreshRelativeTimes();
+}
+
 async function refreshLiveRegions() {
-    if (isRefreshing) {
+    if (isRefreshing || sendingActionCount > 0) {
         isRefreshPending = true;
 
         return;
@@ -97,26 +113,26 @@ async function refreshLiveRegions() {
 
     isRefreshing = true;
 
+    const startedActionCountBeforeFetch = startedActionCount;
+
     try {
         const response = await fetch(window.location.href, { headers: { Accept: 'text/html' } });
         const refreshedDocument = new DOMParser().parseFromString(await response.text(), 'text/html');
 
-        document.querySelectorAll('[data-compass-live-region]').forEach((liveRegion) => {
-            const liveRegionName = liveRegion.getAttribute('data-compass-live-region');
-            const refreshedLiveRegion = refreshedDocument.querySelector(`[data-compass-live-region="${liveRegionName}"]`);
-
-            if (refreshedLiveRegion !== null) {
-                keepCollapsibleToggles(liveRegion, refreshedLiveRegion);
-                liveRegion.replaceWith(refreshedLiveRegion);
-            }
-        });
-
-        refreshRelativeTimes();
+        if (startedActionCount === startedActionCountBeforeFetch) {
+            replaceLiveRegions(refreshedDocument);
+        } else {
+            isRefreshPending = true;
+        }
     } finally {
         isRefreshing = false;
     }
 
-    if (isRefreshPending) {
+    await refreshIfPending();
+}
+
+async function refreshIfPending() {
+    if (isRefreshPending && !isRefreshing && sendingActionCount === 0) {
         isRefreshPending = false;
 
         await refreshLiveRegions();
@@ -150,21 +166,24 @@ async function sendWithoutRefresh(form, toastStack) {
 
     applyEffect(form);
 
+    startedActionCount += 1;
+    sendingActionCount += 1;
+
     try {
         const response = await fetch(form.action, request);
 
-        if (!response.ok) {
+        if (response.ok) {
+            isRefreshPending = true;
+        } else {
             showActionFailedToast(toastStack);
-
-            return;
         }
     } catch {
         showActionFailedToast(toastStack);
-
-        return;
+    } finally {
+        sendingActionCount -= 1;
     }
 
-    await refreshLiveRegions();
+    await refreshIfPending();
 }
 
 function listen(toastStack) {
