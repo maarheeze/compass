@@ -11,6 +11,7 @@ use Maarheeze\Compass\Http\Controllers\DashboardController;
 use Maarheeze\Compass\Http\Controllers\FailedJobController;
 use Maarheeze\Compass\Http\Controllers\GitHubController;
 use Maarheeze\Compass\Http\Controllers\IssueController;
+use Maarheeze\Compass\Http\Controllers\NpmPackageController;
 use Maarheeze\Compass\Http\Controllers\PackageController;
 use Maarheeze\Compass\Http\Controllers\PackageVersionController;
 use Maarheeze\Compass\Http\Controllers\PullRequestController;
@@ -54,12 +55,15 @@ Route::middleware('web')
             Route::post('/repositories/{repository}/ignore', [RepositoryController::class, 'ignore'])->name(RouteName::REPOSITORY_IGNORE);
             Route::get('/issues', [IssueController::class, 'index'])->name(RouteName::ISSUES);
             Route::get('/pull-requests', [PullRequestController::class, 'index'])->name(RouteName::PULL_REQUESTS);
-            Route::get('/packages/{packageName}/versions/{version}', [PackageVersionController::class, 'show'])
+            Route::get('/packages/composer/{packageName}/versions/{version}', [PackageVersionController::class, 'show'])
                 ->where(['packageName' => '.+', 'version' => '.+'])
                 ->name(RouteName::PACKAGE_VERSION);
-            Route::get('/packages/{packageName}', [PackageController::class, 'show'])
+            Route::get('/packages/composer/{packageName}', [PackageController::class, 'show'])
                 ->where('packageName', '.+')
                 ->name(RouteName::PACKAGE);
+            Route::get('/packages/npm/{packageName}', [NpmPackageController::class, 'show'])
+                ->where('packageName', '.+')
+                ->name(RouteName::NPM_PACKAGE);
 
             Route::prefix('/sites')->group(static function (): void {
                 Route::get('/', [SiteController::class, 'index'])->name(RouteName::SITES);

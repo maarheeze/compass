@@ -24,6 +24,6 @@ class PackageRow extends Component
 
     public function render(): View
     {
-        return $this->view->make('compass::components.composer.package-row');
+        return $this->view->make('compass::components.package-row');
     }
 }

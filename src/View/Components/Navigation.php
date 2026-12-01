@@ -88,6 +88,7 @@ class Navigation extends Component
                     RouteName::REPOSITORIES->value,
                     RouteName::REPOSITORY->value,
                     RouteName::PACKAGE->value,
+                    RouteName::NPM_PACKAGE->value,
                 ),
                 Repository::query()->count(),
             ),

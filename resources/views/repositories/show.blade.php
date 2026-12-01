@@ -110,6 +110,53 @@
                 </x-compass::list>
             @endif
 
+            @if ($repository->packageJson)
+                <x-compass::list>
+                    <x-slot:icon>
+                        <x-compass::icons.file-code />
+                    </x-slot:icon>
+                    <x-slot:title>package.json</x-slot:title>
+                    <x-slot:counts>
+                        @if ($npmProductionPackages->isNotEmpty())
+                            <x-compass::badge type="neutral">{{ __('compass::npm.production_count', ['count' => $npmProductionPackages->count()]) }}</x-compass::badge>
+                        @endif
+                        @if ($npmDevelopmentPackages->isNotEmpty())
+                            <x-compass::badge type="neutral">{{ __('compass::npm.development_count', ['count' => $npmDevelopmentPackages->count()]) }}</x-compass::badge>
+                        @endif
+                    </x-slot:counts>
+                    <x-slot:more-rows>
+                        @if ($npmProductionPackages->isNotEmpty())
+                            <tr>
+                                <th class="bg-canvas-subtle px-4 py-2 text-xs font-medium text-foreground-muted">{{ __('compass::npm.production') }}</th>
+                            </tr>
+                            @foreach ($npmProductionPackages as $package)
+                                <x-compass::npm.package-row :package-name="$package->name">
+                                    <span class="font-mono">{{ $package->constraint }}</span>
+                                </x-compass::npm.package-row>
+                            @endforeach
+                        @endif
+                        @if ($npmDevelopmentPackages->isNotEmpty())
+                            <tr>
+                                <th class="bg-canvas-subtle px-4 py-2 text-xs font-medium text-foreground-muted">{{ __('compass::npm.development') }}</th>
+                            </tr>
+                            @foreach ($npmDevelopmentPackages as $package)
+                                <x-compass::npm.package-row :package-name="$package->name">
+                                    <span class="font-mono">{{ $package->constraint }}</span>
+                                </x-compass::npm.package-row>
+                            @endforeach
+                        @endif
+                    </x-slot:more-rows>
+                </x-compass::list>
+            @else
+                <x-compass::list>
+                    <x-slot:icon>
+                        <x-compass::icons.file-code />
+                    </x-slot:icon>
+                    <x-slot:title>package.json</x-slot:title>
+                    <x-slot:empty>{{ __('compass::npm.package_json_none') }}</x-slot:empty>
+                </x-compass::list>
+            @endif
+
             <x-slot:aside>
                 <x-compass::sidebar-section :title="__('compass::repository.about')">
                     <dl class="space-y-2">

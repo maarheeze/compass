@@ -55,6 +55,22 @@ test('data tabs mark the tab of the current page as the only active one', functi
         ->toBe(route(RouteName::SITES));
 });
 
+test('data tabs mark the repositories tab as active on an npm package page', function (): void {
+    $this->actingAs(User::factory()->create(), AuthenticationProvider::GUARD);
+    $request = Request::create(route(RouteName::NPM_PACKAGE, sprintf('@%s/%s', fake()->slug(), fake()->slug())));
+    $request->setRouteResolver(function () use ($request): Route {
+        return $this->application()
+            ->make(Router::class)
+            ->getRoutes()
+            ->match($request);
+    });
+
+    $navigation = $this->application()->make(Navigation::class, ['request' => $request]);
+
+    expect($navigation->dataTabs->where('isActive', true)->sole()->url)
+        ->toBe(route(RouteName::REPOSITORIES));
+});
+
 test('data tabs label each tab with its translated label', function (): void {
     $this->actingAs(User::factory()->create(), AuthenticationProvider::GUARD);
 

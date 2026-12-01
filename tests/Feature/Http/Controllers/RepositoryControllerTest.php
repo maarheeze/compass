@@ -13,6 +13,7 @@ use Maarheeze\Compass\Collections\AlertCollection;
 use Maarheeze\Compass\Collections\ComposerJsonPackageCollection;
 use Maarheeze\Compass\Collections\ComposerLockPackageCollection;
 use Maarheeze\Compass\Collections\IssueCollection;
+use Maarheeze\Compass\Collections\PackageJsonPackageCollection;
 use Maarheeze\Compass\Collections\PullRequestCollection;
 use Maarheeze\Compass\Collections\SiteCollection;
 use Maarheeze\Compass\Collector\Issues\IssueType;
@@ -27,6 +28,7 @@ use Maarheeze\Compass\Models\ComposerJson;
 use Maarheeze\Compass\Models\ComposerJsonPackage;
 use Maarheeze\Compass\Models\ComposerLockPackage;
 use Maarheeze\Compass\Models\Issue;
+use Maarheeze\Compass\Models\PackageJsonPackage;
 use Maarheeze\Compass\Models\PullRequest;
 use Maarheeze\Compass\Models\Repository;
 use Maarheeze\Compass\Models\Site;
@@ -428,6 +430,44 @@ test('show contains the locked packages of the repository', function (): void {
         'lockedPackages',
         static function (ComposerLockPackageCollection $viewLockedPackages) use ($lockedPackage): bool {
             return $viewLockedPackages->sole()->is($lockedPackage);
+        },
+    );
+});
+
+test('show contains the npm production packages of the repository', function (): void {
+    $productionPackage = PackageJsonPackage::factory()->create(['section' => PackageSection::PRODUCTION]);
+    PackageJsonPackage::factory()->create([
+        'package_json_id' => $productionPackage->package_json_id,
+        'section' => PackageSection::DEVELOPMENT,
+    ]);
+    PackageJsonPackage::factory()->create(['section' => PackageSection::PRODUCTION]);
+    $this->actingAs(User::factory()->create(), AuthenticationProvider::GUARD);
+
+    $response = $this->get(route(RouteName::REPOSITORY, $productionPackage->packageJson->repository_id));
+
+    $response->assertViewHas(
+        'npmProductionPackages',
+        static function (PackageJsonPackageCollection $viewProductionPackages) use ($productionPackage): bool {
+            return $viewProductionPackages->sole()->is($productionPackage);
+        },
+    );
+});
+
+test('show contains the npm development packages of the repository', function (): void {
+    $developmentPackage = PackageJsonPackage::factory()->create(['section' => PackageSection::DEVELOPMENT]);
+    PackageJsonPackage::factory()->create([
+        'package_json_id' => $developmentPackage->package_json_id,
+        'section' => PackageSection::PRODUCTION,
+    ]);
+    PackageJsonPackage::factory()->create(['section' => PackageSection::DEVELOPMENT]);
+    $this->actingAs(User::factory()->create(), AuthenticationProvider::GUARD);
+
+    $response = $this->get(route(RouteName::REPOSITORY, $developmentPackage->packageJson->repository_id));
+
+    $response->assertViewHas(
+        'npmDevelopmentPackages',
+        static function (PackageJsonPackageCollection $viewDevelopmentPackages) use ($developmentPackage): bool {
+            return $viewDevelopmentPackages->sole()->is($developmentPackage);
         },
     );
 });

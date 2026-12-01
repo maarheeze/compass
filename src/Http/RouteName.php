@@ -24,6 +24,7 @@ enum RouteName: string
     case ISSUES = 'compass.issues';
     case LOGIN = 'compass.login';
     case LOGOUT = 'compass.logout';
+    case NPM_PACKAGE = 'compass.npm-package';
     case PACKAGE = 'compass.package';
     case PACKAGE_VERSION = 'compass.package.version';
     case PULL_REQUESTS = 'compass.pull-requests';

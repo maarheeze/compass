@@ -20,5 +20,5 @@ test('render renders the package row view', function (): void {
     $packageRow = $this->application()->make(PackageRow::class, ['packageName' => $packageName]);
 
     expect($packageRow->render()->name())
-        ->toBe('compass::components.composer.package-row');
+        ->toBe('compass::components.package-row');
 });

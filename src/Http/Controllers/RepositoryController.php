@@ -20,6 +20,7 @@ use Maarheeze\Compass\Http\RouteName;
 use Maarheeze\Compass\Models\AlertCheck;
 use Maarheeze\Compass\Models\ComposerJsonPackage;
 use Maarheeze\Compass\Models\ComposerLockPackage;
+use Maarheeze\Compass\Models\PackageJsonPackage;
 use Maarheeze\Compass\Models\Repository;
 use Throwable;
 
@@ -82,6 +83,14 @@ readonly class RepositoryController
             'issues' => $repository->issues()->listed($this->issueTypeOrder),
             'kind' => $this->repositoryKindClassifier->classify($repository),
             'lockedPackages' => ComposerLockPackage::query()->ofRepository($repository)->listed(),
+            'npmDevelopmentPackages' => PackageJsonPackage::query()
+                ->ofRepository($repository)
+                ->development()
+                ->listed(),
+            'npmProductionPackages' => PackageJsonPackage::query()
+                ->ofRepository($repository)
+                ->production()
+                ->listed(),
             'productionPackages' => ComposerJsonPackage::query()
                 ->ofRepository($repository)
                 ->production()
