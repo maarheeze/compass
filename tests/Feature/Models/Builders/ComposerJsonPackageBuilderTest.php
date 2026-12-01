@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-use Maarheeze\Compass\Collector\Composer\PackageSection;
+use Maarheeze\Compass\Collector\PackageSection;
 use Maarheeze\Compass\Models\ComposerJsonPackage;
 
 test('named keeps a package with the name', function (): void {

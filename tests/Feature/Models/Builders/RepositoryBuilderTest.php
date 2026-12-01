@@ -9,6 +9,7 @@ use Maarheeze\Compass\Http\ItemsPerPage;
 use Maarheeze\Compass\Models\ComposerJson;
 use Maarheeze\Compass\Models\ComposerLock;
 use Maarheeze\Compass\Models\DependabotYml;
+use Maarheeze\Compass\Models\PackageJson;
 use Maarheeze\Compass\Models\Repository;
 use Maarheeze\Uuid\Uuid;
 
@@ -515,5 +516,58 @@ test('of visibility leaves out a repository of another visibility', function ():
         ->get();
 
     expect($privateRepositories)
+        ->toBeEmpty();
+});
+
+test('package json out of date keeps a repository whose package.json changed', function (): void {
+    $repository = Repository::factory()->create(['package_json_version' => fake()->unique()->sha1()]);
+    PackageJson::factory()->create([
+        'repository_id' => $repository->id,
+        'version' => fake()->unique()->sha1(),
+    ]);
+
+    $repositoriesWithPackageJsonOutOfDate = Repository::query()
+        ->packageJsonOutOfDate()
+        ->get();
+
+    expect($repositoriesWithPackageJsonOutOfDate->sole()->is($repository))
+        ->toBeTrue();
+});
+
+test('package json out of date keeps a repository whose package.json was removed', function (): void {
+    $repository = Repository::factory()->create(['package_json_version' => null]);
+    PackageJson::factory()->create(['repository_id' => $repository->id]);
+
+    $repositoriesWithPackageJsonOutOfDate = Repository::query()
+        ->packageJsonOutOfDate()
+        ->get();
+
+    expect($repositoriesWithPackageJsonOutOfDate->sole()->is($repository))
+        ->toBeTrue();
+});
+
+test('package json out of date leaves out a repository whose package.json is unchanged', function (): void {
+    $repository = Repository::factory()->create(['package_json_version' => fake()->sha1()]);
+    PackageJson::factory()->create([
+        'repository_id' => $repository->id,
+        'version' => $repository->package_json_version,
+    ]);
+
+    $repositoriesWithPackageJsonOutOfDate = Repository::query()
+        ->packageJsonOutOfDate()
+        ->get();
+
+    expect($repositoriesWithPackageJsonOutOfDate)
+        ->toBeEmpty();
+});
+
+test('package json out of date leaves out a repository that never had a package.json', function (): void {
+    Repository::factory()->create(['package_json_version' => null]);
+
+    $repositoriesWithPackageJsonOutOfDate = Repository::query()
+        ->packageJsonOutOfDate()
+        ->get();
+
+    expect($repositoriesWithPackageJsonOutOfDate)
         ->toBeEmpty();
 });

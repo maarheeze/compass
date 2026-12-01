@@ -6,8 +6,9 @@ namespace Maarheeze\Compass\Tests\Fixtures;
 
 use Maarheeze\Compass\Collector\Composer\ComposerFilesCollector;
 use Maarheeze\Compass\Collector\Dependabot\DependabotFilesCollector;
+use Maarheeze\Compass\Collector\Npm\NpmFilesCollector;
 
-class RecordingRepositoryFilesCollector implements ComposerFilesCollector, DependabotFilesCollector
+class RecordingRepositoryFilesCollector implements ComposerFilesCollector, DependabotFilesCollector, NpmFilesCollector
 {
     /** @var list<array{repositoryName: string, version: string}> */
     public array $requestedFiles = [];

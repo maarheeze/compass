@@ -115,6 +115,11 @@ class RepositoryBuilder extends Builder
         return $this->where('visibility', $visibility);
     }
 
+    public function packageJsonOutOfDate(): self
+    {
+        return $this->storedFileOutOfDate('package_json_version', 'packageJson');
+    }
+
     public function returnedByRun(Uuid $runId): self
     {
         return $this->where('run_id', $runId);

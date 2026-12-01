@@ -15,6 +15,7 @@ use Maarheeze\Compass\Collector\Composer\ComposerFilesCollector;
 use Maarheeze\Compass\Collector\Dependabot\DependabotFilesCollector;
 use Maarheeze\Compass\Collector\Issues\IssuesCollector;
 use Maarheeze\Compass\Collector\Issues\IssueTypeMapping;
+use Maarheeze\Compass\Collector\Npm\NpmFilesCollector;
 use Maarheeze\Compass\Collector\PullRequests\PullRequestsCollector;
 use Maarheeze\Compass\Collector\Repositories\RepositoriesCollector;
 use Maarheeze\Compass\Collector\RequestBudgetExhausted;
@@ -24,6 +25,7 @@ readonly class GitHubDriver implements
     ComposerFilesCollector,
     DependabotFilesCollector,
     IssuesCollector,
+    NpmFilesCollector,
     PullRequestsCollector,
     RepositoriesCollector,
     WorkflowRunsCollector

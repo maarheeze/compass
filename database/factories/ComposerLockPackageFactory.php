@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Maarheeze\Compass\Database\Factories;
 
 use Illuminate\Database\Eloquent\Factories\Factory;
-use Maarheeze\Compass\Collector\Composer\PackageSection;
+use Maarheeze\Compass\Collector\PackageSection;
 use Maarheeze\Compass\Models\ComposerLock;
 use Maarheeze\Compass\Models\ComposerLockPackage;
 

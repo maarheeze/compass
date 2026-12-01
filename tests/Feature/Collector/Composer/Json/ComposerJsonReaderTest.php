@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 use Maarheeze\Compass\Collections\ComposerJsonPackageCollection;
 use Maarheeze\Compass\Collector\Composer\Json\ComposerJsonReader;
-use Maarheeze\Compass\Collector\Composer\PackageSection;
+use Maarheeze\Compass\Collector\PackageSection;
 use Maarheeze\Compass\Models\ComposerJsonPackage;
 
 test('type is the type in the composer json', function (): void {

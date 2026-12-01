@@ -5,7 +5,7 @@ declare(strict_types=1);
 use Maarheeze\Compass\Collections\ComposerJsonPackageCollection;
 use Maarheeze\Compass\Collector\Composer\Json\ComposerJsonSummary;
 use Maarheeze\Compass\Collector\Composer\Json\ComposerJsonSynchroniser;
-use Maarheeze\Compass\Collector\Composer\PackageSection;
+use Maarheeze\Compass\Collector\PackageSection;
 use Maarheeze\Compass\Models\ComposerJson;
 use Maarheeze\Compass\Models\ComposerJsonPackage;
 use Maarheeze\Compass\Models\Repository;

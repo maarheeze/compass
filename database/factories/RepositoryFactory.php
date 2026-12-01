@@ -38,6 +38,7 @@ class RepositoryFactory extends Factory
             'composer_json_version' => fake()->optional()->sha1(),
             'composer_lock_version' => fake()->optional()->sha1(),
             'package_json_version' => fake()->optional()->sha1(),
+            'package_lock_version' => fake()->optional()->sha1(),
             'dependabot_yml_version' => fake()->optional()->sha1(),
             'run_id' => Uuid::generate(),
             'collected_at' => fake()->dateTime(),

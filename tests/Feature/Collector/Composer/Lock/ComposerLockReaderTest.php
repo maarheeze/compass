@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 use Maarheeze\Compass\Collections\ComposerLockPackageCollection;
 use Maarheeze\Compass\Collector\Composer\Lock\ComposerLockReader;
-use Maarheeze\Compass\Collector\Composer\PackageSection;
+use Maarheeze\Compass\Collector\PackageSection;
 use Maarheeze\Compass\Models\ComposerLockPackage;
 
 test('php constraint is the php version of the platform', function (): void {

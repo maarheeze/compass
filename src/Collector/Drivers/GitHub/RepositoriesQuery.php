@@ -69,6 +69,7 @@ readonly class RepositoriesQuery
                 $this->getOid($repositoryResponse['composerJson']),
                 $this->getOid($repositoryResponse['composerLock']),
                 $this->getOid($repositoryResponse['packageJson']),
+                $this->getOid($repositoryResponse['packageLock']),
                 $this->getOid($repositoryResponse['dependabotYml']),
             );
 
@@ -116,6 +117,7 @@ readonly class RepositoriesQuery
                     composerJson: object(expression: "HEAD:composer.json") { oid }
                     composerLock: object(expression: "HEAD:composer.lock") { oid }
                     packageJson: object(expression: "HEAD:package.json") { oid }
+                    packageLock: object(expression: "HEAD:package-lock.json") { oid }
                     dependabotYml: object(expression: "HEAD:.github/dependabot.yml") { oid }
                   }
                 }

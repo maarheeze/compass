@@ -14,59 +14,6 @@ use Psr\Clock\ClockInterface;
 use Symfony\Component\Clock\MockClock;
 use Webmozart\Assert\Assert;
 
-test('collected repositories with changed package json holds a known repository whose package json version changed', function (): void {
-    $repository = Repository::factory()->create(['package_json_version' => fake()->unique()->sha1()]);
-    $collectedRepository = new CollectedRepository(
-        $repository->external_id,
-        $repository->name,
-        $repository->full_name,
-        $repository->source_url,
-        fake()->word(),
-        fake()->sha1(),
-        CarbonImmutable::parse(fake()->iso8601()),
-        Assert::isInstanceOf(fake()->randomElement(RepositoryVisibility::cases()), RepositoryVisibility::class),
-        $repository->composer_json_version,
-        $repository->composer_lock_version,
-        fake()->unique()->sha1(),
-        $repository->dependabot_yml_version,
-    );
-
-    $repositorySynchroniser = $this->application()->make(RepositorySynchroniser::class);
-    $collectedRepositoriesWithChangedPackageJson = $repositorySynchroniser->collectedRepositoriesWithChangedPackageJson(
-        new CollectedRepositoryCollection([$collectedRepository]),
-        $repository->source,
-    );
-
-    expect($collectedRepositoriesWithChangedPackageJson->sole())
-        ->toBe($collectedRepository);
-});
-
-test('collected repositories with changed package json holds a new repository with a package json', function (): void {
-    $collectedRepository = CollectedRepositoryFactory::make();
-
-    $repositorySynchroniser = $this->application()->make(RepositorySynchroniser::class);
-    $collectedRepositoriesWithChangedPackageJson = $repositorySynchroniser->collectedRepositoriesWithChangedPackageJson(
-        new CollectedRepositoryCollection([$collectedRepository]),
-        fake()->slug(),
-    );
-
-    expect($collectedRepositoriesWithChangedPackageJson->sole())
-        ->toBe($collectedRepository);
-});
-
-test('collected repositories with changed package json leaves out a repository whose package json version is unchanged', function (): void {
-    $repository = Repository::factory()->create();
-
-    $repositorySynchroniser = $this->application()->make(RepositorySynchroniser::class);
-    $collectedRepositoriesWithChangedPackageJson = $repositorySynchroniser->collectedRepositoriesWithChangedPackageJson(
-        new CollectedRepositoryCollection([CollectedRepositoryFactory::forRepository($repository)]),
-        $repository->source,
-    );
-
-    expect($collectedRepositoriesWithChangedPackageJson)
-        ->toBeEmpty();
-});
-
 test('store repositories creates a repository for a new collected repository', function (): void {
     $collectedRepository = CollectedRepositoryFactory::make();
     $source = fake()->slug();
@@ -92,6 +39,7 @@ test('store repositories creates a repository for a new collected repository', f
         'composer_json_version' => $collectedRepository->composerJsonVersion,
         'composer_lock_version' => $collectedRepository->composerLockVersion,
         'package_json_version' => $collectedRepository->packageJsonVersion,
+        'package_lock_version' => $collectedRepository->packageLockVersion,
         'dependabot_yml_version' => $collectedRepository->dependabotYmlVersion,
         'run_id' => $runId,
     ]);
@@ -166,6 +114,7 @@ test('store repositories updates the name of a known repository', function (): v
         fake()->sha1(),
         fake()->sha1(),
         fake()->sha1(),
+        fake()->sha1(),
     );
 
     $repositorySynchroniser = $this->application()->make(RepositorySynchroniser::class);
@@ -192,6 +141,7 @@ test('store repositories updates the full name of a known repository', function 
         fake()->sha1(),
         CarbonImmutable::parse(fake()->iso8601()),
         Assert::isInstanceOf(fake()->randomElement(RepositoryVisibility::cases()), RepositoryVisibility::class),
+        fake()->sha1(),
         fake()->sha1(),
         fake()->sha1(),
         fake()->sha1(),

@@ -9,8 +9,8 @@ use Illuminate\Support\Testing\Fakes\EventFake;
 use Maarheeze\Compass\Collector\Composer\Jobs\CollectChangedComposerJsons;
 use Maarheeze\Compass\Collector\Composer\Jobs\CollectChangedComposerLocks;
 use Maarheeze\Compass\Collector\Dependabot\Jobs\CollectChangedDependabotYmls;
-use Maarheeze\Compass\Collector\Events\PackageJsonChanged;
 use Maarheeze\Compass\Collector\Events\RepositoriesCollected;
+use Maarheeze\Compass\Collector\Npm\Jobs\CollectChangedPackageJsons;
 use Maarheeze\Compass\Collector\Repositories\Jobs\CollectRepositories;
 use Maarheeze\Compass\Models\Repository;
 use Maarheeze\Uuid\Uuid;
@@ -41,6 +41,7 @@ test('handle stores the repositories of the page', function (): void {
         'composerJson' => null,
         'composerLock' => null,
         'packageJson' => null,
+        'packageLock' => null,
         'dependabotYml' => null,
     ];
     $runId = Uuid::generate();
@@ -144,6 +145,7 @@ test('handle adds the collection of the composer files and dependabot yml to its
             CollectChangedComposerJsons::class,
             CollectChangedComposerLocks::class,
             CollectChangedDependabotYmls::class,
+            CollectChangedPackageJsons::class,
         ]);
 });
 
@@ -198,64 +200,6 @@ test('handle raises repositories collected', function (): void {
             return $repositoriesCollected->source === $source;
         },
     );
-});
-
-test('handle raises package json changed for a repository whose package json version changed', function (): void {
-    $source = fake()->slug();
-    $this->setConfiguration('compass.sources', [
-        $source => [
-            'driver' => 'github',
-            'organisation' => fake()->slug(),
-            'token' => fake()->sha1(),
-            'requests_per_minute' => fake()->numberBetween(10, 100),
-        ],
-    ]);
-    $eventFake = new EventFake($this->application()->make(Dispatcher::class));
-    $this->application()->instance(Dispatcher::class, $eventFake);
-    $repositoryResponse = [
-        'id' => fake()->sha1(),
-        'name' => fake()->slug(),
-        'nameWithOwner' => sprintf('%s/%s', fake()->slug(), fake()->slug()),
-        'url' => fake()->url(),
-        'visibility' => fake()->randomElement(['INTERNAL', 'PRIVATE', 'PUBLIC']),
-        'defaultBranchRef' => [
-            'name' => fake()->word(),
-            'target' => [
-                'oid' => fake()->sha1(),
-                'committedDate' => fake()->iso8601(),
-            ],
-        ],
-        'composerJson' => null,
-        'composerLock' => null,
-        'packageJson' => [
-            'oid' => fake()->sha1(),
-        ],
-        'dependabotYml' => null,
-    ];
-    $this->application()
-        ->make(HttpFactory::class)
-        ->fake([
-            '*' => HttpFactory::response([
-                'data' => [
-                    'organization' => [
-                        'repositories' => [
-                            'pageInfo' => [
-                                'hasNextPage' => false,
-                                'endCursor' => null,
-                            ],
-                            'nodes' => [$repositoryResponse],
-                        ],
-                    ],
-                ],
-            ]),
-        ]);
-
-    [$collectRepositories] = new CollectRepositories(Uuid::generate(), $source)->withFakeBatch();
-    $this->application()->call([$collectRepositories, 'handle']);
-
-    $eventFake->assertDispatched(PackageJsonChanged::class, static function (PackageJsonChanged $packageJsonChanged) use ($repositoryResponse): bool {
-        return $packageJsonChanged->repository->external_id === $repositoryResponse['id'];
-    });
 });
 
 test('lock key is the source', function (): void {

@@ -45,6 +45,7 @@ use Maarheeze\Uuid\Uuid;
  * @property ?CarbonImmutable $missing_ignored_at
  * @property string $name
  * @property ?string $package_json_version
+ * @property ?string $package_lock_version
  * @property Uuid $run_id
  * @property string $source
  * @property ?string $source_url
@@ -58,6 +59,7 @@ use Maarheeze\Uuid\Uuid;
  * @property-read ?DependabotYml $dependabotYml
  * @property-read IssueCollection $issues
  * @property-read int $issues_count
+ * @property-read ?PackageJson $packageJson
  * @property-read PullRequestCollection $pullRequests
  * @property-read int $pull_requests_count
  * @property-read RunResultCollection $runResults
@@ -98,6 +100,7 @@ class Repository extends Model implements AlertSubject
             'missing_ignored_at',
             'name',
             'package_json_version',
+            'package_lock_version',
             'run_id',
             'source',
             'source_url',
@@ -135,6 +138,14 @@ class Repository extends Model implements AlertSubject
     public function issues(): HasMany
     {
         return $this->hasMany(Issue::class)->chaperone();
+    }
+
+    /**
+     * @return HasOne<PackageJson, $this>
+     */
+    public function packageJson(): HasOne
+    {
+        return $this->hasOne(PackageJson::class);
     }
 
     /**

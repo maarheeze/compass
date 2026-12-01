@@ -6,7 +6,7 @@ namespace Maarheeze\Compass\Collector\Composer\Json;
 
 use JsonException;
 use Maarheeze\Compass\Collections\ComposerJsonPackageCollection;
-use Maarheeze\Compass\Collector\Composer\PackageSection;
+use Maarheeze\Compass\Collector\PackageSection;
 use Maarheeze\Compass\Models\ComposerJsonPackage;
 use Webmozart\Assert\Assert;
 

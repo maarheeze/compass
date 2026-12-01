@@ -177,6 +177,9 @@ test('pages hold the collected repositories in the response', function (): void 
                                     'packageJson' => [
                                         'oid' => $collectedRepository->packageJsonVersion,
                                     ],
+                                    'packageLock' => [
+                                        'oid' => $collectedRepository->packageLockVersion,
+                                    ],
                                     'dependabotYml' => [
                                         'oid' => $collectedRepository->dependabotYmlVersion,
                                     ],
@@ -234,6 +237,7 @@ test('pages map the visibility of github to the visibility of the collected repo
                                 'composerJson' => null,
                                 'composerLock' => null,
                                 'packageJson' => null,
+                                'packageLock' => null,
                                 'dependabotYml' => null,
                             ],
                         ],
@@ -284,6 +288,7 @@ test('pages skip repositories without a default branch', function (): void {
                                     'composerJson' => null,
                                     'composerLock' => null,
                                     'packageJson' => null,
+                                    'packageLock' => null,
                                     'dependabotYml' => null,
                                 ],
                             ],

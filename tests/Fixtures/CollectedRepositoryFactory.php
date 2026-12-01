@@ -29,6 +29,7 @@ class CollectedRepositoryFactory
             $repository->composer_json_version,
             $repository->composer_lock_version,
             $repository->package_json_version,
+            $repository->package_lock_version,
             $repository->dependabot_yml_version,
         );
     }
@@ -49,6 +50,7 @@ class CollectedRepositoryFactory
             fake()->sha1(),
             CarbonImmutable::parse(fake()->iso8601()),
             $visibility,
+            fake()->sha1(),
             fake()->sha1(),
             fake()->sha1(),
             fake()->sha1(),

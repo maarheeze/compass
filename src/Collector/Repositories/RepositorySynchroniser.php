@@ -19,24 +19,6 @@ readonly class RepositorySynchroniser
     ) {
     }
 
-    public function collectedRepositoriesWithChangedPackageJson(
-        CollectedRepositoryCollection $collectedRepositories,
-        string $source,
-    ): CollectedRepositoryCollection {
-        $storedRepositories = Repository::query()
-            ->ofSource($source)
-            ->ofExternalIds($collectedRepositories->externalIds())
-            ->get();
-
-        return $collectedRepositories->filter(
-            static function (CollectedRepository $collectedRepository) use ($storedRepositories): bool {
-                $storedRepository = $storedRepositories->firstWhere('external_id', $collectedRepository->externalId);
-
-                return $storedRepository?->package_json_version !== $collectedRepository->packageJsonVersion;
-            },
-        );
-    }
-
     public function markUncollectedMissing(string $source, Uuid $runId): void
     {
         $missingAt = CarbonImmutable::instance($this->clock->now());
@@ -80,6 +62,7 @@ readonly class RepositorySynchroniser
                 'composer_json_version' => $collectedRepository->composerJsonVersion,
                 'composer_lock_version' => $collectedRepository->composerLockVersion,
                 'package_json_version' => $collectedRepository->packageJsonVersion,
+                'package_lock_version' => $collectedRepository->packageLockVersion,
                 'dependabot_yml_version' => $collectedRepository->dependabotYmlVersion,
                 'run_id' => $runId,
                 'collected_at' => $collectedAt,

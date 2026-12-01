@@ -11,7 +11,7 @@ use Illuminate\Database\Eloquent\HasCollection;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Maarheeze\Compass\Collections\ComposerJsonPackageCollection;
-use Maarheeze\Compass\Collector\Composer\PackageSection;
+use Maarheeze\Compass\Collector\PackageSection;
 use Maarheeze\Compass\Database\Factories\ComposerJsonPackageFactory;
 use Maarheeze\Compass\Models\Builders\ComposerJsonPackageBuilder;
 use Maarheeze\Uuid\Laravel\Model\Casts\UuidCast;

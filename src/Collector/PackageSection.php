@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Maarheeze\Compass\Collector\Composer;
+namespace Maarheeze\Compass\Collector;
 
 use Maarheeze\Compass\View\LabelledEnum;
 

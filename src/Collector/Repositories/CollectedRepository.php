@@ -20,6 +20,7 @@ readonly class CollectedRepository
         public ?string $composerJsonVersion,
         public ?string $composerLockVersion,
         public ?string $packageJsonVersion,
+        public ?string $packageLockVersion,
         public ?string $dependabotYmlVersion,
     ) {
     }

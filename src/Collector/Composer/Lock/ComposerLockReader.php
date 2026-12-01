@@ -6,7 +6,7 @@ namespace Maarheeze\Compass\Collector\Composer\Lock;
 
 use JsonException;
 use Maarheeze\Compass\Collections\ComposerLockPackageCollection;
-use Maarheeze\Compass\Collector\Composer\PackageSection;
+use Maarheeze\Compass\Collector\PackageSection;
 use Maarheeze\Compass\Models\ComposerLockPackage;
 use Webmozart\Assert\Assert;
 
