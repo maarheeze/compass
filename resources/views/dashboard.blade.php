@@ -12,4 +12,6 @@
 
         <x-compass::package-versions />
     </main>
+
+    <x-compass::footer />
 </x-compass::layouts.app>

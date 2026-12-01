@@ -7,4 +7,6 @@
 
         <x-compass::package-projects :locked-packages="$lockedPackages" />
     </main>
+
+    <x-compass::footer />
 </x-compass::layouts.app>

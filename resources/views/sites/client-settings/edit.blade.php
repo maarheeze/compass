@@ -10,4 +10,6 @@
 
         <x-compass::client-site-settings-form :site="$site" :source="$source" :path="$path" />
     </main>
+
+    <x-compass::footer />
 </x-compass::layouts.app>

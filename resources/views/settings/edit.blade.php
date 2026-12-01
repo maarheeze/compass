@@ -48,4 +48,6 @@
             <x-compass::primary-button>{{ __('compass::settings.save') }}</x-compass::primary-button>
         </form>
     </main>
+
+    <x-compass::footer />
 </x-compass::layouts.app>

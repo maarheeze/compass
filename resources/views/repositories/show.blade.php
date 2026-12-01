@@ -133,4 +133,6 @@
             </x-slot:aside>
         </x-compass::page-columns>
     </main>
+
+    <x-compass::footer />
 </x-compass::layouts.app>

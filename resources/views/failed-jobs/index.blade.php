@@ -20,4 +20,6 @@
             {{ $failedJobs->links('compass::pagination') }}
         </div>
     </main>
+
+    <x-compass::footer />
 </x-compass::layouts.app>

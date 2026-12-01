@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Maarheeze\Compass;
 
 use Carbon\FactoryImmutable;
+use Composer\InstalledVersions;
 use Illuminate\Broadcasting\Broadcasters\Broadcaster;
 use Illuminate\Broadcasting\BroadcastManager;
 use Illuminate\Cache\RateLimiter;
@@ -43,6 +44,7 @@ use Maarheeze\Compass\Providers\AlertProvider;
 use Maarheeze\Compass\Providers\AuthenticationProvider;
 use Maarheeze\Compass\Providers\CollectorProvider;
 use Maarheeze\Compass\Providers\ScheduleProvider;
+use Maarheeze\Compass\View\Components\Footer;
 use Psr\Clock\ClockInterface;
 use Throwable;
 use Webmozart\Assert\Assert;
@@ -77,6 +79,18 @@ class CompassServiceProvider extends ServiceProvider
             ->when(QueueNames::class)
             ->needs('$lowQueue')
             ->giveConfig('compass.low_queue');
+
+        $this->app
+            ->when(Footer::class)
+            ->needs('$compassVersion')
+            ->give(static function (): string {
+                return Assert::string(InstalledVersions::getPrettyVersion('maarheeze/compass'));
+            });
+
+        $this->app
+            ->when(Footer::class)
+            ->needs('$organisation')
+            ->giveConfig('compass.authentication.github.organisation');
 
         $this->app->bind(IssueTypeOrder::class, static function (Container $container): IssueTypeOrder {
             $configuredIssueTypes = $container->make(ConfigurationRepository::class)->array('compass.issue_type_order');

@@ -46,4 +46,6 @@
 
         {{ $siteEndpointChecks->links('compass::pagination') }}
     </main>
+
+    <x-compass::footer />
 </x-compass::layouts.app>
