@@ -16,6 +16,7 @@ enum AlertTypeGroup: string implements LabelledEnum
     case DEPENDABOT = 'dependabot';
     case ENDPOINT = 'endpoint';
     case HOSTING_PROVIDER = 'hosting_provider';
+    case NPM = 'npm';
     case SITE_REPORT = 'site_report';
 
     public function labelKey(): string

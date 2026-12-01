@@ -9,5 +9,6 @@ return [
     'DEPENDABOT' => 'Dependabot',
     'ENDPOINT' => 'Endpoint',
     'HOSTING_PROVIDER' => 'Hosting provider',
+    'NPM' => 'npm',
     'SITE_REPORT' => 'Site report',
 ];

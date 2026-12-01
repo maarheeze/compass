@@ -123,7 +123,7 @@ test('is uncovered is false for composer in a repository that is not a project',
         ->toBeFalse();
 });
 
-test('is uncovered is true for npm in a repository with a package json and without a dependabot yml', function (): void {
+test('is uncovered is true for npm in a repository with a package lock and without a dependabot yml', function (): void {
     $source = fake()->slug();
     $this->setConfiguration('compass.sources', [
         $source => [
@@ -134,7 +134,7 @@ test('is uncovered is true for npm in a repository with a package json and witho
         ],
     ]);
     $repository = Repository::factory()->create([
-        'package_json_version' => fake()->sha1(),
+        'package_lock_version' => fake()->sha1(),
         'source' => $source,
     ]);
 
@@ -156,7 +156,7 @@ test('is uncovered is false for npm in a repository whose dependabot yml lists i
         ],
     ]);
     $repository = Repository::factory()->create([
-        'package_json_version' => fake()->sha1(),
+        'package_lock_version' => fake()->sha1(),
         'source' => $source,
     ]);
     DependabotYml::factory()->create([
@@ -171,7 +171,7 @@ test('is uncovered is false for npm in a repository whose dependabot yml lists i
         ->toBeFalse();
 });
 
-test('is uncovered is false for npm in a repository without a package json', function (): void {
+test('is uncovered is false for npm in a repository without a package lock', function (): void {
     $source = fake()->slug();
     $this->setConfiguration('compass.sources', [
         $source => [
@@ -182,7 +182,7 @@ test('is uncovered is false for npm in a repository without a package json', fun
         ],
     ]);
     $repository = Repository::factory()->create([
-        'package_json_version' => null,
+        'package_lock_version' => null,
         'source' => $source,
     ]);
 
@@ -301,7 +301,7 @@ test('is required is false for composer in a project without a composer lock', f
         ->toBeFalse();
 });
 
-test('is required is true for npm in a repository with a package json', function (): void {
+test('is required is true for npm in a repository with a package lock', function (): void {
     $source = fake()->slug();
     $this->setConfiguration('compass.sources', [
         $source => [
@@ -312,7 +312,7 @@ test('is required is true for npm in a repository with a package json', function
         ],
     ]);
     $repository = Repository::factory()->create([
-        'package_json_version' => fake()->sha1(),
+        'package_lock_version' => fake()->sha1(),
         'source' => $source,
     ]);
 
@@ -323,7 +323,7 @@ test('is required is true for npm in a repository with a package json', function
         ->toBeTrue();
 });
 
-test('is required is false for npm in a repository without a package json', function (): void {
+test('is required is false for npm in a repository without a package lock', function (): void {
     $source = fake()->slug();
     $this->setConfiguration('compass.sources', [
         $source => [
@@ -334,7 +334,7 @@ test('is required is false for npm in a repository without a package json', func
         ],
     ]);
     $repository = Repository::factory()->create([
-        'package_json_version' => null,
+        'package_lock_version' => null,
         'source' => $source,
     ]);
 

@@ -11,6 +11,7 @@ use Maarheeze\Compass\Alerts\Types\ComposerTypeUnknown;
 use Maarheeze\Compass\Alerts\Types\DependabotComposerMissing;
 use Maarheeze\Compass\Alerts\Types\DependabotNpmMissing;
 use Maarheeze\Compass\Alerts\Types\DependabotUpdateFailed;
+use Maarheeze\Compass\Alerts\Types\NpmWithoutLock;
 use Maarheeze\Compass\Alerts\Types\RepositoryMissing;
 use Maarheeze\Compass\Alerts\Types\SiteBehind;
 use Maarheeze\Compass\Alerts\Types\SiteDebugEnabled;
@@ -38,6 +39,7 @@ test('resolves automatically is true for an alert type whose condition is observ
     [new ComposerTypeUnknown()],
     [new DependabotComposerMissing()],
     [new DependabotNpmMissing()],
+    [new NpmWithoutLock()],
     [new RepositoryMissing()],
     [new SiteBehind()],
     [new SiteDebugEnabled()],

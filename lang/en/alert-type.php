@@ -12,6 +12,7 @@ return [
     'dependabot-npm-missing' => 'Dependabot missing for npm',
     'dependabot-update-failed' => 'Dependabot update failed',
     'dependabot-update-failed-provider-page' => 'Dependabot updates',
+    'npm-without-lock' => 'package.json without package-lock.json',
     'repository-missing' => 'Repository is missing',
     'site-behind' => 'Site behind',
     'site-debug-enabled' => 'Debug enabled',
