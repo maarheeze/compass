@@ -25,7 +25,7 @@ readonly class DependabotCoverageChecker
         }
 
         return match ($packageEcosystem) {
-            PackageEcosystem::COMPOSER => $this->isProject($repository),
+            PackageEcosystem::COMPOSER => $this->isProject($repository) && $repository->composer_lock_version !== null,
             PackageEcosystem::NPM => $repository->package_json_version !== null,
         };
     }

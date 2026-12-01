@@ -20,6 +20,7 @@ test('is uncovered is true for composer in a project without a dependabot yml', 
     ]);
     $repository = Repository::factory()->create([
         'composer_json_version' => fake()->sha1(),
+        'composer_lock_version' => fake()->sha1(),
         'source' => $source,
     ]);
     ComposerJson::factory()->create([
@@ -46,6 +47,7 @@ test('is uncovered is true for composer in a project whose dependabot yml leaves
     ]);
     $repository = Repository::factory()->create([
         'composer_json_version' => fake()->sha1(),
+        'composer_lock_version' => fake()->sha1(),
         'source' => $source,
     ]);
     ComposerJson::factory()->create([
@@ -76,6 +78,7 @@ test('is uncovered is false for composer in a project whose dependabot yml lists
     ]);
     $repository = Repository::factory()->create([
         'composer_json_version' => fake()->sha1(),
+        'composer_lock_version' => fake()->sha1(),
         'source' => $source,
     ]);
     ComposerJson::factory()->create([
@@ -203,6 +206,7 @@ test('is uncovered is false for a repository whose source has no dependabot file
     ]);
     $repository = Repository::factory()->create([
         'composer_json_version' => fake()->sha1(),
+        'composer_lock_version' => fake()->sha1(),
         'source' => $source,
     ]);
     ComposerJson::factory()->create([
@@ -229,6 +233,7 @@ test('is required is true for composer in a project', function (): void {
     ]);
     $repository = Repository::factory()->create([
         'composer_json_version' => fake()->sha1(),
+        'composer_lock_version' => fake()->sha1(),
         'source' => $source,
     ]);
     ComposerJson::factory()->create([
@@ -260,6 +265,33 @@ test('is required is false for composer in a repository that is not a project', 
     ComposerJson::factory()->create([
         'repository_id' => $repository->id,
         'type' => 'library',
+    ]);
+
+    $dependabotCoverageChecker = $this->application()->make(DependabotCoverageChecker::class);
+    $isRequired = $dependabotCoverageChecker->isRequired($repository, PackageEcosystem::COMPOSER);
+
+    expect($isRequired)
+        ->toBeFalse();
+});
+
+test('is required is false for composer in a project without a composer lock', function (): void {
+    $source = fake()->slug();
+    $this->setConfiguration('compass.sources', [
+        $source => [
+            'driver' => 'github',
+            'organisation' => fake()->slug(),
+            'token' => fake()->sha1(),
+            'requests_per_minute' => fake()->numberBetween(10, 100),
+        ],
+    ]);
+    $repository = Repository::factory()->create([
+        'composer_json_version' => fake()->sha1(),
+        'composer_lock_version' => null,
+        'source' => $source,
+    ]);
+    ComposerJson::factory()->create([
+        'repository_id' => $repository->id,
+        'type' => 'project',
     ]);
 
     $dependabotCoverageChecker = $this->application()->make(DependabotCoverageChecker::class);
@@ -326,6 +358,7 @@ test('is required is false for a repository whose source has no dependabot files
     ]);
     $repository = Repository::factory()->create([
         'composer_json_version' => fake()->sha1(),
+        'composer_lock_version' => fake()->sha1(),
         'source' => $source,
     ]);
     ComposerJson::factory()->create([

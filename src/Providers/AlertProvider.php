@@ -14,6 +14,7 @@ use Maarheeze\Compass\Alerts\Listeners\Composer\EvaluateComposerMinimumStability
 use Maarheeze\Compass\Alerts\Listeners\Composer\EvaluateComposerWarningOnComposerJsonChanged;
 use Maarheeze\Compass\Alerts\Listeners\Composer\EvaluateComposerWarningOnComposerLockChanged;
 use Maarheeze\Compass\Alerts\Listeners\Dependabot\EvaluateDependabotCoverageOnComposerJsonChanged;
+use Maarheeze\Compass\Alerts\Listeners\Dependabot\EvaluateDependabotCoverageOnComposerLockChanged;
 use Maarheeze\Compass\Alerts\Listeners\Dependabot\EvaluateDependabotCoverageOnDependabotYmlChanged;
 use Maarheeze\Compass\Alerts\Listeners\Dependabot\EvaluateDependabotCoverageOnPackageJsonChanged;
 use Maarheeze\Compass\Alerts\Listeners\Dependabot\EvaluateDependabotUpdateFailed;
@@ -119,6 +120,7 @@ class AlertProvider extends ServiceProvider
         $events->listen(ComposerLockChanged::class, EvaluateComposerWarningOnComposerLockChanged::class);
         $events->listen(ComposerJsonChanged::class, EvaluateComposerMinimumStability::class);
         $events->listen(ComposerJsonChanged::class, EvaluateDependabotCoverageOnComposerJsonChanged::class);
+        $events->listen(ComposerLockChanged::class, EvaluateDependabotCoverageOnComposerLockChanged::class);
         $events->listen(DependabotYmlChanged::class, EvaluateDependabotCoverageOnDependabotYmlChanged::class);
         $events->listen(PackageJsonChanged::class, EvaluateDependabotCoverageOnPackageJsonChanged::class);
         $events->listen(WorkflowRunsFailed::class, EvaluateDependabotUpdateFailed::class);
