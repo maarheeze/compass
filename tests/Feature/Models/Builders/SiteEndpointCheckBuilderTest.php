@@ -2,6 +2,7 @@
 
 declare(strict_types=1);
 
+use Carbon\CarbonImmutable;
 use Maarheeze\Compass\Collector\SiteEndpoint\EndpointPath;
 use Maarheeze\Compass\Collector\SiteEndpoint\SiteEndpointState;
 use Maarheeze\Compass\Models\Site;
@@ -217,4 +218,28 @@ test('listed is the checks ordered by path', function (): void {
 
     expect($listedSiteEndpointChecks->modelKeys())
         ->toEqual([$earlierSiteEndpointCheck->getKey(), $laterSiteEndpointCheck->getKey()]);
+});
+
+test('created before keeps a check created before the moment', function (): void {
+    $moment = CarbonImmutable::instance(fake()->dateTime());
+    $siteEndpointCheckCreatedBefore = SiteEndpointCheck::factory()->create(['created_at' => $moment->subMinutes(fake()->numberBetween(1, 1000))]);
+
+    $siteEndpointChecksCreatedBefore = SiteEndpointCheck::query()
+        ->createdBefore($moment)
+        ->get();
+
+    expect($siteEndpointChecksCreatedBefore->sole()->is($siteEndpointCheckCreatedBefore))
+        ->toBeTrue();
+});
+
+test('created before leaves out a check created at or after the moment', function (): void {
+    $moment = CarbonImmutable::instance(fake()->dateTime());
+    SiteEndpointCheck::factory()->create(['created_at' => $moment->addMinutes(fake()->numberBetween(0, 1000))]);
+
+    $siteEndpointChecksCreatedBefore = SiteEndpointCheck::query()
+        ->createdBefore($moment)
+        ->get();
+
+    expect($siteEndpointChecksCreatedBefore)
+        ->toBeEmpty();
 });

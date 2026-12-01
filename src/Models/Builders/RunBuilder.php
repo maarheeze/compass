@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Maarheeze\Compass\Models\Builders;
 
+use Carbon\CarbonImmutable;
 use Illuminate\Contracts\Translation\Translator;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Relations\MorphTo;
@@ -23,6 +24,11 @@ use Webmozart\Assert\Assert;
  */
 class RunBuilder extends Builder
 {
+    public function createdBefore(CarbonImmutable $moment): self
+    {
+        return $this->where('created_at', '<', $moment);
+    }
+
     /**
      * @return LengthAwarePaginator<int, Run>
      */

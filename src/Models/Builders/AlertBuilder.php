@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Maarheeze\Compass\Models\Builders;
 
+use Carbon\CarbonImmutable;
 use Illuminate\Contracts\Database\Eloquent\Builder as QueryBuilder;
 use Illuminate\Database\Eloquent\Relations\MorphTo;
 use Maarheeze\Compass\Alerts\AlertStatus;
@@ -29,6 +30,11 @@ class AlertBuilder extends SubjectBuilder
     public function done(): self
     {
         return $this->where('status', AlertStatus::DONE);
+    }
+
+    public function doneBefore(CarbonImmutable $moment): self
+    {
+        return $this->where('done_at', '<', $moment);
     }
 
     public function listed(): AlertCollection

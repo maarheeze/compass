@@ -10,6 +10,7 @@ use Maarheeze\Compass\Collector\ScheduleFrequency;
 use Maarheeze\Compass\Console\CheckMembershipsCommand;
 use Maarheeze\Compass\Console\CheckSiteEndpointsCommand;
 use Maarheeze\Compass\Console\CollectCommand;
+use Maarheeze\Compass\Console\PruneHistoryCommand;
 use Webmozart\Assert\Assert;
 
 test('a collector of a source is scheduled as a collect command of that source and collector', function (): void {
@@ -122,4 +123,16 @@ test('the membership check is scheduled at its configured frequency', function (
 
     expect($scheduledEvent->expression)
         ->toBe('0 * * * *');
+});
+
+test('the history prune is scheduled daily', function (): void {
+    $this->setConfiguration('compass.sources', []);
+    $schedule = $this->application()->make(Schedule::class);
+
+    $scheduledEvent = new Collection($schedule->events())->sole(static function (Event $event): bool {
+        return $event->command !== null && str_ends_with($event->command, PruneHistoryCommand::SIGNATURE);
+    });
+
+    expect($scheduledEvent->expression)
+        ->toBe('0 0 * * *');
 });

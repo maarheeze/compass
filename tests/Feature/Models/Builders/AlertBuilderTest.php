@@ -2,6 +2,7 @@
 
 declare(strict_types=1);
 
+use Carbon\CarbonImmutable;
 use Maarheeze\Compass\Alerts\AlertTypes;
 use Maarheeze\Compass\Alerts\Types\SiteNotInProduction;
 use Maarheeze\Compass\Models\Alert;
@@ -294,4 +295,32 @@ test('listed is the alerts created latest first', function (): void {
 
     expect($listedAlerts->modelKeys())
         ->toEqual([$newerAlert->getKey(), $olderAlert->getKey()]);
+});
+
+test('done before keeps an alert done before the moment', function (): void {
+    $moment = CarbonImmutable::instance(fake()->dateTime());
+    $alertDoneBefore = Alert::factory()
+        ->done()
+        ->create(['done_at' => $moment->subMinutes(fake()->numberBetween(1, 1000))]);
+
+    $alertsDoneBefore = Alert::query()
+        ->doneBefore($moment)
+        ->get();
+
+    expect($alertsDoneBefore->sole()->is($alertDoneBefore))
+        ->toBeTrue();
+});
+
+test('done before leaves out an alert done at or after the moment', function (): void {
+    $moment = CarbonImmutable::instance(fake()->dateTime());
+    Alert::factory()
+        ->done()
+        ->create(['done_at' => $moment->addMinutes(fake()->numberBetween(0, 1000))]);
+
+    $alertsDoneBefore = Alert::query()
+        ->doneBefore($moment)
+        ->get();
+
+    expect($alertsDoneBefore)
+        ->toBeEmpty();
 });

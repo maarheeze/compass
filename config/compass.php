@@ -152,6 +152,19 @@ return [
 
     /*
     |--------------------------------------------------------------------------
+    | History
+    |--------------------------------------------------------------------------
+    |
+    | The number of days historic data is kept. Once a day, the endpoint
+    | checks and the runs created, and the alerts marked done, longer ago
+    | than this are removed.
+    |
+    */
+
+    'history_days' => (int) Assert::integerish(env('COMPASS_HISTORY_DAYS', 30)),
+
+    /*
+    |--------------------------------------------------------------------------
     | Signing in
     |--------------------------------------------------------------------------
     |

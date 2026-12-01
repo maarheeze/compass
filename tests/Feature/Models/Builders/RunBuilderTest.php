@@ -2,6 +2,7 @@
 
 declare(strict_types=1);
 
+use Carbon\CarbonImmutable;
 use Illuminate\Contracts\Translation\Translator;
 use Maarheeze\Compass\Collector\CollectorType;
 use Maarheeze\Compass\Collector\TaskType;
@@ -142,6 +143,7 @@ test('run type filter options count the runs of each collector and task in displ
             ),
             new FilterOption('Site endpoints', 1, RunTypeFilter::taskTypeRouteParameters(TaskType::SITE_ENDPOINTS), null),
             new FilterOption('Memberships', 0, RunTypeFilter::taskTypeRouteParameters(TaskType::MEMBERSHIPS), null),
+            new FilterOption('History cleanup', 0, RunTypeFilter::taskTypeRouteParameters(TaskType::HISTORY), null),
         ]);
 });
 
@@ -152,4 +154,28 @@ test('listed has the given number of runs per page', function (): void {
 
     expect($listedRuns->perPage())
         ->toBe($itemsPerPage);
+});
+
+test('created before keeps a run created before the moment', function (): void {
+    $moment = CarbonImmutable::instance(fake()->dateTime());
+    $runCreatedBefore = Run::factory()->create(['created_at' => $moment->subMinutes(fake()->numberBetween(1, 1000))]);
+
+    $runsCreatedBefore = Run::query()
+        ->createdBefore($moment)
+        ->get();
+
+    expect($runsCreatedBefore->sole()->is($runCreatedBefore))
+        ->toBeTrue();
+});
+
+test('created before leaves out a run created at or after the moment', function (): void {
+    $moment = CarbonImmutable::instance(fake()->dateTime());
+    Run::factory()->create(['created_at' => $moment->addMinutes(fake()->numberBetween(0, 1000))]);
+
+    $runsCreatedBefore = Run::query()
+        ->createdBefore($moment)
+        ->get();
+
+    expect($runsCreatedBefore)
+        ->toBeEmpty();
 });

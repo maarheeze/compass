@@ -71,6 +71,10 @@ A toast waits for the jobs queued before it. To have even a single worker take C
 
 Without broadcasting, Compass works the same without live updates. Its events still queue broadcast jobs, which the `null` broadcaster drops.
 
+## History
+
+Compass keeps the endpoint checks, the runs and the alerts marked done for `COMPASS_HISTORY_DAYS` days, 30 by default. Once a day, `compass:history-prune` removes what is older; an alert that is not done stays, however old. An endpoint's "online since" reaches back no further than that.
+
 ## Brand
 
 The header and the sign-in page show the application name (`APP_NAME`). To show a logo instead, override the brand view in `resources/views/vendor/compass/components/brand.blade.php`:
