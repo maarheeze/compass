@@ -15,8 +15,8 @@ test('render renders the site client install notice view', function (): void {
         ->toBe('compass::components.site-client-install-notice');
 });
 
-test('should render when the client is not installed', function (): void {
-    $siteReport = SiteReport::factory()->create(['status' => SiteReportStatus::NOT_INSTALLED]);
+test('should render when the client is unknown', function (): void {
+    $siteReport = SiteReport::factory()->create(['status' => SiteReportStatus::UNKNOWN]);
 
     $siteClientInstallNotice = $this->application()->make(SiteClientInstallNotice::class, ['siteReport' => $siteReport]);
 
@@ -27,8 +27,8 @@ test('should render when the client is not installed', function (): void {
 test('should not render when the client answered', function (): void {
     $siteReport = SiteReport::factory()->create([
         'status' => fake()->randomElement([
-            SiteReportStatus::INCOMPATIBLE,
-            SiteReportStatus::INSTALLED,
+            SiteReportStatus::INCORRECT,
+            SiteReportStatus::OK,
             SiteReportStatus::UNAUTHORISED,
         ]),
     ]);

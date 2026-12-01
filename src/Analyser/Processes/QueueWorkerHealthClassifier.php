@@ -45,7 +45,7 @@ readonly class QueueWorkerHealthClassifier
     private function siteReportsWithQueueDriver(Site $site): SiteReportCollection
     {
         return $site->reports->filter(static function (SiteReport $siteReport): bool {
-            return $siteReport->status === SiteReportStatus::INSTALLED
+            return $siteReport->status === SiteReportStatus::OK
                 && $siteReport->queue_driver !== null;
         });
     }

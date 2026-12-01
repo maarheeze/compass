@@ -7,10 +7,9 @@ use Illuminate\Contracts\Routing\UrlGenerator;
 use Illuminate\Http\Client\Factory as HttpFactory;
 use Illuminate\Http\Client\RequestException;
 use Maarheeze\Compass\Collector\CollectorSchedule;
-use Maarheeze\Compass\Collector\Drivers\CompassClient\ClientIncompatible;
-use Maarheeze\Compass\Collector\Drivers\CompassClient\ClientNotInstalled;
+use Maarheeze\Compass\Collector\Drivers\CompassClient\ClientIncorrect;
 use Maarheeze\Compass\Collector\Drivers\CompassClient\ClientUnauthorised;
-use Maarheeze\Compass\Collector\Drivers\CompassClient\ClientUnreachable;
+use Maarheeze\Compass\Collector\Drivers\CompassClient\ClientUnknown;
 use Maarheeze\Compass\Collector\Drivers\CompassClient\SiteClient;
 use Maarheeze\Compass\Collector\Drivers\CompassClient\SiteQuery;
 use Maarheeze\Compass\Collector\HttpExchangeLogger;
@@ -54,7 +53,7 @@ test('report holds what the client reported', function (): void {
             ],
         ],
         'queue_driver' => $queueDriver,
-    ]),
+    ], 200, ['X-Compass-Client' => fake()->semver()]),
     ]);
 
     $siteQuery = new SiteQuery(new SiteClient(
@@ -86,7 +85,7 @@ test('report holds what the client reported', function (): void {
 
 test('report holds nothing for the fields the client did not report', function (): void {
     $http = $this->application()->make(HttpFactory::class);
-    $http->fake(['*' => HttpFactory::response(['app_debug' => fake()->boolean()])]);
+    $http->fake(['*' => HttpFactory::response(['app_debug' => fake()->boolean()], 200, ['X-Compass-Client' => fake()->semver()])]);
 
     $siteQuery = new SiteQuery(new SiteClient(
         $this->application()->make(CollectorSchedule::class),
@@ -126,7 +125,7 @@ test('report holds no last run when the scheduler never ran', function (): void 
             'tasks' => [],
         ],
         'queue_driver' => fake()->slug(),
-    ]),
+    ], 200, ['X-Compass-Client' => fake()->semver()]),
     ]);
 
     $siteQuery = new SiteQuery(new SiteClient(
@@ -160,7 +159,7 @@ test('report throws when the client reports a scheduled task without an expressi
             ],
         ],
         'queue_driver' => fake()->slug(),
-    ]),
+    ], 200, ['X-Compass-Client' => fake()->semver()]),
     ]);
 
     $siteQuery = new SiteQuery(new SiteClient(
@@ -172,7 +171,7 @@ test('report throws when the client reports a scheduled task without an expressi
         $this->application()->make(UrlGenerator::class),
     ));
     $siteQuery->report(SiteReport::factory()->create(), fake()->sha1());
-})->throws(ClientIncompatible::class);
+})->throws(ClientIncorrect::class);
 
 test('report throws when the client reports an endpoint without a frequency', function (): void {
     $http = $this->application()->make(HttpFactory::class);
@@ -191,7 +190,7 @@ test('report throws when the client reports an endpoint without a frequency', fu
             'tasks' => [],
         ],
         'queue_driver' => fake()->slug(),
-    ]),
+    ], 200, ['X-Compass-Client' => fake()->semver()]),
     ]);
 
     $siteQuery = new SiteQuery(new SiteClient(
@@ -203,7 +202,7 @@ test('report throws when the client reports an endpoint without a frequency', fu
         $this->application()->make(UrlGenerator::class),
     ));
     $siteQuery->report(SiteReport::factory()->create(), fake()->sha1());
-})->throws(ClientIncompatible::class);
+})->throws(ClientIncorrect::class);
 
 test('report throws when the client reports an endpoint as a bare path', function (): void {
     $http = $this->application()->make(HttpFactory::class);
@@ -218,7 +217,7 @@ test('report throws when the client reports an endpoint as a bare path', functio
             'tasks' => [],
         ],
         'queue_driver' => fake()->slug(),
-    ]),
+    ], 200, ['X-Compass-Client' => fake()->semver()]),
     ]);
 
     $siteQuery = new SiteQuery(new SiteClient(
@@ -230,11 +229,11 @@ test('report throws when the client reports an endpoint as a bare path', functio
         $this->application()->make(UrlGenerator::class),
     ));
     $siteQuery->report(SiteReport::factory()->create(), fake()->sha1());
-})->throws(ClientIncompatible::class);
+})->throws(ClientIncorrect::class);
 
-test('report throws when the site has no client', function (): void {
+test('report throws when the site answers without the client header', function (int $status): void {
     $http = $this->application()->make(HttpFactory::class);
-    $http->fake(['*' => HttpFactory::response(null, 404)]);
+    $http->fake(['*' => HttpFactory::response(['app_debug' => fake()->boolean()], $status)]);
 
     $siteQuery = new SiteQuery(new SiteClient(
         $this->application()->make(CollectorSchedule::class),
@@ -245,11 +244,18 @@ test('report throws when the site has no client', function (): void {
         $this->application()->make(UrlGenerator::class),
     ));
     $siteQuery->report(SiteReport::factory()->create(), fake()->sha1());
-})->throws(ClientNotInstalled::class);
-
-test('report throws when the site answers without a site report', function (): void {
+})->throws(ClientUnknown::class)->with([
+    'ok' => [200],
+    'unauthorized' => [401],
+    'forbidden' => [403],
+    'not found' => [404],
+    'method not allowed' => [405],
+    'server error' => [500],
+    'bad gateway' => [502],
+]);
+test('report throws when the client answers without a site report', function (): void {
     $http = $this->application()->make(HttpFactory::class);
-    $http->fake(['*' => HttpFactory::response(fake()->randomHtml())]);
+    $http->fake(['*' => HttpFactory::response(fake()->randomHtml(), 200, ['X-Compass-Client' => fake()->semver()])]);
 
     $siteQuery = new SiteQuery(new SiteClient(
         $this->application()->make(CollectorSchedule::class),
@@ -260,7 +266,7 @@ test('report throws when the site answers without a site report', function (): v
         $this->application()->make(UrlGenerator::class),
     ));
     $siteQuery->report(SiteReport::factory()->create(), fake()->sha1());
-})->throws(ClientNotInstalled::class);
+})->throws(ClientIncorrect::class);
 
 test('report throws when the client reports a scheduler without its tasks', function (): void {
     $http = $this->application()->make(HttpFactory::class);
@@ -268,7 +274,7 @@ test('report throws when the client reports a scheduler without its tasks', func
         'scheduler' => [
             'last_ran_at' => null,
         ],
-    ]),
+    ], 200, ['X-Compass-Client' => fake()->semver()]),
     ]);
 
     $siteQuery = new SiteQuery(new SiteClient(
@@ -280,7 +286,7 @@ test('report throws when the client reports a scheduler without its tasks', func
         $this->application()->make(UrlGenerator::class),
     ));
     $siteQuery->report(SiteReport::factory()->create(), fake()->sha1());
-})->throws(ClientIncompatible::class);
+})->throws(ClientIncorrect::class);
 
 test('report throws when the client reports a field of another type', function (): void {
     $http = $this->application()->make(HttpFactory::class);
@@ -295,7 +301,7 @@ test('report throws when the client reports a field of another type', function (
             'tasks' => [],
         ],
         'queue_driver' => fake()->slug(),
-    ]),
+    ], 200, ['X-Compass-Client' => fake()->semver()]),
     ]);
 
     $siteQuery = new SiteQuery(new SiteClient(
@@ -307,11 +313,11 @@ test('report throws when the client reports a field of another type', function (
         $this->application()->make(UrlGenerator::class),
     ));
     $siteQuery->report(SiteReport::factory()->create(), fake()->sha1());
-})->throws(ClientIncompatible::class);
+})->throws(ClientIncorrect::class);
 
 test('report throws when the client reports none of the known fields', function (): void {
     $http = $this->application()->make(HttpFactory::class);
-    $http->fake(['*' => HttpFactory::response([fake()->unique()->word() => fake()->word()])]);
+    $http->fake(['*' => HttpFactory::response([fake()->unique()->word() => fake()->word()], 200, ['X-Compass-Client' => fake()->semver()])]);
 
     $siteQuery = new SiteQuery(new SiteClient(
         $this->application()->make(CollectorSchedule::class),
@@ -322,11 +328,11 @@ test('report throws when the client reports none of the known fields', function 
         $this->application()->make(UrlGenerator::class),
     ));
     $siteQuery->report(SiteReport::factory()->create(), fake()->sha1());
-})->throws(ClientIncompatible::class);
+})->throws(ClientIncorrect::class);
 
 test('report throws when the client answers with a list', function (): void {
     $http = $this->application()->make(HttpFactory::class);
-    $http->fake(['*' => HttpFactory::response([fake()->word(), fake()->word()])]);
+    $http->fake(['*' => HttpFactory::response([fake()->word(), fake()->word()], 200, ['X-Compass-Client' => fake()->semver()])]);
 
     $siteQuery = new SiteQuery(new SiteClient(
         $this->application()->make(CollectorSchedule::class),
@@ -337,11 +343,11 @@ test('report throws when the client answers with a list', function (): void {
         $this->application()->make(UrlGenerator::class),
     ));
     $siteQuery->report(SiteReport::factory()->create(), fake()->sha1());
-})->throws(ClientIncompatible::class);
+})->throws(ClientIncorrect::class);
 
 test('report throws when the client refuses the key', function (): void {
     $http = $this->application()->make(HttpFactory::class);
-    $http->fake(['*' => HttpFactory::response(null, 401)]);
+    $http->fake(['*' => HttpFactory::response(null, 401, ['X-Compass-Client' => fake()->semver()])]);
 
     $siteQuery = new SiteQuery(new SiteClient(
         $this->application()->make(CollectorSchedule::class),
@@ -354,9 +360,9 @@ test('report throws when the client refuses the key', function (): void {
     $siteQuery->report(SiteReport::factory()->create(), fake()->sha1());
 })->throws(ClientUnauthorised::class);
 
-test('report throws when the client forbids the request', function (): void {
+test('report throws when the client fails', function (): void {
     $http = $this->application()->make(HttpFactory::class);
-    $http->fake(['*' => HttpFactory::response(null, 403)]);
+    $http->fake(['*' => HttpFactory::response(null, 500, ['X-Compass-Client' => fake()->semver()])]);
 
     $siteQuery = new SiteQuery(new SiteClient(
         $this->application()->make(CollectorSchedule::class),
@@ -367,42 +373,12 @@ test('report throws when the client forbids the request', function (): void {
         $this->application()->make(UrlGenerator::class),
     ));
     $siteQuery->report(SiteReport::factory()->create(), fake()->sha1());
-})->throws(ClientUnauthorised::class);
+})->throws(ClientIncorrect::class);
 
-test('report throws when the client does not take the request method, as an outdated client does', function (): void {
-    $http = $this->application()->make(HttpFactory::class);
-    $http->fake(['*' => HttpFactory::response(null, 405)]);
-
-    $siteQuery = new SiteQuery(new SiteClient(
-        $this->application()->make(CollectorSchedule::class),
-        $http,
-        $this->application()->make(HttpExchangeLogger::class),
-        sprintf('/%s', fake()->slug()),
-        fake()->slug(),
-        $this->application()->make(UrlGenerator::class),
-    ));
-    $siteQuery->report(SiteReport::factory()->create(), fake()->sha1());
-})->throws(ClientIncompatible::class);
-
-test('report throws when the site fails', function (): void {
-    $http = $this->application()->make(HttpFactory::class);
-    $http->fake(['*' => HttpFactory::response(null, 500)]);
-
-    $siteQuery = new SiteQuery(new SiteClient(
-        $this->application()->make(CollectorSchedule::class),
-        $http,
-        $this->application()->make(HttpExchangeLogger::class),
-        sprintf('/%s', fake()->slug()),
-        fake()->slug(),
-        $this->application()->make(UrlGenerator::class),
-    ));
-    $siteQuery->report(SiteReport::factory()->create(), fake()->sha1());
-})->throws(ClientUnreachable::class);
-
-test('report puts the error of the response behind the failure of the site', function (): void {
+test('report puts the error of the response behind the failure of the client', function (): void {
     $status = fake()->numberBetween(500, 599);
     $http = $this->application()->make(HttpFactory::class);
-    $http->fake(['*' => HttpFactory::response(null, $status)]);
+    $http->fake(['*' => HttpFactory::response(null, $status, ['X-Compass-Client' => fake()->semver()])]);
     $siteReport = SiteReport::factory()->create();
 
     $siteQuery = new SiteQuery(new SiteClient(
@@ -417,8 +393,8 @@ test('report puts the error of the response behind the failure of the site', fun
     expect(static function () use ($siteQuery, $siteReport) {
         return $siteQuery->report($siteReport, fake()->sha1());
     })
-        ->toThrow(static function (ClientUnreachable $clientUnreachable) use ($status): void {
-            $requestException = Assert::isInstanceOf($clientUnreachable->getPrevious(), RequestException::class);
+        ->toThrow(static function (ClientIncorrect $clientIncorrect) use ($status): void {
+            $requestException = Assert::isInstanceOf($clientIncorrect->getPrevious(), RequestException::class);
 
             expect($requestException->response->status())
                 ->toBe($status);

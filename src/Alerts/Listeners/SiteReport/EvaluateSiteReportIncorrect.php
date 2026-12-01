@@ -10,14 +10,14 @@ use Illuminate\Contracts\Queue\ShouldQueue;
 use Maarheeze\Compass\Alerts\ConditionObservation;
 use Maarheeze\Compass\Alerts\ConditionState;
 use Maarheeze\Compass\Alerts\Jobs\HandleConditionObservations;
-use Maarheeze\Compass\Alerts\Types\SiteReportIncompatible;
+use Maarheeze\Compass\Alerts\Types\SiteReportIncorrect;
 use Maarheeze\Compass\Collections\ConditionObservationCollection;
 use Maarheeze\Compass\Collector\Events\SiteInspected;
 use Maarheeze\Compass\Collector\SiteReports\SiteReportStatus;
 use Maarheeze\Compass\Models\SiteReport;
 use Psr\Clock\ClockInterface;
 
-readonly class EvaluateSiteReportIncompatible implements ShouldQueue
+readonly class EvaluateSiteReportIncorrect implements ShouldQueue
 {
     public function __construct(
         private ClockInterface $clock,
@@ -30,7 +30,7 @@ readonly class EvaluateSiteReportIncompatible implements ShouldQueue
         $siteReport = $siteInspected->siteReport;
         $this->dispatcher->dispatch(new HandleConditionObservations(new ConditionObservationCollection([
             new ConditionObservation(
-                new SiteReportIncompatible(),
+                new SiteReportIncorrect(),
                 $siteReport,
                 $this->observedCondition($siteReport),
                 CarbonImmutable::instance($this->clock->now()),
@@ -40,7 +40,7 @@ readonly class EvaluateSiteReportIncompatible implements ShouldQueue
 
     private function observedCondition(SiteReport $siteReport): ConditionState
     {
-        if ($siteReport->status === SiteReportStatus::INCOMPATIBLE) {
+        if ($siteReport->status === SiteReportStatus::INCORRECT) {
             return ConditionState::ACTIVE;
         }
 

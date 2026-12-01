@@ -14,7 +14,7 @@ test('queue worker health is the health of the queue worker of the site', functi
     $site = Site::factory()->create(['queue_worker_state' => QueueWorkerState::RUNNING]);
     SiteReport::factory()->create([
         'site_id' => $site->id,
-        'status' => SiteReportStatus::INSTALLED,
+        'status' => SiteReportStatus::OK,
         'queue_driver' => fake()->randomElement(['database', 'redis', 'sqs']),
     ]);
 
@@ -28,7 +28,7 @@ test('badge type is danger while a needed worker is not running', function (): v
     $site = Site::factory()->create(['queue_worker_state' => QueueWorkerState::FAILING]);
     SiteReport::factory()->create([
         'site_id' => $site->id,
-        'status' => SiteReportStatus::INSTALLED,
+        'status' => SiteReportStatus::OK,
         'queue_driver' => fake()->randomElement(['database', 'redis', 'sqs']),
     ]);
 
@@ -47,7 +47,7 @@ test('not running queue worker state is the collected state of a worker that is 
     $site = Site::factory()->create(['queue_worker_state' => $queueWorkerState]);
     SiteReport::factory()->create([
         'site_id' => $site->id,
-        'status' => SiteReportStatus::INSTALLED,
+        'status' => SiteReportStatus::OK,
         'queue_driver' => fake()->randomElement(['database', 'redis', 'sqs']),
     ]);
 
@@ -61,7 +61,7 @@ test('not running queue worker state is null for a running worker', function ():
     $site = Site::factory()->create(['queue_worker_state' => QueueWorkerState::RUNNING]);
     SiteReport::factory()->create([
         'site_id' => $site->id,
-        'status' => SiteReportStatus::INSTALLED,
+        'status' => SiteReportStatus::OK,
         'queue_driver' => fake()->randomElement(['database', 'redis', 'sqs']),
     ]);
 
@@ -84,7 +84,7 @@ test('collected at is when the processes of a site that needs a worker were coll
     ]);
     SiteReport::factory()->create([
         'site_id' => $site->id,
-        'status' => SiteReportStatus::INSTALLED,
+        'status' => SiteReportStatus::OK,
         'queue_driver' => fake()->randomElement(['database', 'redis', 'sqs']),
     ]);
 
@@ -98,7 +98,7 @@ test('collected at is null for a site that needs no worker', function (): void {
     $site = Site::factory()->create(['processes_collected_at' => fake()->dateTime()]);
     SiteReport::factory()->create([
         'site_id' => $site->id,
-        'status' => SiteReportStatus::INSTALLED,
+        'status' => SiteReportStatus::OK,
         'queue_driver' => 'sync',
     ]);
 

@@ -39,7 +39,7 @@ test('handle stores the report the collector of its source collected', function 
                 'tasks' => [],
             ],
             'queue_driver' => fake()->slug(),
-        ]),
+        ], 200, ['X-Compass-Client' => fake()->semver()]),
         ]);
 
     $inspectSite = new InspectSite($site, $source);
@@ -48,7 +48,7 @@ test('handle stores the report the collector of its source collected', function 
     $this->assertDatabaseHas(SiteReport::class, [
         'site_id' => $site->id,
         'source' => $source,
-        'status' => SiteReportStatus::INSTALLED,
+        'status' => SiteReportStatus::OK,
     ]);
 });
 

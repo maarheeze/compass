@@ -21,7 +21,7 @@ use Maarheeze\Compass\Alerts\Types\SiteMissing;
 use Maarheeze\Compass\Alerts\Types\SiteNotInProduction;
 use Maarheeze\Compass\Alerts\Types\SiteOnForgeDomain;
 use Maarheeze\Compass\Alerts\Types\SiteQueueWorkerNotRunning;
-use Maarheeze\Compass\Alerts\Types\SiteReportIncompatible;
+use Maarheeze\Compass\Alerts\Types\SiteReportIncorrect;
 use Maarheeze\Compass\Alerts\Types\SiteReportUnauthorised;
 use Maarheeze\Compass\Alerts\Types\SiteSchedulerNotRunning;
 
@@ -48,7 +48,7 @@ test('resolves automatically is true for an alert type whose condition is observ
     [new SiteNotInProduction()],
     [new SiteOnForgeDomain()],
     [new SiteQueueWorkerNotRunning()],
-    [new SiteReportIncompatible()],
+    [new SiteReportIncorrect()],
     [new SiteReportUnauthorised()],
     [new SiteSchedulerNotRunning()],
 ]);

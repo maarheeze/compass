@@ -32,24 +32,28 @@ readonly class CompassClientDriver implements SiteReportsCollector
     public function siteReport(SiteReport $siteReport): CollectedSiteReport
     {
         if (!$this->mayHaveClient($siteReport->site)) {
-            return CollectedSiteReport::notInstalled();
+            return CollectedSiteReport::unknown();
         }
 
         $siteQuery = new SiteQuery($this->siteClient);
 
         try {
             $clientReport = $siteQuery->report($siteReport, $this->siteKey($siteReport->site));
-        } catch (ClientIncompatible) {
-            return CollectedSiteReport::incompatible();
-        } catch (ClientNotInstalled) {
-            return CollectedSiteReport::notInstalled();
+        } catch (ClientIncorrect) {
+            return CollectedSiteReport::incorrect();
+        } catch (ClientUnknown) {
+            $this->collectorLogger->debug('Site report unknown for an answer without the client header', [
+                'site' => $siteReport->site->name,
+            ]);
+
+            return CollectedSiteReport::unknown();
         } catch (ClientUnauthorised) {
             return CollectedSiteReport::unauthorised();
         } catch (ClientRequestFailed $clientRequestFailed) {
             throw CollectingFailed::fromThrowable($clientRequestFailed);
         }
 
-        return CollectedSiteReport::installed(
+        return CollectedSiteReport::ok(
             $clientReport->appDebug,
             $clientReport->appEnv,
             $clientReport->appName,

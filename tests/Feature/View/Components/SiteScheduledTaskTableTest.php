@@ -12,7 +12,7 @@ use Maarheeze\Compass\View\Components\SiteScheduledTaskTable;
 test('scheduled tasks are the tasks of the reports whose scheduler is judged', function (): void {
     $collectedAt = CarbonImmutable::instance(fake()->dateTime())->startOfSecond();
     $siteReport = SiteReport::factory()->create([
-        'status' => SiteReportStatus::INSTALLED,
+        'status' => SiteReportStatus::OK,
         'scheduler_reported' => true,
         'collected_at' => $collectedAt,
         'scheduler_last_ran_at' => $collectedAt,
@@ -26,11 +26,11 @@ test('scheduled tasks are the tasks of the reports whose scheduler is judged', f
         ->toEqual([$siteScheduledTask->getKey()]);
 });
 
-test('scheduled tasks leave out the tasks of a report that is not installed', function (): void {
+test('scheduled tasks leave out the tasks of a report that is not ok', function (): void {
     $siteReport = SiteReport::factory()->create([
         'status' => fake()->randomElement([
-            SiteReportStatus::INCOMPATIBLE,
-            SiteReportStatus::NOT_INSTALLED,
+            SiteReportStatus::INCORRECT,
+            SiteReportStatus::UNKNOWN,
             SiteReportStatus::UNAUTHORISED,
         ]),
     ]);

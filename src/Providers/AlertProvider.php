@@ -32,7 +32,7 @@ use Maarheeze\Compass\Alerts\Listeners\SiteEndpoint\EvaluateSiteEndpointDown;
 use Maarheeze\Compass\Alerts\Listeners\SiteReport\EvaluateSiteDebugEnabled;
 use Maarheeze\Compass\Alerts\Listeners\SiteReport\EvaluateSiteNotInProduction;
 use Maarheeze\Compass\Alerts\Listeners\SiteReport\EvaluateSiteOnForgeDomain;
-use Maarheeze\Compass\Alerts\Listeners\SiteReport\EvaluateSiteReportIncompatible;
+use Maarheeze\Compass\Alerts\Listeners\SiteReport\EvaluateSiteReportIncorrect;
 use Maarheeze\Compass\Alerts\Listeners\SiteReport\EvaluateSiteReportUnauthorised;
 use Maarheeze\Compass\Alerts\Listeners\SiteReport\EvaluateSiteSchedulerNotRunning;
 use Maarheeze\Compass\Alerts\Types\ComposerLibraryWithLock;
@@ -53,7 +53,7 @@ use Maarheeze\Compass\Alerts\Types\SiteMissing;
 use Maarheeze\Compass\Alerts\Types\SiteNotInProduction;
 use Maarheeze\Compass\Alerts\Types\SiteOnForgeDomain;
 use Maarheeze\Compass\Alerts\Types\SiteQueueWorkerNotRunning;
-use Maarheeze\Compass\Alerts\Types\SiteReportIncompatible;
+use Maarheeze\Compass\Alerts\Types\SiteReportIncorrect;
 use Maarheeze\Compass\Alerts\Types\SiteReportUnauthorised;
 use Maarheeze\Compass\Alerts\Types\SiteSchedulerNotRunning;
 use Maarheeze\Compass\Collector\Events\ComposerJsonChanged;
@@ -96,7 +96,7 @@ class AlertProvider extends ServiceProvider
         $alertTypes->register(new SiteDebugEnabled());
         $alertTypes->register(new SiteNotInProduction());
         $alertTypes->register(new SiteOnForgeDomain());
-        $alertTypes->register(new SiteReportIncompatible());
+        $alertTypes->register(new SiteReportIncorrect());
         $alertTypes->register(new SiteReportUnauthorised());
         $alertTypes->register(new SiteSchedulerNotRunning());
 
@@ -111,7 +111,7 @@ class AlertProvider extends ServiceProvider
         $events->listen(SiteInspected::class, EvaluateSiteNotInProduction::class);
         $events->listen(SiteInspected::class, EvaluateSiteOnForgeDomain::class);
         $events->listen(SiteInspected::class, EvaluateSiteReportUnauthorised::class);
-        $events->listen(SiteInspected::class, EvaluateSiteReportIncompatible::class);
+        $events->listen(SiteInspected::class, EvaluateSiteReportIncorrect::class);
         $events->listen(SiteInspected::class, EvaluateSiteSchedulerNotRunning::class);
         $events->listen(RepositoriesCollected::class, EvaluateRepositoryMissingOnRepositoriesCollected::class);
         $events->listen(RepositoryMissingIgnored::class, EvaluateRepositoryMissingOnRepositoryMissingIgnored::class);

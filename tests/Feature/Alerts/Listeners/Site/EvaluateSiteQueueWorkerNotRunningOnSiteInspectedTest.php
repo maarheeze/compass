@@ -22,7 +22,7 @@ test('handle observes the site of the inspected report', function (): void {
     ]);
     $siteReport = SiteReport::factory()->create([
         'site_id' => $site->id,
-        'status' => SiteReportStatus::INSTALLED,
+        'status' => SiteReportStatus::OK,
         'queue_driver' => fake()->randomElement(['database', 'redis']),
     ]);
 
@@ -46,8 +46,8 @@ test('handle observes nothing for a site whose client did not report', function 
     $this->application()->instance(QueueingDispatcher::class, $busFake);
     $siteReport = SiteReport::factory()->create([
         'status' => fake()->randomElement([
-            SiteReportStatus::INCOMPATIBLE,
-            SiteReportStatus::NOT_INSTALLED,
+            SiteReportStatus::INCORRECT,
+            SiteReportStatus::UNKNOWN,
             SiteReportStatus::UNAUTHORISED,
         ]),
     ]);

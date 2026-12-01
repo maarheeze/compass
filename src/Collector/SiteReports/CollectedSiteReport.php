@@ -21,15 +21,15 @@ readonly class CollectedSiteReport
     ) {
     }
 
-    public static function incompatible(): self
+    public static function incorrect(): self
     {
-        return new self(SiteReportStatus::INCOMPATIBLE, null, null, null, [], null, null, null);
+        return new self(SiteReportStatus::INCORRECT, null, null, null, [], null, null, null);
     }
 
     /**
      * @param list<CollectedSiteEndpoint>|null $endpoints
      */
-    public static function installed(
+    public static function ok(
         ?bool $appDebug,
         ?string $appEnv,
         ?string $appName,
@@ -39,7 +39,7 @@ readonly class CollectedSiteReport
         ?CollectedScheduler $scheduler,
     ): self {
         return new self(
-            SiteReportStatus::INSTALLED,
+            SiteReportStatus::OK,
             $appDebug,
             $appEnv,
             $appName,
@@ -50,13 +50,13 @@ readonly class CollectedSiteReport
         );
     }
 
-    public static function notInstalled(): self
-    {
-        return new self(SiteReportStatus::NOT_INSTALLED, null, null, null, [], null, null, null);
-    }
-
     public static function unauthorised(): self
     {
         return new self(SiteReportStatus::UNAUTHORISED, null, null, null, [], null, null, null);
+    }
+
+    public static function unknown(): self
+    {
+        return new self(SiteReportStatus::UNKNOWN, null, null, null, [], null, null, null);
     }
 }

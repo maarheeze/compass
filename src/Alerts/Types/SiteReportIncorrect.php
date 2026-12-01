@@ -8,7 +8,7 @@ use Maarheeze\Compass\Alerts\AlertLevel;
 use Maarheeze\Compass\Alerts\AlertType;
 use Maarheeze\Compass\Alerts\AlertTypeGroup;
 
-readonly class SiteReportIncompatible implements AlertType
+readonly class SiteReportIncorrect implements AlertType
 {
     public function group(): AlertTypeGroup
     {
@@ -17,7 +17,7 @@ readonly class SiteReportIncompatible implements AlertType
 
     public function identifier(): string
     {
-        return 'site-report-incompatible';
+        return 'site-report-incorrect';
     }
 
     public function level(): AlertLevel
@@ -32,6 +32,6 @@ readonly class SiteReportIncompatible implements AlertType
 
     public function translationKey(): string
     {
-        return 'compass::alert-type.site-report-incompatible';
+        return 'compass::alert-type.site-report-incorrect';
     }
 }

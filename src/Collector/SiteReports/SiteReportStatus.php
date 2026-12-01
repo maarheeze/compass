@@ -10,10 +10,10 @@ use function sprintf;
 
 enum SiteReportStatus: string implements LabelledEnum
 {
-    case INCOMPATIBLE = 'incompatible';
-    case INSTALLED = 'installed';
-    case NOT_INSTALLED = 'not-installed';
+    case INCORRECT = 'incorrect';
+    case OK = 'ok';
     case UNAUTHORISED = 'unauthorised';
+    case UNKNOWN = 'unknown';
 
     public function labelKey(): string
     {

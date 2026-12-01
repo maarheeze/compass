@@ -12,7 +12,7 @@ use Maarheeze\Compass\View\Components\SiteSchedulerFact;
 
 test('scheduler health is the health of the scheduler of the report', function (): void {
     $siteReport = SiteReport::factory()->create([
-        'status' => SiteReportStatus::INSTALLED,
+        'status' => SiteReportStatus::OK,
         'scheduler_reported' => true,
     ]);
 
@@ -24,7 +24,7 @@ test('scheduler health is the health of the scheduler of the report', function (
 
 test('badge type is danger while the scheduler is not running', function (): void {
     $siteReport = SiteReport::factory()->create([
-        'status' => SiteReportStatus::INSTALLED,
+        'status' => SiteReportStatus::OK,
         'scheduler_reported' => true,
         'scheduler_last_ran_at' => null,
         'scheduler_grace_minutes' => fake()->numberBetween(1, 60),
@@ -40,7 +40,7 @@ test('badge type is danger while the scheduler is not running', function (): voi
 test('scheduled task count is the number of tasks of a report whose scheduler is judged', function (): void {
     $collectedAt = CarbonImmutable::instance(fake()->dateTime())->startOfSecond();
     $siteReport = SiteReport::factory()->create([
-        'status' => SiteReportStatus::INSTALLED,
+        'status' => SiteReportStatus::OK,
         'scheduler_reported' => true,
         'collected_at' => $collectedAt,
         'scheduler_last_ran_at' => $collectedAt,
@@ -57,11 +57,11 @@ test('scheduled task count is the number of tasks of a report whose scheduler is
         ->toBe($scheduledTaskCount);
 });
 
-test('scheduled task count is null for a report that is not installed', function (): void {
+test('scheduled task count is null for a report that is not ok', function (): void {
     $siteReport = SiteReport::factory()->create([
         'status' => fake()->randomElement([
-            SiteReportStatus::INCOMPATIBLE,
-            SiteReportStatus::NOT_INSTALLED,
+            SiteReportStatus::INCORRECT,
+            SiteReportStatus::UNKNOWN,
             SiteReportStatus::UNAUTHORISED,
         ]),
     ]);

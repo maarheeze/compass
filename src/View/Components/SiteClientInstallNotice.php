@@ -25,6 +25,6 @@ class SiteClientInstallNotice extends Component
 
     public function shouldRender(): bool
     {
-        return $this->siteReport->status === SiteReportStatus::NOT_INSTALLED;
+        return $this->siteReport->status === SiteReportStatus::UNKNOWN;
     }
 }

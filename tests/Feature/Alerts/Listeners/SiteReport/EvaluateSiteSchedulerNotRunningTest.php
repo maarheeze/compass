@@ -23,7 +23,7 @@ test('handle observes scheduler not running now for a site whose scheduler does 
     $now = CarbonImmutable::parse(fake()->iso8601());
     $this->application()->instance(ClockInterface::class, new MockClock($now));
     $siteReport = SiteReport::factory()->create([
-        'status' => SiteReportStatus::INSTALLED,
+        'status' => SiteReportStatus::OK,
         'scheduler_reported' => true,
         'scheduler_last_ran_at' => null,
         'scheduler_grace_minutes' => fake()->numberBetween(1, 60),
@@ -54,7 +54,7 @@ test('handle observes scheduler not running resolved now for a site whose schedu
     $collectedAt = CarbonImmutable::instance(fake()->dateTime())->startOfSecond();
     $schedulerGraceMinutes = fake()->numberBetween(1, 60);
     $siteReport = SiteReport::factory()->create([
-        'status' => SiteReportStatus::INSTALLED,
+        'status' => SiteReportStatus::OK,
         'scheduler_reported' => true,
         'collected_at' => $collectedAt,
         'scheduler_last_ran_at' => $collectedAt->subSeconds(fake()->numberBetween(0, $schedulerGraceMinutes * 60)),
@@ -84,7 +84,7 @@ test('handle observes scheduler not running not applicable now for a site withou
     $now = CarbonImmutable::parse(fake()->iso8601());
     $this->application()->instance(ClockInterface::class, new MockClock($now));
     $siteReport = SiteReport::factory()->create([
-        'status' => SiteReportStatus::INSTALLED,
+        'status' => SiteReportStatus::OK,
         'scheduler_reported' => true,
     ]);
 
@@ -109,8 +109,8 @@ test('handle observes nothing for a site whose client did not report', function 
     $this->application()->instance(QueueingDispatcher::class, $busFake);
     $siteReport = SiteReport::factory()->create([
         'status' => fake()->randomElement([
-            SiteReportStatus::INCOMPATIBLE,
-            SiteReportStatus::NOT_INSTALLED,
+            SiteReportStatus::INCORRECT,
+            SiteReportStatus::UNKNOWN,
             SiteReportStatus::UNAUTHORISED,
         ]),
     ]);

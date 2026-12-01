@@ -15,8 +15,8 @@ test('classify is unknown when no client reported the queue of the site', functi
     SiteReport::factory()->create([
         'site_id' => $site->id,
         'status' => fake()->randomElement([
-            SiteReportStatus::INCOMPATIBLE,
-            SiteReportStatus::NOT_INSTALLED,
+            SiteReportStatus::INCORRECT,
+            SiteReportStatus::UNKNOWN,
             SiteReportStatus::UNAUTHORISED,
         ]),
     ]);
@@ -32,7 +32,7 @@ test('classify is unknown when no client reported the queue driver of the site',
     $site = Site::factory()->create(['queue_worker_state' => Assert::isInstanceOf(fake()->randomElement(QueueWorkerState::cases()), QueueWorkerState::class)]);
     SiteReport::factory()->create([
         'site_id' => $site->id,
-        'status' => SiteReportStatus::INSTALLED,
+        'status' => SiteReportStatus::OK,
         'queue_driver' => null,
     ]);
 
@@ -47,7 +47,7 @@ test('classify is not needed when the site runs its jobs on the sync driver', fu
     $site = Site::factory()->create(['queue_worker_state' => Assert::isInstanceOf(fake()->randomElement(QueueWorkerState::cases()), QueueWorkerState::class)]);
     SiteReport::factory()->create([
         'site_id' => $site->id,
-        'status' => SiteReportStatus::INSTALLED,
+        'status' => SiteReportStatus::OK,
         'queue_driver' => 'sync',
     ]);
 
@@ -65,7 +65,7 @@ test('classify follows the state of the queue worker of a site that queues jobs'
     $site = Site::factory()->create(['queue_worker_state' => $queueWorkerState]);
     SiteReport::factory()->create([
         'site_id' => $site->id,
-        'status' => SiteReportStatus::INSTALLED,
+        'status' => SiteReportStatus::OK,
         'queue_driver' => fake()->randomElement(['database', 'redis', 'sqs']),
     ]);
 

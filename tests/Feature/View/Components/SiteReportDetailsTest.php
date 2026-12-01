@@ -2,6 +2,7 @@
 
 declare(strict_types=1);
 
+use Illuminate\Contracts\View\Factory as ViewFactory;
 use Maarheeze\Compass\Models\ClientSiteSettings;
 use Maarheeze\Compass\Models\SiteReport;
 use Maarheeze\Compass\View\Components\SiteReportDetails;
@@ -9,7 +10,7 @@ use Maarheeze\Compass\View\Components\SiteReportDetails;
 test('render renders the site report details view', function (): void {
     $siteReport = SiteReport::factory()->create();
 
-    $siteReportDetails = $this->application()->make(SiteReportDetails::class, ['siteReport' => $siteReport]);
+    $siteReportDetails = new SiteReportDetails($siteReport, $this->application()->make(ViewFactory::class));
 
     expect($siteReportDetails->render()->name())
         ->toBe('compass::components.site-report-details');
@@ -23,7 +24,7 @@ test('client path is the path of the client settings of the site for the source 
         'path' => sprintf('/%s', fake()->slug()),
     ]);
 
-    $siteReportDetails = $this->application()->make(SiteReportDetails::class, ['siteReport' => $siteReport]);
+    $siteReportDetails = new SiteReportDetails($siteReport, $this->application()->make(ViewFactory::class));
 
     expect($siteReportDetails->clientPath)
         ->toBe($clientSiteSettings->path);
@@ -37,7 +38,7 @@ test('client path is null without client settings for the source of the report',
         'path' => sprintf('/%s', fake()->slug()),
     ]);
 
-    $siteReportDetails = $this->application()->make(SiteReportDetails::class, ['siteReport' => $siteReport]);
+    $siteReportDetails = new SiteReportDetails($siteReport, $this->application()->make(ViewFactory::class));
 
     expect($siteReportDetails->clientPath)
         ->toBeNull();

@@ -6,7 +6,6 @@ namespace Maarheeze\Compass\Collector\Drivers\CompassClient;
 
 use Carbon\CarbonImmutable;
 use Illuminate\Http\Client\Response;
-use Illuminate\Http\Response as HttpResponse;
 use InvalidArgumentException;
 use Maarheeze\Compass\Collector\SiteEndpoint\EndpointPath;
 use Maarheeze\Compass\Collector\SiteReports\CollectedScheduledTask;
@@ -20,6 +19,7 @@ use function is_array;
 
 readonly class SiteQuery
 {
+    private const string CLIENT_HEADER = 'X-Compass-Client';
     private const array REPORT_FIELD_NAMES = [
         'app_debug',
         'app_env',
@@ -45,7 +45,7 @@ readonly class SiteQuery
         try {
             return $this->getClientReport($reportResponse);
         } catch (InvalidArgumentException $exception) {
-            throw new ClientIncompatible(previous: $exception);
+            throw new ClientIncorrect(previous: $exception);
         }
     }
 
@@ -133,26 +133,22 @@ readonly class SiteQuery
      */
     private function getReportResponse(Response $response): array
     {
-        if ($response->notFound()) {
-            throw new ClientNotInstalled();
+        if (!$response->hasHeader(self::CLIENT_HEADER)) {
+            throw new ClientUnknown();
         }
 
-        if ($response->unauthorized() || $response->forbidden()) {
+        if ($response->unauthorized()) {
             throw new ClientUnauthorised();
         }
 
-        if ($response->status() === HttpResponse::HTTP_METHOD_NOT_ALLOWED) {
-            throw new ClientIncompatible();
-        }
-
         if (!$response->ok()) {
-            throw new ClientUnreachable(previous: $response->toException());
+            throw new ClientIncorrect(previous: $response->toException());
         }
 
         $reportResponse = $response->json();
 
         if (!is_array($reportResponse)) {
-            throw new ClientNotInstalled();
+            throw new ClientIncorrect();
         }
 
         return $reportResponse;

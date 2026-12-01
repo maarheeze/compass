@@ -32,14 +32,14 @@ readonly class SiteReportSynchroniser
         int $schedulerGraceMinutes,
     ): void {
         match ($collectedSiteReport->status) {
-            SiteReportStatus::INCOMPATIBLE,
-            SiteReportStatus::UNAUTHORISED => $this->storeStatus(
+            SiteReportStatus::INCORRECT,
+            SiteReportStatus::UNAUTHORISED,
+            SiteReportStatus::UNKNOWN => $this->storeStatus(
                 $siteReport,
                 $collectedSiteReport,
                 $schedulerGraceMinutes,
             ),
-            SiteReportStatus::INSTALLED,
-            SiteReportStatus::NOT_INSTALLED => $this->storeReportAndEndpoints(
+            SiteReportStatus::OK => $this->storeReportAndEndpoints(
                 $siteReport,
                 $collectedSiteReport,
                 $schedulerGraceMinutes,

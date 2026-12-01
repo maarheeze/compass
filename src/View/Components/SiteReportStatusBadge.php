@@ -19,9 +19,9 @@ class SiteReportStatusBadge extends Component
         private readonly ViewFactory $view,
     ) {
         $this->badgeType = match ($status) {
-            SiteReportStatus::INCOMPATIBLE, SiteReportStatus::UNAUTHORISED => BadgeType::DANGER,
-            SiteReportStatus::INSTALLED => BadgeType::SUCCESS,
-            SiteReportStatus::NOT_INSTALLED => BadgeType::NEUTRAL,
+            SiteReportStatus::INCORRECT, SiteReportStatus::UNAUTHORISED => BadgeType::DANGER,
+            SiteReportStatus::OK => BadgeType::SUCCESS,
+            SiteReportStatus::UNKNOWN => BadgeType::NEUTRAL,
         };
     }
 

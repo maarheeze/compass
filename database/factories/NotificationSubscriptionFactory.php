@@ -20,7 +20,7 @@ use Maarheeze\Compass\Alerts\Types\SiteDeploymentOverdue;
 use Maarheeze\Compass\Alerts\Types\SiteEndpointDown;
 use Maarheeze\Compass\Alerts\Types\SiteMissing;
 use Maarheeze\Compass\Alerts\Types\SiteNotInProduction;
-use Maarheeze\Compass\Alerts\Types\SiteReportIncompatible;
+use Maarheeze\Compass\Alerts\Types\SiteReportIncorrect;
 use Maarheeze\Compass\Alerts\Types\SiteReportUnauthorised;
 use Maarheeze\Compass\Models\NotificationSubscription;
 use Maarheeze\Compass\Models\User;
@@ -56,7 +56,7 @@ class NotificationSubscriptionFactory extends Factory
                 new SiteEndpointDown()->identifier(),
                 new SiteMissing()->identifier(),
                 new SiteNotInProduction()->identifier(),
-                new SiteReportIncompatible()->identifier(),
+                new SiteReportIncorrect()->identifier(),
                 new SiteReportUnauthorised()->identifier(),
             ]),
             'channel' => fake()->randomElement(NotificationChannel::cases()),

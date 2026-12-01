@@ -148,6 +148,8 @@ The token needs the scopes `server:view`, for the sites and their queue workers,
 
 Install [maarheeze/compass-client-laravel](https://github.com/maarheeze/compass-client-laravel) on a site to report what cannot be seen from outside: debug mode, the environment, maintenance mode, the endpoints to monitor, the scheduled tasks with when the scheduler last ran, and the queue driver. An older client reports less, and what it does not report shows as unknown. Compass checks those endpoints, and alerts on a site in debug mode, a site not in production, a site reachable on a Forge domain outside maintenance mode, an endpoint that is down, a client that refuses Compass's key and a client whose report cannot be read.
 
+Compass recognises the client by the `X-Compass-Client` header it sends from version 4.1.0 on. A site with an older client, or none, shows its client as unknown, and raises no client alerts.
+
 A site without a deployment is never asked for its report. A site whose repository Compass collects is only asked when that repository's `composer.lock` has the client; any other deployed site is always asked.
 
 ```php

@@ -57,7 +57,7 @@ test('site report holds what the client reported', function (): void {
             ],
         ],
         'queue_driver' => $queueDriver,
-    ]),
+    ], 200, ['X-Compass-Client' => fake()->semver()]),
     ]);
 
     $compassClientDriver = new CompassClientDriver(
@@ -79,7 +79,7 @@ test('site report holds what the client reported', function (): void {
     );
 
     expect($collectedSiteReport)
-        ->toEqual(CollectedSiteReport::installed(
+        ->toEqual(CollectedSiteReport::ok(
             $appDebug,
             $appEnv,
             $appName,
@@ -90,13 +90,13 @@ test('site report holds what the client reported', function (): void {
         ));
 });
 
-test('site report is incompatible when the client reports a scheduler without its tasks', function (): void {
+test('site report is incorrect when the client reports a scheduler without its tasks', function (): void {
     $http = $this->application()->make(HttpFactory::class);
     $http->fake(['*' => HttpFactory::response([
         'scheduler' => [
             'last_ran_at' => null,
         ],
-    ]),
+    ], 200, ['X-Compass-Client' => fake()->semver()]),
     ]);
 
     $compassClientDriver = new CompassClientDriver(
@@ -118,10 +118,10 @@ test('site report is incompatible when the client reports a scheduler without it
     );
 
     expect($collectedSiteReport)
-        ->toEqual(CollectedSiteReport::incompatible());
+        ->toEqual(CollectedSiteReport::incorrect());
 });
 
-test('site report is not installed when the site has no client', function (): void {
+test('site report is unknown when the site answers without the client header', function (): void {
     $http = $this->application()->make(HttpFactory::class);
     $http->fake(['*' => HttpFactory::response(null, 404)]);
 
@@ -144,10 +144,10 @@ test('site report is not installed when the site has no client', function (): vo
     );
 
     expect($collectedSiteReport)
-        ->toEqual(CollectedSiteReport::notInstalled());
+        ->toEqual(CollectedSiteReport::unknown());
 });
 
-test('site report is not installed without asking the site when it has no deployment', function (): void {
+test('site report is unknown without asking the site when it has no deployment', function (): void {
     $http = $this->application()->make(HttpFactory::class);
     $http->fake();
 
@@ -170,11 +170,11 @@ test('site report is not installed without asking the site when it has no deploy
     );
 
     expect($collectedSiteReport)
-        ->toEqual(CollectedSiteReport::notInstalled());
+        ->toEqual(CollectedSiteReport::unknown());
     $http->assertNothingSent();
 });
 
-test('site report is not installed without asking the site when its repository does not lock the client', function (): void {
+test('site report is unknown without asking the site when its repository does not lock the client', function (): void {
     $repository = Repository::factory()->create(['source_url' => fake()->url()]);
     $site = Site::factory()
         ->deployed()
@@ -204,18 +204,11 @@ test('site report is not installed without asking the site when its repository d
     );
 
     expect($collectedSiteReport)
-        ->toEqual(CollectedSiteReport::notInstalled());
+        ->toEqual(CollectedSiteReport::unknown());
     $http->assertNothingSent();
 });
 
-test('site report is incompatible when the client its repository locks does not take the request method', function (): void {
-    $repository = Repository::factory()->create(['source_url' => fake()->url()]);
-    $site = Site::factory()
-        ->deployed()
-        ->create(['repository_url' => $repository->source_url]);
-    ComposerLockPackage::factory()
-        ->for(ComposerLock::factory()->for($repository))
-        ->create(['name' => 'maarheeze/compass-client-laravel']);
+test('site report is unknown when a site without a collected repository refuses the request method', function (): void {
     $http = $this->application()->make(HttpFactory::class);
     $http->fake(['*' => HttpFactory::response(null, 405)]);
 
@@ -233,17 +226,17 @@ test('site report is incompatible when the client its repository locks does not 
     );
     $collectedSiteReport = $compassClientDriver->siteReport(
         SiteReport::factory()
-            ->for($site)
+            ->for(Site::factory()->deployed())
             ->create(),
     );
 
     expect($collectedSiteReport)
-        ->toEqual(CollectedSiteReport::incompatible());
+        ->toEqual(CollectedSiteReport::unknown());
 });
 
 test('site report is unauthorised when the client refuses the key', function (): void {
     $http = $this->application()->make(HttpFactory::class);
-    $http->fake(['*' => HttpFactory::response(null, 401)]);
+    $http->fake(['*' => HttpFactory::response(null, 401, ['X-Compass-Client' => fake()->semver()])]);
 
     $compassClientDriver = new CompassClientDriver(
         $this->application()->make(CollectorLogger::class),

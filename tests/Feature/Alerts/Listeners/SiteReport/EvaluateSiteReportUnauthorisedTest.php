@@ -61,7 +61,7 @@ test('handle observes site report unauthorised resolved now for a report with an
         },
     );
 })->with([
-    SiteReportStatus::INCOMPATIBLE,
-    SiteReportStatus::INSTALLED,
-    SiteReportStatus::NOT_INSTALLED,
+    SiteReportStatus::INCORRECT,
+    SiteReportStatus::OK,
+    SiteReportStatus::UNKNOWN,
 ]);

@@ -22,7 +22,7 @@ test('handle observes the site whose processes were collected', function (): voi
     ]);
     SiteReport::factory()->create([
         'site_id' => $site->id,
-        'status' => SiteReportStatus::INSTALLED,
+        'status' => SiteReportStatus::OK,
         'queue_driver' => fake()->randomElement(['database', 'redis']),
     ]);
 
@@ -40,7 +40,7 @@ test('handle observes the site whose processes were collected', function (): voi
     );
 });
 
-test('handle observes nothing for a site without an installed report', function (): void {
+test('handle observes nothing for a site without an ok report', function (): void {
     $busFake = new BusFake($this->application()->make(QueueingDispatcher::class));
     $this->application()->instance(QueueingDispatcher::class, $busFake);
     $site = Site::factory()->create();

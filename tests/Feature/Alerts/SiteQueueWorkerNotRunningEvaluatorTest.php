@@ -25,7 +25,7 @@ test('conditionObservation observes a queue worker not running now for a site th
     ]);
     SiteReport::factory()->create([
         'site_id' => $site->id,
-        'status' => SiteReportStatus::INSTALLED,
+        'status' => SiteReportStatus::OK,
         'queue_driver' => fake()->randomElement(['database', 'redis']),
     ]);
 
@@ -48,7 +48,7 @@ test('conditionObservation observes a running queue worker no longer not running
     $site = Site::factory()->create(['queue_worker_state' => QueueWorkerState::RUNNING]);
     SiteReport::factory()->create([
         'site_id' => $site->id,
-        'status' => SiteReportStatus::INSTALLED,
+        'status' => SiteReportStatus::OK,
         'queue_driver' => fake()->randomElement(['database', 'redis']),
     ]);
 
@@ -71,7 +71,7 @@ test('conditionObservation observes a queue worker not applicable now for a site
     $site = Site::factory()->create();
     SiteReport::factory()->create([
         'site_id' => $site->id,
-        'status' => SiteReportStatus::INSTALLED,
+        'status' => SiteReportStatus::OK,
         'queue_driver' => 'sync',
     ]);
 
@@ -88,7 +88,7 @@ test('conditionObservation observes a queue worker not applicable now for a site
         ->toBeTrue();
 });
 
-test('conditionObservation observes nothing for a site without an installed report', function (): void {
+test('conditionObservation observes nothing for a site without an ok report', function (): void {
     $site = Site::factory()->create();
 
     $siteQueueWorkerNotRunningEvaluator = $this->application()->make(SiteQueueWorkerNotRunningEvaluator::class);
