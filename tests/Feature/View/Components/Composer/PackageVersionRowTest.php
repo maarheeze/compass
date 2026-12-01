@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 use Maarheeze\Compass\Analyser\Composer\PackageVersionCount;
 use Maarheeze\Compass\Http\RouteName;
-use Maarheeze\Compass\View\Components\PackageVersionRow;
+use Maarheeze\Compass\View\Components\Composer\PackageVersionRow;
 
 test('render renders the package version row view', function (): void {
     $packageVersionRow = $this->application()->make(PackageVersionRow::class, [
@@ -13,7 +13,7 @@ test('render renders the package version row view', function (): void {
     ]);
 
     expect($packageVersionRow->render()->name())
-        ->toBe('compass::components.package-version-row');
+        ->toBe('compass::components.composer.package-version-row');
 });
 
 test('url is the compass page of the version of the package', function (): void {
@@ -26,5 +26,5 @@ test('url is the compass page of the version of the package', function (): void 
     ]);
 
     expect($packageVersionRow->url)
-        ->toBe(route(RouteName::PACKAGE_VERSION, ['packageName' => $packageName, 'version' => $versionCount->version]));
+        ->toBe(route(RouteName::COMPOSER_PACKAGE_VERSION, ['packageName' => $packageName, 'version' => $versionCount->version]));
 });

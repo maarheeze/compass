@@ -7,14 +7,14 @@ use Illuminate\Support\Facades\Route;
 use Maarheeze\Compass\Http\Controllers\AlertController;
 use Maarheeze\Compass\Http\Controllers\ClientController;
 use Maarheeze\Compass\Http\Controllers\ClientSiteSettingsController;
+use Maarheeze\Compass\Http\Controllers\ComposerPackageController;
+use Maarheeze\Compass\Http\Controllers\ComposerPackageVersionController;
 use Maarheeze\Compass\Http\Controllers\DashboardController;
 use Maarheeze\Compass\Http\Controllers\FailedJobController;
 use Maarheeze\Compass\Http\Controllers\GitHubController;
 use Maarheeze\Compass\Http\Controllers\IssueController;
 use Maarheeze\Compass\Http\Controllers\NpmPackageController;
 use Maarheeze\Compass\Http\Controllers\NpmPackageVersionController;
-use Maarheeze\Compass\Http\Controllers\PackageController;
-use Maarheeze\Compass\Http\Controllers\PackageVersionController;
 use Maarheeze\Compass\Http\Controllers\PullRequestController;
 use Maarheeze\Compass\Http\Controllers\RepositoryController;
 use Maarheeze\Compass\Http\Controllers\RunController;
@@ -56,12 +56,12 @@ Route::middleware('web')
             Route::post('/repositories/{repository}/ignore', [RepositoryController::class, 'ignore'])->name(RouteName::REPOSITORY_IGNORE);
             Route::get('/issues', [IssueController::class, 'index'])->name(RouteName::ISSUES);
             Route::get('/pull-requests', [PullRequestController::class, 'index'])->name(RouteName::PULL_REQUESTS);
-            Route::get('/packages/composer/{packageName}/versions/{version}', [PackageVersionController::class, 'show'])
+            Route::get('/packages/composer/{packageName}/versions/{version}', [ComposerPackageVersionController::class, 'show'])
                 ->where(['packageName' => '.+', 'version' => '.+'])
-                ->name(RouteName::PACKAGE_VERSION);
-            Route::get('/packages/composer/{packageName}', [PackageController::class, 'show'])
+                ->name(RouteName::COMPOSER_PACKAGE_VERSION);
+            Route::get('/packages/composer/{packageName}', [ComposerPackageController::class, 'show'])
                 ->where('packageName', '.+')
-                ->name(RouteName::PACKAGE);
+                ->name(RouteName::COMPOSER_PACKAGE);
             Route::get('/packages/npm/{packageName}/versions/{version}', [NpmPackageVersionController::class, 'show'])
                 ->where(['packageName' => '.+', 'version' => '.+'])
                 ->name(RouteName::NPM_PACKAGE_VERSION);

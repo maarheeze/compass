@@ -15,7 +15,7 @@ test('show contains the version with a slash', function (): void {
     $version = sprintf('dev-%s/%s', fake()->slug(), fake()->slug());
     $this->actingAs(User::factory()->create(), AuthenticationProvider::GUARD);
 
-    $response = $this->get(route(RouteName::PACKAGE_VERSION, [
+    $response = $this->get(route(RouteName::COMPOSER_PACKAGE_VERSION, [
         'packageName' => sprintf('%s/%s', fake()->slug(), fake()->slug()),
         'version' => $version,
     ]));
@@ -34,7 +34,7 @@ test('show contains the locked packages of the version', function (): void {
     ]);
     $this->actingAs(User::factory()->create(), AuthenticationProvider::GUARD);
 
-    $response = $this->get(route(RouteName::PACKAGE_VERSION, [
+    $response = $this->get(route(RouteName::COMPOSER_PACKAGE_VERSION, [
         'packageName' => $lockedPackage->name,
         'version' => $lockedPackage->version,
     ]));

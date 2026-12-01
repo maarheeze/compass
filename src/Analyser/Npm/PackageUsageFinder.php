@@ -15,14 +15,9 @@ readonly class PackageUsageFinder
     public function find(string $packageName): PackageUsages
     {
         return new PackageUsages(
-            $this->findLockedPackages($packageName),
+            $this->getLockedPackages($packageName),
             $this->getNamedPackages($packageName),
         );
-    }
-
-    public function findLockedPackages(string $packageName): PackageLockPackageCollection
-    {
-        return $this->getLockedPackagesInRepositoryOrder($this->getLockedPackageQuery($packageName)->get());
     }
 
     public function findLockedPackagesOfVersion(string $packageName, string $version): PackageLockPackageCollection
@@ -33,6 +28,11 @@ readonly class PackageUsageFinder
             ->get();
 
         return $this->getLockedPackagesInRepositoryOrder($lockedPackages);
+    }
+
+    private function getLockedPackages(string $packageName): PackageLockPackageCollection
+    {
+        return $this->getLockedPackagesInRepositoryOrder($this->getLockedPackageQuery($packageName)->get());
     }
 
     private function getLockedPackageQuery(string $packageName): PackageLockPackageBuilder

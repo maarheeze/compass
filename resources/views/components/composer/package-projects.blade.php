@@ -5,11 +5,11 @@
         <x-slot:icon>
             <x-compass::icons.repo />
         </x-slot:icon>
-        {{ __('compass::package.projects') }}
+        {{ __('compass::composer-package.projects') }}
     </x-compass::section-heading>
 
     @if ($lockedPackages->isEmpty())
-        <p class="text-sm text-foreground-muted">{{ __('compass::package.no_locking_project') }}</p>
+        <p class="text-sm text-foreground-muted">{{ __('compass::composer-package.no_locking_project') }}</p>
     @else
         <div class="overflow-hidden rounded-md border border-border bg-canvas">
             <table class="w-full table-fixed text-left text-sm">

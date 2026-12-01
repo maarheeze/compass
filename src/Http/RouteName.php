@@ -15,6 +15,8 @@ enum RouteName: string
     case ALERT_UNASSIGN = 'compass.alert.unassign';
     case ALERT_UNMUTE = 'compass.alert.unmute';
     case API_CLIENT = 'compass.api.client';
+    case COMPOSER_PACKAGE = 'compass.composer-package';
+    case COMPOSER_PACKAGE_VERSION = 'compass.composer-package.version';
     case DASHBOARD = 'compass.dashboard';
     case FAILED_JOBS = 'compass.failed-jobs';
     case FAILED_JOB_DELETE = 'compass.failed-job.delete';
@@ -26,8 +28,6 @@ enum RouteName: string
     case LOGOUT = 'compass.logout';
     case NPM_PACKAGE = 'compass.npm-package';
     case NPM_PACKAGE_VERSION = 'compass.npm-package.version';
-    case PACKAGE = 'compass.package';
-    case PACKAGE_VERSION = 'compass.package.version';
     case PULL_REQUESTS = 'compass.pull-requests';
     case REPOSITORIES = 'compass.repositories';
     case REPOSITORY = 'compass.repository';

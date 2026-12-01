@@ -19,7 +19,7 @@ class PackageRow extends Component
         UrlGenerator $urlGenerator,
         private readonly ViewFactory $view,
     ) {
-        $this->url = $urlGenerator->route(RouteName::PACKAGE->value, $packageName);
+        $this->url = $urlGenerator->route(RouteName::COMPOSER_PACKAGE->value, $packageName);
     }
 
     public function render(): View

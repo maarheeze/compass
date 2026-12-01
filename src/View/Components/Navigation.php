@@ -87,7 +87,7 @@ class Navigation extends Component
                 $request->routeIs(
                     RouteName::REPOSITORIES->value,
                     RouteName::REPOSITORY->value,
-                    RouteName::PACKAGE->value,
+                    RouteName::COMPOSER_PACKAGE->value,
                     RouteName::NPM_PACKAGE->value,
                 ),
                 Repository::query()->count(),

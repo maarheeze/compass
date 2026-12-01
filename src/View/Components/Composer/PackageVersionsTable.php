@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Maarheeze\Compass\View\Components;
+namespace Maarheeze\Compass\View\Components\Composer;
 
 use Illuminate\Contracts\Routing\UrlGenerator;
 use Illuminate\Contracts\View\Factory as ViewFactory;
@@ -23,12 +23,12 @@ class PackageVersionsTable extends Component
         UrlGenerator $urlGenerator,
         private readonly ViewFactory $view,
     ) {
-        $this->url = $urlGenerator->route(RouteName::PACKAGE->value, $packageName);
+        $this->url = $urlGenerator->route(RouteName::COMPOSER_PACKAGE->value, $packageName);
         $this->versionCounts = $packageUsageFinder->findLockedPackagesOfProjects($packageName)->versionCounts();
     }
 
     public function render(): View
     {
-        return $this->view->make('compass::components.package-versions-table');
+        return $this->view->make('compass::components.composer.package-versions-table');
     }
 }

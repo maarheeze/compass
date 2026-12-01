@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Maarheeze\Compass\View\Components;
+namespace Maarheeze\Compass\View\Components\Composer;
 
 use Illuminate\Config\Repository;
 use Illuminate\Contracts\View\Factory as ViewFactory;
@@ -26,7 +26,7 @@ class PackageVersions extends Component
 
     public function render(): View
     {
-        return $this->view->make('compass::components.package-versions');
+        return $this->view->make('compass::components.composer.package-versions');
     }
 
     public function shouldRender(): bool

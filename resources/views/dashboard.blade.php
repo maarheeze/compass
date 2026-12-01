@@ -10,7 +10,7 @@
             <x-compass::recent-alerts-link :url="$recentAlertsUrl" />
         </div>
 
-        <x-compass::package-versions />
+        <x-compass::composer.package-versions />
     </main>
 
     <x-compass::footer />

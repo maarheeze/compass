@@ -11,7 +11,7 @@ test('url is the compass page of the package', function (): void {
     $packageRow = $this->application()->make(PackageRow::class, ['packageName' => $packageName]);
 
     expect($packageRow->url)
-        ->toBe(route(RouteName::PACKAGE, $packageName));
+        ->toBe(route(RouteName::COMPOSER_PACKAGE, $packageName));
 });
 
 test('render renders the package row view', function (): void {

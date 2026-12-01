@@ -8,7 +8,7 @@ use Maarheeze\Compass\Models\ComposerJson;
 use Maarheeze\Compass\Models\ComposerLock;
 use Maarheeze\Compass\Models\ComposerLockPackage;
 use Maarheeze\Compass\Models\Repository;
-use Maarheeze\Compass\View\Components\PackageVersionsTable;
+use Maarheeze\Compass\View\Components\Composer\PackageVersionsTable;
 
 test('render renders the package versions table view', function (): void {
     $packageVersionsTable = $this->application()->make(PackageVersionsTable::class, [
@@ -16,7 +16,7 @@ test('render renders the package versions table view', function (): void {
     ]);
 
     expect($packageVersionsTable->render()->name())
-        ->toBe('compass::components.package-versions-table');
+        ->toBe('compass::components.composer.package-versions-table');
 });
 
 test('url is the compass page of the package', function (): void {
@@ -27,7 +27,7 @@ test('url is the compass page of the package', function (): void {
     ]);
 
     expect($packageVersionsTable->url)
-        ->toBe(route(RouteName::PACKAGE, $packageName));
+        ->toBe(route(RouteName::COMPOSER_PACKAGE, $packageName));
 });
 
 test('version counts are the versions of the package locked by the projects', function (): void {

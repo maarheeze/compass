@@ -8,7 +8,7 @@ use Illuminate\Contracts\View\Factory as ViewFactory;
 use Illuminate\Contracts\View\View;
 use Maarheeze\Compass\Analyser\Composer\PackageUsageFinder;
 
-readonly class PackageController
+readonly class ComposerPackageController
 {
     public function __construct(
         private PackageUsageFinder $packageUsageFinder,
@@ -18,7 +18,7 @@ readonly class PackageController
 
     public function show(string $packageName): View
     {
-        return $this->view->make('compass::packages.show', [
+        return $this->view->make('compass::composer-packages.show', [
             'packageName' => $packageName,
             'packageUsages' => $this->packageUsageFinder->find($packageName),
         ]);
