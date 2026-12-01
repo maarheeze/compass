@@ -11,6 +11,7 @@ use Maarheeze\Compass\Collector\Composer\Jobs\CollectChangedComposerLocks;
 use Maarheeze\Compass\Collector\Dependabot\Jobs\CollectChangedDependabotYmls;
 use Maarheeze\Compass\Collector\Events\RepositoriesCollected;
 use Maarheeze\Compass\Collector\Npm\Jobs\CollectChangedPackageJsons;
+use Maarheeze\Compass\Collector\Npm\Jobs\CollectChangedPackageLocks;
 use Maarheeze\Compass\Collector\Repositories\Jobs\CollectRepositories;
 use Maarheeze\Compass\Models\Repository;
 use Maarheeze\Uuid\Uuid;
@@ -146,6 +147,7 @@ test('handle adds the collection of the composer files and dependabot yml to its
             CollectChangedComposerLocks::class,
             CollectChangedDependabotYmls::class,
             CollectChangedPackageJsons::class,
+            CollectChangedPackageLocks::class,
         ]);
 });
 

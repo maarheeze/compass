@@ -157,6 +157,37 @@
                 </x-compass::list>
             @endif
 
+            @if ($repository->packageLock)
+                <x-compass::list>
+                    <x-slot:icon>
+                        <x-compass::icons.file-code />
+                    </x-slot:icon>
+                    <x-slot:title>package-lock.json</x-slot:title>
+                    <x-slot:counts>
+                        <x-compass::badge type="neutral">{{ __('compass::npm.package_count', ['count' => $npmLockedPackages->count()]) }}</x-compass::badge>
+                    </x-slot:counts>
+                    <x-slot:more-rows>
+                        @foreach ($npmLockedPackages as $package)
+                            <x-compass::npm.package-row :package-name="$package->name">
+                                <span class="font-mono">{{ $package->version }}</span>
+                                <span>&middot;</span>
+                                <span class="lowercase">
+                                    <x-compass::enum-label :labelled-enum="$package->section" />
+                                </span>
+                            </x-compass::npm.package-row>
+                        @endforeach
+                    </x-slot:more-rows>
+                </x-compass::list>
+            @else
+                <x-compass::list>
+                    <x-slot:icon>
+                        <x-compass::icons.file-code />
+                    </x-slot:icon>
+                    <x-slot:title>package-lock.json</x-slot:title>
+                    <x-slot:empty>{{ __('compass::npm.package_lock_none') }}</x-slot:empty>
+                </x-compass::list>
+            @endif
+
             <x-slot:aside>
                 <x-compass::sidebar-section :title="__('compass::repository.about')">
                     <dl class="space-y-2">

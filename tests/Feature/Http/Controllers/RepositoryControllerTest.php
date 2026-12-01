@@ -14,6 +14,7 @@ use Maarheeze\Compass\Collections\ComposerJsonPackageCollection;
 use Maarheeze\Compass\Collections\ComposerLockPackageCollection;
 use Maarheeze\Compass\Collections\IssueCollection;
 use Maarheeze\Compass\Collections\PackageJsonPackageCollection;
+use Maarheeze\Compass\Collections\PackageLockPackageCollection;
 use Maarheeze\Compass\Collections\PullRequestCollection;
 use Maarheeze\Compass\Collections\SiteCollection;
 use Maarheeze\Compass\Collector\Issues\IssueType;
@@ -29,6 +30,7 @@ use Maarheeze\Compass\Models\ComposerJsonPackage;
 use Maarheeze\Compass\Models\ComposerLockPackage;
 use Maarheeze\Compass\Models\Issue;
 use Maarheeze\Compass\Models\PackageJsonPackage;
+use Maarheeze\Compass\Models\PackageLockPackage;
 use Maarheeze\Compass\Models\PullRequest;
 use Maarheeze\Compass\Models\Repository;
 use Maarheeze\Compass\Models\Site;
@@ -468,6 +470,21 @@ test('show contains the npm development packages of the repository', function ()
         'npmDevelopmentPackages',
         static function (PackageJsonPackageCollection $viewDevelopmentPackages) use ($developmentPackage): bool {
             return $viewDevelopmentPackages->sole()->is($developmentPackage);
+        },
+    );
+});
+
+test('show contains the npm locked packages of the repository', function (): void {
+    $lockedPackage = PackageLockPackage::factory()->create();
+    PackageLockPackage::factory()->create();
+    $this->actingAs(User::factory()->create(), AuthenticationProvider::GUARD);
+
+    $response = $this->get(route(RouteName::REPOSITORY, $lockedPackage->packageLock->repository_id));
+
+    $response->assertViewHas(
+        'npmLockedPackages',
+        static function (PackageLockPackageCollection $viewLockedPackages) use ($lockedPackage): bool {
+            return $viewLockedPackages->sole()->is($lockedPackage);
         },
     );
 });

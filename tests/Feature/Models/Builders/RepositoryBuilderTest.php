@@ -10,6 +10,7 @@ use Maarheeze\Compass\Models\ComposerJson;
 use Maarheeze\Compass\Models\ComposerLock;
 use Maarheeze\Compass\Models\DependabotYml;
 use Maarheeze\Compass\Models\PackageJson;
+use Maarheeze\Compass\Models\PackageLock;
 use Maarheeze\Compass\Models\Repository;
 use Maarheeze\Uuid\Uuid;
 
@@ -569,5 +570,58 @@ test('package json out of date leaves out a repository that never had a package.
         ->get();
 
     expect($repositoriesWithPackageJsonOutOfDate)
+        ->toBeEmpty();
+});
+
+test('package lock out of date keeps a repository whose package-lock.json changed', function (): void {
+    $repository = Repository::factory()->create(['package_lock_version' => fake()->unique()->sha1()]);
+    PackageLock::factory()->create([
+        'repository_id' => $repository->id,
+        'version' => fake()->unique()->sha1(),
+    ]);
+
+    $repositoriesWithPackageLockOutOfDate = Repository::query()
+        ->packageLockOutOfDate()
+        ->get();
+
+    expect($repositoriesWithPackageLockOutOfDate->sole()->is($repository))
+        ->toBeTrue();
+});
+
+test('package lock out of date keeps a repository whose package-lock.json was removed', function (): void {
+    $repository = Repository::factory()->create(['package_lock_version' => null]);
+    PackageLock::factory()->create(['repository_id' => $repository->id]);
+
+    $repositoriesWithPackageLockOutOfDate = Repository::query()
+        ->packageLockOutOfDate()
+        ->get();
+
+    expect($repositoriesWithPackageLockOutOfDate->sole()->is($repository))
+        ->toBeTrue();
+});
+
+test('package lock out of date leaves out a repository whose package-lock.json is unchanged', function (): void {
+    $repository = Repository::factory()->create(['package_lock_version' => fake()->sha1()]);
+    PackageLock::factory()->create([
+        'repository_id' => $repository->id,
+        'version' => $repository->package_lock_version,
+    ]);
+
+    $repositoriesWithPackageLockOutOfDate = Repository::query()
+        ->packageLockOutOfDate()
+        ->get();
+
+    expect($repositoriesWithPackageLockOutOfDate)
+        ->toBeEmpty();
+});
+
+test('package lock out of date leaves out a repository that never had a package-lock.json', function (): void {
+    Repository::factory()->create(['package_lock_version' => null]);
+
+    $repositoriesWithPackageLockOutOfDate = Repository::query()
+        ->packageLockOutOfDate()
+        ->get();
+
+    expect($repositoriesWithPackageLockOutOfDate)
         ->toBeEmpty();
 });

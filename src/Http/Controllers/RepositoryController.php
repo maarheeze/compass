@@ -21,6 +21,7 @@ use Maarheeze\Compass\Models\AlertCheck;
 use Maarheeze\Compass\Models\ComposerJsonPackage;
 use Maarheeze\Compass\Models\ComposerLockPackage;
 use Maarheeze\Compass\Models\PackageJsonPackage;
+use Maarheeze\Compass\Models\PackageLockPackage;
 use Maarheeze\Compass\Models\Repository;
 use Throwable;
 
@@ -87,6 +88,7 @@ readonly class RepositoryController
                 ->ofRepository($repository)
                 ->development()
                 ->listed(),
+            'npmLockedPackages' => PackageLockPackage::query()->ofRepository($repository)->listed(),
             'npmProductionPackages' => PackageJsonPackage::query()
                 ->ofRepository($repository)
                 ->production()

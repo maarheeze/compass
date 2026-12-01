@@ -60,6 +60,7 @@ use Maarheeze\Uuid\Uuid;
  * @property-read IssueCollection $issues
  * @property-read int $issues_count
  * @property-read ?PackageJson $packageJson
+ * @property-read ?PackageLock $packageLock
  * @property-read PullRequestCollection $pullRequests
  * @property-read int $pull_requests_count
  * @property-read RunResultCollection $runResults
@@ -146,6 +147,14 @@ class Repository extends Model implements AlertSubject
     public function packageJson(): HasOne
     {
         return $this->hasOne(PackageJson::class);
+    }
+
+    /**
+     * @return HasOne<PackageLock, $this>
+     */
+    public function packageLock(): HasOne
+    {
+        return $this->hasOne(PackageLock::class);
     }
 
     /**

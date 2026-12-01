@@ -18,6 +18,7 @@ use Maarheeze\Compass\Collector\Dependabot\Jobs\CollectChangedDependabotYmls;
 use Maarheeze\Compass\Collector\Events\RepositoriesCollected;
 use Maarheeze\Compass\Collector\LockedJob;
 use Maarheeze\Compass\Collector\Npm\Jobs\CollectChangedPackageJsons;
+use Maarheeze\Compass\Collector\Npm\Jobs\CollectChangedPackageLocks;
 use Maarheeze\Compass\Collector\Repositories\RepositoriesCollector;
 use Maarheeze\Compass\Collector\Repositories\RepositorySynchroniser;
 use Maarheeze\Compass\Collector\RequestBudgetExhausted;
@@ -72,6 +73,7 @@ class CollectRepositories implements LockedJob
                 new CollectChangedComposerLocks($this->runId, $this->source),
                 new CollectChangedDependabotYmls($this->runId, $this->source),
                 new CollectChangedPackageJsons($this->runId, $this->source),
+                new CollectChangedPackageLocks($this->runId, $this->source),
             ]);
     }
 

@@ -12,6 +12,7 @@ use Maarheeze\Compass\Http\Controllers\FailedJobController;
 use Maarheeze\Compass\Http\Controllers\GitHubController;
 use Maarheeze\Compass\Http\Controllers\IssueController;
 use Maarheeze\Compass\Http\Controllers\NpmPackageController;
+use Maarheeze\Compass\Http\Controllers\NpmPackageVersionController;
 use Maarheeze\Compass\Http\Controllers\PackageController;
 use Maarheeze\Compass\Http\Controllers\PackageVersionController;
 use Maarheeze\Compass\Http\Controllers\PullRequestController;
@@ -61,6 +62,9 @@ Route::middleware('web')
             Route::get('/packages/composer/{packageName}', [PackageController::class, 'show'])
                 ->where('packageName', '.+')
                 ->name(RouteName::PACKAGE);
+            Route::get('/packages/npm/{packageName}/versions/{version}', [NpmPackageVersionController::class, 'show'])
+                ->where(['packageName' => '.+', 'version' => '.+'])
+                ->name(RouteName::NPM_PACKAGE_VERSION);
             Route::get('/packages/npm/{packageName}', [NpmPackageController::class, 'show'])
                 ->where('packageName', '.+')
                 ->name(RouteName::NPM_PACKAGE);

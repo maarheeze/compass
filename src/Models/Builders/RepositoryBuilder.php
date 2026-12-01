@@ -120,6 +120,11 @@ class RepositoryBuilder extends Builder
         return $this->storedFileOutOfDate('package_json_version', 'packageJson');
     }
 
+    public function packageLockOutOfDate(): self
+    {
+        return $this->storedFileOutOfDate('package_lock_version', 'packageLock');
+    }
+
     public function returnedByRun(Uuid $runId): self
     {
         return $this->where('run_id', $runId);
