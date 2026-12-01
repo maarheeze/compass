@@ -131,18 +131,18 @@ class Navigation extends Component
 
         return new NavigationTabCollection([
             new NavigationTab(
-                $urlGenerator->route(RouteName::RUNS->value),
-                Assert::string($translator->get('compass::navigation.runs')),
-                'compass::icons.history',
-                $request->routeIs(RouteName::RUNS->value),
-                null,
-            ),
-            new NavigationTab(
                 $urlGenerator->route(RouteName::FAILED_JOBS->value),
                 Assert::string($translator->get('compass::navigation.failed_jobs')),
                 'compass::icons.alert',
                 $request->routeIs(RouteName::FAILED_JOBS->value),
                 $failedJobCount > 0 ? $failedJobCount : null,
+            ),
+            new NavigationTab(
+                $urlGenerator->route(RouteName::RUNS->value),
+                Assert::string($translator->get('compass::navigation.runs')),
+                'compass::icons.history',
+                $request->routeIs(RouteName::RUNS->value),
+                null,
             ),
         ]);
     }

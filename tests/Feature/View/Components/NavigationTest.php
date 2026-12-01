@@ -189,7 +189,7 @@ test('operation tabs label each tab with its translated label', function (): voi
     $navigation = $this->application()->make(Navigation::class);
 
     expect($navigation->operationTabs->pluck('label')->all())
-        ->toBe(['Runs', 'Failed jobs']);
+        ->toBe(['Failed jobs', 'Runs']);
 });
 
 test('operation tabs have no active tab on a page of the collected data', function (): void {
