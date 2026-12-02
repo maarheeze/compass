@@ -8,10 +8,10 @@ use Carbon\CarbonImmutable;
 use Illuminate\Contracts\Events\Dispatcher;
 use Illuminate\Database\ConnectionInterface;
 use Maarheeze\Compass\Collector\Events\SiteMissingIgnored;
+use Maarheeze\Compass\Collector\SiteReports\SiteReportSynchroniser;
 use Maarheeze\Compass\Models\Builders\SiteBuilder;
 use Maarheeze\Compass\Models\Site;
 use Psr\Clock\ClockInterface;
-use Throwable;
 
 readonly class MissingSiteResolver
 {
@@ -19,6 +19,7 @@ readonly class MissingSiteResolver
         private ClockInterface $clock,
         private ConnectionInterface $connection,
         private Dispatcher $events,
+        private SiteReportSynchroniser $siteReportSynchroniser,
     ) {
     }
 
@@ -27,9 +28,6 @@ readonly class MissingSiteResolver
         return $this->ignorableSiteQuery($site)->exists();
     }
 
-    /**
-     * @throws Throwable
-     */
     public function delete(Site $site): void
     {
         $missingSite = Site::query()
@@ -38,13 +36,9 @@ readonly class MissingSiteResolver
             ->with('report.endpoints')
             ->firstOrFail();
 
-        $this->connection->transaction(static function () use ($missingSite): void {
+        $this->connection->transaction(function () use ($missingSite): void {
             if ($missingSite->report !== null) {
-                foreach ($missingSite->report->endpoints as $siteEndpoint) {
-                    $siteEndpoint->delete();
-                }
-
-                $missingSite->report->delete();
+                $this->siteReportSynchroniser->delete($missingSite->report);
             }
 
             $missingSite->delete();

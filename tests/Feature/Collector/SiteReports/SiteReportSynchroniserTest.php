@@ -17,6 +17,50 @@ use Maarheeze\Compass\Models\SiteScheduledTask;
 use Psr\Clock\ClockInterface;
 use Symfony\Component\Clock\MockClock;
 
+test('delete deletes the site report', function (): void {
+    $siteReport = SiteReport::factory()->create();
+
+    $siteReportSynchroniser = $this->application()->make(SiteReportSynchroniser::class);
+    $siteReportSynchroniser->delete($siteReport);
+
+    $this->assertModelMissing($siteReport);
+});
+
+test('delete deletes the alerts of the site report', function (): void {
+    $siteReport = SiteReport::factory()->create();
+    $alert = Alert::factory()
+        ->siteDebugEnabled()
+        ->for($siteReport, 'subject')
+        ->create();
+
+    $siteReportSynchroniser = $this->application()->make(SiteReportSynchroniser::class);
+    $siteReportSynchroniser->delete($siteReport);
+
+    $this->assertModelMissing($alert);
+});
+
+test('delete deletes the alerts of the endpoints of the site report', function (): void {
+    $siteEndpoint = SiteEndpoint::factory()->create();
+    $alert = Alert::factory()
+        ->siteEndpointDown()
+        ->for($siteEndpoint, 'subject')
+        ->create();
+
+    $siteReportSynchroniser = $this->application()->make(SiteReportSynchroniser::class);
+    $siteReportSynchroniser->delete($siteEndpoint->siteReport);
+
+    $this->assertModelMissing($alert);
+});
+
+test('delete deletes the scheduled tasks of the site report', function (): void {
+    $siteScheduledTask = SiteScheduledTask::factory()->create();
+
+    $siteReportSynchroniser = $this->application()->make(SiteReportSynchroniser::class);
+    $siteReportSynchroniser->delete($siteScheduledTask->siteReport);
+
+    $this->assertModelMissing($siteScheduledTask);
+});
+
 test('store report stores what an ok client reported', function (): void {
     $siteReport = SiteReport::factory()->create();
     $collectedSiteReport = CollectedSiteReport::ok(fake()->boolean(), fake()->word(), fake()->company(), [], fake()->boolean(), fake()->slug(), new CollectedScheduler(null, []));

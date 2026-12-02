@@ -150,7 +150,7 @@ Install [maarheeze/compass-client-laravel](https://github.com/maarheeze/compass-
 
 Compass recognises the client by the `X-Compass-Client` header it sends from version 4.1.0 on. A site with an older client, or none, shows its client as unknown, and raises no client alerts.
 
-A site without a deployment is never asked for its report. A site whose repository Compass collects is only asked when that repository's `composer.lock` has the client; any other deployed site is always asked. That is the automatic client check; a site's client settings can instead set it to enabled, always asked, or disabled, never asked.
+A site without a deployment is never asked for its report. A site whose repository Compass collects is only asked when that repository's `composer.lock` has the client; any other deployed site is always asked. That is the automatic client check; a site's client settings can instead set it to enabled, always asked, or disabled, never asked, which also deletes what the site reported.
 
 The client needs no source: Compass inspects the sites on the schedule of the `client` section in `config/compass.php`, hourly by default:
 

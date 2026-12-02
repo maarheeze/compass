@@ -10,7 +10,6 @@ use Maarheeze\Compass\Collector\CollectorLogger;
 use Maarheeze\Compass\Collector\SiteEndpoint\EndpointPath;
 use Maarheeze\Compass\Models\SiteReport;
 use Psr\Clock\ClockInterface;
-use Throwable;
 
 use function array_map;
 
@@ -23,9 +22,17 @@ readonly class SiteReportSynchroniser
     ) {
     }
 
-    /**
-     * @throws Throwable
-     */
+    public function delete(SiteReport $siteReport): void
+    {
+        $this->connection->transaction(static function () use ($siteReport): void {
+            foreach ($siteReport->endpoints as $siteEndpoint) {
+                $siteEndpoint->delete();
+            }
+
+            $siteReport->delete();
+        });
+    }
+
     public function storeReport(
         SiteReport $siteReport,
         CollectedSiteReport $collectedSiteReport,
@@ -47,9 +54,6 @@ readonly class SiteReportSynchroniser
         };
     }
 
-    /**
-     * @throws Throwable
-     */
     private function storeReportAndEndpoints(
         SiteReport $siteReport,
         CollectedSiteReport $collectedSiteReport,

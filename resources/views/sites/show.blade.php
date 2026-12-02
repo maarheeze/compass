@@ -113,8 +113,18 @@
                 </x-compass::sidebar-section>
 
                 <x-compass::sidebar-section :title="__('compass::site.report')">
+                    <x-slot:action>
+                        <x-compass::site-client-settings-edit-link :site="$site" />
+                    </x-slot:action>
+
                     <div data-compass-live-region="site-reports" class="space-y-3">
-                        @if ($site->report !== null)
+                        @if ($clientCheck === $clientCheck::DISABLED)
+                            <dl>
+                                <x-compass::fact :label="__('compass::site-client-settings.check')">
+                                    <x-compass::enum-label :labelled-enum="$clientCheck" />
+                                </x-compass::fact>
+                            </dl>
+                        @elseif ($site->report !== null)
                             <x-compass::site-report-details :site-report="$site->report" />
                         @else
                             <x-compass::site-report-not-checked-badge />

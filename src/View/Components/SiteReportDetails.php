@@ -11,13 +11,10 @@ use Maarheeze\Compass\Models\SiteReport;
 
 class SiteReportDetails extends Component
 {
-    public readonly ?string $clientPath;
-
     public function __construct(
         public readonly SiteReport $siteReport,
         private readonly ViewFactory $view,
     ) {
-        $this->clientPath = $siteReport->site->clientSettings?->path;
     }
 
     public function render(): View

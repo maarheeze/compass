@@ -14,6 +14,7 @@ use Maarheeze\Compass\Collections\AlertCheckCollection;
 use Maarheeze\Compass\Collections\AlertCollection;
 use Maarheeze\Compass\Collections\SiteEndpointCheckCollection;
 use Maarheeze\Compass\Collections\SiteEndpointCollection;
+use Maarheeze\Compass\Collector\SiteReports\SiteClientSettingsCheck;
 use Maarheeze\Compass\Collector\TaskType;
 use Maarheeze\Compass\Http\AlertHistoryEntryFilter;
 use Maarheeze\Compass\Http\RouteName;
@@ -22,6 +23,7 @@ use Maarheeze\Compass\Models\Alert;
 use Maarheeze\Compass\Models\AlertCheck;
 use Maarheeze\Compass\Models\Run;
 use Maarheeze\Compass\Models\Site;
+use Maarheeze\Compass\Models\SiteClientSettings;
 use Maarheeze\Compass\Models\SiteEndpoint;
 use Maarheeze\Compass\Models\SiteEndpointCheck;
 use Maarheeze\Compass\Models\SiteReport;
@@ -122,6 +124,23 @@ test('show contains the site', function (): void {
     $response->assertViewHas('site', static function (Site $viewSite) use ($site): bool {
         return $viewSite->is($site);
     });
+});
+
+test('show contains the client check of the site', function (): void {
+    $siteClientSettings = SiteClientSettings::factory()->create();
+    $this->actingAs(User::factory()->create(), AuthenticationProvider::GUARD);
+
+    $response = $this->get(route(RouteName::SITE, $siteClientSettings->site));
+
+    $response->assertViewHas('clientCheck', $siteClientSettings->check);
+});
+
+test('show contains the automatic client check for a site without client settings', function (): void {
+    $this->actingAs(User::factory()->create(), AuthenticationProvider::GUARD);
+
+    $response = $this->get(route(RouteName::SITE, Site::factory()->create()));
+
+    $response->assertViewHas('clientCheck', SiteClientSettingsCheck::AUTOMATIC);
 });
 
 test('show contains the alerts of the site and its endpoints, newest first', function (): void {

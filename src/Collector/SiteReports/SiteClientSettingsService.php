@@ -1,0 +1,39 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Maarheeze\Compass\Collector\SiteReports;
+
+use Maarheeze\Compass\Collector\CollectorLogger;
+use Maarheeze\Compass\Models\Site;
+
+readonly class SiteClientSettingsService
+{
+    public function __construct(
+        private CollectorLogger $collectorLogger,
+        private SiteReportSynchroniser $siteReportSynchroniser,
+    ) {
+    }
+
+    public function update(Site $site, SiteClientSettingsCheck $check, ?string $path): void
+    {
+        $site->clientSettings()->updateOrCreate([], [
+            'check' => $check,
+            'path' => $path,
+        ]);
+
+        if ($check !== SiteClientSettingsCheck::DISABLED) {
+            return;
+        }
+
+        $siteReport = $site->report()->first();
+
+        if ($siteReport === null) {
+            return;
+        }
+
+        $this->siteReportSynchroniser->delete($siteReport);
+
+        $this->collectorLogger->debug('Site report deleted for a disabled client check', ['site' => $site->name]);
+    }
+}

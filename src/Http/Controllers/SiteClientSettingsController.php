@@ -10,6 +10,7 @@ use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Routing\Redirector;
 use Maarheeze\Compass\Collector\SiteReports\SiteClientSettingsCheck;
+use Maarheeze\Compass\Collector\SiteReports\SiteClientSettingsService;
 use Maarheeze\Compass\Http\Requests\UpdateSiteClientSettingsRequest;
 use Maarheeze\Compass\Http\RouteName;
 use Maarheeze\Compass\Models\Site;
@@ -19,6 +20,7 @@ readonly class SiteClientSettingsController
 {
     public function __construct(
         private Redirector $redirector,
+        private SiteClientSettingsService $siteClientSettingsService,
         private ViewFactory $view,
     ) {
     }
@@ -39,7 +41,11 @@ readonly class SiteClientSettingsController
         Site $site,
         UpdateSiteClientSettingsRequest $updateSiteClientSettingsRequest,
     ): RedirectResponse {
-        $site->clientSettings()->updateOrCreate([], $updateSiteClientSettingsRequest->validated());
+        $this->siteClientSettingsService->update(
+            $site,
+            SiteClientSettingsCheck::from(Assert::string($updateSiteClientSettingsRequest->validated('check'))),
+            Assert::nullOrString($updateSiteClientSettingsRequest->validated('path')),
+        );
 
         return $this->redirector->route(RouteName::SITE, $site);
     }

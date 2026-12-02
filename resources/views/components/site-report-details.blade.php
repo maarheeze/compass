@@ -1,14 +1,5 @@
 <div class="space-y-2">
     <dl class="space-y-2">
-        <x-compass::fact :label="__('compass::site-client-settings.path')" class="flex items-center gap-1">
-            @if ($clientPath === null)
-                <span class="text-foreground-muted">{{ __('compass::site-client-settings.default') }}</span>
-            @else
-                <span class="font-mono">{{ $clientPath }}</span>
-            @endif
-            <x-compass::site-client-settings-edit-link :site="$siteReport->site" class="ml-auto" />
-        </x-compass::fact>
-
         <x-compass::fact :label="__('compass::site-report.status')">
             <x-compass::site-report-status-badge :status="$siteReport->status" />
             <span class="text-foreground-muted">&middot; <x-compass::time :time="$siteReport->collected_at" /></span>

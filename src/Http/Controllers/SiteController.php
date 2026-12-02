@@ -91,7 +91,7 @@ readonly class SiteController
 
     public function show(Site $site): View
     {
-        $site->load(['clientSettings', 'domains', 'report.scheduledTasks', 'repository', 'server']);
+        $site->load(['domains', 'report.scheduledTasks', 'repository', 'server']);
 
         return $this->view->make('compass::sites.show', [
             'alertChecks' => AlertCheck::query()->ofSiteOrItsReports($site)->listed(),
@@ -99,6 +99,7 @@ readonly class SiteController
                 ->ofSite($site)
                 ->notDone()
                 ->listed(),
+            'clientCheck' => $site->clientSettings()->firstOrNew()->check,
             'inactiveSiteEndpointChecks' => $site->endpointChecks()->listed(),
             'recentAlertsUrl' => $this->urlGenerator->route(
                 RouteName::ALERTS->value,
