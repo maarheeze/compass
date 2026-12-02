@@ -13,7 +13,7 @@ use Maarheeze\Compass\Collector\PullRequests\PullRequestsCollector;
 use Maarheeze\Compass\Collector\Repositories\RepositoriesCollector;
 use Maarheeze\Compass\Collector\SiteDomains\SiteDomainsCollector;
 use Maarheeze\Compass\Collector\SiteProcesses\SiteProcessesCollector;
-use Maarheeze\Compass\Collector\SiteReports\SiteReportsCollector;
+use Maarheeze\Compass\Collector\SiteReports\Client\SiteClient;
 use Maarheeze\Compass\Collector\Sites\SitesCollector;
 use Maarheeze\Compass\Collector\SourceDrivers;
 use Maarheeze\Compass\Models\Site;
@@ -402,39 +402,16 @@ test('a forge source with a setting it needs missing or unset is refused', funct
     ],
 ]);
 
-test('a compass client source asks a site for its report at its path', function (): void {
-    $source = fake()->slug();
-    $path = sprintf('/%s', fake()->slug());
-    $this->setConfiguration('compass.sources', [
-        $source => [
-            'driver' => 'compass-client',
-            'path' => $path,
-        ],
-    ]);
+test('the site client asks a site for its report at the default path of the client', function (): void {
+    $defaultPath = sprintf('/%s', fake()->slug());
+    $this->setConfiguration('compass.client.default_path', $defaultPath);
     $http = $this->application()->make(HttpFactory::class);
     $http->fake(['*' => HttpFactory::response(null, 404)]);
 
-    $sourceDrivers = $this->application()->make(SourceDrivers::class);
-    $sourceDrivers->collector($source, SiteReportsCollector::class)
-        ->siteReport(
-            SiteReport::factory()
-                ->for(Site::factory()->deployed())
-                ->create(),
-        );
+    $siteClient = $this->application()->make(SiteClient::class);
+    $siteClient->post(SiteReport::factory()->create(), fake()->sha1());
 
-    $http->assertSent(static function (HttpRequest $request) use ($path): bool {
-        return str_ends_with($request->url(), $path);
+    $http->assertSent(static function (HttpRequest $request) use ($defaultPath): bool {
+        return str_ends_with($request->url(), $defaultPath);
     });
 });
-
-test('a compass client source without a path is refused', function (): void {
-    $source = fake()->slug();
-    $this->setConfiguration('compass.sources', [
-        $source => [
-            'driver' => 'compass-client',
-        ],
-    ]);
-
-    $sourceDrivers = $this->application()->make(SourceDrivers::class);
-    $sourceDrivers->collector($source, SiteReportsCollector::class);
-})->throws(InvalidArgumentException::class);

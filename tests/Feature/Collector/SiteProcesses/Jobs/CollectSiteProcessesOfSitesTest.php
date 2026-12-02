@@ -82,8 +82,7 @@ test('handle refuses a source without a site processes collector', function (): 
     $source = fake()->slug();
     $this->setConfiguration('compass.sources', [
         $source => [
-            'driver' => 'compass-client',
-            'path' => sprintf('/%s', fake()->slug()),
+            'driver' => fake()->slug(),
         ],
     ]);
     Site::factory()->create(['source' => $source]);

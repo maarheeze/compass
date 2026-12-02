@@ -2,12 +2,11 @@
 
 declare(strict_types=1);
 
-namespace Maarheeze\Compass\Collector\Drivers\CompassClient;
+namespace Maarheeze\Compass\Collector\SiteReports\Client;
 
 use Maarheeze\Compass\Collector\CollectingFailed;
 use Maarheeze\Compass\Collector\CollectorLogger;
 use Maarheeze\Compass\Collector\SiteReports\CollectedSiteReport;
-use Maarheeze\Compass\Collector\SiteReports\SiteReportsCollector;
 use Maarheeze\Compass\Models\ComposerLockPackage;
 use Maarheeze\Compass\Models\Site;
 use Maarheeze\Compass\Models\SiteReport;
@@ -15,7 +14,7 @@ use Random\Randomizer;
 
 use function bin2hex;
 
-readonly class CompassClientDriver implements SiteReportsCollector
+readonly class SiteReportCollector
 {
     private const string CLIENT_PACKAGE_NAME = 'maarheeze/compass-client-laravel';
 

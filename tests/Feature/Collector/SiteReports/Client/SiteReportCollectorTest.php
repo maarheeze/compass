@@ -8,11 +8,10 @@ use Illuminate\Http\Client\Factory as HttpFactory;
 use Illuminate\Http\Client\Request as HttpRequest;
 use Maarheeze\Compass\Collector\CollectingFailed;
 use Maarheeze\Compass\Collector\CollectorLogger;
-use Maarheeze\Compass\Collector\CollectorSchedule;
-use Maarheeze\Compass\Collector\Drivers\CompassClient\CompassClientDriver;
-use Maarheeze\Compass\Collector\Drivers\CompassClient\SiteClient;
 use Maarheeze\Compass\Collector\HttpExchangeLogger;
 use Maarheeze\Compass\Collector\SiteEndpoint\EndpointPath;
+use Maarheeze\Compass\Collector\SiteReports\Client\SiteClient;
+use Maarheeze\Compass\Collector\SiteReports\Client\SiteReportCollector;
 use Maarheeze\Compass\Collector\SiteReports\CollectedScheduledTask;
 use Maarheeze\Compass\Collector\SiteReports\CollectedScheduler;
 use Maarheeze\Compass\Collector\SiteReports\CollectedSiteEndpoint;
@@ -22,6 +21,7 @@ use Maarheeze\Compass\Models\ComposerLockPackage;
 use Maarheeze\Compass\Models\Repository;
 use Maarheeze\Compass\Models\Site;
 use Maarheeze\Compass\Models\SiteReport;
+use Maarheeze\Compass\Scheduling\ScheduledCommands;
 use Random\Randomizer;
 
 test('site report holds what the client reported', function (): void {
@@ -60,19 +60,18 @@ test('site report holds what the client reported', function (): void {
     ], 200, ['X-Compass-Client' => fake()->semver()]),
     ]);
 
-    $compassClientDriver = new CompassClientDriver(
+    $siteReportCollector = new SiteReportCollector(
         $this->application()->make(CollectorLogger::class),
         new Randomizer(),
         new SiteClient(
-            $this->application()->make(CollectorSchedule::class),
+            sprintf('/%s', fake()->slug()),
             $http,
             $this->application()->make(HttpExchangeLogger::class),
-            sprintf('/%s', fake()->slug()),
-            fake()->slug(),
+            $this->application()->make(ScheduledCommands::class),
             $this->application()->make(UrlGenerator::class),
         ),
     );
-    $collectedSiteReport = $compassClientDriver->siteReport(
+    $collectedSiteReport = $siteReportCollector->siteReport(
         SiteReport::factory()
             ->for(Site::factory()->deployed())
             ->create(),
@@ -99,19 +98,18 @@ test('site report is incorrect when the client reports a scheduler without its t
     ], 200, ['X-Compass-Client' => fake()->semver()]),
     ]);
 
-    $compassClientDriver = new CompassClientDriver(
+    $siteReportCollector = new SiteReportCollector(
         $this->application()->make(CollectorLogger::class),
         new Randomizer(),
         new SiteClient(
-            $this->application()->make(CollectorSchedule::class),
+            sprintf('/%s', fake()->slug()),
             $http,
             $this->application()->make(HttpExchangeLogger::class),
-            sprintf('/%s', fake()->slug()),
-            fake()->slug(),
+            $this->application()->make(ScheduledCommands::class),
             $this->application()->make(UrlGenerator::class),
         ),
     );
-    $collectedSiteReport = $compassClientDriver->siteReport(
+    $collectedSiteReport = $siteReportCollector->siteReport(
         SiteReport::factory()
             ->for(Site::factory()->deployed())
             ->create(),
@@ -125,19 +123,18 @@ test('site report is unknown when the site answers without the client header', f
     $http = $this->application()->make(HttpFactory::class);
     $http->fake(['*' => HttpFactory::response(null, 404)]);
 
-    $compassClientDriver = new CompassClientDriver(
+    $siteReportCollector = new SiteReportCollector(
         $this->application()->make(CollectorLogger::class),
         new Randomizer(),
         new SiteClient(
-            $this->application()->make(CollectorSchedule::class),
+            sprintf('/%s', fake()->slug()),
             $http,
             $this->application()->make(HttpExchangeLogger::class),
-            sprintf('/%s', fake()->slug()),
-            fake()->slug(),
+            $this->application()->make(ScheduledCommands::class),
             $this->application()->make(UrlGenerator::class),
         ),
     );
-    $collectedSiteReport = $compassClientDriver->siteReport(
+    $collectedSiteReport = $siteReportCollector->siteReport(
         SiteReport::factory()
             ->for(Site::factory()->deployed())
             ->create(),
@@ -151,19 +148,18 @@ test('site report is unknown without asking the site when it has no deployment',
     $http = $this->application()->make(HttpFactory::class);
     $http->fake();
 
-    $compassClientDriver = new CompassClientDriver(
+    $siteReportCollector = new SiteReportCollector(
         $this->application()->make(CollectorLogger::class),
         new Randomizer(),
         new SiteClient(
-            $this->application()->make(CollectorSchedule::class),
+            sprintf('/%s', fake()->slug()),
             $http,
             $this->application()->make(HttpExchangeLogger::class),
-            sprintf('/%s', fake()->slug()),
-            fake()->slug(),
+            $this->application()->make(ScheduledCommands::class),
             $this->application()->make(UrlGenerator::class),
         ),
     );
-    $collectedSiteReport = $compassClientDriver->siteReport(
+    $collectedSiteReport = $siteReportCollector->siteReport(
         SiteReport::factory()
             ->for(Site::factory()->state(['deployment_status' => null]))
             ->create(),
@@ -185,19 +181,18 @@ test('site report is unknown without asking the site when its repository does no
     $http = $this->application()->make(HttpFactory::class);
     $http->fake();
 
-    $compassClientDriver = new CompassClientDriver(
+    $siteReportCollector = new SiteReportCollector(
         $this->application()->make(CollectorLogger::class),
         new Randomizer(),
         new SiteClient(
-            $this->application()->make(CollectorSchedule::class),
+            sprintf('/%s', fake()->slug()),
             $http,
             $this->application()->make(HttpExchangeLogger::class),
-            sprintf('/%s', fake()->slug()),
-            fake()->slug(),
+            $this->application()->make(ScheduledCommands::class),
             $this->application()->make(UrlGenerator::class),
         ),
     );
-    $collectedSiteReport = $compassClientDriver->siteReport(
+    $collectedSiteReport = $siteReportCollector->siteReport(
         SiteReport::factory()
             ->for($site)
             ->create(),
@@ -212,19 +207,18 @@ test('site report is unknown when a site without a collected repository refuses 
     $http = $this->application()->make(HttpFactory::class);
     $http->fake(['*' => HttpFactory::response(null, 405)]);
 
-    $compassClientDriver = new CompassClientDriver(
+    $siteReportCollector = new SiteReportCollector(
         $this->application()->make(CollectorLogger::class),
         new Randomizer(),
         new SiteClient(
-            $this->application()->make(CollectorSchedule::class),
+            sprintf('/%s', fake()->slug()),
             $http,
             $this->application()->make(HttpExchangeLogger::class),
-            sprintf('/%s', fake()->slug()),
-            fake()->slug(),
+            $this->application()->make(ScheduledCommands::class),
             $this->application()->make(UrlGenerator::class),
         ),
     );
-    $collectedSiteReport = $compassClientDriver->siteReport(
+    $collectedSiteReport = $siteReportCollector->siteReport(
         SiteReport::factory()
             ->for(Site::factory()->deployed())
             ->create(),
@@ -238,19 +232,18 @@ test('site report is unauthorised when the client refuses the key', function ():
     $http = $this->application()->make(HttpFactory::class);
     $http->fake(['*' => HttpFactory::response(null, 401, ['X-Compass-Client' => fake()->semver()])]);
 
-    $compassClientDriver = new CompassClientDriver(
+    $siteReportCollector = new SiteReportCollector(
         $this->application()->make(CollectorLogger::class),
         new Randomizer(),
         new SiteClient(
-            $this->application()->make(CollectorSchedule::class),
+            sprintf('/%s', fake()->slug()),
             $http,
             $this->application()->make(HttpExchangeLogger::class),
-            sprintf('/%s', fake()->slug()),
-            fake()->slug(),
+            $this->application()->make(ScheduledCommands::class),
             $this->application()->make(UrlGenerator::class),
         ),
     );
-    $collectedSiteReport = $compassClientDriver->siteReport(
+    $collectedSiteReport = $siteReportCollector->siteReport(
         SiteReport::factory()
             ->for(Site::factory()->deployed())
             ->create(),
@@ -264,19 +257,18 @@ test('site report throws collecting failed when the site cannot be reached', fun
     $http = $this->application()->make(HttpFactory::class);
     $http->fake(['*' => HttpFactory::failedConnection()]);
 
-    $compassClientDriver = new CompassClientDriver(
+    $siteReportCollector = new SiteReportCollector(
         $this->application()->make(CollectorLogger::class),
         new Randomizer(),
         new SiteClient(
-            $this->application()->make(CollectorSchedule::class),
+            sprintf('/%s', fake()->slug()),
             $http,
             $this->application()->make(HttpExchangeLogger::class),
-            sprintf('/%s', fake()->slug()),
-            fake()->slug(),
+            $this->application()->make(ScheduledCommands::class),
             $this->application()->make(UrlGenerator::class),
         ),
     );
-    $compassClientDriver->siteReport(
+    $siteReportCollector->siteReport(
         SiteReport::factory()
             ->for(Site::factory()->deployed())
             ->create(),
@@ -290,19 +282,18 @@ test('site report asks the site with its key', function (): void {
     $http = $this->application()->make(HttpFactory::class);
     $http->fake(['*' => HttpFactory::response(null, 404)]);
 
-    $compassClientDriver = new CompassClientDriver(
+    $siteReportCollector = new SiteReportCollector(
         $this->application()->make(CollectorLogger::class),
         new Randomizer(),
         new SiteClient(
-            $this->application()->make(CollectorSchedule::class),
+            sprintf('/%s', fake()->slug()),
             $http,
             $this->application()->make(HttpExchangeLogger::class),
-            sprintf('/%s', fake()->slug()),
-            fake()->slug(),
+            $this->application()->make(ScheduledCommands::class),
             $this->application()->make(UrlGenerator::class),
         ),
     );
-    $compassClientDriver->siteReport(SiteReport::factory()->for($site)->create());
+    $siteReportCollector->siteReport(SiteReport::factory()->for($site)->create());
 
     $http->assertSent(static function (HttpRequest $request) use ($site): bool {
         return $request->hasHeader('Authorization', sprintf('Bearer %s', $site->key));
@@ -316,19 +307,18 @@ test('site report gives a site without a key a new one', function (): void {
     $http = $this->application()->make(HttpFactory::class);
     $http->fake(['*' => HttpFactory::response(null, 404)]);
 
-    $compassClientDriver = new CompassClientDriver(
+    $siteReportCollector = new SiteReportCollector(
         $this->application()->make(CollectorLogger::class),
         new Randomizer(),
         new SiteClient(
-            $this->application()->make(CollectorSchedule::class),
+            sprintf('/%s', fake()->slug()),
             $http,
             $this->application()->make(HttpExchangeLogger::class),
-            sprintf('/%s', fake()->slug()),
-            fake()->slug(),
+            $this->application()->make(ScheduledCommands::class),
             $this->application()->make(UrlGenerator::class),
         ),
     );
-    $compassClientDriver->siteReport(SiteReport::factory()->for($site)->create());
+    $siteReportCollector->siteReport(SiteReport::factory()->for($site)->create());
 
     expect($site->refresh()->key)
         ->toMatch('/\A[0-9a-f]{64}\z/');
@@ -341,19 +331,18 @@ test('site report asks a site without a key with the key it gave it', function (
     $http = $this->application()->make(HttpFactory::class);
     $http->fake(['*' => HttpFactory::response(null, 404)]);
 
-    $compassClientDriver = new CompassClientDriver(
+    $siteReportCollector = new SiteReportCollector(
         $this->application()->make(CollectorLogger::class),
         new Randomizer(),
         new SiteClient(
-            $this->application()->make(CollectorSchedule::class),
+            sprintf('/%s', fake()->slug()),
             $http,
             $this->application()->make(HttpExchangeLogger::class),
-            sprintf('/%s', fake()->slug()),
-            fake()->slug(),
+            $this->application()->make(ScheduledCommands::class),
             $this->application()->make(UrlGenerator::class),
         ),
     );
-    $compassClientDriver->siteReport(SiteReport::factory()->for($site)->create());
+    $siteReportCollector->siteReport(SiteReport::factory()->for($site)->create());
 
     $http->assertSent(static function (HttpRequest $request) use ($site): bool {
         return $request->hasHeader('Authorization', sprintf('Bearer %s', $site->refresh()->key));

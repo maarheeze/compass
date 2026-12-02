@@ -191,6 +191,25 @@ return [
 
     /*
     |--------------------------------------------------------------------------
+    | Client
+    |--------------------------------------------------------------------------
+    |
+    | How Compass asks the sites for their report through the Compass client.
+    | The default path is where on a site the client answers, unless the
+    | site's client settings name its own. The schedule is how often every
+    | site is asked. A scheduler that last ran longer ago than the scheduler
+    | grace minutes, at the moment of a report, counts as not running.
+    |
+    */
+
+    'client' => [
+        'default_path' => '/_compass',
+        'schedule' => ScheduleFrequency::HOURLY,
+        'scheduler_grace_minutes' => 10,
+    ],
+
+    /*
+    |--------------------------------------------------------------------------
     | Sources
     |--------------------------------------------------------------------------
     |

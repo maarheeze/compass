@@ -13,6 +13,7 @@ enum TaskType: string implements LabelledEnum
     case HISTORY = 'history';
     case MEMBERSHIPS = 'memberships';
     case SITE_ENDPOINTS = 'site_endpoints';
+    case SITE_REPORTS = 'site_reports';
 
     /**
      * @return list<self>
@@ -20,6 +21,7 @@ enum TaskType: string implements LabelledEnum
     public static function displayOrder(): array
     {
         return [
+            self::SITE_REPORTS,
             self::SITE_ENDPOINTS,
             self::MEMBERSHIPS,
             self::HISTORY,

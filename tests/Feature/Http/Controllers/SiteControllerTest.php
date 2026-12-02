@@ -14,6 +14,7 @@ use Maarheeze\Compass\Collections\AlertCheckCollection;
 use Maarheeze\Compass\Collections\AlertCollection;
 use Maarheeze\Compass\Collections\SiteEndpointCheckCollection;
 use Maarheeze\Compass\Collections\SiteEndpointCollection;
+use Maarheeze\Compass\Collector\TaskType;
 use Maarheeze\Compass\Http\AlertHistoryEntryFilter;
 use Maarheeze\Compass\Http\RouteName;
 use Maarheeze\Compass\Http\SiteFilter;
@@ -328,25 +329,19 @@ test('ignore sends the user back to the dashboard', function (): void {
     $response->assertRedirect(route(RouteName::DASHBOARD));
 });
 
-test('inspect starts a site inspection run of the site for the client source', function (): void {
+test('inspect starts a site inspection run of the site', function (): void {
     $this->application()->instance(QueueingDispatcher::class, new BusFake($this->application()->make(QueueingDispatcher::class)));
-    $source = fake()->slug();
-    $this->setConfiguration('compass.sources', [
-        $source => ['driver' => 'compass-client', 'path' => '/_compass'],
-    ]);
     $site = Site::factory()->create();
     SiteReport::factory()->create(['site_id' => $site->id]);
     $this->actingAs(User::factory()->create(), AuthenticationProvider::GUARD);
 
     $this->post(route(RouteName::SITE_INSPECT, $site));
 
-    $inspectedSources = Run::query()
-        ->where('subject_type', $site->getMorphClass())
-        ->where('subject_id', $site->id)
-        ->pluck('source');
-
-    expect($inspectedSources->all())
-        ->toBe([$source]);
+    $this->assertDatabaseHas(Run::class, [
+        'subject_type' => $site->getMorphClass(),
+        'subject_id' => $site->id,
+        'task' => TaskType::SITE_REPORTS,
+    ]);
 });
 
 test('inspect sends the user back to the site', function (): void {

@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Maarheeze\Compass\Collector\Drivers\CompassClient;
+namespace Maarheeze\Compass\Collector\SiteReports\Client;
 
 class ClientUnknown extends ClientRequestFailed
 {

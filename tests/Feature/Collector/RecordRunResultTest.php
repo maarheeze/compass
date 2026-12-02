@@ -23,7 +23,7 @@ test('handle records a succeeded result of the subject in the run of the job', f
     $site = Site::factory()->create();
 
     $recordRunResult = $this->application()->make(RecordRunResult::class);
-    $recordRunResult->handle(new InspectSite($site, fake()->slug()), static function (): void {
+    $recordRunResult->handle(new InspectSite($site), static function (): void {
     });
 
     $this->assertDatabaseHas(RunResult::class, [
@@ -45,7 +45,7 @@ test('handle records a failed result of the subject with the messages of a provi
     $collectingFailed = CollectingFailed::fromThrowable($providerFailure);
 
     $recordRunResult = $this->application()->make(RecordRunResult::class);
-    $recordRunResult->handle(new InspectSite($site, fake()->slug()), static function () use ($collectingFailed): void {
+    $recordRunResult->handle(new InspectSite($site), static function () use ($collectingFailed): void {
         throw $collectingFailed;
     });
 
@@ -65,7 +65,7 @@ test('handle passes an exception of a job that is not a provider failure on', fu
         ->add(RunRecorder::RUN_ID_CONTEXT_KEY, $run->id->toString());
 
     $recordRunResult = $this->application()->make(RecordRunResult::class);
-    $recordRunResult->handle(new InspectSite(Site::factory()->create(), fake()->slug()), static function (): void {
+    $recordRunResult->handle(new InspectSite(Site::factory()->create()), static function (): void {
         throw new RuntimeException(fake()->sentence());
     });
 })->throws(RuntimeException::class);
@@ -79,7 +79,7 @@ test('handle records nothing for a job that fails on an exception that is not a 
     $recordRunResult = $this->application()->make(RecordRunResult::class);
 
     expect(static function () use ($recordRunResult): void {
-        $recordRunResult->handle(new InspectSite(Site::factory()->create(), fake()->slug()), static function (): void {
+        $recordRunResult->handle(new InspectSite(Site::factory()->create()), static function (): void {
             throw new RuntimeException(fake()->sentence());
         });
     })
@@ -95,7 +95,7 @@ test('handle records nothing for a job that skips its subject', function (): voi
     $missingSite = Site::factory()->create(['missing_at' => fake()->dateTime()]);
 
     $recordRunResult = $this->application()->make(RecordRunResult::class);
-    $recordRunResult->handle(new InspectSite($missingSite, fake()->slug()), static function (): void {
+    $recordRunResult->handle(new InspectSite($missingSite), static function (): void {
     });
 
     $this->assertDatabaseEmpty(RunResult::class);
@@ -119,7 +119,7 @@ test('handle runs the job', function (): void {
     $this->application()
         ->make(Context::class)
         ->add(RunRecorder::RUN_ID_CONTEXT_KEY, $run->id->toString());
-    $inspectSite = new InspectSite(Site::factory()->create(), fake()->slug());
+    $inspectSite = new InspectSite(Site::factory()->create());
     $ranInspectSite = null;
 
     $recordRunResult = $this->application()->make(RecordRunResult::class);
@@ -140,7 +140,7 @@ test('handle records nothing for a job waiting for its request budget', function
     $recordRunResult = $this->application()->make(RecordRunResult::class);
 
     expect(static function () use ($recordRunResult): void {
-        $recordRunResult->handle(new InspectSite(Site::factory()->create(), fake()->slug()), static function (): void {
+        $recordRunResult->handle(new InspectSite(Site::factory()->create()), static function (): void {
             throw new RequestBudgetExhausted(fake()->numberBetween(1, 60));
         });
     })

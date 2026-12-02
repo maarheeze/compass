@@ -10,7 +10,6 @@ use Illuminate\Foundation\Bus\PendingChain;
 use Illuminate\Log\Context\Repository as Context;
 use Maarheeze\Compass\Collector\Runs\FinishRun;
 use Maarheeze\Compass\Collector\SiteReports\Jobs\InspectSite;
-use Maarheeze\Compass\Collector\SiteReports\SiteReportsCollector;
 use Maarheeze\Compass\Models\Run;
 use Maarheeze\Compass\Models\Site;
 use Maarheeze\Uuid\Uuid;
@@ -25,8 +24,6 @@ readonly class RunRecorder
         private Context $context,
         private QueueingDispatcher $dispatcher,
         private QueueNames $queueNames,
-        private SourceConfigs $sourceConfigs,
-        private SourceDrivers $sourceDrivers,
     ) {
     }
 
@@ -50,19 +47,25 @@ readonly class RunRecorder
         ]);
     }
 
-    public function startSiteInspections(Site $site): void
+    public function startSiteInspection(Site $site): void
     {
         if ($site->report === null) {
             return;
         }
 
-        foreach ($this->sourceConfigs->all() as $sourceConfig) {
-            if (!$this->sourceDrivers->hasCollector($sourceConfig->key, SiteReportsCollector::class)) {
-                continue;
-            }
+        $runId = Uuid::generate();
+        $run = new Run([
+            'id' => $runId,
+            'task' => TaskType::SITE_REPORTS,
+            'status' => RunStatus::QUEUED,
+        ]);
+        $run->subject()->associate($site);
+        $run->save();
 
-            $this->startSiteInspection($site, $sourceConfig->key);
-        }
+        $this->dispatch($runId, new InspectSite($site), QueuePriority::HIGH, [
+            'task' => TaskType::SITE_REPORTS->value,
+            'site' => $site->name,
+        ]);
     }
 
     public function startTask(
@@ -119,24 +122,5 @@ readonly class RunRecorder
             },
             [self::RUN_ID_CONTEXT_KEY => $runId->toString()],
         );
-    }
-
-    private function startSiteInspection(Site $site, string $source): void
-    {
-        $runId = Uuid::generate();
-        $run = new Run([
-            'id' => $runId,
-            'source' => $source,
-            'collector' => CollectorType::SITE_REPORTS,
-            'status' => RunStatus::QUEUED,
-        ]);
-        $run->subject()->associate($site);
-        $run->save();
-
-        $this->dispatch($runId, new InspectSite($site, $source), QueuePriority::HIGH, [
-            'source' => $source,
-            'collector' => CollectorType::SITE_REPORTS->value,
-            'site' => $site->name,
-        ]);
     }
 }

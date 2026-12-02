@@ -20,7 +20,7 @@ test('handle starts a run of the collector of the source', function (): void {
     $source = fake()->slug();
     $collectorType = Assert::isInstanceOf(fake()->randomElement(CollectorType::cases()), CollectorType::class);
     $this->setConfiguration('compass.sources', [
-        $source => ['schedule' => [$collectorType->value => Assert::isInstanceOf(fake()->randomElement(ScheduleFrequency::cases()), ScheduleFrequency::class)]],
+        $source => ['driver' => fake()->slug(), 'schedule' => [$collectorType->value => Assert::isInstanceOf(fake()->randomElement(ScheduleFrequency::cases()), ScheduleFrequency::class)]],
     ]);
 
     $pendingCommand = Assert::isInstanceOf($this->artisan(CollectCommand::class, [
@@ -61,7 +61,7 @@ test('handle puts the run on the queue of the given priority', function (): void
     $source = fake()->slug();
     $collectorType = Assert::isInstanceOf(fake()->randomElement(CollectorType::cases()), CollectorType::class);
     $this->setConfiguration('compass.sources', [
-        $source => ['schedule' => [$collectorType->value => Assert::isInstanceOf(fake()->randomElement(ScheduleFrequency::cases()), ScheduleFrequency::class)]],
+        $source => ['driver' => fake()->slug(), 'schedule' => [$collectorType->value => Assert::isInstanceOf(fake()->randomElement(ScheduleFrequency::cases()), ScheduleFrequency::class)]],
     ]);
 
     $pendingCommand = Assert::isInstanceOf($this->artisan(CollectCommand::class, [
@@ -142,7 +142,7 @@ test('handle starts no run for a collector that does not exist', function (): vo
 
 test('handle refuses a collector that requires a schedule the source does not give it', function (): void {
     $source = fake()->slug();
-    $this->setConfiguration('compass.sources', [$source => ['schedule' => []]]);
+    $this->setConfiguration('compass.sources', [$source => ['driver' => fake()->slug(), 'schedule' => []]]);
 
     $pendingCommand = Assert::isInstanceOf($this->artisan(CollectCommand::class, [
         'source' => $source,
@@ -154,7 +154,7 @@ test('handle refuses a collector that requires a schedule the source does not gi
 
 test('handle starts no run for a collector that requires a schedule the source does not give it', function (): void {
     $source = fake()->slug();
-    $this->setConfiguration('compass.sources', [$source => ['schedule' => []]]);
+    $this->setConfiguration('compass.sources', [$source => ['driver' => fake()->slug(), 'schedule' => []]]);
 
     $pendingCommand = Assert::isInstanceOf($this->artisan(CollectCommand::class, [
         'source' => $source,

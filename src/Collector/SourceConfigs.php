@@ -8,10 +8,13 @@ use Webmozart\Assert\Assert;
 
 readonly class SourceConfigs
 {
+    private const string REMOVED_CLIENT_DRIVER = 'compass-client';
+
     /**
      * @param array<mixed> $sources
      */
     public function __construct(
+        private CollectorLogger $collectorLogger,
         private array $sources,
     ) {
     }
@@ -24,7 +27,15 @@ readonly class SourceConfigs
         $sourceConfigs = [];
 
         foreach ($this->sources as $source => $settings) {
-            $sourceConfigs[] = new SourceConfig(Assert::stringNotEmpty($source), Assert::isMap($settings));
+            $sourceConfig = new SourceConfig(Assert::stringNotEmpty($source), Assert::isMap($settings));
+
+            if ($sourceConfig->driver() === self::REMOVED_CLIENT_DRIVER) {
+                $this->collectorLogger->debug('Source ignored, the client is no longer a source', ['source' => $source]);
+
+                continue;
+            }
+
+            $sourceConfigs[] = $sourceConfig;
         }
 
         return $sourceConfigs;

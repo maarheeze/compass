@@ -15,6 +15,7 @@ use Maarheeze\Compass\Collector\SourceConfigs;
 use Maarheeze\Compass\Console\CheckMembershipsCommand;
 use Maarheeze\Compass\Console\CheckSiteEndpointsCommand;
 use Maarheeze\Compass\Console\CollectCommand;
+use Maarheeze\Compass\Console\InspectSitesCommand;
 use Maarheeze\Compass\Console\PruneHistoryCommand;
 use Webmozart\Assert\Assert;
 
@@ -29,6 +30,14 @@ class ScheduleProvider extends ServiceProvider
 
             $schedule->command(CheckSiteEndpointsCommand::SIGNATURE)->everyMinute();
             $schedule->command(PruneHistoryCommand::SIGNATURE)->daily();
+
+            $this->scheduleAt(
+                $schedule->command(InspectSitesCommand::SIGNATURE),
+                Assert::isInstanceOf(
+                    $app->make(Repository::class)->get('compass.client.schedule'),
+                    ScheduleFrequency::class,
+                ),
+            );
 
             $this->scheduleAt(
                 $schedule->command(CheckMembershipsCommand::SIGNATURE),

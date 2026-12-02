@@ -49,3 +49,24 @@ test('all is the config of every source, by its key', function (): void {
     expect($allSources)
         ->toBe($sources);
 });
+
+test('all leaves out a source of the compass client driver', function (): void {
+    $source = fake()->unique()->slug();
+    $this->setConfiguration('compass.sources', [
+        fake()->unique()->slug() => [
+            'driver' => 'compass-client',
+        ],
+        $source => [
+            'driver' => fake()->slug(),
+        ],
+    ]);
+
+    $sourceConfigs = $this->application()->make(SourceConfigs::class);
+    $allSourceConfigs = $sourceConfigs->all();
+
+    $allSources = array_map(static function (SourceConfig $sourceConfig): string {
+        return $sourceConfig->key;
+    }, $allSourceConfigs);
+    expect($allSources)
+        ->toBe([$source]);
+});

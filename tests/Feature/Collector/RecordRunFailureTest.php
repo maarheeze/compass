@@ -90,7 +90,7 @@ test('handle leaves a provider failure of a job of one subject to its run result
     $recordRunFailure = $this->application()->make(RecordRunFailure::class);
 
     expect(static function () use ($recordRunFailure): void {
-        $recordRunFailure->handle(new InspectSite(Site::factory()->create(), fake()->slug()), static function (): void {
+        $recordRunFailure->handle(new InspectSite(Site::factory()->create()), static function (): void {
             throw CollectingFailed::fromThrowable(new RuntimeException(fake()->sentence()));
         });
     })
@@ -125,7 +125,7 @@ test('handle runs the job', function (): void {
 });
 
 test('handle runs a job of one subject', function (): void {
-    $inspectSite = new InspectSite(Site::factory()->create(), fake()->slug());
+    $inspectSite = new InspectSite(Site::factory()->create());
     $ranInspectSite = null;
 
     $recordRunFailure = $this->application()->make(RecordRunFailure::class);

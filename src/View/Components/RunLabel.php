@@ -34,17 +34,22 @@ class RunLabel extends Component
 
     private function runLabel(Run $run): string
     {
+        $runTypeLabel = $this->runTypeLabel($run);
+
+        if ($run->subject === null) {
+            return $runTypeLabel;
+        }
+
+        return sprintf('%s · %s', $runTypeLabel, $run->subject->name);
+    }
+
+    private function runTypeLabel(Run $run): string
+    {
         if ($run->collector === null) {
             return $this->translatedLabel(Assert::isInstanceOf($run->task, TaskType::class));
         }
 
-        $collectorLabel = sprintf('%s · %s', $run->source, $this->translatedLabel($run->collector));
-
-        if ($run->subject === null) {
-            return $collectorLabel;
-        }
-
-        return sprintf('%s · %s', $collectorLabel, $run->subject->name);
+        return sprintf('%s · %s', $run->source, $this->translatedLabel($run->collector));
     }
 
     private function translatedLabel(LabelledEnum $labelledEnum): string

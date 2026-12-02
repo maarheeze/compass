@@ -2,26 +2,25 @@
 
 declare(strict_types=1);
 
-namespace Maarheeze\Compass\Collector\Drivers\CompassClient;
+namespace Maarheeze\Compass\Collector\SiteReports\Client;
 
 use Illuminate\Contracts\Routing\UrlGenerator;
 use Illuminate\Http\Client\ConnectionException;
 use Illuminate\Http\Client\Factory as HttpFactory;
 use Illuminate\Http\Client\Response;
-use Maarheeze\Compass\Collector\CollectorSchedule;
-use Maarheeze\Compass\Collector\CollectorType;
 use Maarheeze\Compass\Collector\HttpExchangeLogger;
+use Maarheeze\Compass\Console\InspectSitesCommand;
 use Maarheeze\Compass\Http\RouteName;
 use Maarheeze\Compass\Models\SiteReport;
+use Maarheeze\Compass\Scheduling\ScheduledCommands;
 
 readonly class SiteClient
 {
     public function __construct(
-        private CollectorSchedule $collectorSchedule,
+        private string $defaultPath,
         private HttpFactory $http,
         private HttpExchangeLogger $httpExchangeLogger,
-        private string $path,
-        private string $source,
+        private ScheduledCommands $scheduledCommands,
         private UrlGenerator $urlGenerator,
     ) {
     }
@@ -49,7 +48,10 @@ readonly class SiteClient
      */
     private function compassApiFields(): array
     {
-        $siteReportsNextRunAt = $this->collectorSchedule->nextRunAt($this->source, CollectorType::SITE_REPORTS);
+        $siteReportsNextRunAt = $this->scheduledCommands
+            ->all()
+            ->withCommand(InspectSitesCommand::SIGNATURE)
+            ?->nextRunAt;
 
         if ($siteReportsNextRunAt === null) {
             return [];
@@ -66,7 +68,7 @@ readonly class SiteClient
         $siteClientSettings = $siteReport->site->clientSettings()->firstOrNew();
 
         if ($siteClientSettings->path === null) {
-            return $this->path;
+            return $this->defaultPath;
         }
 
         return $siteClientSettings->path;

@@ -30,6 +30,6 @@ class InspectRequestingSite implements ShouldQueue
             return;
         }
 
-        $runRecorder->startSiteInspections($requestingSite);
+        $runRecorder->startSiteInspection($requestingSite);
     }
 }

@@ -17,16 +17,20 @@ test('label of a collector run is its source and collector', function (): void {
         ->toBe(sprintf('%s · Repositories', $run->source));
 });
 
-test('label of a collector run with a subject ends with the name of its subject', function (): void {
+test('label of a task run with a subject ends with the name of its subject', function (): void {
     $site = Site::factory()->create();
     $run = Run::factory()
         ->for($site, 'subject')
-        ->create(['collector' => CollectorType::SITE_REPORTS]);
+        ->create([
+            'source' => null,
+            'collector' => null,
+            'task' => TaskType::SITE_REPORTS,
+        ]);
 
     $runLabel = $this->application()->make(RunLabel::class, ['run' => $run]);
 
     expect($runLabel->label)
-        ->toBe(sprintf('%s · Site reports · %s', $run->source, $site->name));
+        ->toBe(sprintf('Site reports · %s', $site->name));
 });
 
 test('label of a task run is its task', function (): void {

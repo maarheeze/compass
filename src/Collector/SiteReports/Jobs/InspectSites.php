@@ -11,8 +11,7 @@ use Illuminate\Queue\InteractsWithQueue;
 use Maarheeze\Compass\Collector\CollectorLogger;
 use Maarheeze\Compass\Collector\Concerns\RetriesWhileLocked;
 use Maarheeze\Compass\Collector\LockedJob;
-use Maarheeze\Compass\Collector\SiteReports\SiteReportsCollector;
-use Maarheeze\Compass\Collector\SourceDrivers;
+use Maarheeze\Compass\Collector\TaskType;
 use Maarheeze\Compass\Models\Site;
 use Webmozart\Assert\Assert;
 
@@ -23,17 +22,8 @@ class InspectSites implements LockedJob
     use Queueable;
     use RetriesWhileLocked;
 
-    public function __construct(
-        public readonly string $source,
-    ) {
-    }
-
-    public function handle(
-        CollectorLogger $collectorLogger,
-        SourceDrivers $sourceDrivers,
-    ): void {
-        $sourceDrivers->collector($this->source, SiteReportsCollector::class);
-
+    public function handle(CollectorLogger $collectorLogger): void
+    {
         $batch = Assert::isInstanceOf($this->batch(), Batch::class);
         $collectedSiteChunks = Site::query()
             ->collected()
@@ -44,7 +34,7 @@ class InspectSites implements LockedJob
             $inspectSiteJobs = [];
 
             foreach ($collectedSites as $collectedSite) {
-                $inspectSiteJobs[] = new InspectSite($collectedSite, $this->source);
+                $inspectSiteJobs[] = new InspectSite($collectedSite);
 
                 $collectorLogger->debug('Site inspection queued', ['site' => $collectedSite->name]);
             }
@@ -55,6 +45,6 @@ class InspectSites implements LockedJob
 
     public function lockKey(): string
     {
-        return $this->source;
+        return TaskType::SITE_REPORTS->value;
     }
 }

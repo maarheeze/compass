@@ -80,7 +80,7 @@ readonly class SiteController
 
     public function inspect(Site $site, Request $request): RedirectResponse|Response
     {
-        $this->runRecorder->startSiteInspections($site);
+        $this->runRecorder->startSiteInspection($site);
 
         if ($request->expectsJson()) {
             return $this->responseFactory->noContent(Response::HTTP_ACCEPTED);

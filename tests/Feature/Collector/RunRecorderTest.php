@@ -255,65 +255,48 @@ test('start collector logs the start of the run with its run id in the log conte
         ->toBeTrue();
 });
 
-test('start site inspections records a queued site reports run with the site as its subject for each source with a site reports collector', function (): void {
+test('start site inspection records a queued site reports run with the site as its subject', function (): void {
     $this->application()->instance(QueueingDispatcher::class, new BusFake($this->application()->make(QueueingDispatcher::class)));
-    $clientSources = [fake()->unique()->slug(), fake()->unique()->slug()];
-    $this->setConfiguration('compass.sources', [
-        $clientSources[0] => ['driver' => 'compass-client', 'path' => '/_compass'],
-        $clientSources[1] => ['driver' => 'compass-client', 'path' => '/_compass'],
-        fake()->unique()->slug() => ['driver' => fake()->slug()],
-    ]);
     $site = Site::factory()->create();
     SiteReport::factory()->create(['site_id' => $site->id]);
 
     $runRecorder = $this->application()->make(RunRecorder::class);
-    $runRecorder->startSiteInspections($site);
+    $runRecorder->startSiteInspection($site);
 
-    $inspectedSources = Run::query()
-        ->where('subject_type', $site->getMorphClass())
-        ->where('subject_id', $site->id)
-        ->where('collector', CollectorType::SITE_REPORTS)
-        ->where('status', RunStatus::QUEUED)
-        ->pluck('source');
-
-    expect($inspectedSources->all())
-        ->toEqualCanonicalizing($clientSources);
+    $this->assertDatabaseHas(Run::class, [
+        'subject_type' => $site->getMorphClass(),
+        'subject_id' => $site->id,
+        'task' => TaskType::SITE_REPORTS,
+        'status' => RunStatus::QUEUED,
+    ]);
 });
 
-test('start site inspections starts nothing for a site without a report', function (): void {
+test('start site inspection starts nothing for a site without a report', function (): void {
     $busFake = new BusFake($this->application()->make(QueueingDispatcher::class));
     $this->application()->instance(QueueingDispatcher::class, $busFake);
-    $this->setConfiguration('compass.sources', [
-        fake()->slug() => ['driver' => 'compass-client', 'path' => '/_compass'],
-    ]);
 
     $runRecorder = $this->application()->make(RunRecorder::class);
-    $runRecorder->startSiteInspections(Site::factory()->create());
+    $runRecorder->startSiteInspection(Site::factory()->create());
 
     $busFake->assertNothingDispatched();
 });
 
-test('start site inspections chains the batch of the inspection of the site for the client source before finishing the run', function (): void {
+test('start site inspection chains the batch of the inspection of the site before finishing the run', function (): void {
     $busFake = new BusFake($this->application()->make(QueueingDispatcher::class));
     $this->application()->instance(QueueingDispatcher::class, $busFake);
-    $source = fake()->slug();
-    $this->setConfiguration('compass.sources', [
-        $source => ['driver' => 'compass-client', 'path' => '/_compass'],
-    ]);
     $site = Site::factory()->create();
     SiteReport::factory()->create(['site_id' => $site->id]);
 
     $runRecorder = $this->application()->make(RunRecorder::class);
-    $runRecorder->startSiteInspections($site);
+    $runRecorder->startSiteInspection($site);
 
     $runId = Run::query()->sole()->id;
     $busFake->assertChained([
-        $busFake->chainedBatch(static function (PendingBatch $pendingBatch) use ($site, $source): bool {
+        $busFake->chainedBatch(static function (PendingBatch $pendingBatch) use ($site): bool {
             $inspectSite = $pendingBatch->jobs->sole();
 
             return $inspectSite instanceof InspectSite
-                && $inspectSite->site->id->equals($site->id)
-                && $inspectSite->source === $source;
+                && $inspectSite->site->id->equals($site->id);
         }),
         static function (FinishRun $finishRun) use ($runId): bool {
             return $finishRun->runId->equals($runId);
@@ -321,19 +304,16 @@ test('start site inspections chains the batch of the inspection of the site for 
     ]);
 });
 
-test('start site inspections puts the batch on the high queue', function (): void {
+test('start site inspection puts the batch on the high queue', function (): void {
     $busFake = new BusFake($this->application()->make(QueueingDispatcher::class));
     $this->application()->instance(QueueingDispatcher::class, $busFake);
     $highQueue = fake()->slug();
     $this->setConfiguration('compass.high_queue', $highQueue);
-    $this->setConfiguration('compass.sources', [
-        fake()->slug() => ['driver' => 'compass-client', 'path' => '/_compass'],
-    ]);
     $site = Site::factory()->create();
     SiteReport::factory()->create(['site_id' => $site->id]);
 
     $runRecorder = $this->application()->make(RunRecorder::class);
-    $runRecorder->startSiteInspections($site);
+    $runRecorder->startSiteInspection($site);
 
     $busFake->assertChained([
         $busFake->chainedBatch(static function (PendingBatch $pendingBatch) use ($highQueue): bool {
