@@ -27,11 +27,11 @@ template reads `$deploymentState` and `$missingState` from them.
 
 ### Client settings moved off the site reports
 
-A site's own client `path` is now kept in `SiteClientSettings`, per site and
-source, instead of on `SiteReport`, which no longer has a `path`;
+A site's own client `path` is now kept in `SiteClientSettings`, one per site,
+instead of on `SiteReport`, which no longer has a `path`;
 `php artisan migrate` moves the paths over. Its edit page moved with it:
 use the routes `compass.site.client-settings.edit` and
-`compass.site.client-settings.update`, taking the site and the source, instead
+`compass.site.client-settings.update`, taking the site, instead
 of `compass.site.report.edit` and `compass.site.report.update`, and the
 components `site-client-settings-form` and `site-client-settings-edit-link`
 instead of `site-report-form` and `site-report-edit-link`.
@@ -140,10 +140,25 @@ If you added a provider, register its driver once with
 instead of extending a `*CollectorManager` per kind; the managers are removed.
 The driver is one class implementing every collector contract the provider
 can deliver, such as `RepositoriesCollector` and `IssuesCollector`. The
-built-in collectors are replaced by `GitHubDriver`, `ForgeDriver` and
-`CompassClientDriver`.
+built-in collectors are replaced by `GitHubDriver` and `ForgeDriver`.
 
-### `scheduler_grace_minutes` added to the `compass-client` source
+### Compass client moved out of the sources
 
-Add `'scheduler_grace_minutes' => 10` to a `compass-client` source. A source
-without it cannot inspect sites.
+The client is no longer a source: it is always on, and a site is left alone
+through its own client check. Remove the `compass-client` source from
+`sources` in a published `config/compass.php`; one left there is ignored.
+Add the `client` section in its place, moving over the source's `path` as
+`default_path`, its `scheduler_grace_minutes` and its `site_reports` schedule:
+
+```php
+'client' => [
+    'default_path' => '/_compass',
+    'schedule' => \Maarheeze\Compass\Collector\ScheduleFrequency::HOURLY,
+    'scheduler_grace_minutes' => 10,
+],
+```
+
+The inspections are now the `compass:sites-inspect` command. Run
+`php artisan migrate` too: a site keeps one report and one set of client
+settings, the most recently updated, and the runs of the `site_reports`
+collector become runs of the "Site reports" task.

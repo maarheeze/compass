@@ -152,20 +152,17 @@ Compass recognises the client by the `X-Compass-Client` header it sends from ver
 
 A site without a deployment is never asked for its report. A site whose repository Compass collects is only asked when that repository's `composer.lock` has the client; any other deployed site is always asked.
 
+The client needs no source: Compass inspects the sites on the schedule of the `client` section in `config/compass.php`, hourly by default:
+
 ```php
-'sources' => [
-    'compass-client' => [
-        'driver' => 'compass-client',
-        'path' => '/_compass',
-        'scheduler_grace_minutes' => 10,
-        'schedule' => [
-            'site_reports' => ScheduleFrequency::HOURLY,
-        ],
-    ],
+'client' => [
+    'default_path' => '/_compass',
+    'schedule' => ScheduleFrequency::HOURLY,
+    'scheduler_grace_minutes' => 10,
 ],
 ```
 
-`scheduler_grace_minutes` is how long ago the scheduler may have last run, at the moment of a report, before it counts as not running.
+`default_path` is where on a site the client answers, unless the site's client settings give a path of its own. `scheduler_grace_minutes` is how long ago the scheduler may have last run, at the moment of a report, before it counts as not running.
 
 ## Licence
 
