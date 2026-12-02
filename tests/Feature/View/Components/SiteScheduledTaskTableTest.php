@@ -9,7 +9,7 @@ use Maarheeze\Compass\Models\SiteReport;
 use Maarheeze\Compass\Models\SiteScheduledTask;
 use Maarheeze\Compass\View\Components\SiteScheduledTaskTable;
 
-test('scheduled tasks are the tasks of the reports whose scheduler is judged', function (): void {
+test('scheduled tasks are the tasks of the report whose scheduler is judged', function (): void {
     $collectedAt = CarbonImmutable::instance(fake()->dateTime())->startOfSecond();
     $siteReport = SiteReport::factory()->create([
         'status' => SiteReportStatus::OK,

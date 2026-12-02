@@ -72,7 +72,7 @@ class SiteEndpointBuilder extends Builder
     {
         return SiteEndpointCheck::query()
             ->select('compass_site_endpoint_checks.id')
-            ->whereHas('site.reports', static function (QueryBuilder $siteReportQuery): void {
+            ->whereHas('site.report', static function (QueryBuilder $siteReportQuery): void {
                 $siteReportQuery->whereColumn('compass_site_reports.id', 'compass_site_endpoints.site_report_id');
             })
             ->whereColumn('compass_site_endpoint_checks.path', 'compass_site_endpoints.path')

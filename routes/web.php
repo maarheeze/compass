@@ -81,9 +81,9 @@ Route::middleware('web')
                     ->name(RouteName::SITE_ENDPOINT_CHECKS);
                 Route::delete('/{site}/endpoint-checks/{endpointPath}', [SiteEndpointCheckController::class, 'delete'])
                     ->name(RouteName::SITE_ENDPOINT_CHECKS_DELETE);
-                Route::get('/{site}/client-settings/{clientSource}/edit', [SiteClientSettingsController::class, 'edit'])
+                Route::get('/{site}/client-settings/edit', [SiteClientSettingsController::class, 'edit'])
                     ->name(RouteName::SITE_CLIENT_SETTINGS_EDIT);
-                Route::patch('/{site}/client-settings/{clientSource}', [SiteClientSettingsController::class, 'update'])
+                Route::patch('/{site}/client-settings', [SiteClientSettingsController::class, 'update'])
                     ->name(RouteName::SITE_CLIENT_SETTINGS_UPDATE);
             });
 

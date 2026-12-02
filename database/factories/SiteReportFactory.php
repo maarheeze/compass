@@ -26,7 +26,6 @@ class SiteReportFactory extends Factory
     {
         return [
             'site_id' => Site::factory(),
-            'source' => fake()->slug(),
             'status' => fake()->randomElement(SiteReportStatus::cases()),
             'app_debug' => fake()->optional()->boolean(),
             'app_env' => fake()->optional()->word(),

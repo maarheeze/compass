@@ -13,7 +13,6 @@ use Maarheeze\Compass\Collector\SiteReports\SiteClientSettingsCheck;
 use Maarheeze\Compass\Http\Requests\UpdateSiteClientSettingsRequest;
 use Maarheeze\Compass\Http\RouteName;
 use Maarheeze\Compass\Models\Site;
-use Maarheeze\Compass\Models\SiteClientSettings;
 use Webmozart\Assert\Assert;
 
 readonly class SiteClientSettingsController
@@ -24,31 +23,23 @@ readonly class SiteClientSettingsController
     ) {
     }
 
-    public function edit(Site $site, string $clientSource, Request $request): View
+    public function edit(Site $site, Request $request): View
     {
-        $siteClientSettings = $site
-            ->clientSettings()
-            ->firstOrNew(['source' => $clientSource]);
-
+        $siteClientSettings = $site->clientSettings()->firstOrNew();
         $check = Assert::string($request->old('check', $siteClientSettings->check->value));
 
         return $this->view->make('compass::sites.client-settings.edit', [
             'check' => SiteClientSettingsCheck::from($check),
             'path' => $request->old('path', $siteClientSettings->path),
             'site' => $site,
-            'source' => $clientSource,
         ]);
     }
 
     public function update(
         Site $site,
-        string $clientSource,
         UpdateSiteClientSettingsRequest $updateSiteClientSettingsRequest,
     ): RedirectResponse {
-        SiteClientSettings::query()->updateOrCreate(
-            ['site_id' => $site->id, 'source' => $clientSource],
-            $updateSiteClientSettingsRequest->validated(),
-        );
+        $site->clientSettings()->updateOrCreate([], $updateSiteClientSettingsRequest->validated());
 
         return $this->redirector->route(RouteName::SITE, $site);
     }

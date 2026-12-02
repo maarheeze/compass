@@ -10,13 +10,15 @@ use Maarheeze\Compass\Models\Run;
 use Maarheeze\Compass\Models\Site;
 use Maarheeze\Compass\Models\SiteReport;
 
-test('handle starts a site inspection run of the site with the key for each source of its reports', function (): void {
+test('handle starts a site inspection run of the site with the key for the client source', function (): void {
     $this->application()->instance(QueueingDispatcher::class, new BusFake($this->application()->make(QueueingDispatcher::class)));
+    $source = fake()->slug();
+    $this->setConfiguration('compass.sources', [
+        $source => ['driver' => 'compass-client', 'path' => '/_compass'],
+    ]);
     $key = fake()->sha1();
     $site = Site::factory()->create(['key' => $key]);
-    $siteReports = SiteReport::factory()
-        ->count(2)
-        ->create(['site_id' => $site->id]);
+    SiteReport::factory()->create(['site_id' => $site->id]);
 
     $inspectRequestingSite = new InspectRequestingSite($key);
     $this->application()->call([$inspectRequestingSite, 'handle']);
@@ -28,7 +30,7 @@ test('handle starts a site inspection run of the site with the key for each sour
         ->pluck('source');
 
     expect($inspectedSources->all())
-        ->toEqualCanonicalizing($siteReports->pluck('source')->all());
+        ->toBe([$source]);
 });
 
 test('handle starts nothing when no site has the key', function (): void {

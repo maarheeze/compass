@@ -1,1 +1,1 @@
-{{ $alertSubject->site->name }} ({{ $alertSubject->source }})
+{{ $alertSubject->site->name }}

@@ -35,16 +35,16 @@ readonly class MissingSiteResolver
         $missingSite = Site::query()
             ->whereKey($site->id)
             ->notCollected()
-            ->with('reports.endpoints')
+            ->with('report.endpoints')
             ->firstOrFail();
 
         $this->connection->transaction(static function () use ($missingSite): void {
-            foreach ($missingSite->reports as $siteReport) {
-                foreach ($siteReport->endpoints as $siteEndpoint) {
+            if ($missingSite->report !== null) {
+                foreach ($missingSite->report->endpoints as $siteEndpoint) {
                     $siteEndpoint->delete();
                 }
 
-                $siteReport->delete();
+                $missingSite->report->delete();
             }
 
             $missingSite->delete();

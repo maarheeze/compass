@@ -35,11 +35,11 @@ test('render renders the site name followed by the path of a site endpoint', fun
         ->toBe(sprintf('%s%s', $siteEndpoint->siteReport->site->name, $siteEndpoint->path->toString()));
 });
 
-test('render renders the site name followed by the source of a site report', function (): void {
+test('render renders the site name of a site report', function (): void {
     $siteReport = SiteReport::factory()->create();
 
     $alertSubjectName = $this->application()->make(AlertSubjectName::class, ['alertSubject' => $siteReport]);
 
     expect($alertSubjectName->render()->toHtml())
-        ->toBe(sprintf('%s (%s)', $siteReport->site->name, $siteReport->source));
+        ->toBe($siteReport->site->name);
 });

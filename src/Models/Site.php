@@ -11,15 +11,14 @@ use Illuminate\Database\Eloquent\HasCollection;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\HasOne;
 use Maarheeze\Compass\Alerts\AlertSubject;
 use Maarheeze\Compass\Collections\AlertCheckCollection;
 use Maarheeze\Compass\Collections\AlertCollection;
 use Maarheeze\Compass\Collections\RunResultCollection;
-use Maarheeze\Compass\Collections\SiteClientSettingsCollection;
 use Maarheeze\Compass\Collections\SiteCollection;
 use Maarheeze\Compass\Collections\SiteDomainCollection;
 use Maarheeze\Compass\Collections\SiteEndpointCheckCollection;
-use Maarheeze\Compass\Collections\SiteReportCollection;
 use Maarheeze\Compass\Collector\SiteProcesses\QueueWorkerState;
 use Maarheeze\Compass\Collector\Sites\DeploymentStatus;
 use Maarheeze\Compass\Database\Factories\SiteFactory;
@@ -61,10 +60,10 @@ use Maarheeze\Uuid\Uuid;
  *
  * @property-read AlertCheckCollection $alertChecks
  * @property-read AlertCollection $alerts
- * @property-read SiteClientSettingsCollection $clientSettings
+ * @property-read ?SiteClientSettings $clientSettings
  * @property-read SiteDomainCollection $domains
  * @property-read SiteEndpointCheckCollection $endpointChecks
- * @property-read SiteReportCollection $reports
+ * @property-read ?SiteReport $report
  * @property-read ?Repository $repository
  * @property-read RunResultCollection $runResults
  * @property-read Server $server
@@ -120,11 +119,11 @@ class Site extends Model implements AlertSubject
     }
 
     /**
-     * @return HasMany<SiteClientSettings, $this>
+     * @return HasOne<SiteClientSettings, $this>
      */
-    public function clientSettings(): HasMany
+    public function clientSettings(): HasOne
     {
-        return $this->hasMany(SiteClientSettings::class);
+        return $this->hasOne(SiteClientSettings::class);
     }
 
     /**
@@ -144,11 +143,11 @@ class Site extends Model implements AlertSubject
     }
 
     /**
-     * @return HasMany<SiteReport, $this>
+     * @return HasOne<SiteReport, $this>
      */
-    public function reports(): HasMany
+    public function report(): HasOne
     {
-        return $this->hasMany(SiteReport::class);
+        return $this->hasOne(SiteReport::class);
     }
 
     /**

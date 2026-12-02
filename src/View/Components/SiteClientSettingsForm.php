@@ -15,13 +15,13 @@ use Maarheeze\Compass\Models\Site;
 class SiteClientSettingsForm extends Component
 {
     public readonly string $cancelUrl;
+
     /** @var list<SiteClientSettingsCheck> */
     public readonly array $checks;
     public readonly string $updateUrl;
 
     public function __construct(
         Site $site,
-        string $source,
         public readonly ?string $path,
         public readonly SiteClientSettingsCheck $check,
         UrlGenerator $urlGenerator,
@@ -29,7 +29,7 @@ class SiteClientSettingsForm extends Component
     ) {
         $this->cancelUrl = $urlGenerator->route(RouteName::SITE->value, $site);
         $this->checks = SiteClientSettingsCheck::cases();
-        $this->updateUrl = $urlGenerator->route(RouteName::SITE_CLIENT_SETTINGS_UPDATE->value, [$site, $source]);
+        $this->updateUrl = $urlGenerator->route(RouteName::SITE_CLIENT_SETTINGS_UPDATE->value, $site);
     }
 
     public function render(): View

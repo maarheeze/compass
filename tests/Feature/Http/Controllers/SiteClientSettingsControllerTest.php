@@ -9,57 +9,47 @@ use Maarheeze\Compass\Models\SiteClientSettings;
 use Maarheeze\Compass\Models\User;
 use Maarheeze\Compass\Providers\AuthenticationProvider;
 
-test('edit contains the path of the client settings of the site and source', function (): void {
-    $source = fake()->slug();
-    $this->setConfiguration('compass.sources', [$source => ['driver' => 'compass-client', 'path' => '/_compass']]);
+test('edit contains the path of the client settings of the site', function (): void {
     $siteClientSettings = SiteClientSettings::factory()->create([
-        'source' => $source,
         'path' => sprintf('/%s', fake()->slug()),
     ]);
     $this->actingAs(User::factory()->create(), AuthenticationProvider::GUARD);
 
-    $response = $this->get(route(RouteName::SITE_CLIENT_SETTINGS_EDIT, [$siteClientSettings->site, $source]));
+    $response = $this->get(route(RouteName::SITE_CLIENT_SETTINGS_EDIT, $siteClientSettings->site));
 
     $response->assertViewHas('path', $siteClientSettings->path);
 });
 
-test('edit contains no path for a site without client settings for the source', function (): void {
-    $source = fake()->slug();
-    $this->setConfiguration('compass.sources', [$source => ['driver' => 'compass-client', 'path' => '/_compass']]);
+test('edit contains no path for a site without client settings', function (): void {
     $this->actingAs(User::factory()->create(), AuthenticationProvider::GUARD);
 
-    $response = $this->get(route(RouteName::SITE_CLIENT_SETTINGS_EDIT, [Site::factory()->create(), $source]));
+    $response = $this->get(route(RouteName::SITE_CLIENT_SETTINGS_EDIT, Site::factory()->create()));
 
     $response->assertViewHas('path', null);
 });
 
-test('update creates the client settings of the site and source', function (): void {
-    $source = fake()->slug();
-    $this->setConfiguration('compass.sources', [$source => ['driver' => 'compass-client', 'path' => '/_compass']]);
+test('update creates the client settings of the site', function (): void {
     $site = Site::factory()->create();
     $path = sprintf('/%s', fake()->slug());
     $this->actingAs(User::factory()->create(), AuthenticationProvider::GUARD);
 
-    $this->patch(route(RouteName::SITE_CLIENT_SETTINGS_UPDATE, [$site, $source]), [
+    $this->patch(route(RouteName::SITE_CLIENT_SETTINGS_UPDATE, $site), [
         'check' => SiteClientSettingsCheck::AUTOMATIC->value,
         'path' => $path,
     ]);
 
     $this->assertDatabaseHas(SiteClientSettings::class, [
         'site_id' => $site->id,
-        'source' => $source,
         'path' => $path,
     ]);
 });
 
 test('update changes the path of existing client settings', function (): void {
-    $source = fake()->slug();
-    $this->setConfiguration('compass.sources', [$source => ['driver' => 'compass-client', 'path' => '/_compass']]);
-    $siteClientSettings = SiteClientSettings::factory()->create(['source' => $source]);
+    $siteClientSettings = SiteClientSettings::factory()->create();
     $path = sprintf('/%s', fake()->slug());
     $this->actingAs(User::factory()->create(), AuthenticationProvider::GUARD);
 
-    $this->patch(route(RouteName::SITE_CLIENT_SETTINGS_UPDATE, [$siteClientSettings->site, $source]), [
+    $this->patch(route(RouteName::SITE_CLIENT_SETTINGS_UPDATE, $siteClientSettings->site), [
         'check' => SiteClientSettingsCheck::AUTOMATIC->value,
         'path' => $path,
     ]);
@@ -71,15 +61,12 @@ test('update changes the path of existing client settings', function (): void {
 });
 
 test('update clears the path when left empty', function (): void {
-    $source = fake()->slug();
-    $this->setConfiguration('compass.sources', [$source => ['driver' => 'compass-client', 'path' => '/_compass']]);
     $siteClientSettings = SiteClientSettings::factory()->create([
-        'source' => $source,
         'path' => sprintf('/%s', fake()->slug()),
     ]);
     $this->actingAs(User::factory()->create(), AuthenticationProvider::GUARD);
 
-    $this->patch(route(RouteName::SITE_CLIENT_SETTINGS_UPDATE, [$siteClientSettings->site, $source]), [
+    $this->patch(route(RouteName::SITE_CLIENT_SETTINGS_UPDATE, $siteClientSettings->site), [
         'check' => SiteClientSettingsCheck::AUTOMATIC->value,
         'path' => '',
     ]);
@@ -91,12 +78,10 @@ test('update clears the path when left empty', function (): void {
 });
 
 test('update sends the user back to the site', function (): void {
-    $source = fake()->slug();
-    $this->setConfiguration('compass.sources', [$source => ['driver' => 'compass-client', 'path' => '/_compass']]);
     $site = Site::factory()->create();
     $this->actingAs(User::factory()->create(), AuthenticationProvider::GUARD);
 
-    $response = $this->patch(route(RouteName::SITE_CLIENT_SETTINGS_UPDATE, [$site, $source]), [
+    $response = $this->patch(route(RouteName::SITE_CLIENT_SETTINGS_UPDATE, $site), [
         'check' => SiteClientSettingsCheck::AUTOMATIC->value,
         'path' => '',
     ]);
@@ -105,12 +90,10 @@ test('update sends the user back to the site', function (): void {
 });
 
 test('update refuses a path that does not start with a slash', function (): void {
-    $source = fake()->slug();
-    $this->setConfiguration('compass.sources', [$source => ['driver' => 'compass-client', 'path' => '/_compass']]);
     $this->actingAs(User::factory()->create(), AuthenticationProvider::GUARD);
 
     $response = $this->patch(
-        route(RouteName::SITE_CLIENT_SETTINGS_UPDATE, [Site::factory()->create(), $source]),
+        route(RouteName::SITE_CLIENT_SETTINGS_UPDATE, Site::factory()->create()),
         [
             'check' => SiteClientSettingsCheck::AUTOMATIC->value,
             'path' => fake()->slug(),
@@ -120,40 +103,32 @@ test('update refuses a path that does not start with a slash', function (): void
     $response->assertSessionHasErrors('path');
 });
 
-test('edit contains the check of the client settings of the site and source', function (): void {
-    $source = fake()->slug();
-    $this->setConfiguration('compass.sources', [$source => ['driver' => 'compass-client', 'path' => '/_compass']]);
+test('edit contains the check of the client settings of the site', function (): void {
     $siteClientSettings = SiteClientSettings::factory()->create([
-        'source' => $source,
         'check' => SiteClientSettingsCheck::DISABLED,
     ]);
     $this->actingAs(User::factory()->create(), AuthenticationProvider::GUARD);
 
-    $response = $this->get(route(RouteName::SITE_CLIENT_SETTINGS_EDIT, [$siteClientSettings->site, $source]));
+    $response = $this->get(route(RouteName::SITE_CLIENT_SETTINGS_EDIT, $siteClientSettings->site));
 
     $response->assertViewHas('check', SiteClientSettingsCheck::DISABLED);
 });
 
-test('edit contains the automatic check for a site without client settings for the source', function (): void {
-    $source = fake()->slug();
-    $this->setConfiguration('compass.sources', [$source => ['driver' => 'compass-client', 'path' => '/_compass']]);
+test('edit contains the automatic check for a site without client settings', function (): void {
     $this->actingAs(User::factory()->create(), AuthenticationProvider::GUARD);
 
-    $response = $this->get(route(RouteName::SITE_CLIENT_SETTINGS_EDIT, [Site::factory()->create(), $source]));
+    $response = $this->get(route(RouteName::SITE_CLIENT_SETTINGS_EDIT, Site::factory()->create()));
 
     $response->assertViewHas('check', SiteClientSettingsCheck::AUTOMATIC);
 });
 
 test('update changes the check of existing client settings', function (): void {
-    $source = fake()->slug();
-    $this->setConfiguration('compass.sources', [$source => ['driver' => 'compass-client', 'path' => '/_compass']]);
     $siteClientSettings = SiteClientSettings::factory()->create([
-        'source' => $source,
         'check' => SiteClientSettingsCheck::AUTOMATIC,
     ]);
     $this->actingAs(User::factory()->create(), AuthenticationProvider::GUARD);
 
-    $this->patch(route(RouteName::SITE_CLIENT_SETTINGS_UPDATE, [$siteClientSettings->site, $source]), [
+    $this->patch(route(RouteName::SITE_CLIENT_SETTINGS_UPDATE, $siteClientSettings->site), [
         'check' => SiteClientSettingsCheck::DISABLED->value,
         'path' => '',
     ]);
@@ -165,12 +140,10 @@ test('update changes the check of existing client settings', function (): void {
 });
 
 test('update refuses an unknown check', function (): void {
-    $source = fake()->slug();
-    $this->setConfiguration('compass.sources', [$source => ['driver' => 'compass-client', 'path' => '/_compass']]);
     $this->actingAs(User::factory()->create(), AuthenticationProvider::GUARD);
 
     $response = $this->patch(
-        route(RouteName::SITE_CLIENT_SETTINGS_UPDATE, [Site::factory()->create(), $source]),
+        route(RouteName::SITE_CLIENT_SETTINGS_UPDATE, Site::factory()->create()),
         [
             'check' => fake()->slug(),
             'path' => '',

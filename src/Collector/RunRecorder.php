@@ -10,6 +10,7 @@ use Illuminate\Foundation\Bus\PendingChain;
 use Illuminate\Log\Context\Repository as Context;
 use Maarheeze\Compass\Collector\Runs\FinishRun;
 use Maarheeze\Compass\Collector\SiteReports\Jobs\InspectSite;
+use Maarheeze\Compass\Collector\SiteReports\SiteReportsCollector;
 use Maarheeze\Compass\Models\Run;
 use Maarheeze\Compass\Models\Site;
 use Maarheeze\Uuid\Uuid;
@@ -24,6 +25,8 @@ readonly class RunRecorder
         private Context $context,
         private QueueingDispatcher $dispatcher,
         private QueueNames $queueNames,
+        private SourceConfigs $sourceConfigs,
+        private SourceDrivers $sourceDrivers,
     ) {
     }
 
@@ -49,8 +52,16 @@ readonly class RunRecorder
 
     public function startSiteInspections(Site $site): void
     {
-        foreach ($site->reports as $siteReport) {
-            $this->startSiteInspection($site, $siteReport->source);
+        if ($site->report === null) {
+            return;
+        }
+
+        foreach ($this->sourceConfigs->all() as $sourceConfig) {
+            if (!$this->sourceDrivers->hasCollector($sourceConfig->key, SiteReportsCollector::class)) {
+                continue;
+            }
+
+            $this->startSiteInspection($site, $sourceConfig->key);
         }
     }
 

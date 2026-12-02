@@ -17,7 +17,7 @@ class SiteMaintenanceModeBadge extends Component
         Site $site,
         private readonly ViewFactory $view,
     ) {
-        $this->hasMaintenanceModeOn = $site->reports->hasMaintenanceModeOn();
+        $this->hasMaintenanceModeOn = $site->report?->maintenance_mode === true;
     }
 
     public function render(): View

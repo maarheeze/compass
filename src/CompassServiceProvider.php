@@ -28,7 +28,6 @@ use Maarheeze\Compass\Collector\Issues\IssueType;
 use Maarheeze\Compass\Collector\Listeners\BroadcastRunStatus;
 use Maarheeze\Compass\Collector\QueueNames;
 use Maarheeze\Compass\Collector\SiteEndpoint\EndpointPath;
-use Maarheeze\Compass\Http\ClientSourceRouteParameter;
 use Maarheeze\Compass\Http\EndpointPathRouteParameter;
 use Maarheeze\Compass\Http\ErrorPageRenderer;
 use Maarheeze\Compass\Http\FailedJobRouteParameter;
@@ -137,7 +136,6 @@ class CompassServiceProvider extends ServiceProvider
         $router->bind('endpointPath', static function (string $routeParameter) use ($endpointPathRouteParameter): EndpointPath {
             return $endpointPathRouteParameter->decode($routeParameter);
         });
-        $router->bind('clientSource', sprintf('%s@source', ClientSourceRouteParameter::class));
         $router->bind('failedJob', sprintf('%s@failedJob', FailedJobRouteParameter::class));
 
         $this->callAfterResolving(Handler::class, static function (Handler $handler) use ($errorPageRenderer): void {

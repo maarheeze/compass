@@ -23,7 +23,6 @@ use Maarheeze\Compass\Collector\SourceConfigs;
 use Maarheeze\Compass\Collector\SourceDrivers;
 use Maarheeze\Compass\Collector\SubjectJob;
 use Maarheeze\Compass\Models\Site;
-use Maarheeze\Compass\Models\SiteReport;
 use Throwable;
 
 use function sprintf;
@@ -67,7 +66,7 @@ class InspectSite implements SubjectJob
             return;
         }
 
-        $siteReport = SiteReport::query()->firstOrNew(['site_id' => $this->site->id, 'source' => $this->source]);
+        $siteReport = $this->site->report()->firstOrNew();
         $siteReportSynchroniser->storeReport(
             $siteReport,
             $siteReportsCollector->siteReport($siteReport),

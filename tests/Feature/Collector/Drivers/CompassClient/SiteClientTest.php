@@ -20,12 +20,10 @@ use Maarheeze\Compass\Models\SiteReport;
 use Psr\Clock\ClockInterface;
 use Symfony\Component\Clock\MockClock;
 
-test('post requests the path of the client settings of the site and its source', function (): void {
-    $source = fake()->slug();
-    $siteReport = SiteReport::factory()->create(['source' => $source]);
+test('post requests the path of the client settings of the site', function (): void {
+    $siteReport = SiteReport::factory()->create();
     $siteClientSettings = SiteClientSettings::factory()->create([
         'site_id' => $siteReport->site_id,
-        'source' => $source,
         'path' => sprintf('/%s', fake()->slug()),
     ]);
     $http = $this->application()->make(HttpFactory::class);
@@ -36,7 +34,7 @@ test('post requests the path of the client settings of the site and its source',
         $http,
         $this->application()->make(HttpExchangeLogger::class),
         sprintf('/%s', fake()->slug()),
-        $source,
+        fake()->slug(),
         $this->application()->make(UrlGenerator::class),
     );
     $siteClient->post($siteReport, fake()->sha1());
@@ -57,7 +55,7 @@ test('post requests the path of the source for a site without client settings', 
         $http,
         $this->application()->make(HttpExchangeLogger::class),
         $path,
-        $siteReport->source,
+        fake()->slug(),
         $this->application()->make(UrlGenerator::class),
     );
     $siteClient->post($siteReport, fake()->sha1());
@@ -68,11 +66,9 @@ test('post requests the path of the source for a site without client settings', 
 });
 
 test('post requests the path of the source for client settings without a path', function (): void {
-    $source = fake()->slug();
-    $siteReport = SiteReport::factory()->create(['source' => $source]);
+    $siteReport = SiteReport::factory()->create();
     SiteClientSettings::factory()->create([
         'site_id' => $siteReport->site_id,
-        'source' => $source,
         'path' => null,
     ]);
     $path = sprintf('/%s', fake()->slug());
@@ -84,33 +80,7 @@ test('post requests the path of the source for client settings without a path', 
         $http,
         $this->application()->make(HttpExchangeLogger::class),
         $path,
-        $source,
-        $this->application()->make(UrlGenerator::class),
-    );
-    $siteClient->post($siteReport, fake()->sha1());
-
-    $http->assertSent(static function (HttpRequest $request) use ($path, $siteReport): bool {
-        return $request->url() === sprintf('%s%s', rtrim($siteReport->site->url, '/'), $path);
-    });
-});
-
-test('post leaves the client settings of another source alone', function (): void {
-    $siteReport = SiteReport::factory()->create();
-    SiteClientSettings::factory()->create([
-        'site_id' => $siteReport->site_id,
-        'source' => fake()->unique()->slug(),
-        'path' => sprintf('/%s', fake()->slug()),
-    ]);
-    $path = sprintf('/%s', fake()->slug());
-    $http = $this->application()->make(HttpFactory::class);
-    $http->fake();
-
-    $siteClient = new SiteClient(
-        $this->application()->make(CollectorSchedule::class),
-        $http,
-        $this->application()->make(HttpExchangeLogger::class),
-        $path,
-        fake()->unique()->slug(),
+        fake()->slug(),
         $this->application()->make(UrlGenerator::class),
     );
     $siteClient->post($siteReport, fake()->sha1());

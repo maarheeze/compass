@@ -22,7 +22,6 @@ use Maarheeze\Uuid\Uuid;
  * @property Uuid $id
  * @property ?string $path
  * @property Uuid $site_id
- * @property string $source
  * @property CarbonImmutable $updated_at
  *
  * @property-read Site $site
@@ -36,10 +35,10 @@ class SiteClientSettings extends Model
     use HasUuidAsId;
 
     /** @var array<string, string> */
+    // phpcs:ignore SlevomatCodingStandard.TypeHints.PropertyTypeHint.MissingNativeTypeHint -- Model declares it untyped
     protected $attributes = [
         'check' => SiteClientSettingsCheck::AUTOMATIC->value,
     ];
-
     protected static string $collectionClass = SiteClientSettingsCollection::class;
 
     /**
@@ -51,7 +50,6 @@ class SiteClientSettings extends Model
             'check',
             'path',
             'site_id',
-            'source',
         ];
     }
 

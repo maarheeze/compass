@@ -17,11 +17,10 @@ class SiteClientSettingsEditLink extends Component
 
     public function __construct(
         Site $site,
-        string $source,
         UrlGenerator $urlGenerator,
         private readonly ViewFactory $view,
     ) {
-        $this->url = $urlGenerator->route(RouteName::SITE_CLIENT_SETTINGS_EDIT->value, [$site, $source]);
+        $this->url = $urlGenerator->route(RouteName::SITE_CLIENT_SETTINGS_EDIT->value, $site);
     }
 
     public function render(): View

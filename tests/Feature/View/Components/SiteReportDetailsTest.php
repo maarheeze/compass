@@ -16,11 +16,10 @@ test('render renders the site report details view', function (): void {
         ->toBe('compass::components.site-report-details');
 });
 
-test('client path is the path of the client settings of the site for the source of the report', function (): void {
+test('client path is the path of the client settings of the site', function (): void {
     $siteReport = SiteReport::factory()->create();
     $siteClientSettings = SiteClientSettings::factory()->create([
         'site_id' => $siteReport->site_id,
-        'source' => $siteReport->source,
         'path' => sprintf('/%s', fake()->slug()),
     ]);
 
@@ -30,13 +29,8 @@ test('client path is the path of the client settings of the site for the source 
         ->toBe($siteClientSettings->path);
 });
 
-test('client path is null without client settings for the source of the report', function (): void {
+test('client path is null without client settings for the site', function (): void {
     $siteReport = SiteReport::factory()->create();
-    SiteClientSettings::factory()->create([
-        'site_id' => $siteReport->site_id,
-        'source' => fake()->unique()->slug(),
-        'path' => sprintf('/%s', fake()->slug()),
-    ]);
 
     $siteReportDetails = new SiteReportDetails($siteReport, $this->application()->make(ViewFactory::class));
 

@@ -273,7 +273,7 @@ test('show contains the latest check of an endpoint path no longer reported as i
     );
 });
 
-test('show renders a site report whose source is not configured', function (): void {
+test('show renders the report of the site', function (): void {
     $siteReport = SiteReport::factory()->create();
     $this->actingAs(User::factory()->create(), AuthenticationProvider::GUARD);
 
@@ -328,12 +328,14 @@ test('ignore sends the user back to the dashboard', function (): void {
     $response->assertRedirect(route(RouteName::DASHBOARD));
 });
 
-test('inspect starts a site inspection run of the site for each source of its reports', function (): void {
+test('inspect starts a site inspection run of the site for the client source', function (): void {
     $this->application()->instance(QueueingDispatcher::class, new BusFake($this->application()->make(QueueingDispatcher::class)));
+    $source = fake()->slug();
+    $this->setConfiguration('compass.sources', [
+        $source => ['driver' => 'compass-client', 'path' => '/_compass'],
+    ]);
     $site = Site::factory()->create();
-    $siteReports = SiteReport::factory()
-        ->count(2)
-        ->create(['site_id' => $site->id]);
+    SiteReport::factory()->create(['site_id' => $site->id]);
     $this->actingAs(User::factory()->create(), AuthenticationProvider::GUARD);
 
     $this->post(route(RouteName::SITE_INSPECT, $site));
@@ -344,7 +346,7 @@ test('inspect starts a site inspection run of the site for each source of its re
         ->pluck('source');
 
     expect($inspectedSources->all())
-        ->toEqualCanonicalizing($siteReports->pluck('source')->all());
+        ->toBe([$source]);
 });
 
 test('inspect sends the user back to the site', function (): void {

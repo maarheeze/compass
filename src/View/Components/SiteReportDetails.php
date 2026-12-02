@@ -17,9 +17,7 @@ class SiteReportDetails extends Component
         public readonly SiteReport $siteReport,
         private readonly ViewFactory $view,
     ) {
-        $this->clientPath = $siteReport->site->clientSettings
-            ->firstWhere('source', $siteReport->source)
-            ?->path;
+        $this->clientPath = $siteReport->site->clientSettings?->path;
     }
 
     public function render(): View

@@ -30,6 +30,6 @@ class SiteInspectButton extends Component
 
     public function shouldRender(): bool
     {
-        return $this->site->reports->isNotEmpty();
+        return $this->site->report !== null;
     }
 }

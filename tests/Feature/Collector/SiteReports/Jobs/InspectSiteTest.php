@@ -47,7 +47,6 @@ test('handle stores the report the collector of its source collected', function 
 
     $this->assertDatabaseHas(SiteReport::class, [
         'site_id' => $site->id,
-        'source' => $source,
         'status' => SiteReportStatus::OK,
     ]);
 });
@@ -72,7 +71,6 @@ test('handle stores the scheduler grace minutes of its source on the report', fu
 
     $this->assertDatabaseHas(SiteReport::class, [
         'site_id' => $site->id,
-        'source' => $source,
         'scheduler_grace_minutes' => $schedulerGraceMinutes,
     ]);
 });
@@ -161,7 +159,7 @@ test('handle adds the site to the log context', function (): void {
         ->toBe($site->name);
 });
 
-test('handle raises site inspected with the report of the site for its source', function (): void {
+test('handle raises site inspected with the report of the site', function (): void {
     $source = fake()->slug();
     $this->setConfiguration('compass.sources', [
         $source => [
@@ -180,9 +178,8 @@ test('handle raises site inspected with the report of the site for its source', 
     $inspectSite = new InspectSite($site, $source);
     $this->application()->call([$inspectSite, 'handle']);
 
-    $eventFake->assertDispatched(SiteInspected::class, static function (SiteInspected $siteInspected) use ($site, $source): bool {
-        return $siteInspected->siteReport->site_id->equals($site->id)
-            && $siteInspected->siteReport->source === $source;
+    $eventFake->assertDispatched(SiteInspected::class, static function (SiteInspected $siteInspected) use ($site): bool {
+        return $siteInspected->siteReport->site_id->equals($site->id);
     });
 });
 

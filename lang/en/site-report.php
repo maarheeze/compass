@@ -13,6 +13,5 @@ return [
     'not_checked' => 'Not checked',
     'off' => 'Off',
     'on' => 'On',
-    'source' => 'Source',
     'status' => 'Status',
 ];

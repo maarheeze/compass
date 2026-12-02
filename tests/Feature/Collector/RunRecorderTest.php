@@ -255,12 +255,16 @@ test('start collector logs the start of the run with its run id in the log conte
         ->toBeTrue();
 });
 
-test('start site inspections records a queued site reports run with the site as its subject for each source of its reports', function (): void {
+test('start site inspections records a queued site reports run with the site as its subject for each source with a site reports collector', function (): void {
     $this->application()->instance(QueueingDispatcher::class, new BusFake($this->application()->make(QueueingDispatcher::class)));
+    $clientSources = [fake()->unique()->slug(), fake()->unique()->slug()];
+    $this->setConfiguration('compass.sources', [
+        $clientSources[0] => ['driver' => 'compass-client', 'path' => '/_compass'],
+        $clientSources[1] => ['driver' => 'compass-client', 'path' => '/_compass'],
+        fake()->unique()->slug() => ['driver' => fake()->slug()],
+    ]);
     $site = Site::factory()->create();
-    $siteReports = SiteReport::factory()
-        ->count(2)
-        ->create(['site_id' => $site->id]);
+    SiteReport::factory()->create(['site_id' => $site->id]);
 
     $runRecorder = $this->application()->make(RunRecorder::class);
     $runRecorder->startSiteInspections($site);
@@ -273,26 +277,43 @@ test('start site inspections records a queued site reports run with the site as 
         ->pluck('source');
 
     expect($inspectedSources->all())
-        ->toEqualCanonicalizing($siteReports->pluck('source')->all());
+        ->toEqualCanonicalizing($clientSources);
 });
 
-test('start site inspections chains the batch of the inspection of the site for the source of its report before finishing the run', function (): void {
+test('start site inspections starts nothing for a site without a report', function (): void {
     $busFake = new BusFake($this->application()->make(QueueingDispatcher::class));
     $this->application()->instance(QueueingDispatcher::class, $busFake);
+    $this->setConfiguration('compass.sources', [
+        fake()->slug() => ['driver' => 'compass-client', 'path' => '/_compass'],
+    ]);
+
+    $runRecorder = $this->application()->make(RunRecorder::class);
+    $runRecorder->startSiteInspections(Site::factory()->create());
+
+    $busFake->assertNothingDispatched();
+});
+
+test('start site inspections chains the batch of the inspection of the site for the client source before finishing the run', function (): void {
+    $busFake = new BusFake($this->application()->make(QueueingDispatcher::class));
+    $this->application()->instance(QueueingDispatcher::class, $busFake);
+    $source = fake()->slug();
+    $this->setConfiguration('compass.sources', [
+        $source => ['driver' => 'compass-client', 'path' => '/_compass'],
+    ]);
     $site = Site::factory()->create();
-    $siteReport = SiteReport::factory()->create(['site_id' => $site->id]);
+    SiteReport::factory()->create(['site_id' => $site->id]);
 
     $runRecorder = $this->application()->make(RunRecorder::class);
     $runRecorder->startSiteInspections($site);
 
     $runId = Run::query()->sole()->id;
     $busFake->assertChained([
-        $busFake->chainedBatch(static function (PendingBatch $pendingBatch) use ($site, $siteReport): bool {
+        $busFake->chainedBatch(static function (PendingBatch $pendingBatch) use ($site, $source): bool {
             $inspectSite = $pendingBatch->jobs->sole();
 
             return $inspectSite instanceof InspectSite
                 && $inspectSite->site->id->equals($site->id)
-                && $inspectSite->source === $siteReport->source;
+                && $inspectSite->source === $source;
         }),
         static function (FinishRun $finishRun) use ($runId): bool {
             return $finishRun->runId->equals($runId);
@@ -305,6 +326,9 @@ test('start site inspections puts the batch on the high queue', function (): voi
     $this->application()->instance(QueueingDispatcher::class, $busFake);
     $highQueue = fake()->slug();
     $this->setConfiguration('compass.high_queue', $highQueue);
+    $this->setConfiguration('compass.sources', [
+        fake()->slug() => ['driver' => 'compass-client', 'path' => '/_compass'],
+    ]);
     $site = Site::factory()->create();
     SiteReport::factory()->create(['site_id' => $site->id]);
 

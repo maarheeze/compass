@@ -19,10 +19,10 @@
         </div>
 
         <x-compass::page-columns>
-            @foreach ($site->reports as $siteReport)
-                <x-compass::site-client-install-notice :site-report="$siteReport" />
-                <x-compass::site-client-key-notice :site-report="$siteReport" />
-            @endforeach
+            @if ($site->report !== null)
+                <x-compass::site-client-install-notice :site-report="$site->report" />
+                <x-compass::site-client-key-notice :site-report="$site->report" />
+            @endif
 
             <div class="space-y-2">
                 <x-compass::alert-table :alerts="$alerts" data-compass-live-region="alerts" />
@@ -104,21 +104,21 @@
                 <x-compass::sidebar-section :title="__('compass::site.processes')">
                     <dl class="space-y-2">
                         <x-compass::site-queue-worker-fact :site="$site" />
-                        @forelse ($site->reports as $siteReport)
-                            <x-compass::site-scheduler-fact :site-report="$siteReport" />
-                        @empty
+                        @if ($site->report !== null)
+                            <x-compass::site-scheduler-fact :site-report="$site->report" />
+                        @else
                             <x-compass::fact :label="__('compass::site.scheduler')">{{ __('compass::site.unknown') }}</x-compass::fact>
-                        @endforelse
+                        @endif
                     </dl>
                 </x-compass::sidebar-section>
 
                 <x-compass::sidebar-section :title="__('compass::site.report')">
                     <div data-compass-live-region="site-reports" class="space-y-3">
-                        @forelse ($site->reports as $siteReport)
-                            <x-compass::site-report-details :site-report="$siteReport" />
-                        @empty
+                        @if ($site->report !== null)
+                            <x-compass::site-report-details :site-report="$site->report" />
+                        @else
                             <x-compass::site-report-not-checked-badge />
-                        @endforelse
+                        @endif
                     </div>
                 </x-compass::sidebar-section>
 

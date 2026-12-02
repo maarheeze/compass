@@ -23,17 +23,13 @@ class SiteScheduledTaskTable extends Component
         SchedulerHealthClassifier $schedulerHealthClassifier,
         private readonly ViewFactory $view,
     ) {
-        $scheduledTasks = new SiteScheduledTaskCollection();
+        $siteReport = $site->report;
 
-        foreach ($site->reports as $siteReport) {
-            if (!$schedulerHealthClassifier->classify($siteReport)->isJudged()) {
-                continue;
-            }
-
-            $scheduledTasks = $scheduledTasks->merge($siteReport->scheduledTasks);
+        if ($siteReport === null || !$schedulerHealthClassifier->classify($siteReport)->isJudged()) {
+            $this->scheduledTasks = new SiteScheduledTaskCollection();
+        } else {
+            $this->scheduledTasks = $siteReport->scheduledTasks;
         }
-
-        $this->scheduledTasks = $scheduledTasks;
     }
 
     public function render(): View

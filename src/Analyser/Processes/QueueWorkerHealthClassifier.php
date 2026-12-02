@@ -4,11 +4,9 @@ declare(strict_types=1);
 
 namespace Maarheeze\Compass\Analyser\Processes;
 
-use Maarheeze\Compass\Collections\SiteReportCollection;
 use Maarheeze\Compass\Collector\SiteProcesses\QueueWorkerState;
 use Maarheeze\Compass\Collector\SiteReports\SiteReportStatus;
 use Maarheeze\Compass\Models\Site;
-use Maarheeze\Compass\Models\SiteReport;
 
 readonly class QueueWorkerHealthClassifier
 {
@@ -16,13 +14,13 @@ readonly class QueueWorkerHealthClassifier
 
     public function classify(Site $site): QueueWorkerHealth
     {
-        $siteReportsWithQueueDriver = $this->siteReportsWithQueueDriver($site);
+        $queueDriver = $this->queueDriver($site);
 
-        if ($siteReportsWithQueueDriver->isEmpty()) {
+        if ($queueDriver === null) {
             return QueueWorkerHealth::UNKNOWN;
         }
 
-        if (!$this->queuesJobs($siteReportsWithQueueDriver)) {
+        if ($queueDriver === self::SYNC_QUEUE_DRIVER) {
             return QueueWorkerHealth::NOT_NEEDED;
         }
 
@@ -35,18 +33,14 @@ readonly class QueueWorkerHealthClassifier
         };
     }
 
-    private function queuesJobs(SiteReportCollection $siteReportsWithQueueDriver): bool
+    private function queueDriver(Site $site): ?string
     {
-        return $siteReportsWithQueueDriver->contains(static function (SiteReport $siteReport): bool {
-            return $siteReport->queue_driver !== self::SYNC_QUEUE_DRIVER;
-        });
-    }
+        $siteReport = $site->report;
 
-    private function siteReportsWithQueueDriver(Site $site): SiteReportCollection
-    {
-        return $site->reports->filter(static function (SiteReport $siteReport): bool {
-            return $siteReport->status === SiteReportStatus::OK
-                && $siteReport->queue_driver !== null;
-        });
+        if ($siteReport === null || $siteReport->status !== SiteReportStatus::OK) {
+            return null;
+        }
+
+        return $siteReport->queue_driver;
     }
 }

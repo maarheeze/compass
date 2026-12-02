@@ -174,7 +174,6 @@ test('store report stores a site report not stored yet', function (CollectedSite
 
     $this->assertDatabaseHas(SiteReport::class, [
         'site_id' => $siteReport->site_id,
-        'source' => $siteReport->source,
         'status' => $collectedSiteReport->status,
     ]);
 })->with([
