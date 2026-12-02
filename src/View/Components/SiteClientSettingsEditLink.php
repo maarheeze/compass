@@ -11,7 +11,7 @@ use Illuminate\View\Component;
 use Maarheeze\Compass\Http\RouteName;
 use Maarheeze\Compass\Models\Site;
 
-class ClientSiteSettingsEditLink extends Component
+class SiteClientSettingsEditLink extends Component
 {
     public readonly string $url;
 
@@ -26,6 +26,6 @@ class ClientSiteSettingsEditLink extends Component
 
     public function render(): View
     {
-        return $this->view->make('compass::components.client-site-settings-edit-link');
+        return $this->view->make('compass::components.site-client-settings-edit-link');
     }
 }

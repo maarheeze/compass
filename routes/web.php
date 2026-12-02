@@ -6,7 +6,6 @@ use Illuminate\Routing\Middleware\ThrottleRequests;
 use Illuminate\Support\Facades\Route;
 use Maarheeze\Compass\Http\Controllers\AlertController;
 use Maarheeze\Compass\Http\Controllers\ClientController;
-use Maarheeze\Compass\Http\Controllers\ClientSiteSettingsController;
 use Maarheeze\Compass\Http\Controllers\ComposerPackageController;
 use Maarheeze\Compass\Http\Controllers\ComposerPackageVersionController;
 use Maarheeze\Compass\Http\Controllers\DashboardController;
@@ -19,6 +18,7 @@ use Maarheeze\Compass\Http\Controllers\PullRequestController;
 use Maarheeze\Compass\Http\Controllers\RepositoryController;
 use Maarheeze\Compass\Http\Controllers\RunController;
 use Maarheeze\Compass\Http\Controllers\SettingsController;
+use Maarheeze\Compass\Http\Controllers\SiteClientSettingsController;
 use Maarheeze\Compass\Http\Controllers\SiteController;
 use Maarheeze\Compass\Http\Controllers\SiteEndpointCheckController;
 use Maarheeze\Compass\Http\Middleware\Authenticate;
@@ -81,9 +81,9 @@ Route::middleware('web')
                     ->name(RouteName::SITE_ENDPOINT_CHECKS);
                 Route::delete('/{site}/endpoint-checks/{endpointPath}', [SiteEndpointCheckController::class, 'delete'])
                     ->name(RouteName::SITE_ENDPOINT_CHECKS_DELETE);
-                Route::get('/{site}/client-settings/{clientSource}/edit', [ClientSiteSettingsController::class, 'edit'])
+                Route::get('/{site}/client-settings/{clientSource}/edit', [SiteClientSettingsController::class, 'edit'])
                     ->name(RouteName::SITE_CLIENT_SETTINGS_EDIT);
-                Route::patch('/{site}/client-settings/{clientSource}', [ClientSiteSettingsController::class, 'update'])
+                Route::patch('/{site}/client-settings/{clientSource}', [SiteClientSettingsController::class, 'update'])
                     ->name(RouteName::SITE_CLIENT_SETTINGS_UPDATE);
             });
 

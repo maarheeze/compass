@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 return [
     'cancel' => 'Cancel',
+    'check' => 'Client check',
+    'check_hint' => 'Automatic checks the site when it has a deployment and its repository has the client.',
     'default' => '(default)',
     'edit' => 'Edit settings',
     'path' => 'Path',

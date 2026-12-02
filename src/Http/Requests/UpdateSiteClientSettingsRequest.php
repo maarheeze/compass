@@ -6,9 +6,11 @@ namespace Maarheeze\Compass\Http\Requests;
 
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
+use Illuminate\Validation\Rules\Enum;
 use Illuminate\Validation\Rules\StringRule;
+use Maarheeze\Compass\Collector\SiteReports\SiteClientSettingsCheck;
 
-class UpdateClientSiteSettingsRequest extends FormRequest
+class UpdateSiteClientSettingsRequest extends FormRequest
 {
     /**
      * @return array<string, string>
@@ -21,11 +23,15 @@ class UpdateClientSiteSettingsRequest extends FormRequest
     }
 
     /**
-     * @return array<string, list<string|StringRule>>
+     * @return array<string, list<Enum|string|StringRule>>
      */
     public function rules(): array
     {
         return [
+            'check' => [
+                'required',
+                Rule::enum(SiteClientSettingsCheck::class),
+            ],
             'path' => [
                 Rule::nullable(),
                 Rule::string()->startsWith('/')->max(255),

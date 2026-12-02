@@ -2,44 +2,48 @@
 
 declare(strict_types=1);
 
+use Maarheeze\Compass\Collector\SiteReports\SiteClientSettingsCheck;
 use Maarheeze\Compass\Http\RouteName;
 use Maarheeze\Compass\Models\Site;
-use Maarheeze\Compass\View\Components\ClientSiteSettingsForm;
+use Maarheeze\Compass\View\Components\SiteClientSettingsForm;
 
 test('update url updates the client settings of the site and source', function (): void {
     $site = Site::factory()->create();
     $source = fake()->slug();
 
-    $clientSiteSettingsForm = $this->application()->make(ClientSiteSettingsForm::class, [
+    $siteClientSettingsForm = $this->application()->make(SiteClientSettingsForm::class, [
         'site' => $site,
         'source' => $source,
         'path' => null,
+        'check' => fake()->randomElement(SiteClientSettingsCheck::cases()),
     ]);
 
-    expect($clientSiteSettingsForm->updateUrl)
+    expect($siteClientSettingsForm->updateUrl)
         ->toBe(route(RouteName::SITE_CLIENT_SETTINGS_UPDATE, [$site, $source]));
 });
 
 test('cancel url is the site', function (): void {
     $site = Site::factory()->create();
 
-    $clientSiteSettingsForm = $this->application()->make(ClientSiteSettingsForm::class, [
+    $siteClientSettingsForm = $this->application()->make(SiteClientSettingsForm::class, [
         'site' => $site,
         'source' => fake()->slug(),
         'path' => null,
+        'check' => fake()->randomElement(SiteClientSettingsCheck::cases()),
     ]);
 
-    expect($clientSiteSettingsForm->cancelUrl)
+    expect($siteClientSettingsForm->cancelUrl)
         ->toBe(route(RouteName::SITE, $site));
 });
 
 test('render renders the client site settings form view', function (): void {
-    $clientSiteSettingsForm = $this->application()->make(ClientSiteSettingsForm::class, [
+    $siteClientSettingsForm = $this->application()->make(SiteClientSettingsForm::class, [
         'site' => Site::factory()->create(),
         'source' => fake()->slug(),
         'path' => null,
+        'check' => fake()->randomElement(SiteClientSettingsCheck::cases()),
     ]);
 
-    expect($clientSiteSettingsForm->render()->name())
-        ->toBe('compass::components.client-site-settings-form');
+    expect($siteClientSettingsForm->render()->name())
+        ->toBe('compass::components.site-client-settings-form');
 });

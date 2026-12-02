@@ -27,13 +27,13 @@ template reads `$deploymentState` and `$missingState` from them.
 
 ### Client settings moved off the site reports
 
-A site's own client `path` is now kept in `ClientSiteSettings`, per site and
+A site's own client `path` is now kept in `SiteClientSettings`, per site and
 source, instead of on `SiteReport`, which no longer has a `path`;
 `php artisan migrate` moves the paths over. Its edit page moved with it:
 use the routes `compass.site.client-settings.edit` and
 `compass.site.client-settings.update`, taking the site and the source, instead
 of `compass.site.report.edit` and `compass.site.report.update`, and the
-components `client-site-settings-form` and `client-site-settings-edit-link`
+components `site-client-settings-form` and `site-client-settings-edit-link`
 instead of `site-report-form` and `site-report-edit-link`.
 
 ### Servers moved off the sites

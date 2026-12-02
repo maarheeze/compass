@@ -9,13 +9,15 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\HasCollection;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
-use Maarheeze\Compass\Collections\ClientSiteSettingsCollection;
-use Maarheeze\Compass\Database\Factories\ClientSiteSettingsFactory;
+use Maarheeze\Compass\Collections\SiteClientSettingsCollection;
+use Maarheeze\Compass\Collector\SiteReports\SiteClientSettingsCheck;
+use Maarheeze\Compass\Database\Factories\SiteClientSettingsFactory;
 use Maarheeze\Uuid\Laravel\Model\Casts\UuidCast;
 use Maarheeze\Uuid\Laravel\Model\Concerns\HasUuidAsId;
 use Maarheeze\Uuid\Uuid;
 
 /**
+ * @property SiteClientSettingsCheck $check
  * @property CarbonImmutable $created_at
  * @property Uuid $id
  * @property ?string $path
@@ -25,15 +27,20 @@ use Maarheeze\Uuid\Uuid;
  *
  * @property-read Site $site
  */
-class ClientSiteSettings extends Model
+class SiteClientSettings extends Model
 {
-    /** @use HasCollection<ClientSiteSettingsCollection> */
+    /** @use HasCollection<SiteClientSettingsCollection> */
     use HasCollection;
-    /** @use HasFactory<ClientSiteSettingsFactory> */
+    /** @use HasFactory<SiteClientSettingsFactory> */
     use HasFactory;
     use HasUuidAsId;
 
-    protected static string $collectionClass = ClientSiteSettingsCollection::class;
+    /** @var array<string, string> */
+    protected $attributes = [
+        'check' => SiteClientSettingsCheck::AUTOMATIC->value,
+    ];
+
+    protected static string $collectionClass = SiteClientSettingsCollection::class;
 
     /**
      * @return list<string>
@@ -41,6 +48,7 @@ class ClientSiteSettings extends Model
     public function getFillable(): array
     {
         return [
+            'check',
             'path',
             'site_id',
             'source',
@@ -49,7 +57,7 @@ class ClientSiteSettings extends Model
 
     public function getTable(): string
     {
-        return 'compass_client_site_settings';
+        return 'compass_site_client_settings';
     }
 
     /**
@@ -66,14 +74,15 @@ class ClientSiteSettings extends Model
     protected function casts(): array
     {
         return [
+            'check' => SiteClientSettingsCheck::class,
             'created_at' => 'immutable_datetime',
             'site_id' => UuidCast::class,
             'updated_at' => 'immutable_datetime',
         ];
     }
 
-    protected static function newFactory(): ClientSiteSettingsFactory
+    protected static function newFactory(): SiteClientSettingsFactory
     {
-        return ClientSiteSettingsFactory::new();
+        return SiteClientSettingsFactory::new();
     }
 }

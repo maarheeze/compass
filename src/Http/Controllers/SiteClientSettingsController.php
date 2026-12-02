@@ -9,12 +9,14 @@ use Illuminate\Contracts\View\View;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Routing\Redirector;
-use Maarheeze\Compass\Http\Requests\UpdateClientSiteSettingsRequest;
+use Maarheeze\Compass\Collector\SiteReports\SiteClientSettingsCheck;
+use Maarheeze\Compass\Http\Requests\UpdateSiteClientSettingsRequest;
 use Maarheeze\Compass\Http\RouteName;
-use Maarheeze\Compass\Models\ClientSiteSettings;
 use Maarheeze\Compass\Models\Site;
+use Maarheeze\Compass\Models\SiteClientSettings;
+use Webmozart\Assert\Assert;
 
-readonly class ClientSiteSettingsController
+readonly class SiteClientSettingsController
 {
     public function __construct(
         private Redirector $redirector,
@@ -24,13 +26,15 @@ readonly class ClientSiteSettingsController
 
     public function edit(Site $site, string $clientSource, Request $request): View
     {
-        $clientSiteSettings = $site
+        $siteClientSettings = $site
             ->clientSettings()
-            ->where('source', $clientSource)
-            ->first();
+            ->firstOrNew(['source' => $clientSource]);
+
+        $check = Assert::string($request->old('check', $siteClientSettings->check->value));
 
         return $this->view->make('compass::sites.client-settings.edit', [
-            'path' => $request->old('path', $clientSiteSettings?->path),
+            'check' => SiteClientSettingsCheck::from($check),
+            'path' => $request->old('path', $siteClientSettings->path),
             'site' => $site,
             'source' => $clientSource,
         ]);
@@ -39,11 +43,11 @@ readonly class ClientSiteSettingsController
     public function update(
         Site $site,
         string $clientSource,
-        UpdateClientSiteSettingsRequest $updateClientSiteSettingsRequest,
+        UpdateSiteClientSettingsRequest $updateSiteClientSettingsRequest,
     ): RedirectResponse {
-        ClientSiteSettings::query()->updateOrCreate(
+        SiteClientSettings::query()->updateOrCreate(
             ['site_id' => $site->id, 'source' => $clientSource],
-            $updateClientSiteSettingsRequest->validated(),
+            $updateSiteClientSettingsRequest->validated(),
         );
 
         return $this->redirector->route(RouteName::SITE, $site);

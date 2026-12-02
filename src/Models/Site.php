@@ -14,8 +14,8 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 use Maarheeze\Compass\Alerts\AlertSubject;
 use Maarheeze\Compass\Collections\AlertCheckCollection;
 use Maarheeze\Compass\Collections\AlertCollection;
-use Maarheeze\Compass\Collections\ClientSiteSettingsCollection;
 use Maarheeze\Compass\Collections\RunResultCollection;
+use Maarheeze\Compass\Collections\SiteClientSettingsCollection;
 use Maarheeze\Compass\Collections\SiteCollection;
 use Maarheeze\Compass\Collections\SiteDomainCollection;
 use Maarheeze\Compass\Collections\SiteEndpointCheckCollection;
@@ -61,7 +61,7 @@ use Maarheeze\Uuid\Uuid;
  *
  * @property-read AlertCheckCollection $alertChecks
  * @property-read AlertCollection $alerts
- * @property-read ClientSiteSettingsCollection $clientSettings
+ * @property-read SiteClientSettingsCollection $clientSettings
  * @property-read SiteDomainCollection $domains
  * @property-read SiteEndpointCheckCollection $endpointChecks
  * @property-read SiteReportCollection $reports
@@ -120,11 +120,11 @@ class Site extends Model implements AlertSubject
     }
 
     /**
-     * @return HasMany<ClientSiteSettings, $this>
+     * @return HasMany<SiteClientSettings, $this>
      */
     public function clientSettings(): HasMany
     {
-        return $this->hasMany(ClientSiteSettings::class);
+        return $this->hasMany(SiteClientSettings::class);
     }
 
     /**
