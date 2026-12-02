@@ -104,12 +104,17 @@ readonly class SiteReportCollector
 
     private function siteKey(Site $site): string
     {
-        if ($site->key !== null) {
-            return $site->key;
+        $siteClientSettings = $site->clientSettings()->firstOrNew();
+
+        if ($siteClientSettings->key !== null) {
+            return $siteClientSettings->key;
         }
 
         $siteKey = bin2hex($this->randomizer->getBytes(32));
-        $site->update(['key' => $siteKey]);
+        $siteClientSettings->key = $siteKey;
+        $siteClientSettings->save();
+
+        $this->collectorLogger->debug('Site key generated for a site without one', ['site' => $site->name]);
 
         return $siteKey;
     }

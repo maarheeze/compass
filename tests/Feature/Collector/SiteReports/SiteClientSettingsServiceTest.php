@@ -9,17 +9,19 @@ use Maarheeze\Compass\Models\SiteClientSettings;
 use Maarheeze\Compass\Models\SiteReport;
 use Webmozart\Assert\Assert;
 
-test('update stores the check and the path of the site', function (): void {
+test('update stores the check, the path and the key of the site', function (): void {
     $site = Site::factory()->create();
     $check = Assert::isInstanceOf(fake()->randomElement(SiteClientSettingsCheck::cases()), SiteClientSettingsCheck::class);
     $path = sprintf('/%s', fake()->slug());
+    $key = fake()->sha1();
 
     $siteClientSettingsService = $this->application()->make(SiteClientSettingsService::class);
-    $siteClientSettingsService->update($site, $check, $path);
+    $siteClientSettingsService->update($site, $check, $path, $key);
 
     $this->assertDatabaseHas(SiteClientSettings::class, [
         'site_id' => $site->id,
         'check' => $check,
+        'key' => $key,
         'path' => $path,
     ]);
 });
@@ -28,7 +30,7 @@ test('update deletes the report of a site whose check is disabled', function ():
     $siteReport = SiteReport::factory()->create();
 
     $siteClientSettingsService = $this->application()->make(SiteClientSettingsService::class);
-    $siteClientSettingsService->update($siteReport->site, SiteClientSettingsCheck::DISABLED, null);
+    $siteClientSettingsService->update($siteReport->site, SiteClientSettingsCheck::DISABLED, null, null);
 
     $this->assertModelMissing($siteReport);
 });
@@ -37,7 +39,7 @@ test('update keeps the report of a site whose check is not disabled', function (
     $siteReport = SiteReport::factory()->create();
 
     $siteClientSettingsService = $this->application()->make(SiteClientSettingsService::class);
-    $siteClientSettingsService->update($siteReport->site, $check, null);
+    $siteClientSettingsService->update($siteReport->site, $check, null, null);
 
     $this->assertModelExists($siteReport);
 })->with([

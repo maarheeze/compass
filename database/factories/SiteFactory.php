@@ -32,7 +32,6 @@ class SiteFactory extends Factory
             'name' => fake()->domainName(),
             'url' => fake()->url(),
             'source_url' => fake()->optional()->url(),
-            'key' => fake()->optional()->sha1(),
             'php_version' => fake()->optional()->numerify('php8#'),
             'repository_url' => fake()->optional()->url(),
             'repository_branch' => fake()->optional()->word(),

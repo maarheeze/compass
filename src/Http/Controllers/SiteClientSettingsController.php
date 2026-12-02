@@ -32,6 +32,7 @@ readonly class SiteClientSettingsController
 
         return $this->view->make('compass::sites.client-settings.edit', [
             'check' => SiteClientSettingsCheck::from($check),
+            'key' => $request->old('key', $siteClientSettings->key),
             'path' => $request->old('path', $siteClientSettings->path),
             'site' => $site,
         ]);
@@ -45,6 +46,7 @@ readonly class SiteClientSettingsController
             $site,
             SiteClientSettingsCheck::from(Assert::string($updateSiteClientSettingsRequest->validated('check'))),
             Assert::nullOrString($updateSiteClientSettingsRequest->validated('path')),
+            Assert::nullOrString($updateSiteClientSettingsRequest->validated('key')),
         );
 
         return $this->redirector->route(RouteName::SITE, $site);

@@ -18,7 +18,7 @@ class SiteClientKeyNotice extends Component
         private readonly SiteReport $siteReport,
         private readonly ViewFactory $view,
     ) {
-        $this->key = $siteReport->site->key;
+        $this->key = $siteReport->site->clientSettings()->firstOrNew()->key;
     }
 
     public function render(): View

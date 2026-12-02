@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 use Illuminate\Contracts\View\Factory as ViewFactory;
 use Maarheeze\Compass\Collector\SiteReports\SiteReportStatus;
-use Maarheeze\Compass\Models\Site;
+use Maarheeze\Compass\Models\SiteClientSettings;
 use Maarheeze\Compass\Models\SiteReport;
 use Maarheeze\Compass\View\Components\SiteClientKeyNotice;
 
@@ -17,14 +17,14 @@ test('render renders the site client key notice view', function (): void {
         ->toBe('compass::components.site-client-key-notice');
 });
 
-test('key is the key of the site', function (): void {
-    $site = Site::factory()->create(['key' => fake()->sha1()]);
-    $siteReport = SiteReport::factory()->for($site)->create();
+test('key is the key in the client settings of the site', function (): void {
+    $siteClientSettings = SiteClientSettings::factory()->create(['key' => fake()->sha1()]);
+    $siteReport = SiteReport::factory()->for($siteClientSettings->site)->create();
 
     $siteClientKeyNotice = new SiteClientKeyNotice($siteReport, $this->application()->make(ViewFactory::class));
 
     expect($siteClientKeyNotice->key)
-        ->toBe($site->key);
+        ->toBe($siteClientSettings->key);
 });
 
 test('should render when the client refused the key', function (): void {

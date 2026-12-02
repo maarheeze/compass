@@ -40,10 +40,6 @@
 
             <x-slot:aside>
                 <x-compass::sidebar-section :title="__('compass::site.about')">
-                    <x-slot:action>
-                        <x-compass::site-edit-link :site="$site" />
-                    </x-slot:action>
-
                     <dl class="space-y-2">
                         <x-compass::fact :label="__('compass::site.repository')">
                             @if ($site->repository)

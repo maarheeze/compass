@@ -27,6 +27,7 @@ class SiteClientSettingsFactory extends Factory
     {
         return [
             'site_id' => Site::factory(),
+            'key' => fake()->optional()->sha1(),
             'path' => fake()->optional()->passthrough(sprintf('/%s', fake()->slug())),
             'check' => fake()->randomElement(SiteClientSettingsCheck::cases()),
         ];

@@ -20,6 +20,7 @@ use Maarheeze\Uuid\Uuid;
  * @property SiteClientSettingsCheck $check
  * @property CarbonImmutable $created_at
  * @property Uuid $id
+ * @property ?string $key
  * @property ?string $path
  * @property Uuid $site_id
  * @property CarbonImmutable $updated_at
@@ -48,6 +49,7 @@ class SiteClientSettings extends Model
     {
         return [
             'check',
+            'key',
             'path',
             'site_id',
         ];

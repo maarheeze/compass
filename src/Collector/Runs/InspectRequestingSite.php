@@ -8,7 +8,7 @@ use Illuminate\Bus\Queueable;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Queue\InteractsWithQueue;
 use Maarheeze\Compass\Collector\RunRecorder;
-use Maarheeze\Compass\Models\Site;
+use Maarheeze\Compass\Models\SiteClientSettings;
 
 class InspectRequestingSite implements ShouldQueue
 {
@@ -22,14 +22,14 @@ class InspectRequestingSite implements ShouldQueue
 
     public function handle(RunRecorder $runRecorder): void
     {
-        $requestingSite = Site::query()
+        $requestingSiteClientSettings = SiteClientSettings::query()
             ->where('key', $this->key)
             ->first();
 
-        if (!$requestingSite instanceof Site) {
+        if (!$requestingSiteClientSettings instanceof SiteClientSettings) {
             return;
         }
 
-        $runRecorder->startSiteInspection($requestingSite);
+        $runRecorder->startSiteInspection($requestingSiteClientSettings->site);
     }
 }

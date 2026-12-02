@@ -63,17 +63,20 @@ test('handle stores the scheduler grace minutes of the client on the report', fu
 });
 
 test('handle asks the site with its key', function (): void {
-    $site = Site::factory()
-        ->deployed()
-        ->create(['key' => fake()->sha1()]);
+    $siteClientSettings = SiteClientSettings::factory()
+        ->for(Site::factory()->deployed())
+        ->create([
+            'check' => fake()->randomElement([SiteClientSettingsCheck::AUTOMATIC, SiteClientSettingsCheck::ENABLED]),
+            'key' => fake()->sha1(),
+        ]);
     $http = $this->application()->make(HttpFactory::class);
     $http->fake(['*' => HttpFactory::response(null, 404)]);
 
-    $inspectSite = new InspectSite($site);
+    $inspectSite = new InspectSite($siteClientSettings->site);
     $this->application()->call([$inspectSite, 'handle']);
 
-    $http->assertSent(static function (HttpRequest $request) use ($site): bool {
-        return $request->hasHeader('Authorization', sprintf('Bearer %s', $site->key));
+    $http->assertSent(static function (HttpRequest $request) use ($siteClientSettings): bool {
+        return $request->hasHeader('Authorization', sprintf('Bearer %s', $siteClientSettings->key));
     });
 });
 

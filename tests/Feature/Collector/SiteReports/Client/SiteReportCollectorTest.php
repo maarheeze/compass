@@ -306,8 +306,8 @@ test('site report throws collecting failed when the site cannot be reached', fun
 })->throws(CollectingFailed::class);
 
 test('site report asks the site with its key', function (): void {
-    $site = Site::factory()
-        ->deployed()
+    $siteClientSettings = SiteClientSettings::factory()
+        ->for(Site::factory()->deployed())
         ->create(['key' => fake()->sha1()]);
     $http = $this->application()->make(HttpFactory::class);
     $http->fake(['*' => HttpFactory::response(null, 404)]);
@@ -323,17 +323,17 @@ test('site report asks the site with its key', function (): void {
             $this->application()->make(UrlGenerator::class),
         ),
     );
-    $siteReportCollector->siteReport(SiteReport::factory()->for($site)->create());
+    $siteReportCollector->siteReport(SiteReport::factory()->for($siteClientSettings->site)->create());
 
-    $http->assertSent(static function (HttpRequest $request) use ($site): bool {
-        return $request->hasHeader('Authorization', sprintf('Bearer %s', $site->key));
+    $http->assertSent(static function (HttpRequest $request) use ($siteClientSettings): bool {
+        return $request->hasHeader('Authorization', sprintf('Bearer %s', $siteClientSettings->key));
     });
 });
 
 test('site report gives a site without a key a new one', function (): void {
     $site = Site::factory()
         ->deployed()
-        ->create(['key' => null]);
+        ->create();
     $http = $this->application()->make(HttpFactory::class);
     $http->fake(['*' => HttpFactory::response(null, 404)]);
 
@@ -350,14 +350,14 @@ test('site report gives a site without a key a new one', function (): void {
     );
     $siteReportCollector->siteReport(SiteReport::factory()->for($site)->create());
 
-    expect($site->refresh()->key)
+    expect($site->clientSettings()->sole()->key)
         ->toMatch('/\A[0-9a-f]{64}\z/');
 });
 
 test('site report asks a site without a key with the key it gave it', function (): void {
     $site = Site::factory()
         ->deployed()
-        ->create(['key' => null]);
+        ->create();
     $http = $this->application()->make(HttpFactory::class);
     $http->fake(['*' => HttpFactory::response(null, 404)]);
 
@@ -375,6 +375,6 @@ test('site report asks a site without a key with the key it gave it', function (
     $siteReportCollector->siteReport(SiteReport::factory()->for($site)->create());
 
     $http->assertSent(static function (HttpRequest $request) use ($site): bool {
-        return $request->hasHeader('Authorization', sprintf('Bearer %s', $site->refresh()->key));
+        return $request->hasHeader('Authorization', sprintf('Bearer %s', $site->clientSettings()->sole()->key));
     });
 });

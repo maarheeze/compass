@@ -14,6 +14,7 @@ test('update url updates the client settings of the site', function (): void {
         'site' => $site,
         'path' => null,
         'check' => fake()->randomElement(SiteClientSettingsCheck::cases()),
+        'key' => fake()->optional()->sha1(),
     ]);
 
     expect($siteClientSettingsForm->updateUrl)
@@ -27,6 +28,7 @@ test('cancel url is the site', function (): void {
         'site' => $site,
         'path' => null,
         'check' => fake()->randomElement(SiteClientSettingsCheck::cases()),
+        'key' => fake()->optional()->sha1(),
     ]);
 
     expect($siteClientSettingsForm->cancelUrl)
@@ -38,6 +40,7 @@ test('render renders the client site settings form view', function (): void {
         'site' => Site::factory()->create(),
         'path' => null,
         'check' => fake()->randomElement(SiteClientSettingsCheck::cases()),
+        'key' => fake()->optional()->sha1(),
     ]);
 
     expect($siteClientSettingsForm->render()->name())

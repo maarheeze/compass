@@ -8,7 +8,7 @@
             <p class="text-sm text-foreground-muted">{{ __('compass::site-client-settings.settings_explanation') }}</p>
         </div>
 
-        <x-compass::site-client-settings-form :site="$site" :path="$path" :check="$check" />
+        <x-compass::site-client-settings-form :site="$site" :path="$path" :check="$check" :key="$key" />
     </main>
 
     <x-compass::footer />

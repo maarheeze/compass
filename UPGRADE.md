@@ -36,6 +36,15 @@ of `compass.site.report.edit` and `compass.site.report.update`, and the
 components `site-client-settings-form` and `site-client-settings-edit-link`
 instead of `site-report-form` and `site-report-edit-link`.
 
+### Site key moved into the client settings
+
+A site's `key` is now kept in its `SiteClientSettings` instead of on `Site`;
+`php artisan migrate` moves the keys over. Read `$site->clientSettings?->key`
+instead of `$site->key`. The key is edited on the client settings page, so the
+site edit page is removed: the routes `compass.site.edit` and
+`compass.site.update` and the components `site-form` and `site-edit-link` are
+gone.
+
 ### Servers moved off the sites
 
 A site's server is now a `Server` of its own, linked through `server_id`. Read
@@ -102,7 +111,8 @@ longer used:
 - `pull-request.open_count`
 - `repository.libraries`, `repository.other`, `repository.projects` and
   `repository.repository_count`
-- `site.site_count`
+- `site.cancel`, `site.edit`, `site.key`, `site.key_hint`, `site.save`,
+  `site.settings_explanation` and `site.site_count`
 
 ### `issue_types` added to the `github` source
 

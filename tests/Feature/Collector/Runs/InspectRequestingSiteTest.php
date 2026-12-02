@@ -7,21 +7,21 @@ use Illuminate\Support\Testing\Fakes\BusFake;
 use Maarheeze\Compass\Collector\Runs\InspectRequestingSite;
 use Maarheeze\Compass\Collector\TaskType;
 use Maarheeze\Compass\Models\Run;
-use Maarheeze\Compass\Models\Site;
+use Maarheeze\Compass\Models\SiteClientSettings;
 use Maarheeze\Compass\Models\SiteReport;
 
 test('handle starts a site inspection run of the site with the key', function (): void {
     $this->application()->instance(QueueingDispatcher::class, new BusFake($this->application()->make(QueueingDispatcher::class)));
     $key = fake()->sha1();
-    $site = Site::factory()->create(['key' => $key]);
-    SiteReport::factory()->create(['site_id' => $site->id]);
+    $siteClientSettings = SiteClientSettings::factory()->create(['key' => $key]);
+    SiteReport::factory()->create(['site_id' => $siteClientSettings->site_id]);
 
     $inspectRequestingSite = new InspectRequestingSite($key);
     $this->application()->call([$inspectRequestingSite, 'handle']);
 
     $this->assertDatabaseHas(Run::class, [
-        'subject_type' => $site->getMorphClass(),
-        'subject_id' => $site->id,
+        'subject_type' => $siteClientSettings->site->getMorphClass(),
+        'subject_id' => $siteClientSettings->site_id,
         'task' => TaskType::SITE_REPORTS,
     ]);
 });

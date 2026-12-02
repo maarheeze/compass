@@ -24,6 +24,7 @@ class SiteClientSettingsForm extends Component
         Site $site,
         public readonly ?string $path,
         public readonly SiteClientSettingsCheck $check,
+        public readonly ?string $key,
         UrlGenerator $urlGenerator,
         private readonly ViewFactory $view,
     ) {

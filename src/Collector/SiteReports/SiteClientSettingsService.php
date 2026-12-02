@@ -15,10 +15,11 @@ readonly class SiteClientSettingsService
     ) {
     }
 
-    public function update(Site $site, SiteClientSettingsCheck $check, ?string $path): void
+    public function update(Site $site, SiteClientSettingsCheck $check, ?string $path, ?string $key): void
     {
         $site->clientSettings()->updateOrCreate([], [
             'check' => $check,
+            'key' => $key,
             'path' => $path,
         ]);
 
