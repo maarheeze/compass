@@ -19,6 +19,7 @@ use Maarheeze\Compass\Collector\Concerns\RetriesWhileLocked;
 use Maarheeze\Compass\Collector\Events\SiteInspected;
 use Maarheeze\Compass\Collector\MissingState;
 use Maarheeze\Compass\Collector\SiteReports\Client\SiteReportCollector;
+use Maarheeze\Compass\Collector\SiteReports\SiteClientSettingsCheck;
 use Maarheeze\Compass\Collector\SiteReports\SiteReportSynchroniser;
 use Maarheeze\Compass\Collector\SubjectJob;
 use Maarheeze\Compass\Models\Site;
@@ -53,8 +54,14 @@ class InspectSite implements SubjectJob
 
         $context->add('site', $this->site->name);
 
-        if ($this->skipsSubject()) {
+        if ($this->isMissing()) {
             $collectorLogger->debug('Site inspection skipped for a missing site');
+
+            return;
+        }
+
+        if ($this->hasDisabledClientCheck()) {
+            $collectorLogger->debug('Site inspection skipped for a disabled client check');
 
             return;
         }
@@ -78,11 +85,21 @@ class InspectSite implements SubjectJob
 
     public function skipsSubject(): bool
     {
-        return $this->site->missingState() !== MissingState::COLLECTED;
+        return $this->isMissing() || $this->hasDisabledClientCheck();
     }
 
     public function subject(): AlertSubject&Model
     {
         return $this->site;
+    }
+
+    private function hasDisabledClientCheck(): bool
+    {
+        return $this->site->clientSettings()->firstOrNew()->check === SiteClientSettingsCheck::DISABLED;
+    }
+
+    private function isMissing(): bool
+    {
+        return $this->site->missingState() !== MissingState::COLLECTED;
     }
 }

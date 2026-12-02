@@ -7,6 +7,7 @@ namespace Maarheeze\Compass\Collector\SiteReports\Client;
 use Maarheeze\Compass\Collector\CollectingFailed;
 use Maarheeze\Compass\Collector\CollectorLogger;
 use Maarheeze\Compass\Collector\SiteReports\CollectedSiteReport;
+use Maarheeze\Compass\Collector\SiteReports\SiteClientSettingsCheck;
 use Maarheeze\Compass\Models\ComposerLockPackage;
 use Maarheeze\Compass\Models\Site;
 use Maarheeze\Compass\Models\SiteReport;
@@ -30,7 +31,7 @@ readonly class SiteReportCollector
      */
     public function siteReport(SiteReport $siteReport): CollectedSiteReport
     {
-        if (!$this->mayHaveClient($siteReport->site)) {
+        if (!$this->checksClient($siteReport->site)) {
             return CollectedSiteReport::unknown();
         }
 
@@ -63,8 +64,16 @@ readonly class SiteReportCollector
         );
     }
 
-    private function mayHaveClient(Site $site): bool
+    private function checksClient(Site $site): bool
     {
+        if ($site->clientSettings()->firstOrNew()->check === SiteClientSettingsCheck::ENABLED) {
+            $this->collectorLogger->debug('Site report asked for a site whose client check is enabled', [
+                'site' => $site->name,
+            ]);
+
+            return true;
+        }
+
         if (!$site->hasDeployment()) {
             $this->collectorLogger->debug('Site report skipped for a site without a deployment', [
                 'site' => $site->name,

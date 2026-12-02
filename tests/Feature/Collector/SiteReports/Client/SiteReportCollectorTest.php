@@ -16,10 +16,12 @@ use Maarheeze\Compass\Collector\SiteReports\CollectedScheduledTask;
 use Maarheeze\Compass\Collector\SiteReports\CollectedScheduler;
 use Maarheeze\Compass\Collector\SiteReports\CollectedSiteEndpoint;
 use Maarheeze\Compass\Collector\SiteReports\CollectedSiteReport;
+use Maarheeze\Compass\Collector\SiteReports\SiteClientSettingsCheck;
 use Maarheeze\Compass\Models\ComposerLock;
 use Maarheeze\Compass\Models\ComposerLockPackage;
 use Maarheeze\Compass\Models\Repository;
 use Maarheeze\Compass\Models\Site;
+use Maarheeze\Compass\Models\SiteClientSettings;
 use Maarheeze\Compass\Models\SiteReport;
 use Maarheeze\Compass\Scheduling\ScheduledCommands;
 use Random\Randomizer;
@@ -168,6 +170,34 @@ test('site report is unknown without asking the site when it has no deployment',
     expect($collectedSiteReport)
         ->toEqual(CollectedSiteReport::unknown());
     $http->assertNothingSent();
+});
+
+test('site report asks a site without a deployment whose client check is enabled', function (): void {
+    $site = Site::factory()->create(['deployment_status' => null]);
+    SiteClientSettings::factory()
+        ->for($site)
+        ->create(['check' => SiteClientSettingsCheck::ENABLED]);
+    $http = $this->application()->make(HttpFactory::class);
+    $http->fake();
+
+    $siteReportCollector = new SiteReportCollector(
+        $this->application()->make(CollectorLogger::class),
+        new Randomizer(),
+        new SiteClient(
+            sprintf('/%s', fake()->slug()),
+            $http,
+            $this->application()->make(HttpExchangeLogger::class),
+            $this->application()->make(ScheduledCommands::class),
+            $this->application()->make(UrlGenerator::class),
+        ),
+    );
+    $siteReportCollector->siteReport(
+        SiteReport::factory()
+            ->for($site)
+            ->create(),
+    );
+
+    $http->assertSentCount(1);
 });
 
 test('site report is unknown without asking the site when its repository does not lock the client', function (): void {

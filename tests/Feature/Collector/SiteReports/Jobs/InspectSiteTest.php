@@ -10,8 +10,10 @@ use Illuminate\Support\Testing\Fakes\EventFake;
 use Maarheeze\Compass\Collector\CollectingFailed;
 use Maarheeze\Compass\Collector\Events\SiteInspected;
 use Maarheeze\Compass\Collector\SiteReports\Jobs\InspectSite;
+use Maarheeze\Compass\Collector\SiteReports\SiteClientSettingsCheck;
 use Maarheeze\Compass\Collector\SiteReports\SiteReportStatus;
 use Maarheeze\Compass\Models\Site;
+use Maarheeze\Compass\Models\SiteClientSettings;
 use Maarheeze\Compass\Models\SiteReport;
 
 test('handle stores the report the collector collected', function (): void {
@@ -98,6 +100,22 @@ test('handle leaves a missing site alone', function (): void {
     $http->assertNothingSent();
 });
 
+test('handle leaves a site with a disabled client check alone', function (): void {
+    $site = Site::factory()
+        ->deployed()
+        ->create();
+    SiteClientSettings::factory()
+        ->for($site)
+        ->create(['check' => SiteClientSettingsCheck::DISABLED]);
+    $http = $this->application()->make(HttpFactory::class);
+    $http->fake();
+
+    $inspectSite = new InspectSite($site);
+    $this->application()->call([$inspectSite, 'handle']);
+
+    $http->assertNothingSent();
+});
+
 test('handle adds the site to the log context', function (): void {
     $site = Site::factory()->create();
     $this->application()
@@ -140,6 +158,19 @@ test('lock key is the site', function (): void {
 
 test('skips subject for a missing site', function (): void {
     $site = Site::factory()->create(['missing_at' => fake()->dateTime()]);
+
+    $inspectSite = new InspectSite($site);
+    $skipsSubject = $inspectSite->skipsSubject();
+
+    expect($skipsSubject)
+        ->toBeTrue();
+});
+
+test('skips subject for a site with a disabled client check', function (): void {
+    $site = Site::factory()->create();
+    SiteClientSettings::factory()
+        ->for($site)
+        ->create(['check' => SiteClientSettingsCheck::DISABLED]);
 
     $inspectSite = new InspectSite($site);
     $skipsSubject = $inspectSite->skipsSubject();
