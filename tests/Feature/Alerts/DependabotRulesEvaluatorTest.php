@@ -36,7 +36,7 @@ test('conditionObservations observes an entry that breaks the rules active now',
     ]);
     DependabotYml::factory()->create([
         'repository_id' => $repository->id,
-        'updates' => new DependabotUpdateEntryCollection([
+        'update_entries' => new DependabotUpdateEntryCollection([
             new DependabotUpdateEntry([
                 'package-ecosystem' => 'npm',
                 'directory' => '/',
@@ -77,7 +77,7 @@ test('conditionObservations observes entries that follow the rules resolved', fu
     ]);
     DependabotYml::factory()->create([
         'repository_id' => $repository->id,
-        'updates' => new DependabotUpdateEntryCollection([
+        'update_entries' => new DependabotUpdateEntryCollection([
             new DependabotUpdateEntry([
                 'package-ecosystem' => 'npm',
                 'directory' => '/',
@@ -139,7 +139,7 @@ test('conditionObservations judges the dependabot yml stored now, not one loaded
     $repository->load('dependabotYml');
     DependabotYml::factory()->create([
         'repository_id' => $repository->id,
-        'updates' => new DependabotUpdateEntryCollection([
+        'update_entries' => new DependabotUpdateEntryCollection([
             new DependabotUpdateEntry([
                 'package-ecosystem' => 'npm',
                 'directory' => '/',

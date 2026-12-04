@@ -32,7 +32,7 @@ test('broken rule messages are the messages of the rules the entry breaks', func
     ]);
     DependabotYml::factory()->create([
         'repository_id' => $repository->id,
-        'updates' => new DependabotUpdateEntryCollection([$dependabotUpdateEntry]),
+        'update_entries' => new DependabotUpdateEntryCollection([$dependabotUpdateEntry]),
     ]);
 
     $updateEntryRow = $this->application()->make(UpdateEntryRow::class, [

@@ -207,7 +207,7 @@ test('show contains whether the dependabot yml of the repository breaks a rule',
     ]);
     DependabotYml::factory()->create([
         'repository_id' => $repository->id,
-        'updates' => new DependabotUpdateEntryCollection([
+        'update_entries' => new DependabotUpdateEntryCollection([
             new DependabotUpdateEntry([
                 'package-ecosystem' => 'npm',
                 'directory' => '/',

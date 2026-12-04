@@ -38,7 +38,7 @@ readonly class DependabotRulesChecker
             return false;
         }
 
-        return $dependabotYml->updates->contains(
+        return $dependabotYml->update_entries->contains(
             function (DependabotUpdateEntry $dependabotUpdateEntry) use ($repository): bool {
                 return $this->brokenRuleMessages($repository, $dependabotUpdateEntry)->isNotEmpty();
             },
@@ -53,7 +53,7 @@ readonly class DependabotRulesChecker
 
         $dependabotYml = Assert::isInstanceOf($repository->dependabotYml, DependabotYml::class);
 
-        return $dependabotYml->updates
+        return $dependabotYml->update_entries
             ->updateEntriesOfPackageEcosystem($packageEcosystem->value)
             ->contains(function (DependabotUpdateEntry $dependabotUpdateEntry) use ($repository): bool {
                 return $this->brokenRuleMessages($repository, $dependabotUpdateEntry)->isNotEmpty();

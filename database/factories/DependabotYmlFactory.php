@@ -29,7 +29,7 @@ class DependabotYmlFactory extends Factory
         return [
             'repository_id' => Repository::factory(),
             'version' => fake()->sha1(),
-            'updates' => $this->dependabotUpdateEntries(
+            'update_entries' => $this->dependabotUpdateEntries(
                 Assert::string(fake()->randomElement(['composer', 'docker', 'github-actions', 'npm'])),
             ),
         ];
@@ -38,7 +38,7 @@ class DependabotYmlFactory extends Factory
     public function updatingPackageEcosystem(string $packageEcosystem): static
     {
         return $this->state([
-            'updates' => $this->dependabotUpdateEntries($packageEcosystem),
+            'update_entries' => $this->dependabotUpdateEntries($packageEcosystem),
         ]);
     }
 

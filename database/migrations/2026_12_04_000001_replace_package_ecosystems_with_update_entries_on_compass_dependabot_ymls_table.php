@@ -18,7 +18,7 @@ return new class extends Migration
         });
 
         Schema::table('compass_dependabot_ymls', static function (Blueprint $table): void {
-            $table->json('updates');
+            $table->json('update_entries');
         });
     }
 };

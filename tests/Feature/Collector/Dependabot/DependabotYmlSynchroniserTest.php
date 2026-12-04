@@ -24,7 +24,7 @@ test('store stores the dependabot yml of the repository', function (): void {
     $this->assertDatabaseHas(DependabotYml::class, [
         'repository_id' => $repository->id,
         'version' => $version,
-        'updates' => $dependabotUpdateEntries->toJson(),
+        'update_entries' => $dependabotUpdateEntries->toJson(),
     ]);
 });
 

@@ -17,7 +17,7 @@ test('get turns the stored json into the update entries', function (): void {
     $dependabotUpdateEntriesCast = new DependabotUpdateEntriesCast();
     $dependabotUpdateEntries = $dependabotUpdateEntriesCast->get(
         new DependabotYml(),
-        'updates',
+        'update_entries',
         json_encode([$settings], JSON_THROW_ON_ERROR),
         [],
     );
@@ -37,7 +37,7 @@ test('set turns the update entries into json', function (): void {
     $dependabotUpdateEntriesCast = new DependabotUpdateEntriesCast();
     $storedJson = $dependabotUpdateEntriesCast->set(
         new DependabotYml(),
-        'updates',
+        'update_entries',
         new DependabotUpdateEntryCollection([new DependabotUpdateEntry($settings)]),
         [],
     );

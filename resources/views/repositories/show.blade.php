@@ -33,17 +33,17 @@
                     </x-slot:icon>
                     <x-slot:title>dependabot.yml</x-slot:title>
                     <x-slot:counts>
-                        <x-compass::badge type="neutral">{{ __('compass::dependabot.entry_count', ['count' => $repository->dependabotYml->updates->count()]) }}</x-compass::badge>
+                        <x-compass::badge type="neutral">{{ __('compass::dependabot.entry_count', ['count' => $repository->dependabotYml->update_entries->count()]) }}</x-compass::badge>
                     </x-slot:counts>
                     @if ($dependabotRulesBroken)
                         <x-slot:rows>
-                            @foreach ($repository->dependabotYml->updates as $dependabotUpdateEntry)
+                            @foreach ($repository->dependabotYml->update_entries as $dependabotUpdateEntry)
                                 <x-compass::dependabot.update-entry-row :repository="$repository" :dependabot-update-entry="$dependabotUpdateEntry" />
                             @endforeach
                         </x-slot:rows>
                     @else
                         <x-slot:more-rows>
-                            @foreach ($repository->dependabotYml->updates as $dependabotUpdateEntry)
+                            @foreach ($repository->dependabotYml->update_entries as $dependabotUpdateEntry)
                                 <x-compass::dependabot.update-entry-row :repository="$repository" :dependabot-update-entry="$dependabotUpdateEntry" />
                             @endforeach
                         </x-slot:more-rows>

@@ -22,7 +22,7 @@ readonly class DependabotYmlSynchroniser
     ): void {
         DependabotYml::query()->updateOrCreate(['repository_id' => $repository->id], [
             'version' => $version,
-            'updates' => $dependabotUpdateEntries,
+            'update_entries' => $dependabotUpdateEntries,
         ]);
     }
 }

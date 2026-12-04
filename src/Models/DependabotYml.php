@@ -21,8 +21,8 @@ use Maarheeze\Uuid\Uuid;
  * @property CarbonImmutable $created_at
  * @property Uuid $id
  * @property Uuid $repository_id
+ * @property DependabotUpdateEntryCollection $update_entries
  * @property CarbonImmutable $updated_at
- * @property DependabotUpdateEntryCollection $updates
  * @property string $version
  *
  * @property-read Repository $repository
@@ -44,7 +44,7 @@ class DependabotYml extends Model
     {
         return [
             'repository_id',
-            'updates',
+            'update_entries',
             'version',
         ];
     }
@@ -70,8 +70,8 @@ class DependabotYml extends Model
         return [
             'created_at' => 'immutable_datetime',
             'repository_id' => UuidCast::class,
+            'update_entries' => DependabotUpdateEntriesCast::class,
             'updated_at' => 'immutable_datetime',
-            'updates' => DependabotUpdateEntriesCast::class,
         ];
     }
 

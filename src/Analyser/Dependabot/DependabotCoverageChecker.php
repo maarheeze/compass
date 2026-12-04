@@ -42,7 +42,7 @@ readonly class DependabotCoverageChecker
             return true;
         }
 
-        return !$dependabotYml->updates->packageEcosystems()->contains($packageEcosystem->value);
+        return !$dependabotYml->update_entries->packageEcosystems()->contains($packageEcosystem->value);
     }
 
     private function isProject(Repository $repository): bool

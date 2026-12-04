@@ -90,7 +90,7 @@ test('handle stores the update entries of the dependabot yml with its version', 
     $this->assertDatabaseHas(DependabotYml::class, [
         'repository_id' => $repository->id,
         'version' => $repository->dependabot_yml_version,
-        'updates' => json_encode([
+        'update_entries' => json_encode([
             [
                 'package-ecosystem' => $packageEcosystem,
                 'directory' => '/',

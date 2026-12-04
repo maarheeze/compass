@@ -140,7 +140,7 @@ test('breaks rules is true when an entry covering the default branch breaks a ru
     ]);
     DependabotYml::factory()->create([
         'repository_id' => $repository->id,
-        'updates' => new DependabotUpdateEntryCollection([
+        'update_entries' => new DependabotUpdateEntryCollection([
             new DependabotUpdateEntry([
                 'package-ecosystem' => 'npm',
                 'directory' => '/',
@@ -177,7 +177,7 @@ test('breaks rules is true when an entry targeting the default branch breaks a r
     ]);
     DependabotYml::factory()->create([
         'repository_id' => $repository->id,
-        'updates' => new DependabotUpdateEntryCollection([
+        'update_entries' => new DependabotUpdateEntryCollection([
             new DependabotUpdateEntry([
                 'package-ecosystem' => 'npm',
                 'directory' => '/',
@@ -213,7 +213,7 @@ test('breaks rules is false when every entry follows the rules', function (): vo
     ]);
     DependabotYml::factory()->create([
         'repository_id' => $repository->id,
-        'updates' => new DependabotUpdateEntryCollection([
+        'update_entries' => new DependabotUpdateEntryCollection([
             new DependabotUpdateEntry([
                 'package-ecosystem' => 'npm',
                 'directory' => '/',
@@ -249,7 +249,7 @@ test('breaks rules is false when only an entry for another branch breaks a rule'
     ]);
     DependabotYml::factory()->create([
         'repository_id' => $repository->id,
-        'updates' => new DependabotUpdateEntryCollection([
+        'update_entries' => new DependabotUpdateEntryCollection([
             new DependabotUpdateEntry([
                 'package-ecosystem' => 'npm',
                 'directory' => '/',
@@ -285,7 +285,7 @@ test('breaks rules is false when only an entry of another package ecosystem brea
     ]);
     DependabotYml::factory()->create([
         'repository_id' => $repository->id,
-        'updates' => new DependabotUpdateEntryCollection([
+        'update_entries' => new DependabotUpdateEntryCollection([
             new DependabotUpdateEntry([
                 'package-ecosystem' => 'npm',
                 'directory' => '/',
@@ -325,7 +325,7 @@ test('breaks rules is false when the rules do not apply', function (): void {
     ]);
     DependabotYml::factory()->create([
         'repository_id' => $repository->id,
-        'updates' => new DependabotUpdateEntryCollection([
+        'update_entries' => new DependabotUpdateEntryCollection([
             new DependabotUpdateEntry([
                 'package-ecosystem' => 'npm',
                 'directory' => '/',
@@ -369,7 +369,7 @@ test('broken rule messages are grouped by the setting that breaks a rule', funct
     ]);
     DependabotYml::factory()->create([
         'repository_id' => $repository->id,
-        'updates' => new DependabotUpdateEntryCollection([$dependabotUpdateEntry]),
+        'update_entries' => new DependabotUpdateEntryCollection([$dependabotUpdateEntry]),
     ]);
 
     $dependabotRulesChecker = $this->application()->make(DependabotRulesChecker::class);
@@ -403,7 +403,7 @@ test('broken rule messages are empty for an entry that follows the rules', funct
     ]);
     DependabotYml::factory()->create([
         'repository_id' => $repository->id,
-        'updates' => new DependabotUpdateEntryCollection([$dependabotUpdateEntry]),
+        'update_entries' => new DependabotUpdateEntryCollection([$dependabotUpdateEntry]),
     ]);
 
     $dependabotRulesChecker = $this->application()->make(DependabotRulesChecker::class);
@@ -449,7 +449,7 @@ test('breaks any rule is true when an entry of the dependabot yml breaks a rule'
     ]);
     DependabotYml::factory()->create([
         'repository_id' => $repository->id,
-        'updates' => new DependabotUpdateEntryCollection([
+        'update_entries' => new DependabotUpdateEntryCollection([
             new DependabotUpdateEntry([
                 'package-ecosystem' => 'npm',
                 'directory' => '/',
@@ -484,7 +484,7 @@ test('breaks any rule is false when every entry of the dependabot yml follows th
     ]);
     DependabotYml::factory()->create([
         'repository_id' => $repository->id,
-        'updates' => new DependabotUpdateEntryCollection([
+        'update_entries' => new DependabotUpdateEntryCollection([
             new DependabotUpdateEntry([
                 'package-ecosystem' => 'npm',
                 'directory' => '/',
