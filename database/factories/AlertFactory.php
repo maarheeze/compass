@@ -12,7 +12,9 @@ use Maarheeze\Compass\Alerts\Types\ComposerMinimumStabilityUnstable;
 use Maarheeze\Compass\Alerts\Types\ComposerProjectWithoutLock;
 use Maarheeze\Compass\Alerts\Types\ComposerTypeMissing;
 use Maarheeze\Compass\Alerts\Types\ComposerTypeUnknown;
+use Maarheeze\Compass\Alerts\Types\DependabotComposerConfigDiffers;
 use Maarheeze\Compass\Alerts\Types\DependabotComposerMissing;
+use Maarheeze\Compass\Alerts\Types\DependabotNpmConfigDiffers;
 use Maarheeze\Compass\Alerts\Types\DependabotNpmMissing;
 use Maarheeze\Compass\Alerts\Types\DependabotUpdateFailed;
 use Maarheeze\Compass\Alerts\Types\RepositoryMissing;
@@ -57,7 +59,9 @@ class AlertFactory extends Factory
             $alertFactoryWithState->composerProjectWithoutLock(),
             $alertFactoryWithState->composerTypeMissing(),
             $alertFactoryWithState->composerTypeUnknown(),
+            $alertFactoryWithState->dependabotComposerConfigDiffers(),
             $alertFactoryWithState->dependabotComposerMissing(),
+            $alertFactoryWithState->dependabotNpmConfigDiffers(),
             $alertFactoryWithState->dependabotNpmMissing(),
             $alertFactoryWithState->repositoryMissing(),
             $alertFactoryWithState->siteBehind(),
@@ -130,10 +134,24 @@ class AlertFactory extends Factory
         ];
     }
 
+    public function dependabotComposerConfigDiffers(): static
+    {
+        return $this
+            ->state(['alert_type_identifier' => new DependabotComposerConfigDiffers()->identifier()])
+            ->for(Repository::factory(), 'subject');
+    }
+
     public function dependabotComposerMissing(): static
     {
         return $this
             ->state(['alert_type_identifier' => new DependabotComposerMissing()->identifier()])
+            ->for(Repository::factory(), 'subject');
+    }
+
+    public function dependabotNpmConfigDiffers(): static
+    {
+        return $this
+            ->state(['alert_type_identifier' => new DependabotNpmConfigDiffers()->identifier()])
             ->for(Repository::factory(), 'subject');
     }
 

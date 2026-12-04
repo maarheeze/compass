@@ -8,7 +8,9 @@ use Maarheeze\Compass\Alerts\Types\ComposerMinimumStabilityUnstable;
 use Maarheeze\Compass\Alerts\Types\ComposerProjectWithoutLock;
 use Maarheeze\Compass\Alerts\Types\ComposerTypeMissing;
 use Maarheeze\Compass\Alerts\Types\ComposerTypeUnknown;
+use Maarheeze\Compass\Alerts\Types\DependabotComposerConfigDiffers;
 use Maarheeze\Compass\Alerts\Types\DependabotComposerMissing;
+use Maarheeze\Compass\Alerts\Types\DependabotNpmConfigDiffers;
 use Maarheeze\Compass\Alerts\Types\DependabotNpmMissing;
 use Maarheeze\Compass\Alerts\Types\DependabotUpdateFailed;
 use Maarheeze\Compass\Alerts\Types\NpmWithoutLock;
@@ -37,7 +39,9 @@ test('resolves automatically is true for an alert type whose condition is observ
     [new ComposerProjectWithoutLock()],
     [new ComposerTypeMissing()],
     [new ComposerTypeUnknown()],
+    [new DependabotComposerConfigDiffers()],
     [new DependabotComposerMissing()],
+    [new DependabotNpmConfigDiffers()],
     [new DependabotNpmMissing()],
     [new NpmWithoutLock()],
     [new RepositoryMissing()],

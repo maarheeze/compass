@@ -11,7 +11,9 @@ use Maarheeze\Compass\Alerts\Types\ComposerMinimumStabilityUnstable;
 use Maarheeze\Compass\Alerts\Types\ComposerProjectWithoutLock;
 use Maarheeze\Compass\Alerts\Types\ComposerTypeMissing;
 use Maarheeze\Compass\Alerts\Types\ComposerTypeUnknown;
+use Maarheeze\Compass\Alerts\Types\DependabotComposerConfigDiffers;
 use Maarheeze\Compass\Alerts\Types\DependabotComposerMissing;
+use Maarheeze\Compass\Alerts\Types\DependabotNpmConfigDiffers;
 use Maarheeze\Compass\Alerts\Types\DependabotNpmMissing;
 use Maarheeze\Compass\Alerts\Types\RepositoryMissing;
 use Maarheeze\Compass\Alerts\Types\SiteBehind;
@@ -47,7 +49,9 @@ class NotificationSubscriptionFactory extends Factory
                 new ComposerProjectWithoutLock()->identifier(),
                 new ComposerTypeMissing()->identifier(),
                 new ComposerTypeUnknown()->identifier(),
+                new DependabotComposerConfigDiffers()->identifier(),
                 new DependabotComposerMissing()->identifier(),
+                new DependabotNpmConfigDiffers()->identifier(),
                 new DependabotNpmMissing()->identifier(),
                 new RepositoryMissing()->identifier(),
                 new SiteBehind()->identifier(),
