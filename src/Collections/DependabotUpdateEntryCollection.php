@@ -24,4 +24,22 @@ class DependabotUpdateEntryCollection extends Collection
             ->unique()
             ->values();
     }
+
+    public function updateEntriesCoveringDefaultBranch(string $defaultBranch): self
+    {
+        return $this
+            ->filter(static function (DependabotUpdateEntry $dependabotUpdateEntry) use ($defaultBranch): bool {
+                return $dependabotUpdateEntry->coversDefaultBranch($defaultBranch);
+            })
+            ->values();
+    }
+
+    public function updateEntriesOfPackageEcosystem(string $packageEcosystem): self
+    {
+        return $this
+            ->filter(static function (DependabotUpdateEntry $dependabotUpdateEntry) use ($packageEcosystem): bool {
+                return $dependabotUpdateEntry->packageEcosystem() === $packageEcosystem;
+            })
+            ->values();
+    }
 }

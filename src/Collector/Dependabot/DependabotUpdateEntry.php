@@ -7,6 +7,8 @@ namespace Maarheeze\Compass\Collector\Dependabot;
 use JsonSerializable;
 use Webmozart\Assert\Assert;
 
+use function array_key_exists;
+
 readonly class DependabotUpdateEntry implements JsonSerializable
 {
     /**
@@ -17,6 +19,15 @@ readonly class DependabotUpdateEntry implements JsonSerializable
     ) {
         Assert::keyExists($settings, 'package-ecosystem');
         Assert::string($settings['package-ecosystem']);
+    }
+
+    public function coversDefaultBranch(string $defaultBranch): bool
+    {
+        if (!array_key_exists('target-branch', $this->settings)) {
+            return true;
+        }
+
+        return $this->settings['target-branch'] === $defaultBranch;
     }
 
     /**

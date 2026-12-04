@@ -32,3 +32,42 @@ test('json serialize is the settings', function (): void {
 test('construction refuses settings without a package ecosystem', function (): void {
     new DependabotUpdateEntry(['directory' => '/']);
 })->throws(InvalidArgumentException::class);
+
+test('covers default branch is true without a target branch', function (): void {
+    $dependabotUpdateEntry = new DependabotUpdateEntry([
+        'package-ecosystem' => fake()->randomElement(['composer', 'docker', 'github-actions', 'npm']),
+        'directory' => '/',
+    ]);
+    $coversDefaultBranch = $dependabotUpdateEntry->coversDefaultBranch(fake()->slug());
+
+    expect($coversDefaultBranch)
+        ->toBeTrue();
+});
+
+test('covers default branch is true when the target branch is the default branch', function (): void {
+    $defaultBranch = fake()->slug();
+
+    $dependabotUpdateEntry = new DependabotUpdateEntry([
+        'package-ecosystem' => fake()->randomElement(['composer', 'docker', 'github-actions', 'npm']),
+        'directory' => '/',
+        'target-branch' => $defaultBranch,
+    ]);
+    $coversDefaultBranch = $dependabotUpdateEntry->coversDefaultBranch($defaultBranch);
+
+    expect($coversDefaultBranch)
+        ->toBeTrue();
+});
+
+test('covers default branch is false when the target branch is another branch', function (): void {
+    $branches = [fake()->unique()->slug(), fake()->unique()->slug()];
+
+    $dependabotUpdateEntry = new DependabotUpdateEntry([
+        'package-ecosystem' => fake()->randomElement(['composer', 'docker', 'github-actions', 'npm']),
+        'directory' => '/',
+        'target-branch' => $branches[0],
+    ]);
+    $coversDefaultBranch = $dependabotUpdateEntry->coversDefaultBranch($branches[1]);
+
+    expect($coversDefaultBranch)
+        ->toBeFalse();
+});
