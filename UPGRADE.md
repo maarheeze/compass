@@ -2,6 +2,120 @@
 
 What to change when upgrading to the next major version, newest first.
 
+## 2.x to 3.0
+
+### Let the queue finish before upgrading
+
+Stop the scheduler and let the queue workers finish their jobs before you
+deploy 3.0. The site inspection jobs have changed, so one queued by 2.x fails
+under 3.0.
+
+### Compass client moved out of the sources
+
+The client is no longer a source: it is always on, and a site is left alone
+through its own client check. Remove the `compass-client` source from
+`sources` in a published `config/compass.php`; one left there is ignored.
+Add the `client` section in its place, moving over the source's `path` as
+`default_path`, its `scheduler_grace_minutes` and its `site_reports` schedule:
+
+```php
+'client' => [
+    'default_path' => '/_compass',
+    'schedule' => \Maarheeze\Compass\Collector\ScheduleFrequency::HOURLY,
+    'scheduler_grace_minutes' => 10,
+],
+```
+
+The inspections are now the `compass:sites-inspect` command. Run
+`php artisan migrate` too: a site keeps one report and one set of client
+settings, the most recently updated, and the runs of the `site_reports`
+collector become runs of the "Site reports" task.
+
+The `site_reports` collector type is removed with it, and so are the
+`SiteReportsCollector` contract and `CompassClientDriver`: a driver of your own
+can no longer deliver site reports. The client classes moved from
+`Collector\Drivers\CompassClient` to `Collector\SiteReports\Client`.
+
+### Compass client 4.1.0 or later needed
+
+Compass trusts only an answer that carries the `X-Compass-Client` header, which
+`maarheeze/compass-client-laravel` sends from 4.1.0 on. Update the client on
+your sites: a site with an older client shows its client as unknown and raises
+no client alerts. "Site report incompatible" is now "Site report incorrect":
+`SiteReportIncompatible` is renamed `SiteReportIncorrect`, and
+`php artisan migrate` renames its alerts, checks and notification
+subscriptions.
+
+### Client settings kept once per site
+
+`ClientSiteSettings` is renamed `SiteClientSettings`, and a site has one,
+instead of one per source. The routes `compass.site.client-settings.edit` and
+`compass.site.client-settings.update` take the site only, and the components
+`client-site-settings-form` and `client-site-settings-edit-link` are renamed
+`site-client-settings-form` and `site-client-settings-edit-link`.
+
+### Site key moved into the client settings
+
+A site's `key` is now kept in its `SiteClientSettings` instead of on `Site`;
+`php artisan migrate` moves the keys over. Read `$site->clientSettings?->key`
+instead of `$site->key`. The key is edited on the client settings page, so the
+site edit page is removed: the routes `compass.site.edit` and
+`compass.site.update` and the components `site-form` and `site-edit-link` are
+gone.
+
+### Package pages split into Composer and npm
+
+The Composer package pages moved from `/packages/{name}` to
+`/packages/composer/{name}`, next to the new npm pages at `/packages/npm/{name}`.
+Use the routes `compass.composer-package` and `compass.composer-package.version`
+instead of `compass.package` and `compass.package.version`.
+`PackageSection` moved from `Collector\Composer` to `Collector`, and the
+package components moved under `composer.`, such as
+`composer.package-versions`; `package-projects` is now `composer.package-locks`.
+The package pages list every repository that locks or requires a package, not
+only projects and libraries: `PackageUsageFinder::findLockedPackagesOfProjects()`
+is renamed `findLockedPackages()`.
+
+### Repository and site pages split into tabs
+
+A repository and a site page now show their issues, pull requests, sites,
+files, endpoints and scheduled tasks on tabs of their own, each with its own
+route, such as `compass.repository.files` and `compass.site.endpoints`. If you
+override `repositories.show` or `sites.show`, start again from the new views.
+
+### Components removed
+
+Remove these from overridden templates: `alert-check-state-count-badge`,
+`deployment-status-badge`, `site-link`, `site-report-not-checked-badge` and
+`site-report-status-badge`. Their classes, and `AlertCheckStateCount` and its
+collection, are removed with them. `site-queue-worker-fact` and
+`site-scheduler-fact` no longer hand over a `$badgeType`, `site-endpoint-table`
+no longer hands over its up and down counts, and `alert-check-table` no longer
+hands over its state counts.
+
+### Translation keys removed
+
+If you override the package's translations, remove these keys, which are no
+longer used:
+
+- `alert-check-state-count`, the whole file
+- `alert-type.site-report-incompatible`
+- `collector-type.SITE_REPORTS`
+- `composer.composer_json_none`, `composer.composer_lock_none`,
+  `composer.development_count`, `composer.package_count` and
+  `composer.production_count`
+- `package`, the whole file: its keys moved to `composer-package`, renamed to
+  `locked_by`, `required_by`, `no_locking_repository` and
+  `no_requiring_repository`
+- `client-site-settings`, the whole file: it is now `site-client-settings`,
+  without `default`
+- `site-report-status.INCOMPATIBLE`, `site-report-status.INSTALLED` and
+  `site-report-status.NOT_INSTALLED`
+- `site-report.client_install_notice`, `site-report.details` and
+  `site-report.source`
+- `site.cancel`, `site.edit`, `site.endpoints_down`, `site.endpoints_up`,
+  `site.key`, `site.key_hint`, `site.save` and `site.settings_explanation`
+
 ## 1.x to 2.0
 
 ### Let the queue finish before upgrading
@@ -27,23 +141,14 @@ template reads `$deploymentState` and `$missingState` from them.
 
 ### Client settings moved off the site reports
 
-A site's own client `path` is now kept in `SiteClientSettings`, one per site,
-instead of on `SiteReport`, which no longer has a `path`;
+A site's own client `path` is now kept in `ClientSiteSettings`, per site and
+source, instead of on `SiteReport`, which no longer has a `path`;
 `php artisan migrate` moves the paths over. Its edit page moved with it:
 use the routes `compass.site.client-settings.edit` and
-`compass.site.client-settings.update`, taking the site, instead
+`compass.site.client-settings.update`, taking the site and the source, instead
 of `compass.site.report.edit` and `compass.site.report.update`, and the
-components `site-client-settings-form` and `site-client-settings-edit-link`
+components `client-site-settings-form` and `client-site-settings-edit-link`
 instead of `site-report-form` and `site-report-edit-link`.
-
-### Site key moved into the client settings
-
-A site's `key` is now kept in its `SiteClientSettings` instead of on `Site`;
-`php artisan migrate` moves the keys over. Read `$site->clientSettings?->key`
-instead of `$site->key`. The key is edited on the client settings page, so the
-site edit page is removed: the routes `compass.site.edit` and
-`compass.site.update` and the components `site-form` and `site-edit-link` are
-gone.
 
 ### Servers moved off the sites
 
@@ -111,8 +216,7 @@ longer used:
 - `pull-request.open_count`
 - `repository.libraries`, `repository.other`, `repository.projects` and
   `repository.repository_count`
-- `site.cancel`, `site.edit`, `site.key`, `site.key_hint`, `site.save`,
-  `site.settings_explanation` and `site.site_count`
+- `site.site_count`
 
 ### `issue_types` added to the `github` source
 
@@ -150,25 +254,10 @@ If you added a provider, register its driver once with
 instead of extending a `*CollectorManager` per kind; the managers are removed.
 The driver is one class implementing every collector contract the provider
 can deliver, such as `RepositoriesCollector` and `IssuesCollector`. The
-built-in collectors are replaced by `GitHubDriver` and `ForgeDriver`.
+built-in collectors are replaced by `GitHubDriver`, `ForgeDriver` and
+`CompassClientDriver`.
 
-### Compass client moved out of the sources
+### `scheduler_grace_minutes` added to the `compass-client` source
 
-The client is no longer a source: it is always on, and a site is left alone
-through its own client check. Remove the `compass-client` source from
-`sources` in a published `config/compass.php`; one left there is ignored.
-Add the `client` section in its place, moving over the source's `path` as
-`default_path`, its `scheduler_grace_minutes` and its `site_reports` schedule:
-
-```php
-'client' => [
-    'default_path' => '/_compass',
-    'schedule' => \Maarheeze\Compass\Collector\ScheduleFrequency::HOURLY,
-    'scheduler_grace_minutes' => 10,
-],
-```
-
-The inspections are now the `compass:sites-inspect` command. Run
-`php artisan migrate` too: a site keeps one report and one set of client
-settings, the most recently updated, and the runs of the `site_reports`
-collector become runs of the "Site reports" task.
+Add `'scheduler_grace_minutes' => 10` to a `compass-client` source. A source
+without it cannot inspect sites.
