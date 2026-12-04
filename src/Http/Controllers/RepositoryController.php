@@ -11,6 +11,7 @@ use Illuminate\Contracts\View\View;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Routing\Redirector;
 use Maarheeze\Compass\Analyser\Composer\RepositoryKindClassifier;
+use Maarheeze\Compass\Analyser\Dependabot\DependabotRulesChecker;
 use Maarheeze\Compass\Collector\Repositories\MissingRepositoryResolver;
 use Maarheeze\Compass\Http\AlertHistoryEntryFilter;
 use Maarheeze\Compass\Http\IssueTypeOrder;
@@ -28,6 +29,7 @@ use Throwable;
 readonly class RepositoryController
 {
     public function __construct(
+        private DependabotRulesChecker $dependabotRulesChecker,
         private IssueTypeOrder $issueTypeOrder,
         private ItemsPerPage $itemsPerPage,
         private MissingRepositoryResolver $missingRepositoryResolver,
@@ -77,6 +79,7 @@ readonly class RepositoryController
                 ->alerts()
                 ->notDone()
                 ->listed(),
+            'dependabotRulesBroken' => $this->dependabotRulesChecker->breaksAnyRule($repository),
             'developmentPackages' => ComposerJsonPackage::query()
                 ->ofRepository($repository)
                 ->development()

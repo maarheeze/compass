@@ -340,3 +340,175 @@ test('breaks rules is false when the rules do not apply', function (): void {
     expect($breaksRules)
         ->toBeFalse();
 });
+
+test('broken rule messages are grouped by the setting that breaks a rule', function (): void {
+    $source = fake()->slug();
+    $this->setConfiguration('compass.sources', [
+        $source => [
+            'driver' => 'github',
+            'organisation' => fake()->slug(),
+            'token' => fake()->sha1(),
+            'requests_per_minute' => fake()->numberBetween(10, 100),
+        ],
+    ]);
+    $this->setConfiguration('compass.dependabot', [
+        'npm' => [
+            'allow.*.dependency-type' => 'not_in:all',
+            'ignore' => 'prohibited',
+        ],
+    ]);
+    $repository = Repository::factory()->create([
+        'package_lock_version' => fake()->sha1(),
+        'source' => $source,
+    ]);
+    $dependabotUpdateEntry = new DependabotUpdateEntry([
+        'package-ecosystem' => 'npm',
+        'directory' => '/',
+        'allow' => [['dependency-type' => 'all']],
+        'ignore' => [['dependency-name' => fake()->slug()]],
+    ]);
+    DependabotYml::factory()->create([
+        'repository_id' => $repository->id,
+        'updates' => new DependabotUpdateEntryCollection([$dependabotUpdateEntry]),
+    ]);
+
+    $dependabotRulesChecker = $this->application()->make(DependabotRulesChecker::class);
+    $brokenRuleMessages = $dependabotRulesChecker->brokenRuleMessages($repository, $dependabotUpdateEntry);
+
+    expect($brokenRuleMessages->keys()->all())
+        ->toEqualCanonicalizing(['allow.0.dependency-type', 'ignore']);
+});
+
+test('broken rule messages are empty for an entry that follows the rules', function (): void {
+    $source = fake()->slug();
+    $this->setConfiguration('compass.sources', [
+        $source => [
+            'driver' => 'github',
+            'organisation' => fake()->slug(),
+            'token' => fake()->sha1(),
+            'requests_per_minute' => fake()->numberBetween(10, 100),
+        ],
+    ]);
+    $this->setConfiguration('compass.dependabot', [
+        'npm' => ['allow.*.dependency-type' => 'not_in:all'],
+    ]);
+    $repository = Repository::factory()->create([
+        'package_lock_version' => fake()->sha1(),
+        'source' => $source,
+    ]);
+    $dependabotUpdateEntry = new DependabotUpdateEntry([
+        'package-ecosystem' => 'npm',
+        'directory' => '/',
+        'allow' => [['dependency-type' => 'direct']],
+    ]);
+    DependabotYml::factory()->create([
+        'repository_id' => $repository->id,
+        'updates' => new DependabotUpdateEntryCollection([$dependabotUpdateEntry]),
+    ]);
+
+    $dependabotRulesChecker = $this->application()->make(DependabotRulesChecker::class);
+    $brokenRuleMessages = $dependabotRulesChecker->brokenRuleMessages($repository, $dependabotUpdateEntry);
+
+    expect($brokenRuleMessages)
+        ->toBeEmpty();
+});
+
+test('broken rule messages are empty for an entry of a package ecosystem compass does not check', function (): void {
+    $this->setConfiguration('compass.dependabot', [
+        'npm' => ['directory' => 'in:/'],
+    ]);
+    $repository = Repository::factory()->create();
+    $dependabotUpdateEntry = new DependabotUpdateEntry([
+        'package-ecosystem' => 'github-actions',
+        'directory' => sprintf('/%s', fake()->slug()),
+    ]);
+
+    $dependabotRulesChecker = $this->application()->make(DependabotRulesChecker::class);
+    $brokenRuleMessages = $dependabotRulesChecker->brokenRuleMessages($repository, $dependabotUpdateEntry);
+
+    expect($brokenRuleMessages)
+        ->toBeEmpty();
+});
+
+test('breaks any rule is true when an entry of the dependabot yml breaks a rule', function (): void {
+    $source = fake()->slug();
+    $this->setConfiguration('compass.sources', [
+        $source => [
+            'driver' => 'github',
+            'organisation' => fake()->slug(),
+            'token' => fake()->sha1(),
+            'requests_per_minute' => fake()->numberBetween(10, 100),
+        ],
+    ]);
+    $this->setConfiguration('compass.dependabot', [
+        'npm' => ['allow.*.dependency-type' => 'not_in:all'],
+    ]);
+    $repository = Repository::factory()->create([
+        'package_lock_version' => fake()->sha1(),
+        'source' => $source,
+    ]);
+    DependabotYml::factory()->create([
+        'repository_id' => $repository->id,
+        'updates' => new DependabotUpdateEntryCollection([
+            new DependabotUpdateEntry([
+                'package-ecosystem' => 'npm',
+                'directory' => '/',
+                'allow' => [['dependency-type' => 'all']],
+            ]),
+        ]),
+    ]);
+
+    $dependabotRulesChecker = $this->application()->make(DependabotRulesChecker::class);
+    $breaksAnyRule = $dependabotRulesChecker->breaksAnyRule($repository);
+
+    expect($breaksAnyRule)
+        ->toBeTrue();
+});
+
+test('breaks any rule is false when every entry of the dependabot yml follows the rules', function (): void {
+    $source = fake()->slug();
+    $this->setConfiguration('compass.sources', [
+        $source => [
+            'driver' => 'github',
+            'organisation' => fake()->slug(),
+            'token' => fake()->sha1(),
+            'requests_per_minute' => fake()->numberBetween(10, 100),
+        ],
+    ]);
+    $this->setConfiguration('compass.dependabot', [
+        'npm' => ['allow.*.dependency-type' => 'not_in:all'],
+    ]);
+    $repository = Repository::factory()->create([
+        'package_lock_version' => fake()->sha1(),
+        'source' => $source,
+    ]);
+    DependabotYml::factory()->create([
+        'repository_id' => $repository->id,
+        'updates' => new DependabotUpdateEntryCollection([
+            new DependabotUpdateEntry([
+                'package-ecosystem' => 'npm',
+                'directory' => '/',
+                'allow' => [['dependency-type' => 'direct']],
+            ]),
+        ]),
+    ]);
+
+    $dependabotRulesChecker = $this->application()->make(DependabotRulesChecker::class);
+    $breaksAnyRule = $dependabotRulesChecker->breaksAnyRule($repository);
+
+    expect($breaksAnyRule)
+        ->toBeFalse();
+});
+
+test('breaks any rule is false without a dependabot yml', function (): void {
+    $this->setConfiguration('compass.dependabot', [
+        'npm' => ['allow.*.dependency-type' => 'not_in:all'],
+    ]);
+    $repository = Repository::factory()->create();
+
+    $dependabotRulesChecker = $this->application()->make(DependabotRulesChecker::class);
+    $breaksAnyRule = $dependabotRulesChecker->breaksAnyRule($repository);
+
+    expect($breaksAnyRule)
+        ->toBeFalse();
+});

@@ -25,15 +25,6 @@ class DependabotUpdateEntryCollection extends Collection
             ->values();
     }
 
-    public function updateEntriesCoveringDefaultBranch(string $defaultBranch): self
-    {
-        return $this
-            ->filter(static function (DependabotUpdateEntry $dependabotUpdateEntry) use ($defaultBranch): bool {
-                return $dependabotUpdateEntry->coversDefaultBranch($defaultBranch);
-            })
-            ->values();
-    }
-
     public function updateEntriesOfPackageEcosystem(string $packageEcosystem): self
     {
         return $this

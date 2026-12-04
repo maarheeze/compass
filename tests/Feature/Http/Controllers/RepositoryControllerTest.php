@@ -12,11 +12,13 @@ use Maarheeze\Compass\Collections\AlertCheckCollection;
 use Maarheeze\Compass\Collections\AlertCollection;
 use Maarheeze\Compass\Collections\ComposerJsonPackageCollection;
 use Maarheeze\Compass\Collections\ComposerLockPackageCollection;
+use Maarheeze\Compass\Collections\DependabotUpdateEntryCollection;
 use Maarheeze\Compass\Collections\IssueCollection;
 use Maarheeze\Compass\Collections\PackageJsonPackageCollection;
 use Maarheeze\Compass\Collections\PackageLockPackageCollection;
 use Maarheeze\Compass\Collections\PullRequestCollection;
 use Maarheeze\Compass\Collections\SiteCollection;
+use Maarheeze\Compass\Collector\Dependabot\DependabotUpdateEntry;
 use Maarheeze\Compass\Collector\Issues\IssueType;
 use Maarheeze\Compass\Collector\PackageSection;
 use Maarheeze\Compass\Collector\Repositories\RepositoryVisibility;
@@ -28,6 +30,7 @@ use Maarheeze\Compass\Models\AlertCheck;
 use Maarheeze\Compass\Models\ComposerJson;
 use Maarheeze\Compass\Models\ComposerJsonPackage;
 use Maarheeze\Compass\Models\ComposerLockPackage;
+use Maarheeze\Compass\Models\DependabotYml;
 use Maarheeze\Compass\Models\Issue;
 use Maarheeze\Compass\Models\PackageJsonPackage;
 use Maarheeze\Compass\Models\PackageLockPackage;
@@ -183,6 +186,40 @@ test('show contains the repository', function (): void {
     $response->assertViewHas('repository', static function (Repository $viewRepository) use ($repository): bool {
         return $viewRepository->is($repository);
     });
+});
+
+test('show contains whether the dependabot yml of the repository breaks a rule', function (): void {
+    $source = fake()->slug();
+    $this->setConfiguration('compass.sources', [
+        $source => [
+            'driver' => 'github',
+            'organisation' => fake()->slug(),
+            'token' => fake()->sha1(),
+            'requests_per_minute' => fake()->numberBetween(10, 100),
+        ],
+    ]);
+    $this->setConfiguration('compass.dependabot', [
+        'npm' => ['allow.*.dependency-type' => 'not_in:all'],
+    ]);
+    $repository = Repository::factory()->create([
+        'package_lock_version' => fake()->sha1(),
+        'source' => $source,
+    ]);
+    DependabotYml::factory()->create([
+        'repository_id' => $repository->id,
+        'updates' => new DependabotUpdateEntryCollection([
+            new DependabotUpdateEntry([
+                'package-ecosystem' => 'npm',
+                'directory' => '/',
+                'allow' => [['dependency-type' => 'all']],
+            ]),
+        ]),
+    ]);
+    $this->actingAs(User::factory()->create(), AuthenticationProvider::GUARD);
+
+    $response = $this->get(route(RouteName::REPOSITORY, $repository));
+
+    $response->assertViewHas('dependabotRulesBroken', true);
 });
 
 test('show contains the kind of the repository', function (): void {

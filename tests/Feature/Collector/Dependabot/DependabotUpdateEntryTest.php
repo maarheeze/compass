@@ -71,3 +71,26 @@ test('covers default branch is false when the target branch is another branch', 
     expect($coversDefaultBranch)
         ->toBeFalse();
 });
+
+test('target branch is the target branch of the settings', function (): void {
+    $targetBranch = fake()->slug();
+
+    $dependabotUpdateEntry = new DependabotUpdateEntry([
+        'package-ecosystem' => fake()->randomElement(['composer', 'docker', 'github-actions', 'npm']),
+        'directory' => '/',
+        'target-branch' => $targetBranch,
+    ]);
+
+    expect($dependabotUpdateEntry->targetBranch())
+        ->toBe($targetBranch);
+});
+
+test('target branch is null without a target branch in the settings', function (): void {
+    $dependabotUpdateEntry = new DependabotUpdateEntry([
+        'package-ecosystem' => fake()->randomElement(['composer', 'docker', 'github-actions', 'npm']),
+        'directory' => '/',
+    ]);
+
+    expect($dependabotUpdateEntry->targetBranch())
+        ->toBeNull();
+});

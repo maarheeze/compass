@@ -26,6 +26,39 @@
 
             <x-compass::site-list :sites="$sites" />
 
+            @if ($repository->dependabotYml)
+                <x-compass::list>
+                    <x-slot:icon>
+                        <x-compass::icons.file-code />
+                    </x-slot:icon>
+                    <x-slot:title>dependabot.yml</x-slot:title>
+                    <x-slot:counts>
+                        <x-compass::badge type="neutral">{{ __('compass::dependabot.entry_count', ['count' => $repository->dependabotYml->updates->count()]) }}</x-compass::badge>
+                    </x-slot:counts>
+                    @if ($dependabotRulesBroken)
+                        <x-slot:rows>
+                            @foreach ($repository->dependabotYml->updates as $dependabotUpdateEntry)
+                                <x-compass::dependabot.update-entry-row :repository="$repository" :dependabot-update-entry="$dependabotUpdateEntry" />
+                            @endforeach
+                        </x-slot:rows>
+                    @else
+                        <x-slot:more-rows>
+                            @foreach ($repository->dependabotYml->updates as $dependabotUpdateEntry)
+                                <x-compass::dependabot.update-entry-row :repository="$repository" :dependabot-update-entry="$dependabotUpdateEntry" />
+                            @endforeach
+                        </x-slot:more-rows>
+                    @endif
+                </x-compass::list>
+            @else
+                <x-compass::list>
+                    <x-slot:icon>
+                        <x-compass::icons.file-code />
+                    </x-slot:icon>
+                    <x-slot:title>dependabot.yml</x-slot:title>
+                    <x-slot:empty>{{ __('compass::dependabot.dependabot_yml_none') }}</x-slot:empty>
+                </x-compass::list>
+            @endif
+
             @if ($repository->composerJson)
                 <x-compass::list>
                     <x-slot:icon>

@@ -23,11 +23,9 @@ readonly class DependabotUpdateEntry implements JsonSerializable
 
     public function coversDefaultBranch(string $defaultBranch): bool
     {
-        if (!array_key_exists('target-branch', $this->settings)) {
-            return true;
-        }
+        $targetBranch = $this->targetBranch();
 
-        return $this->settings['target-branch'] === $defaultBranch;
+        return $targetBranch === null || $targetBranch === $defaultBranch;
     }
 
     /**
@@ -41,5 +39,14 @@ readonly class DependabotUpdateEntry implements JsonSerializable
     public function packageEcosystem(): string
     {
         return Assert::string($this->settings['package-ecosystem']);
+    }
+
+    public function targetBranch(): ?string
+    {
+        if (!array_key_exists('target-branch', $this->settings)) {
+            return null;
+        }
+
+        return Assert::string($this->settings['target-branch']);
     }
 }
