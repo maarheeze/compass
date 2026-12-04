@@ -11,8 +11,9 @@ use Illuminate\Contracts\View\View;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Routing\Redirector;
 use Maarheeze\Compass\Analyser\Composer\RepositoryKindClassifier;
-use Maarheeze\Compass\Analyser\Dependabot\DependabotRulesChecker;
 use Maarheeze\Compass\Collector\Repositories\MissingRepositoryResolver;
+use Maarheeze\Compass\Collector\RepositoryFile;
+use Maarheeze\Compass\Collector\RepositoryFiles;
 use Maarheeze\Compass\Http\AlertHistoryEntryFilter;
 use Maarheeze\Compass\Http\IssueTypeOrder;
 use Maarheeze\Compass\Http\ItemsPerPage;
@@ -24,16 +25,17 @@ use Maarheeze\Compass\Models\ComposerLockPackage;
 use Maarheeze\Compass\Models\PackageJsonPackage;
 use Maarheeze\Compass\Models\PackageLockPackage;
 use Maarheeze\Compass\Models\Repository;
+use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 use Throwable;
 
 readonly class RepositoryController
 {
     public function __construct(
-        private DependabotRulesChecker $dependabotRulesChecker,
         private IssueTypeOrder $issueTypeOrder,
         private ItemsPerPage $itemsPerPage,
         private MissingRepositoryResolver $missingRepositoryResolver,
         private Redirector $redirector,
+        private RepositoryFiles $repositoryFiles,
         private RepositoryKindClassifier $repositoryKindClassifier,
         private Translator $translator,
         private UrlGenerator $urlGenerator,
@@ -49,6 +51,32 @@ readonly class RepositoryController
         $this->missingRepositoryResolver->delete($repository);
 
         return $this->redirector->route(RouteName::DASHBOARD);
+    }
+
+    public function file(Repository $repository, RepositoryFile $repositoryFile): View
+    {
+        if (!$this->repositoryFiles->collectedFiles($repository)->contains($repositoryFile)) {
+            throw new NotFoundHttpException();
+        }
+
+        return match ($repositoryFile) {
+            RepositoryFile::COMPOSER_JSON => $this->composerJsonView($repository, $repositoryFile),
+            RepositoryFile::COMPOSER_LOCK => $this->composerLockView($repository, $repositoryFile),
+            RepositoryFile::DEPENDABOT_YML => $this->dependabotYmlView($repository, $repositoryFile),
+            RepositoryFile::PACKAGE_JSON => $this->packageJsonView($repository, $repositoryFile),
+            RepositoryFile::PACKAGE_LOCK => $this->packageLockView($repository, $repositoryFile),
+        };
+    }
+
+    public function files(Repository $repository): RedirectResponse|View
+    {
+        $firstCollectedFile = $this->repositoryFiles->collectedFiles($repository)->first();
+
+        if ($firstCollectedFile === null) {
+            return $this->view->make('compass::repositories.files.none', ['repository' => $repository]);
+        }
+
+        return $this->redirector->route(RouteName::REPOSITORY_FILE, [$repository, $firstCollectedFile]);
     }
 
     public function ignore(Repository $repository): RedirectResponse
@@ -71,6 +99,22 @@ readonly class RepositoryController
         ]);
     }
 
+    public function issues(Repository $repository): View
+    {
+        return $this->view->make('compass::repositories.issues', [
+            'issues' => $repository->issues()->listed($this->issueTypeOrder),
+            'repository' => $repository,
+        ]);
+    }
+
+    public function pullRequests(Repository $repository): View
+    {
+        return $this->view->make('compass::repositories.pull-requests', [
+            'pullRequests' => $repository->pullRequests()->listed(),
+            'repository' => $repository,
+        ]);
+    }
+
     public function show(Repository $repository): View
     {
         return $this->view->make('compass::repositories.show', [
@@ -79,34 +123,78 @@ readonly class RepositoryController
                 ->alerts()
                 ->notDone()
                 ->listed(),
-            'dependabotRulesBroken' => $this->dependabotRulesChecker->breaksAnyRule($repository),
-            'developmentPackages' => ComposerJsonPackage::query()
-                ->ofRepository($repository)
-                ->development()
-                ->listed(),
-            'issues' => $repository->issues()->listed($this->issueTypeOrder),
             'kind' => $this->repositoryKindClassifier->classify($repository),
-            'lockedPackages' => ComposerLockPackage::query()->ofRepository($repository)->listed(),
-            'npmDevelopmentPackages' => PackageJsonPackage::query()
-                ->ofRepository($repository)
-                ->development()
-                ->listed(),
-            'npmLockedPackages' => PackageLockPackage::query()->ofRepository($repository)->listed(),
-            'npmProductionPackages' => PackageJsonPackage::query()
-                ->ofRepository($repository)
-                ->production()
-                ->listed(),
-            'productionPackages' => ComposerJsonPackage::query()
-                ->ofRepository($repository)
-                ->production()
-                ->listed(),
-            'pullRequests' => $repository->pullRequests()->listed(),
             'recentAlertsUrl' => $this->urlGenerator->route(
                 RouteName::ALERTS->value,
                 AlertHistoryEntryFilter::repositoryRouteParameters($repository),
             ),
             'repository' => $repository,
+        ]);
+    }
+
+    public function sites(Repository $repository): View
+    {
+        return $this->view->make('compass::repositories.sites', [
+            'repository' => $repository,
             'sites' => $repository->sites()->listed(),
+        ]);
+    }
+
+    private function composerJsonView(Repository $repository, RepositoryFile $repositoryFile): View
+    {
+        return $this->view->make('compass::repositories.files.composer-json', [
+            'developmentPackages' => ComposerJsonPackage::query()
+                ->ofRepository($repository)
+                ->development()
+                ->listed(),
+            'productionPackages' => ComposerJsonPackage::query()
+                ->ofRepository($repository)
+                ->production()
+                ->listed(),
+            'repository' => $repository,
+            'repositoryFile' => $repositoryFile,
+        ]);
+    }
+
+    private function composerLockView(Repository $repository, RepositoryFile $repositoryFile): View
+    {
+        return $this->view->make('compass::repositories.files.composer-lock', [
+            'lockedPackages' => ComposerLockPackage::query()->ofRepository($repository)->listed(),
+            'repository' => $repository,
+            'repositoryFile' => $repositoryFile,
+        ]);
+    }
+
+    private function dependabotYmlView(Repository $repository, RepositoryFile $repositoryFile): View
+    {
+        return $this->view->make('compass::repositories.files.dependabot-yml', [
+            'repository' => $repository,
+            'repositoryFile' => $repositoryFile,
+        ]);
+    }
+
+    private function packageJsonView(Repository $repository, RepositoryFile $repositoryFile): View
+    {
+        return $this->view->make('compass::repositories.files.package-json', [
+            'npmDevelopmentPackages' => PackageJsonPackage::query()
+                ->ofRepository($repository)
+                ->development()
+                ->listed(),
+            'npmProductionPackages' => PackageJsonPackage::query()
+                ->ofRepository($repository)
+                ->production()
+                ->listed(),
+            'repository' => $repository,
+            'repositoryFile' => $repositoryFile,
+        ]);
+    }
+
+    private function packageLockView(Repository $repository, RepositoryFile $repositoryFile): View
+    {
+        return $this->view->make('compass::repositories.files.package-lock', [
+            'npmLockedPackages' => PackageLockPackage::query()->ofRepository($repository)->listed(),
+            'repository' => $repository,
+            'repositoryFile' => $repositoryFile,
         ]);
     }
 }

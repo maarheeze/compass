@@ -31,6 +31,41 @@ test('down leaves out an up check', function (): void {
         ->toBeEmpty();
 });
 
+test('inactive keeps the latest check of a path no longer reported', function (): void {
+    $site = Site::factory()->create();
+    $path = new EndpointPath(sprintf('/%s', fake()->slug()));
+    SiteEndpointCheck::factory()->create([
+        'site_id' => $site->id,
+        'path' => $path,
+    ]);
+    $latestSiteEndpointCheck = SiteEndpointCheck::factory()->create([
+        'site_id' => $site->id,
+        'path' => $path,
+    ]);
+
+    $inactiveSiteEndpointChecks = SiteEndpointCheck::query()
+        ->inactive()
+        ->get();
+
+    expect($inactiveSiteEndpointChecks->sole()->is($latestSiteEndpointCheck))
+        ->toBeTrue();
+});
+
+test('inactive leaves out a check of a path its site reports', function (): void {
+    $siteEndpoint = SiteEndpoint::factory()->create();
+    SiteEndpointCheck::factory()->create([
+        'site_id' => $siteEndpoint->siteReport->site_id,
+        'path' => $siteEndpoint->path,
+    ]);
+
+    $inactiveSiteEndpointChecks = SiteEndpointCheck::query()
+        ->inactive()
+        ->get();
+
+    expect($inactiveSiteEndpointChecks)
+        ->toBeEmpty();
+});
+
 test('latest per path leaves out an earlier check of the same path', function (): void {
     $earlierSiteEndpointCheck = SiteEndpointCheck::factory()->create();
     $latestSiteEndpointCheck = SiteEndpointCheck::factory()->create([

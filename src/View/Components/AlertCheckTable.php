@@ -9,11 +9,9 @@ use Illuminate\Contracts\View\View;
 use Illuminate\View\Component;
 use Maarheeze\Compass\Alerts\AlertCheckStateClassifier;
 use Maarheeze\Compass\Collections\AlertCheckCollection;
-use Maarheeze\Compass\Collections\AlertCheckStateCountCollection;
 
 class AlertCheckTable extends Component
 {
-    public readonly AlertCheckStateCountCollection $alertCheckStateCounts;
     public readonly AlertCheckCollection $failingAlertChecks;
     public readonly AlertCheckCollection $notFailingAlertChecks;
 
@@ -22,7 +20,6 @@ class AlertCheckTable extends Component
         AlertCheckStateClassifier $alertCheckStateClassifier,
         private readonly ViewFactory $view,
     ) {
-        $this->alertCheckStateCounts = $alertChecks->stateCounts($alertCheckStateClassifier);
         $this->failingAlertChecks = $alertChecks->failing($alertCheckStateClassifier);
         $this->notFailingAlertChecks = $alertChecks->notFailing($alertCheckStateClassifier);
     }

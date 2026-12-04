@@ -46,52 +46,6 @@ test('not down site endpoints are the endpoints whose latest check did not fail'
         ->toBe($upSiteEndpoint);
 });
 
-test('down site endpoint count counts the endpoints whose latest check failed', function (): void {
-    $reportedSiteEndpoints = new SiteEndpointCollection([
-        SiteEndpoint::factory()
-            ->make()
-            ->setRelation('latestCheck', SiteEndpointCheck::factory()->make(['state' => SiteEndpointState::DOWN])),
-        SiteEndpoint::factory()
-            ->make()
-            ->setRelation('latestCheck', SiteEndpointCheck::factory()->make(['state' => SiteEndpointState::UP])),
-        SiteEndpoint::factory()
-            ->make()
-            ->setRelation('latestCheck', null),
-    ]);
-
-    $siteEndpointTable = $this->application()->make(SiteEndpointTable::class, [
-        'site' => Site::factory()->make(),
-        'reportedSiteEndpoints' => $reportedSiteEndpoints,
-        'inactiveSiteEndpointChecks' => new SiteEndpointCheckCollection(),
-    ]);
-
-    expect($siteEndpointTable->downSiteEndpointCount)
-        ->toBe(1);
-});
-
-test('up site endpoint count counts the endpoints whose latest check succeeded', function (): void {
-    $reportedSiteEndpoints = new SiteEndpointCollection([
-        SiteEndpoint::factory()
-            ->make()
-            ->setRelation('latestCheck', SiteEndpointCheck::factory()->make(['state' => SiteEndpointState::DOWN])),
-        SiteEndpoint::factory()
-            ->make()
-            ->setRelation('latestCheck', SiteEndpointCheck::factory()->make(['state' => SiteEndpointState::UP])),
-        SiteEndpoint::factory()
-            ->make()
-            ->setRelation('latestCheck', null),
-    ]);
-
-    $siteEndpointTable = $this->application()->make(SiteEndpointTable::class, [
-        'site' => Site::factory()->make(),
-        'reportedSiteEndpoints' => $reportedSiteEndpoints,
-        'inactiveSiteEndpointChecks' => new SiteEndpointCheckCollection(),
-    ]);
-
-    expect($siteEndpointTable->upSiteEndpointCount)
-        ->toBe(1);
-});
-
 test('render renders the site endpoint table view', function (): void {
     $siteEndpointTable = $this->application()->make(SiteEndpointTable::class, [
         'site' => Site::factory()->make(),

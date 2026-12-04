@@ -25,24 +25,6 @@ test('down is the endpoints whose latest check failed', function (): void {
         ->toBe($downSiteEndpoint);
 });
 
-test('up is the endpoints whose latest check succeeded', function (): void {
-    $downSiteEndpoint = SiteEndpoint::factory()
-        ->make()
-        ->setRelation('latestCheck', SiteEndpointCheck::factory()->make(['state' => SiteEndpointState::DOWN]));
-    $upSiteEndpoint = SiteEndpoint::factory()
-        ->make()
-        ->setRelation('latestCheck', SiteEndpointCheck::factory()->make(['state' => SiteEndpointState::UP]));
-    $uncheckedSiteEndpoint = SiteEndpoint::factory()
-        ->make()
-        ->setRelation('latestCheck', null);
-    $siteEndpoints = new SiteEndpointCollection([$downSiteEndpoint, $upSiteEndpoint, $uncheckedSiteEndpoint]);
-
-    $upSiteEndpoints = $siteEndpoints->up();
-
-    expect($upSiteEndpoints->sole())
-        ->toBe($upSiteEndpoint);
-});
-
 test('not down is the endpoints whose latest check succeeded or that are not checked yet', function (): void {
     $downSiteEndpoint = SiteEndpoint::factory()
         ->make()

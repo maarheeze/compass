@@ -30,11 +30,11 @@ test('url is the compass page of the package', function (): void {
         ->toBe(route(RouteName::COMPOSER_PACKAGE, $packageName));
 });
 
-test('version counts are the versions of the package locked by the projects', function (): void {
+test('version counts are the versions of the package locked by every kind of repository', function (string $type): void {
     $repository = Repository::factory()->create(['composer_json_version' => fake()->sha1()]);
     ComposerJson::factory()->create([
         'repository_id' => $repository->id,
-        'type' => 'project',
+        'type' => $type,
     ]);
     $lockedPackage = ComposerLockPackage::factory()->create([
         'composer_lock_id' => ComposerLock::factory()->create(['repository_id' => $repository->id])->id,
@@ -46,4 +46,4 @@ test('version counts are the versions of the package locked by the projects', fu
 
     expect($packageVersionsTable->versionCounts->all())
         ->toEqual([new PackageVersionCount($lockedPackage->version, 1)]);
-});
+})->with(['project', 'library']);

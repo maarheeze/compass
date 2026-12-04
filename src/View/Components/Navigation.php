@@ -87,6 +87,11 @@ class Navigation extends Component
                 $request->routeIs(
                     RouteName::REPOSITORIES->value,
                     RouteName::REPOSITORY->value,
+                    RouteName::REPOSITORY_FILE->value,
+                    RouteName::REPOSITORY_FILES->value,
+                    RouteName::REPOSITORY_ISSUES->value,
+                    RouteName::REPOSITORY_PULL_REQUESTS->value,
+                    RouteName::REPOSITORY_SITES->value,
                     RouteName::COMPOSER_PACKAGE->value,
                     RouteName::NPM_PACKAGE->value,
                 ),
@@ -113,7 +118,9 @@ class Navigation extends Component
                 $request->routeIs(
                     RouteName::SITES->value,
                     RouteName::SITE->value,
+                    RouteName::SITE_ENDPOINTS->value,
                     RouteName::SITE_ENDPOINT_CHECKS->value,
+                    RouteName::SITE_SCHEDULED_TASKS->value,
                     RouteName::SITE_CLIENT_SETTINGS_EDIT->value,
                 ),
                 Site::query()->count(),

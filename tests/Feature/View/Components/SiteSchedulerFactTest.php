@@ -7,7 +7,6 @@ use Maarheeze\Compass\Analyser\Processes\SchedulerHealth;
 use Maarheeze\Compass\Collector\SiteReports\SiteReportStatus;
 use Maarheeze\Compass\Models\SiteReport;
 use Maarheeze\Compass\Models\SiteScheduledTask;
-use Maarheeze\Compass\View\BadgeType;
 use Maarheeze\Compass\View\Components\SiteSchedulerFact;
 
 test('scheduler health is the health of the scheduler of the report', function (): void {
@@ -20,21 +19,6 @@ test('scheduler health is the health of the scheduler of the report', function (
 
     expect($siteSchedulerFact->schedulerHealth)
         ->toBe(SchedulerHealth::NO_TASKS);
-});
-
-test('badge type is danger while the scheduler is not running', function (): void {
-    $siteReport = SiteReport::factory()->create([
-        'status' => SiteReportStatus::OK,
-        'scheduler_reported' => true,
-        'scheduler_last_ran_at' => null,
-        'scheduler_grace_minutes' => fake()->numberBetween(1, 60),
-    ]);
-    SiteScheduledTask::factory()->create(['site_report_id' => $siteReport->id]);
-
-    $siteSchedulerFact = $this->application()->make(SiteSchedulerFact::class, ['siteReport' => $siteReport]);
-
-    expect($siteSchedulerFact->badgeType)
-        ->toBe(BadgeType::DANGER);
 });
 
 test('scheduled task count is the number of tasks of a report whose scheduler is judged', function (): void {

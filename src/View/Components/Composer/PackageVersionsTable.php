@@ -24,7 +24,7 @@ class PackageVersionsTable extends Component
         private readonly ViewFactory $view,
     ) {
         $this->url = $urlGenerator->route(RouteName::COMPOSER_PACKAGE->value, $packageName);
-        $this->versionCounts = $packageUsageFinder->findLockedPackagesOfProjects($packageName)->versionCounts();
+        $this->versionCounts = $packageUsageFinder->findLockedPackages($packageName)->versionCounts();
     }
 
     public function render(): View

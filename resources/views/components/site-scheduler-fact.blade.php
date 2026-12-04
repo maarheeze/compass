@@ -1,7 +1,5 @@
 <x-compass::fact :label="__('compass::site.scheduler')">
-    <x-compass::badge :type="$badgeType->value">
-        <x-compass::enum-label :labelled-enum="$schedulerHealth" />
-    </x-compass::badge>
+    <x-compass::enum-label :labelled-enum="$schedulerHealth" />
     @if ($scheduledTaskCount !== null)
         <span class="text-foreground-muted">
             &middot;

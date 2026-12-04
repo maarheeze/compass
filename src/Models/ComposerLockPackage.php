@@ -11,6 +11,7 @@ use Illuminate\Database\Eloquent\HasCollection;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Maarheeze\Compass\Collections\ComposerLockPackageCollection;
+use Maarheeze\Compass\Collector\DependencyType;
 use Maarheeze\Compass\Collector\PackageSection;
 use Maarheeze\Compass\Database\Factories\ComposerLockPackageFactory;
 use Maarheeze\Compass\Models\Builders\ComposerLockPackageBuilder;
@@ -66,6 +67,17 @@ class ComposerLockPackage extends Model
     public function composerLock(): BelongsTo
     {
         return $this->belongsTo(ComposerLock::class);
+    }
+
+    public function dependencyType(): DependencyType
+    {
+        $composerJson = $this->composerLock->repository->composerJson;
+
+        if ($composerJson === null || !$composerJson->packages->contains('name', $this->name)) {
+            return DependencyType::TRANSITIVE;
+        }
+
+        return DependencyType::DIRECT;
     }
 
     /**

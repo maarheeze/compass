@@ -26,11 +26,4 @@ class SiteEndpointCollection extends Collection
             return $siteEndpoint->latestCheck?->state !== SiteEndpointState::DOWN;
         });
     }
-
-    public function up(): self
-    {
-        return $this->filter(static function (SiteEndpoint $siteEndpoint): bool {
-            return $siteEndpoint->latestCheck?->state === SiteEndpointState::UP;
-        });
-    }
 }

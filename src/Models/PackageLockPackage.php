@@ -11,6 +11,7 @@ use Illuminate\Database\Eloquent\HasCollection;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Maarheeze\Compass\Collections\PackageLockPackageCollection;
+use Maarheeze\Compass\Collector\DependencyType;
 use Maarheeze\Compass\Collector\PackageSection;
 use Maarheeze\Compass\Database\Factories\PackageLockPackageFactory;
 use Maarheeze\Compass\Models\Builders\PackageLockPackageBuilder;
@@ -66,6 +67,17 @@ class PackageLockPackage extends Model
     public function packageLock(): BelongsTo
     {
         return $this->belongsTo(PackageLock::class);
+    }
+
+    public function dependencyType(): DependencyType
+    {
+        $packageJson = $this->packageLock->repository->packageJson;
+
+        if ($packageJson === null || !$packageJson->packages->contains('name', $this->name)) {
+            return DependencyType::TRANSITIVE;
+        }
+
+        return DependencyType::DIRECT;
     }
 
     /**

@@ -2,12 +2,11 @@
     <x-slot:title>{{ $site->name }}</x-slot:title>
     <x-compass::navigation />
 
+    <x-compass::site-header :site="$site" />
+
     <main class="mx-auto max-w-7xl space-y-6 px-4 py-6 md:px-6 lg:px-8">
         <div class="flex flex-wrap items-center gap-3">
-            <h1 class="text-lg font-semibold text-foreground">
-                <x-compass::site-link :site="$site" />
-                <span class="font-mono">{{ $endpointPath->toString() }}</span>
-            </h1>
+            <h2 class="font-mono text-base font-semibold text-foreground">{{ $endpointPath->toString() }}</h2>
 
             <x-compass::site-endpoint-checks-delete-button :site="$site" :path="$endpointPath" class="ml-auto" />
         </div>

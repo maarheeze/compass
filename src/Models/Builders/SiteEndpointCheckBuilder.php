@@ -29,6 +29,13 @@ class SiteEndpointCheckBuilder extends Builder
         return $this->where('state', SiteEndpointState::DOWN);
     }
 
+    public function inactive(): self
+    {
+        return $this
+            ->latestPerPath()
+            ->notReported();
+    }
+
     public function latestPerPath(): self
     {
         return $this->whereNotExists(
@@ -44,8 +51,7 @@ class SiteEndpointCheckBuilder extends Builder
     {
         return Assert::isInstanceOf(
             $this
-                ->latestPerPath()
-                ->notReported()
+                ->inactive()
                 ->withOnlineSince()
                 ->orderBy('path')
                 ->get(),

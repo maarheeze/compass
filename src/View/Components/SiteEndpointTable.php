@@ -13,10 +13,8 @@ use Maarheeze\Compass\Models\Site;
 
 class SiteEndpointTable extends Component
 {
-    public readonly int $downSiteEndpointCount;
     public readonly SiteEndpointCollection $downSiteEndpoints;
     public readonly SiteEndpointCollection $notDownSiteEndpoints;
-    public readonly int $upSiteEndpointCount;
 
     public function __construct(
         public readonly Site $site,
@@ -25,9 +23,7 @@ class SiteEndpointTable extends Component
         private readonly ViewFactory $view,
     ) {
         $this->downSiteEndpoints = $reportedSiteEndpoints->down();
-        $this->downSiteEndpointCount = $this->downSiteEndpoints->count();
         $this->notDownSiteEndpoints = $reportedSiteEndpoints->notDown();
-        $this->upSiteEndpointCount = $reportedSiteEndpoints->up()->count();
     }
 
     public function render(): View

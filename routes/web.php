@@ -54,6 +54,11 @@ Route::middleware('web')
             Route::get('/repositories/{repository}', [RepositoryController::class, 'show'])->name(RouteName::REPOSITORY);
             Route::delete('/repositories/{repository}', [RepositoryController::class, 'delete'])->name(RouteName::REPOSITORY_DELETE);
             Route::post('/repositories/{repository}/ignore', [RepositoryController::class, 'ignore'])->name(RouteName::REPOSITORY_IGNORE);
+            Route::get('/repositories/{repository}/files', [RepositoryController::class, 'files'])->name(RouteName::REPOSITORY_FILES);
+            Route::get('/repositories/{repository}/files/{repositoryFile}', [RepositoryController::class, 'file'])->name(RouteName::REPOSITORY_FILE);
+            Route::get('/repositories/{repository}/issues', [RepositoryController::class, 'issues'])->name(RouteName::REPOSITORY_ISSUES);
+            Route::get('/repositories/{repository}/pull-requests', [RepositoryController::class, 'pullRequests'])->name(RouteName::REPOSITORY_PULL_REQUESTS);
+            Route::get('/repositories/{repository}/sites', [RepositoryController::class, 'sites'])->name(RouteName::REPOSITORY_SITES);
             Route::get('/issues', [IssueController::class, 'index'])->name(RouteName::ISSUES);
             Route::get('/pull-requests', [PullRequestController::class, 'index'])->name(RouteName::PULL_REQUESTS);
             Route::get('/packages/composer/{packageName}/versions/{version}', [ComposerPackageVersionController::class, 'show'])
@@ -75,6 +80,8 @@ Route::middleware('web')
                 Route::delete('/{site}', [SiteController::class, 'delete'])->name(RouteName::SITE_DELETE);
                 Route::post('/{site}/ignore', [SiteController::class, 'ignore'])->name(RouteName::SITE_IGNORE);
                 Route::post('/{site}/inspect', [SiteController::class, 'inspect'])->name(RouteName::SITE_INSPECT);
+                Route::get('/{site}/endpoints', [SiteController::class, 'endpoints'])->name(RouteName::SITE_ENDPOINTS);
+                Route::get('/{site}/scheduled-tasks', [SiteController::class, 'scheduledTasks'])->name(RouteName::SITE_SCHEDULED_TASKS);
                 Route::get('/{site}/endpoint-checks/{endpointPath}', [SiteEndpointCheckController::class, 'index'])
                     ->name(RouteName::SITE_ENDPOINT_CHECKS);
                 Route::delete('/{site}/endpoint-checks/{endpointPath}', [SiteEndpointCheckController::class, 'delete'])

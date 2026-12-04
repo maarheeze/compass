@@ -7,6 +7,16 @@
             <span class="lowercase">
                 <x-compass::enum-label :labelled-enum="$section" />
             </span>
+            <span>&middot;</span>
+            <span class="lowercase">
+                <x-compass::enum-label :labelled-enum="$kind" />
+            </span>
+            @if ($dependencyType !== null)
+                <span>&middot;</span>
+                <span class="lowercase">
+                    <x-compass::enum-label :labelled-enum="$dependencyType" />
+                </span>
+            @endif
         </div>
     </td>
 </tr>

@@ -12,16 +12,15 @@ use Maarheeze\Compass\Collections\AlertCheckCollection;
 use Maarheeze\Compass\Collections\AlertCollection;
 use Maarheeze\Compass\Collections\ComposerJsonPackageCollection;
 use Maarheeze\Compass\Collections\ComposerLockPackageCollection;
-use Maarheeze\Compass\Collections\DependabotUpdateEntryCollection;
 use Maarheeze\Compass\Collections\IssueCollection;
 use Maarheeze\Compass\Collections\PackageJsonPackageCollection;
 use Maarheeze\Compass\Collections\PackageLockPackageCollection;
 use Maarheeze\Compass\Collections\PullRequestCollection;
 use Maarheeze\Compass\Collections\SiteCollection;
-use Maarheeze\Compass\Collector\Dependabot\DependabotUpdateEntry;
 use Maarheeze\Compass\Collector\Issues\IssueType;
 use Maarheeze\Compass\Collector\PackageSection;
 use Maarheeze\Compass\Collector\Repositories\RepositoryVisibility;
+use Maarheeze\Compass\Collector\RepositoryFile;
 use Maarheeze\Compass\Http\AlertHistoryEntryFilter;
 use Maarheeze\Compass\Http\RepositoryFilter;
 use Maarheeze\Compass\Http\RouteName;
@@ -29,6 +28,7 @@ use Maarheeze\Compass\Models\Alert;
 use Maarheeze\Compass\Models\AlertCheck;
 use Maarheeze\Compass\Models\ComposerJson;
 use Maarheeze\Compass\Models\ComposerJsonPackage;
+use Maarheeze\Compass\Models\ComposerLock;
 use Maarheeze\Compass\Models\ComposerLockPackage;
 use Maarheeze\Compass\Models\DependabotYml;
 use Maarheeze\Compass\Models\Issue;
@@ -188,40 +188,6 @@ test('show contains the repository', function (): void {
     });
 });
 
-test('show contains whether the dependabot yml of the repository breaks a rule', function (): void {
-    $source = fake()->slug();
-    $this->setConfiguration('compass.sources', [
-        $source => [
-            'driver' => 'github',
-            'organisation' => fake()->slug(),
-            'token' => fake()->sha1(),
-            'requests_per_minute' => fake()->numberBetween(10, 100),
-        ],
-    ]);
-    $this->setConfiguration('compass.dependabot', [
-        'npm' => ['allow.*.dependency-type' => 'not_in:all'],
-    ]);
-    $repository = Repository::factory()->create([
-        'package_lock_version' => fake()->sha1(),
-        'source' => $source,
-    ]);
-    DependabotYml::factory()->create([
-        'repository_id' => $repository->id,
-        'update_entries' => new DependabotUpdateEntryCollection([
-            new DependabotUpdateEntry([
-                'package-ecosystem' => 'npm',
-                'directory' => '/',
-                'allow' => [['dependency-type' => 'all']],
-            ]),
-        ]),
-    ]);
-    $this->actingAs(User::factory()->create(), AuthenticationProvider::GUARD);
-
-    $response = $this->get(route(RouteName::REPOSITORY, $repository));
-
-    $response->assertViewHas('dependabotRulesBroken', true);
-});
-
 test('show contains the kind of the repository', function (): void {
     $repository = Repository::factory()->create(['composer_json_version' => fake()->sha1()]);
     ComposerJson::factory()->create([
@@ -353,7 +319,7 @@ test('show loads whether the alerts of the checks of the repository are muted', 
     });
 });
 
-test('show contains the issues of the repository oldest first', function (): void {
+test('issues contains the issues of the repository oldest first', function (): void {
     $repository = Repository::factory()->create();
     $newerIssue = Issue::factory()->create([
         'repository_id' => $repository->id,
@@ -365,7 +331,7 @@ test('show contains the issues of the repository oldest first', function (): voi
     ]);
     $this->actingAs(User::factory()->create(), AuthenticationProvider::GUARD);
 
-    $response = $this->get(route(RouteName::REPOSITORY, $repository));
+    $response = $this->get(route(RouteName::REPOSITORY_ISSUES, $repository));
 
     $response->assertViewHas('issues', static function (IssueCollection $viewIssues) use ($newerIssue, $olderIssue): bool {
         return $viewIssues->first()?->id->equals($olderIssue->id)
@@ -373,7 +339,7 @@ test('show contains the issues of the repository oldest first', function (): voi
     });
 });
 
-test('show orders the issues of the repository by the configured issue type order', function (): void {
+test('issues orders the issues of the repository by the configured issue type order', function (): void {
     $repository = Repository::factory()->create();
     $featureIssue = Issue::factory()->create([
         'repository_id' => $repository->id,
@@ -386,7 +352,7 @@ test('show orders the issues of the repository by the configured issue type orde
     $this->setConfiguration('compass.issue_type_order', [IssueType::BUG, IssueType::FEATURE]);
     $this->actingAs(User::factory()->create(), AuthenticationProvider::GUARD);
 
-    $response = $this->get(route(RouteName::REPOSITORY, $repository));
+    $response = $this->get(route(RouteName::REPOSITORY_ISSUES, $repository));
 
     $response->assertViewHas(
         'issues',
@@ -397,7 +363,7 @@ test('show orders the issues of the repository by the configured issue type orde
     );
 });
 
-test('show contains the pull requests of the repository newest first', function (): void {
+test('pull requests contains the pull requests of the repository newest first', function (): void {
     $repository = Repository::factory()->create();
     $olderPullRequest = PullRequest::factory()->create([
         'repository_id' => $repository->id,
@@ -409,7 +375,7 @@ test('show contains the pull requests of the repository newest first', function 
     ]);
     $this->actingAs(User::factory()->create(), AuthenticationProvider::GUARD);
 
-    $response = $this->get(route(RouteName::REPOSITORY, $repository));
+    $response = $this->get(route(RouteName::REPOSITORY_PULL_REQUESTS, $repository));
 
     $response->assertViewHas(
         'pullRequests',
@@ -420,7 +386,45 @@ test('show contains the pull requests of the repository newest first', function 
     );
 });
 
-test('show contains the production packages of the repository', function (): void {
+test('files sends the user to the first collected file of the repository', function (): void {
+    $repository = Repository::factory()->create();
+    ComposerLock::factory()->create(['repository_id' => $repository->id]);
+    ComposerJson::factory()->create(['repository_id' => $repository->id]);
+    $this->actingAs(User::factory()->create(), AuthenticationProvider::GUARD);
+
+    $response = $this->get(route(RouteName::REPOSITORY_FILES, $repository));
+
+    $response->assertRedirect(route(RouteName::REPOSITORY_FILE, [$repository, RepositoryFile::COMPOSER_JSON]));
+});
+
+test('files shows that no files are collected for a repository without files', function (): void {
+    $repository = Repository::factory()->create();
+    $this->actingAs(User::factory()->create(), AuthenticationProvider::GUARD);
+
+    $response = $this->get(route(RouteName::REPOSITORY_FILES, $repository));
+
+    $response->assertViewIs('compass::repositories.files.none');
+});
+
+test('file is not found for a file the repository does not have', function (): void {
+    $repository = Repository::factory()->create();
+    $this->actingAs(User::factory()->create(), AuthenticationProvider::GUARD);
+
+    $response = $this->get(route(RouteName::REPOSITORY_FILE, [$repository, RepositoryFile::COMPOSER_JSON]));
+
+    $response->assertNotFound();
+});
+
+test('file shows the dependabot yml of the repository', function (): void {
+    $dependabotYml = DependabotYml::factory()->create();
+    $this->actingAs(User::factory()->create(), AuthenticationProvider::GUARD);
+
+    $response = $this->get(route(RouteName::REPOSITORY_FILE, [$dependabotYml->repository_id, RepositoryFile::DEPENDABOT_YML]));
+
+    $response->assertViewIs('compass::repositories.files.dependabot-yml');
+});
+
+test('file contains the production packages of the repository', function (): void {
     $productionPackage = ComposerJsonPackage::factory()->create(['section' => PackageSection::PRODUCTION]);
     ComposerJsonPackage::factory()->create([
         'composer_json_id' => $productionPackage->composer_json_id,
@@ -429,7 +433,7 @@ test('show contains the production packages of the repository', function (): voi
     ComposerJsonPackage::factory()->create(['section' => PackageSection::PRODUCTION]);
     $this->actingAs(User::factory()->create(), AuthenticationProvider::GUARD);
 
-    $response = $this->get(route(RouteName::REPOSITORY, $productionPackage->composerJson->repository_id));
+    $response = $this->get(route(RouteName::REPOSITORY_FILE, [$productionPackage->composerJson->repository_id, RepositoryFile::COMPOSER_JSON]));
 
     $response->assertViewHas(
         'productionPackages',
@@ -439,7 +443,7 @@ test('show contains the production packages of the repository', function (): voi
     );
 });
 
-test('show contains the development packages of the repository', function (): void {
+test('file contains the development packages of the repository', function (): void {
     $developmentPackage = ComposerJsonPackage::factory()->create(['section' => PackageSection::DEVELOPMENT]);
     ComposerJsonPackage::factory()->create([
         'composer_json_id' => $developmentPackage->composer_json_id,
@@ -448,7 +452,7 @@ test('show contains the development packages of the repository', function (): vo
     ComposerJsonPackage::factory()->create(['section' => PackageSection::DEVELOPMENT]);
     $this->actingAs(User::factory()->create(), AuthenticationProvider::GUARD);
 
-    $response = $this->get(route(RouteName::REPOSITORY, $developmentPackage->composerJson->repository_id));
+    $response = $this->get(route(RouteName::REPOSITORY_FILE, [$developmentPackage->composerJson->repository_id, RepositoryFile::COMPOSER_JSON]));
 
     $response->assertViewHas(
         'developmentPackages',
@@ -458,12 +462,12 @@ test('show contains the development packages of the repository', function (): vo
     );
 });
 
-test('show contains the locked packages of the repository', function (): void {
+test('file contains the locked packages of the repository', function (): void {
     $lockedPackage = ComposerLockPackage::factory()->create();
     ComposerLockPackage::factory()->create();
     $this->actingAs(User::factory()->create(), AuthenticationProvider::GUARD);
 
-    $response = $this->get(route(RouteName::REPOSITORY, $lockedPackage->composerLock->repository_id));
+    $response = $this->get(route(RouteName::REPOSITORY_FILE, [$lockedPackage->composerLock->repository_id, RepositoryFile::COMPOSER_LOCK]));
 
     $response->assertViewHas(
         'lockedPackages',
@@ -473,7 +477,7 @@ test('show contains the locked packages of the repository', function (): void {
     );
 });
 
-test('show contains the npm production packages of the repository', function (): void {
+test('file contains the npm production packages of the repository', function (): void {
     $productionPackage = PackageJsonPackage::factory()->create(['section' => PackageSection::PRODUCTION]);
     PackageJsonPackage::factory()->create([
         'package_json_id' => $productionPackage->package_json_id,
@@ -482,7 +486,7 @@ test('show contains the npm production packages of the repository', function ():
     PackageJsonPackage::factory()->create(['section' => PackageSection::PRODUCTION]);
     $this->actingAs(User::factory()->create(), AuthenticationProvider::GUARD);
 
-    $response = $this->get(route(RouteName::REPOSITORY, $productionPackage->packageJson->repository_id));
+    $response = $this->get(route(RouteName::REPOSITORY_FILE, [$productionPackage->packageJson->repository_id, RepositoryFile::PACKAGE_JSON]));
 
     $response->assertViewHas(
         'npmProductionPackages',
@@ -492,7 +496,7 @@ test('show contains the npm production packages of the repository', function ():
     );
 });
 
-test('show contains the npm development packages of the repository', function (): void {
+test('file contains the npm development packages of the repository', function (): void {
     $developmentPackage = PackageJsonPackage::factory()->create(['section' => PackageSection::DEVELOPMENT]);
     PackageJsonPackage::factory()->create([
         'package_json_id' => $developmentPackage->package_json_id,
@@ -501,7 +505,7 @@ test('show contains the npm development packages of the repository', function ()
     PackageJsonPackage::factory()->create(['section' => PackageSection::DEVELOPMENT]);
     $this->actingAs(User::factory()->create(), AuthenticationProvider::GUARD);
 
-    $response = $this->get(route(RouteName::REPOSITORY, $developmentPackage->packageJson->repository_id));
+    $response = $this->get(route(RouteName::REPOSITORY_FILE, [$developmentPackage->packageJson->repository_id, RepositoryFile::PACKAGE_JSON]));
 
     $response->assertViewHas(
         'npmDevelopmentPackages',
@@ -511,12 +515,12 @@ test('show contains the npm development packages of the repository', function ()
     );
 });
 
-test('show contains the npm locked packages of the repository', function (): void {
+test('file contains the npm locked packages of the repository', function (): void {
     $lockedPackage = PackageLockPackage::factory()->create();
     PackageLockPackage::factory()->create();
     $this->actingAs(User::factory()->create(), AuthenticationProvider::GUARD);
 
-    $response = $this->get(route(RouteName::REPOSITORY, $lockedPackage->packageLock->repository_id));
+    $response = $this->get(route(RouteName::REPOSITORY_FILE, [$lockedPackage->packageLock->repository_id, RepositoryFile::PACKAGE_LOCK]));
 
     $response->assertViewHas(
         'npmLockedPackages',
@@ -526,13 +530,13 @@ test('show contains the npm locked packages of the repository', function (): voi
     );
 });
 
-test('show contains the sites of the repository', function (): void {
+test('sites contains the sites of the repository', function (): void {
     $repository = Repository::factory()->create(['source_url' => fake()->url()]);
     $site = Site::factory()->create(['repository_url' => $repository->source_url]);
     Site::factory()->create();
     $this->actingAs(User::factory()->create(), AuthenticationProvider::GUARD);
 
-    $response = $this->get(route(RouteName::REPOSITORY, $repository));
+    $response = $this->get(route(RouteName::REPOSITORY_SITES, $repository));
 
     $response->assertViewHas('sites', static function (SiteCollection $viewSites) use ($site): bool {
         return $viewSites->sole()->is($site);

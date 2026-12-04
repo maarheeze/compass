@@ -7,7 +7,6 @@ use Maarheeze\Compass\Collector\SiteProcesses\QueueWorkerState;
 use Maarheeze\Compass\Collector\SiteReports\SiteReportStatus;
 use Maarheeze\Compass\Models\Site;
 use Maarheeze\Compass\Models\SiteReport;
-use Maarheeze\Compass\View\BadgeType;
 use Maarheeze\Compass\View\Components\SiteQueueWorkerFact;
 
 test('queue worker health is the health of the queue worker of the site', function (): void {
@@ -22,20 +21,6 @@ test('queue worker health is the health of the queue worker of the site', functi
 
     expect($siteQueueWorkerFact->queueWorkerHealth)
         ->toBe(QueueWorkerHealth::RUNNING);
-});
-
-test('badge type is danger while a needed worker is not running', function (): void {
-    $site = Site::factory()->create(['queue_worker_state' => QueueWorkerState::FAILING]);
-    SiteReport::factory()->create([
-        'site_id' => $site->id,
-        'status' => SiteReportStatus::OK,
-        'queue_driver' => fake()->randomElement(['database', 'redis', 'sqs']),
-    ]);
-
-    $siteQueueWorkerFact = $this->application()->make(SiteQueueWorkerFact::class, ['site' => $site]);
-
-    expect($siteQueueWorkerFact->badgeType)
-        ->toBe(BadgeType::DANGER);
 });
 
 test('not running queue worker state is the collected state of a worker that is not running', function (): void {

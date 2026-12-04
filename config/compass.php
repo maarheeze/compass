@@ -95,7 +95,7 @@ return [
     |
     */
 
-    'items_per_page' => (int) Assert::integerish(env('COMPASS_ITEMS_PER_PAGE', 10)),
+    'items_per_page' => (int) Assert::integerish(env('COMPASS_ITEMS_PER_PAGE', 15)),
 
     /*
     |--------------------------------------------------------------------------

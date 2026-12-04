@@ -2,22 +2,9 @@
     <x-slot:title>{{ $site->name }}</x-slot:title>
     <x-compass::navigation />
 
+    <x-compass::site-header :site="$site" />
+
     <main class="mx-auto max-w-7xl space-y-6 px-4 py-6 md:px-6 lg:px-8">
-        <x-compass::site-missing-notice :site="$site" />
-
-        <div class="space-y-1">
-            <div class="flex items-center gap-2">
-                <x-compass::site-title :site="$site">
-                    <h1 class="text-lg font-semibold text-foreground">{{ $site->name }}</h1>
-                </x-compass::site-title>
-                <div class="ml-auto flex items-center gap-2">
-                    <x-compass::source-page-link :source-url="$site->source_url" />
-                    <x-compass::site-inspect-button :site="$site" />
-                </div>
-            </div>
-            <a href="{{ $site->url }}" target="_blank" rel="noopener" class="text-sm text-accent hover:underline">{{ $site->url }}</a>
-        </div>
-
         <x-compass::page-columns>
             @if ($site->report !== null)
                 <x-compass::site-client-install-notice :site-report="$site->report" />
@@ -25,18 +12,11 @@
             @endif
 
             <div class="space-y-2">
-                <x-compass::alert-table :alerts="$alerts" data-compass-live-region="alerts" />
+                <x-compass::subject-alert-table :alerts="$alerts" data-compass-live-region="alerts" />
                 <x-compass::recent-alerts-link :url="$recentAlertsUrl" />
             </div>
 
             <x-compass::alert-check-table :alert-checks="$alertChecks" />
-
-            <x-compass::site-scheduled-task-table :site="$site" />
-
-            <x-compass::site-endpoint-table
-                :site="$site"
-                :reported-site-endpoints="$reportedSiteEndpoints"
-                :inactive-site-endpoint-checks="$inactiveSiteEndpointChecks" />
 
             <x-slot:aside>
                 <x-compass::sidebar-section :title="__('compass::site.about')">
@@ -79,7 +59,7 @@
                     <dl class="space-y-2">
                         @if ($site->deployment_status !== null)
                             <x-compass::fact :label="__('compass::site.latest_deployment')">
-                                <x-compass::deployment-status-badge :status="$site->deployment_status" />
+                                <x-compass::enum-label :labelled-enum="$site->deployment_status" />
                                 @if ($site->latestDeploymentTime() !== null)
                                     <span class="text-foreground-muted">&middot; <x-compass::time :time="$site->latestDeploymentTime()" /></span>
                                 @endif
@@ -123,7 +103,7 @@
                         @elseif ($site->report !== null)
                             <x-compass::site-report-details :site-report="$site->report" />
                         @else
-                            <x-compass::site-report-not-checked-badge />
+                            <p>{{ __('compass::site-report.not_checked') }}</p>
                         @endif
                     </div>
                 </x-compass::sidebar-section>

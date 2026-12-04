@@ -30,21 +30,6 @@ readonly class DependabotRulesChecker
     ) {
     }
 
-    public function breaksAnyRule(Repository $repository): bool
-    {
-        $dependabotYml = $repository->dependabotYml;
-
-        if ($dependabotYml === null) {
-            return false;
-        }
-
-        return $dependabotYml->update_entries->contains(
-            function (DependabotUpdateEntry $dependabotUpdateEntry) use ($repository): bool {
-                return $this->brokenRuleMessages($repository, $dependabotUpdateEntry)->isNotEmpty();
-            },
-        );
-    }
-
     public function breaksRules(Repository $repository, PackageEcosystem $packageEcosystem): bool
     {
         if (!$this->isApplicable($repository, $packageEcosystem)) {

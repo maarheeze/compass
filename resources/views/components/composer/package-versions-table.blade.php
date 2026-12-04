@@ -12,7 +12,7 @@
                 <x-compass::composer.package-version-row :package-name="$packageName" :version-count="$versionCount" />
             @empty
                 <tr>
-                    <td class="px-4 py-2 text-foreground-muted">{{ __('compass::composer-package.no_locking_project') }}</td>
+                    <td class="px-4 py-2 text-foreground-muted">{{ __('compass::composer-package.no_locking_repository') }}</td>
                 </tr>
             @endforelse
         </tbody>

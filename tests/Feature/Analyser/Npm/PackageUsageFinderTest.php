@@ -8,6 +8,7 @@ use Maarheeze\Compass\Models\PackageJsonPackage;
 use Maarheeze\Compass\Models\PackageLock;
 use Maarheeze\Compass\Models\PackageLockPackage;
 use Maarheeze\Compass\Models\Repository;
+use Webmozart\Assert\Assert;
 
 test('find holds the named packages of the repositories', function (): void {
     $namedPackage = PackageJsonPackage::factory()->create();
@@ -107,4 +108,28 @@ test('find locked packages of version leaves out another version', function (): 
 
     expect($lockedPackagesOfVersion)
         ->toBeEmpty();
+});
+
+test('find loads of each locking repository only its own requirement of the package', function (): void {
+    $packageLock = PackageLock::factory()->create();
+    $packageJson = PackageJson::factory()->create(['repository_id' => $packageLock->repository_id]);
+    $lockedPackage = PackageLockPackage::factory()->create([
+        'package_lock_id' => $packageLock->id,
+        'name' => fake()->unique()->slug(),
+    ]);
+    $requiredPackage = PackageJsonPackage::factory()->create([
+        'package_json_id' => $packageJson->id,
+        'name' => $lockedPackage->name,
+    ]);
+    PackageJsonPackage::factory()->create([
+        'package_json_id' => $packageJson->id,
+        'name' => fake()->unique()->slug(),
+    ]);
+
+    $packageUsageFinder = $this->application()->make(PackageUsageFinder::class);
+    $packageUsages = $packageUsageFinder->find($lockedPackage->name);
+
+    $loadedRequiredPackages = Assert::isInstanceOf($packageUsages->lockedPackages->sole()->packageLock->repository->packageJson, PackageJson::class)->packages;
+    expect($loadedRequiredPackages->sole()->is($requiredPackage))
+        ->toBeTrue();
 });

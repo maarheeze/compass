@@ -3,8 +3,8 @@
 declare(strict_types=1);
 
 return [
-    'locking_repositories' => 'Locked by',
+    'locked_by' => 'Locked by',
     'no_locking_repository' => 'No repository has this package locked.',
-    'no_naming_repository' => 'No repository names this package in its package.json.',
-    'repositories' => 'Repositories',
+    'no_requiring_repository' => 'No repository requires this package.',
+    'required_by' => 'Required by',
 ];

@@ -49,6 +49,15 @@ readonly class SiteController
         return $this->redirector->route(RouteName::DASHBOARD);
     }
 
+    public function endpoints(Site $site): View
+    {
+        return $this->view->make('compass::sites.endpoints', [
+            'inactiveSiteEndpointChecks' => $site->endpointChecks()->listed(),
+            'reportedSiteEndpoints' => SiteEndpoint::query()->ofSite($site)->listed(),
+            'site' => $site,
+        ]);
+    }
+
     public function ignore(Site $site): RedirectResponse
     {
         $this->missingSiteResolver->ignore($site);
@@ -80,9 +89,16 @@ readonly class SiteController
         return $this->redirector->route(RouteName::SITE, $site);
     }
 
+    public function scheduledTasks(Site $site): View
+    {
+        return $this->view->make('compass::sites.scheduled-tasks', [
+            'site' => $site,
+        ]);
+    }
+
     public function show(Site $site): View
     {
-        $site->load(['domains', 'report.scheduledTasks', 'repository', 'server']);
+        $site->load(['domains', 'report', 'repository', 'server']);
 
         return $this->view->make('compass::sites.show', [
             'alertChecks' => AlertCheck::query()->ofSiteOrItsReports($site)->listed(),
@@ -91,12 +107,10 @@ readonly class SiteController
                 ->notDone()
                 ->listed(),
             'clientCheck' => $site->clientSettings()->firstOrNew()->check,
-            'inactiveSiteEndpointChecks' => $site->endpointChecks()->listed(),
             'recentAlertsUrl' => $this->urlGenerator->route(
                 RouteName::ALERTS->value,
                 AlertHistoryEntryFilter::siteRouteParameters($site),
             ),
-            'reportedSiteEndpoints' => SiteEndpoint::query()->ofSite($site)->listed(),
             'site' => $site,
         ]);
     }

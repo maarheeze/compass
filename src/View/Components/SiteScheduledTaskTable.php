@@ -7,7 +7,7 @@ namespace Maarheeze\Compass\View\Components;
 use Illuminate\Contracts\View\Factory as ViewFactory;
 use Illuminate\Contracts\View\View;
 use Illuminate\View\Component;
-use Maarheeze\Compass\Analyser\Processes\SchedulerHealthClassifier;
+use Maarheeze\Compass\Analyser\Processes\ScheduledTaskFinder;
 use Maarheeze\Compass\Collections\SiteScheduledTaskCollection;
 use Maarheeze\Compass\Models\Site;
 use Maarheeze\Compass\Models\SiteScheduledTask;
@@ -20,16 +20,10 @@ class SiteScheduledTaskTable extends Component
     public function __construct(
         Site $site,
         private readonly CronDescription $cronDescription,
-        SchedulerHealthClassifier $schedulerHealthClassifier,
+        ScheduledTaskFinder $scheduledTaskFinder,
         private readonly ViewFactory $view,
     ) {
-        $siteReport = $site->report;
-
-        if ($siteReport === null || !$schedulerHealthClassifier->classify($siteReport)->isJudged()) {
-            $this->scheduledTasks = new SiteScheduledTaskCollection();
-        } else {
-            $this->scheduledTasks = $siteReport->scheduledTasks;
-        }
+        $this->scheduledTasks = $scheduledTaskFinder->scheduledTasks($site);
     }
 
     public function render(): View

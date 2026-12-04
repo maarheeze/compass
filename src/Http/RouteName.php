@@ -32,7 +32,12 @@ enum RouteName: string
     case REPOSITORIES = 'compass.repositories';
     case REPOSITORY = 'compass.repository';
     case REPOSITORY_DELETE = 'compass.repository.delete';
+    case REPOSITORY_FILE = 'compass.repository.file';
+    case REPOSITORY_FILES = 'compass.repository.files';
     case REPOSITORY_IGNORE = 'compass.repository.ignore';
+    case REPOSITORY_ISSUES = 'compass.repository.issues';
+    case REPOSITORY_PULL_REQUESTS = 'compass.repository.pull-requests';
+    case REPOSITORY_SITES = 'compass.repository.sites';
     case RUNS = 'compass.runs';
     case RUNS_RUN = 'compass.runs.run';
     case SETTINGS_EDIT = 'compass.settings.edit';
@@ -44,6 +49,8 @@ enum RouteName: string
     case SITE_DELETE = 'compass.site.delete';
     case SITE_ENDPOINT_CHECKS = 'compass.site.endpoint-checks';
     case SITE_ENDPOINT_CHECKS_DELETE = 'compass.site.endpoint-checks.delete';
+    case SITE_ENDPOINTS = 'compass.site.endpoints';
     case SITE_IGNORE = 'compass.site.ignore';
     case SITE_INSPECT = 'compass.site.inspect';
+    case SITE_SCHEDULED_TASKS = 'compass.site.scheduled-tasks';
 }

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Maarheeze\Compass\Analyser\Npm;
 
+use Illuminate\Database\Eloquent\Relations\HasMany;
 use Maarheeze\Compass\Collections\PackageJsonPackageCollection;
 use Maarheeze\Compass\Collections\PackageLockPackageCollection;
 use Maarheeze\Compass\Models\Builders\PackageLockPackageBuilder;
@@ -38,8 +39,13 @@ readonly class PackageUsageFinder
     private function getLockedPackageQuery(string $packageName): PackageLockPackageBuilder
     {
         return PackageLockPackage::query()
-            ->with('packageLock.repository')
-            ->named($packageName);
+            ->named($packageName)
+            ->with([
+                'packageLock.repository.composerJson',
+                'packageLock.repository.packageJson.packages' => static function (HasMany $requiredPackageQuery) use ($packageName): void {
+                    $requiredPackageQuery->named($packageName);
+                },
+            ]);
     }
 
     private function getLockedPackagesInRepositoryOrder(
@@ -55,7 +61,7 @@ readonly class PackageUsageFinder
     private function getNamedPackages(string $packageName): PackageJsonPackageCollection
     {
         $namedPackages = PackageJsonPackage::query()
-            ->with('packageJson.repository')
+            ->with('packageJson.repository.composerJson')
             ->named($packageName)
             ->get();
 

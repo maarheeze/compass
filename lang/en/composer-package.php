@@ -3,9 +3,9 @@
 declare(strict_types=1);
 
 return [
-    'libraries' => 'Libraries',
-    'no_locking_project' => 'No project has this package locked.',
-    'no_requiring_library' => 'No library requires this package.',
+    'locked_by' => 'Locked by',
+    'no_locking_repository' => 'No repository has this package locked.',
+    'no_requiring_repository' => 'No repository requires this package.',
     'packages' => 'Packages',
-    'projects' => 'Projects',
+    'required_by' => 'Required by',
 ];

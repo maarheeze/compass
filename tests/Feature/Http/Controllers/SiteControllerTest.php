@@ -251,7 +251,7 @@ test('show contains the checks of the reports of the site that apply', function 
     );
 });
 
-test('show contains the reported endpoints of the site with their latest check', function (): void {
+test('endpoints contains the reported endpoints of the site with their latest check', function (): void {
     $siteEndpoint = SiteEndpoint::factory()->create();
     $siteEndpointCheck = SiteEndpointCheck::factory()->create([
         'site_id' => $siteEndpoint->siteReport->site_id,
@@ -259,7 +259,7 @@ test('show contains the reported endpoints of the site with their latest check',
     ]);
     $this->actingAs(User::factory()->create(), AuthenticationProvider::GUARD);
 
-    $response = $this->get(route(RouteName::SITE, $siteEndpoint->siteReport->site_id));
+    $response = $this->get(route(RouteName::SITE_ENDPOINTS, $siteEndpoint->siteReport->site_id));
 
     $response->assertViewHas(
         'reportedSiteEndpoints',
@@ -277,11 +277,11 @@ test('show contains the reported endpoints of the site with their latest check',
     );
 });
 
-test('show contains the latest check of an endpoint path no longer reported as inactive', function (): void {
+test('endpoints contains the latest check of an endpoint path no longer reported as inactive', function (): void {
     $inactiveSiteEndpointCheck = SiteEndpointCheck::factory()->create();
     $this->actingAs(User::factory()->create(), AuthenticationProvider::GUARD);
 
-    $response = $this->get(route(RouteName::SITE, $inactiveSiteEndpointCheck->site_id));
+    $response = $this->get(route(RouteName::SITE_ENDPOINTS, $inactiveSiteEndpointCheck->site_id));
 
     $response->assertViewHas(
         'inactiveSiteEndpointChecks',
@@ -300,6 +300,17 @@ test('show renders the report of the site', function (): void {
     $response = $this->get(route(RouteName::SITE, $siteReport->site));
 
     $response->assertOk();
+});
+
+test('scheduled tasks contains the site', function (): void {
+    $site = Site::factory()->create();
+    $this->actingAs(User::factory()->create(), AuthenticationProvider::GUARD);
+
+    $response = $this->get(route(RouteName::SITE_SCHEDULED_TASKS, $site));
+
+    $response->assertViewHas('site', static function (Site $viewSite) use ($site): bool {
+        return $viewSite->is($site);
+    });
 });
 
 test('delete deletes a missing site', function (): void {
