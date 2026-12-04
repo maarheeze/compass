@@ -119,6 +119,20 @@ Collects the repositories of an organisation, with their latest commit, composer
 
 `workflow_runs` looks at the Actions runs that failed since its previous check: each check covers the interval of its schedule plus an hour, so it has to be in the schedule, and `compass:collect` refuses it without one. A failed Dependabot update raises an alert that stays until someone marks it done, since a later successful run does not prove the failure was fixed. The alert links to the repository's Dependabot updates page on GitHub. For the workflow runs the token needs to read Actions: a classic token's `repo` scope covers it, and a fine-grained token needs the Actions permission, read-only.
 
+`dependabot` in `config/compass.php` holds the Laravel validation rules each entry of a `dependabot.yml` must pass, per package ecosystem, keyed in dot notation like a form request. It ships empty; an ecosystem left out is not checked. Only the entries that cover the default branch are checked: one without a `target-branch`, or whose `target-branch` is the default branch. The rules are checked for every repository after each repositories run, and whenever a repository's `dependabot.yml` changes. Write each rule as a string, not as a rule object such as `Rule::in()`, so `config:cache` keeps working. A rule on a `*` key holds for every item of the list. For example, to keep npm updates weekly or monthly and never let them touch indirect dependencies:
+
+```php
+'dependabot' => [
+    'npm' => [
+        'directory' => 'required|in:/',
+        'schedule.interval' => 'required|in:weekly,monthly',
+        'groups.js-minor-and-patch.update-types' => 'required|array|contains:minor,patch',
+        'allow.*.dependency-type' => 'not_in:all',
+        'ignore' => 'prohibited',
+    ],
+],
+```
+
 ### Laravel Forge
 
 Collects the sites of a Forge organisation, with what is deployed and how that deployment went, their domains and the state of their queue workers. Alerts on sites that are behind their repository, deployments that are overdue and sites that disappeared.

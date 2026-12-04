@@ -124,6 +124,22 @@ return [
 
     /*
     |--------------------------------------------------------------------------
+    | Dependabot
+    |--------------------------------------------------------------------------
+    |
+    | The Laravel validation rules every entry of a dependabot.yml must pass,
+    | per package ecosystem ("composer", "npm"), keyed in dot notation like
+    | a form request, such as ['allow.*.dependency-type' => 'not_in:all'].
+    | Only the entries that cover the default branch are checked, and an
+    | ecosystem left out is not checked at all. Rules are written as
+    | strings, never rule objects, so the configuration can be cached.
+    |
+    */
+
+    'dependabot' => [],
+
+    /*
+    |--------------------------------------------------------------------------
     | Job locks
     |--------------------------------------------------------------------------
     |
