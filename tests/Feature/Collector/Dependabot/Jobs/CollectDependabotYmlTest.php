@@ -51,7 +51,7 @@ test('handle asks the collector of the source for the dependabot yml at the stor
         ]);
 });
 
-test('handle stores the package ecosystems of the dependabot yml with its version', function (): void {
+test('handle stores the update entries of the dependabot yml with its version', function (): void {
     $packageEcosystem = fake()->randomElement(['composer', 'docker', 'github-actions', 'npm']);
     $source = fake()->slug();
     $driverName = fake()->slug();
@@ -90,7 +90,12 @@ test('handle stores the package ecosystems of the dependabot yml with its versio
     $this->assertDatabaseHas(DependabotYml::class, [
         'repository_id' => $repository->id,
         'version' => $repository->dependabot_yml_version,
-        'package_ecosystems' => json_encode([$packageEcosystem], JSON_THROW_ON_ERROR),
+        'updates' => json_encode([
+            [
+                'package-ecosystem' => $packageEcosystem,
+                'directory' => '/',
+            ],
+        ], JSON_THROW_ON_ERROR),
     ]);
 });
 

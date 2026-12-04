@@ -70,10 +70,10 @@ class CollectDependabotYml implements SubjectJob
             return;
         }
 
-        $packageEcosystems = $dependabotYmlReader->packageEcosystems(
+        $dependabotUpdateEntries = $dependabotYmlReader->updateEntries(
             $dependabotFilesCollector->content($this->repository->name, $version),
         );
-        $dependabotYmlSynchroniser->store($this->repository, $version, $packageEcosystems);
+        $dependabotYmlSynchroniser->store($this->repository, $version, $dependabotUpdateEntries);
 
         $collectorLogger->debug('Dependabot yml collected');
 

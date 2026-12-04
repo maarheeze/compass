@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Maarheeze\Compass\Collector\Dependabot;
 
-use Illuminate\Support\Collection;
+use Maarheeze\Compass\Collections\DependabotUpdateEntryCollection;
 use Maarheeze\Compass\Models\DependabotYml;
 use Maarheeze\Compass\Models\Repository;
 
@@ -15,14 +15,14 @@ readonly class DependabotYmlSynchroniser
         $repository->dependabotYml()->delete();
     }
 
-    /**
-     * @param Collection<int, string> $packageEcosystems
-     */
-    public function store(Repository $repository, string $version, Collection $packageEcosystems): void
-    {
+    public function store(
+        Repository $repository,
+        string $version,
+        DependabotUpdateEntryCollection $dependabotUpdateEntries,
+    ): void {
         DependabotYml::query()->updateOrCreate(['repository_id' => $repository->id], [
             'version' => $version,
-            'package_ecosystems' => $packageEcosystems,
+            'updates' => $dependabotUpdateEntries,
         ]);
     }
 }

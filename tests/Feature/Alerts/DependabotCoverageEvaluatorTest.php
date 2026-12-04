@@ -92,10 +92,9 @@ test('conditionObservations judges the dependabot yml stored now, not one loaded
         'source' => $source,
     ]);
     $repository->load('dependabotYml');
-    DependabotYml::factory()->create([
-        'repository_id' => $repository->id,
-        'package_ecosystems' => ['npm'],
-    ]);
+    DependabotYml::factory()
+        ->updatingPackageEcosystem('npm')
+        ->create(['repository_id' => $repository->id]);
 
     $dependabotCoverageEvaluator = $this->application()->make(DependabotCoverageEvaluator::class);
     $conditionObservations = $dependabotCoverageEvaluator->conditionObservations($repository);

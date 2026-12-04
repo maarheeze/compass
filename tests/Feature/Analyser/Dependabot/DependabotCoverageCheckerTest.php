@@ -54,10 +54,9 @@ test('is uncovered is true for composer in a project whose dependabot yml leaves
         'repository_id' => $repository->id,
         'type' => 'project',
     ]);
-    DependabotYml::factory()->create([
-        'repository_id' => $repository->id,
-        'package_ecosystems' => ['npm'],
-    ]);
+    DependabotYml::factory()
+        ->updatingPackageEcosystem('npm')
+        ->create(['repository_id' => $repository->id]);
 
     $dependabotCoverageChecker = $this->application()->make(DependabotCoverageChecker::class);
     $isUncovered = $dependabotCoverageChecker->isUncovered($repository, PackageEcosystem::COMPOSER);
@@ -85,10 +84,9 @@ test('is uncovered is false for composer in a project whose dependabot yml lists
         'repository_id' => $repository->id,
         'type' => 'project',
     ]);
-    DependabotYml::factory()->create([
-        'repository_id' => $repository->id,
-        'package_ecosystems' => ['composer'],
-    ]);
+    DependabotYml::factory()
+        ->updatingPackageEcosystem('composer')
+        ->create(['repository_id' => $repository->id]);
 
     $dependabotCoverageChecker = $this->application()->make(DependabotCoverageChecker::class);
     $isUncovered = $dependabotCoverageChecker->isUncovered($repository, PackageEcosystem::COMPOSER);
@@ -159,10 +157,9 @@ test('is uncovered is false for npm in a repository whose dependabot yml lists i
         'package_lock_version' => fake()->sha1(),
         'source' => $source,
     ]);
-    DependabotYml::factory()->create([
-        'repository_id' => $repository->id,
-        'package_ecosystems' => ['npm'],
-    ]);
+    DependabotYml::factory()
+        ->updatingPackageEcosystem('npm')
+        ->create(['repository_id' => $repository->id]);
 
     $dependabotCoverageChecker = $this->application()->make(DependabotCoverageChecker::class);
     $isUncovered = $dependabotCoverageChecker->isUncovered($repository, PackageEcosystem::NPM);

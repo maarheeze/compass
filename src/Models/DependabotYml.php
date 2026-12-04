@@ -5,14 +5,14 @@ declare(strict_types=1);
 namespace Maarheeze\Compass\Models;
 
 use Carbon\CarbonImmutable;
-use Illuminate\Database\Eloquent\Casts\AsCollection;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\HasCollection;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
-use Illuminate\Support\Collection;
+use Maarheeze\Compass\Collections\DependabotUpdateEntryCollection;
 use Maarheeze\Compass\Collections\DependabotYmlCollection;
 use Maarheeze\Compass\Database\Factories\DependabotYmlFactory;
+use Maarheeze\Compass\Models\Casts\DependabotUpdateEntriesCast;
 use Maarheeze\Uuid\Laravel\Model\Casts\UuidCast;
 use Maarheeze\Uuid\Laravel\Model\Concerns\HasUuidAsId;
 use Maarheeze\Uuid\Uuid;
@@ -20,9 +20,9 @@ use Maarheeze\Uuid\Uuid;
 /**
  * @property CarbonImmutable $created_at
  * @property Uuid $id
- * @property Collection<int, string> $package_ecosystems
  * @property Uuid $repository_id
  * @property CarbonImmutable $updated_at
+ * @property DependabotUpdateEntryCollection $updates
  * @property string $version
  *
  * @property-read Repository $repository
@@ -43,8 +43,8 @@ class DependabotYml extends Model
     public function getFillable(): array
     {
         return [
-            'package_ecosystems',
             'repository_id',
+            'updates',
             'version',
         ];
     }
@@ -69,9 +69,9 @@ class DependabotYml extends Model
     {
         return [
             'created_at' => 'immutable_datetime',
-            'package_ecosystems' => AsCollection::class,
             'repository_id' => UuidCast::class,
             'updated_at' => 'immutable_datetime',
+            'updates' => DependabotUpdateEntriesCast::class,
         ];
     }
 

@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Maarheeze\Compass\Collector\Dependabot;
 
-use Illuminate\Support\Collection;
+use Maarheeze\Compass\Collections\DependabotUpdateEntryCollection;
 use Symfony\Component\Yaml\Exception\ParseException;
 use Symfony\Component\Yaml\Parser;
 use Webmozart\Assert\Assert;
@@ -19,23 +19,21 @@ readonly class DependabotYmlReader
     }
 
     /**
-     * @return Collection<int, string>
-     *
      * @throws ParseException
      */
-    public function packageEcosystems(string $yaml): Collection
+    public function updateEntries(string $yaml): DependabotUpdateEntryCollection
     {
         $dependabotYml = Assert::isArray($this->parser->parse($yaml));
-        $packageEcosystems = new Collection();
+        $dependabotUpdateEntries = new DependabotUpdateEntryCollection();
 
         if (!array_key_exists('updates', $dependabotYml)) {
-            return $packageEcosystems;
+            return $dependabotUpdateEntries;
         }
 
-        foreach (Assert::isList($dependabotYml['updates']) as $update) {
-            $packageEcosystems->push(Assert::string(Assert::isArray($update)['package-ecosystem']));
+        foreach (Assert::isList($dependabotYml['updates']) as $settings) {
+            $dependabotUpdateEntries->push(new DependabotUpdateEntry(Assert::isMap($settings)));
         }
 
-        return $packageEcosystems->unique()->values();
+        return $dependabotUpdateEntries;
     }
 }
