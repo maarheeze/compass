@@ -27,6 +27,7 @@ use Maarheeze\Compass\Scheduling\ScheduledCommands;
 use Random\Randomizer;
 
 test('site report holds what the client reported', function (): void {
+    $siteClientSettings = SiteClientSettings::factory()->create(['check' => SiteClientSettingsCheck::ENABLED]);
     $appDebug = fake()->boolean();
     $appEnv = fake()->word();
     $appName = fake()->company();
@@ -75,7 +76,7 @@ test('site report holds what the client reported', function (): void {
     );
     $collectedSiteReport = $siteReportCollector->siteReport(
         SiteReport::factory()
-            ->for(Site::factory()->deployed())
+            ->for($siteClientSettings->site)
             ->create(),
     );
 
@@ -92,6 +93,7 @@ test('site report holds what the client reported', function (): void {
 });
 
 test('site report is incorrect when the client reports a scheduler without its tasks', function (): void {
+    $siteClientSettings = SiteClientSettings::factory()->create(['check' => SiteClientSettingsCheck::ENABLED]);
     $http = $this->application()->make(HttpFactory::class);
     $http->fake(['*' => HttpFactory::response([
         'scheduler' => [
@@ -113,7 +115,7 @@ test('site report is incorrect when the client reports a scheduler without its t
     );
     $collectedSiteReport = $siteReportCollector->siteReport(
         SiteReport::factory()
-            ->for(Site::factory()->deployed())
+            ->for($siteClientSettings->site)
             ->create(),
     );
 
@@ -122,6 +124,7 @@ test('site report is incorrect when the client reports a scheduler without its t
 });
 
 test('site report is unknown when the site answers without the client header', function (): void {
+    $siteClientSettings = SiteClientSettings::factory()->create(['check' => SiteClientSettingsCheck::ENABLED]);
     $http = $this->application()->make(HttpFactory::class);
     $http->fake(['*' => HttpFactory::response(null, 404)]);
 
@@ -138,7 +141,7 @@ test('site report is unknown when the site answers without the client header', f
     );
     $collectedSiteReport = $siteReportCollector->siteReport(
         SiteReport::factory()
-            ->for(Site::factory()->deployed())
+            ->for($siteClientSettings->site)
             ->create(),
     );
 
@@ -233,9 +236,9 @@ test('site report is unknown without asking the site when its repository does no
     $http->assertNothingSent();
 });
 
-test('site report is unknown when a site without a collected repository refuses the request method', function (): void {
+test('site report is unknown without asking the site when its repository is not collected', function (): void {
     $http = $this->application()->make(HttpFactory::class);
-    $http->fake(['*' => HttpFactory::response(null, 405)]);
+    $http->fake();
 
     $siteReportCollector = new SiteReportCollector(
         $this->application()->make(CollectorLogger::class),
@@ -256,9 +259,37 @@ test('site report is unknown when a site without a collected repository refuses 
 
     expect($collectedSiteReport)
         ->toEqual(CollectedSiteReport::unknown());
+    $http->assertNothingSent();
+});
+
+test('site report is unknown when the site refuses the request method', function (): void {
+    $siteClientSettings = SiteClientSettings::factory()->create(['check' => SiteClientSettingsCheck::ENABLED]);
+    $http = $this->application()->make(HttpFactory::class);
+    $http->fake(['*' => HttpFactory::response(null, 405)]);
+
+    $siteReportCollector = new SiteReportCollector(
+        $this->application()->make(CollectorLogger::class),
+        new Randomizer(),
+        new SiteClient(
+            sprintf('/%s', fake()->slug()),
+            $http,
+            $this->application()->make(HttpExchangeLogger::class),
+            $this->application()->make(ScheduledCommands::class),
+            $this->application()->make(UrlGenerator::class),
+        ),
+    );
+    $collectedSiteReport = $siteReportCollector->siteReport(
+        SiteReport::factory()
+            ->for($siteClientSettings->site)
+            ->create(),
+    );
+
+    expect($collectedSiteReport)
+        ->toEqual(CollectedSiteReport::unknown());
 });
 
 test('site report is unauthorised when the client refuses the key', function (): void {
+    $siteClientSettings = SiteClientSettings::factory()->create(['check' => SiteClientSettingsCheck::ENABLED]);
     $http = $this->application()->make(HttpFactory::class);
     $http->fake(['*' => HttpFactory::response(null, 401, ['X-Compass-Client' => fake()->semver()])]);
 
@@ -275,7 +306,7 @@ test('site report is unauthorised when the client refuses the key', function ():
     );
     $collectedSiteReport = $siteReportCollector->siteReport(
         SiteReport::factory()
-            ->for(Site::factory()->deployed())
+            ->for($siteClientSettings->site)
             ->create(),
     );
 
@@ -284,6 +315,7 @@ test('site report is unauthorised when the client refuses the key', function ():
 });
 
 test('site report throws collecting failed when the site cannot be reached', function (): void {
+    $siteClientSettings = SiteClientSettings::factory()->create(['check' => SiteClientSettingsCheck::ENABLED]);
     $http = $this->application()->make(HttpFactory::class);
     $http->fake(['*' => HttpFactory::failedConnection()]);
 
@@ -300,15 +332,16 @@ test('site report throws collecting failed when the site cannot be reached', fun
     );
     $siteReportCollector->siteReport(
         SiteReport::factory()
-            ->for(Site::factory()->deployed())
+            ->for($siteClientSettings->site)
             ->create(),
     );
 })->throws(CollectingFailed::class);
 
 test('site report asks the site with its key', function (): void {
-    $siteClientSettings = SiteClientSettings::factory()
-        ->for(Site::factory()->deployed())
-        ->create(['key' => fake()->sha1()]);
+    $siteClientSettings = SiteClientSettings::factory()->create([
+        'check' => SiteClientSettingsCheck::ENABLED,
+        'key' => fake()->sha1(),
+    ]);
     $http = $this->application()->make(HttpFactory::class);
     $http->fake(['*' => HttpFactory::response(null, 404)]);
 
@@ -331,9 +364,10 @@ test('site report asks the site with its key', function (): void {
 });
 
 test('site report gives a site without a key a new one', function (): void {
-    $site = Site::factory()
-        ->deployed()
-        ->create();
+    $site = Site::factory()->create();
+    SiteClientSettings::factory()
+        ->for($site)
+        ->create(['check' => SiteClientSettingsCheck::ENABLED, 'key' => null]);
     $http = $this->application()->make(HttpFactory::class);
     $http->fake(['*' => HttpFactory::response(null, 404)]);
 
@@ -355,9 +389,10 @@ test('site report gives a site without a key a new one', function (): void {
 });
 
 test('site report asks a site without a key with the key it gave it', function (): void {
-    $site = Site::factory()
-        ->deployed()
-        ->create();
+    $site = Site::factory()->create();
+    SiteClientSettings::factory()
+        ->for($site)
+        ->create(['check' => SiteClientSettingsCheck::ENABLED, 'key' => null]);
     $http = $this->application()->make(HttpFactory::class);
     $http->fake(['*' => HttpFactory::response(null, 404)]);
 

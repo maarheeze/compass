@@ -17,9 +17,9 @@ use Maarheeze\Compass\Models\SiteClientSettings;
 use Maarheeze\Compass\Models\SiteReport;
 
 test('handle stores the report the collector collected', function (): void {
-    $site = Site::factory()
-        ->deployed()
-        ->create();
+    $site = SiteClientSettings::factory()
+        ->create(['check' => SiteClientSettingsCheck::ENABLED])
+        ->site;
     $this->application()
         ->make(HttpFactory::class)
         ->fake(['*' => HttpFactory::response([
@@ -63,12 +63,10 @@ test('handle stores the scheduler grace minutes of the client on the report', fu
 });
 
 test('handle asks the site with its key', function (): void {
-    $siteClientSettings = SiteClientSettings::factory()
-        ->for(Site::factory()->deployed())
-        ->create([
-            'check' => fake()->randomElement([SiteClientSettingsCheck::AUTOMATIC, SiteClientSettingsCheck::ENABLED]),
-            'key' => fake()->sha1(),
-        ]);
+    $siteClientSettings = SiteClientSettings::factory()->create([
+        'check' => SiteClientSettingsCheck::ENABLED,
+        'key' => fake()->sha1(),
+    ]);
     $http = $this->application()->make(HttpFactory::class);
     $http->fake(['*' => HttpFactory::response(null, 404)]);
 
@@ -81,9 +79,9 @@ test('handle asks the site with its key', function (): void {
 });
 
 test('handle fails when the site cannot be reached', function (): void {
-    $site = Site::factory()
-        ->deployed()
-        ->create();
+    $site = SiteClientSettings::factory()
+        ->create(['check' => SiteClientSettingsCheck::ENABLED])
+        ->site;
     $this->application()
         ->make(HttpFactory::class)
         ->fake(['*' => HttpFactory::failedConnection()]);

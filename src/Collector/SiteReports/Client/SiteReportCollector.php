@@ -85,7 +85,11 @@ readonly class SiteReportCollector
         $repository = $site->repository;
 
         if ($repository === null) {
-            return true;
+            $this->collectorLogger->debug('Site report skipped for a site whose repository is not collected', [
+                'site' => $site->name,
+            ]);
+
+            return false;
         }
 
         $locksClient = ComposerLockPackage::query()
