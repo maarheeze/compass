@@ -12,8 +12,8 @@ under 3.0.
 
 ### Compass client moved out of the sources
 
-The client is no longer a source: it is always on, and a site is left alone
-through its own client check. Remove the `compass-client` source from
+The client is no longer a source: whether a site is asked for its report is
+decided by its own client check. Remove the `compass-client` source from
 `sources` in a published `config/compass.php`; one left there is ignored.
 Add the `client` section in its place, moving over the source's `path` as
 `default_path`, its `scheduler_grace_minutes` and its `site_reports` schedule:
@@ -35,6 +35,18 @@ The `site_reports` collector type is removed with it, and so are the
 `SiteReportsCollector` contract and `CompassClientDriver`: a driver of your own
 can no longer deliver site reports. The client classes moved from
 `Collector\Drivers\CompassClient` to `Collector\SiteReports\Client`.
+`ClientIncompatible` and `ClientNotInstalled` are replaced by `ClientIncorrect`
+and `ClientUnknown`, and `ClientSourceRouteParameter` is removed.
+
+A site's client check is automatic until it is set otherwise. Automatic asks a
+site only when its repository's `composer.lock` has the client, so a site
+whose repository Compass does not collect is no longer asked. To keep
+inspecting such a site, set its client check to enabled.
+
+`Site::reports()` is now `Site::report()`, which holds one report or null, and
+`SiteReport::$source` is removed. `SiteReportCollection::hasMaintenanceModeOn()`
+and `SiteEndpointCollection::up()` are removed. `site-report-details` no longer
+hands over `$clientPath`.
 
 ### Compass client 4.1.0 or later needed
 
@@ -48,16 +60,19 @@ subscriptions.
 
 The cases of `SiteReportStatus` are renamed: `INSTALLED` is now `OK`,
 `INCOMPATIBLE` is now `INCORRECT`, and `NOT_INSTALLED` is gone, next to the new
-`UNKNOWN`. `php artisan migrate` sets every stored report to unknown until the
-site is inspected again. On `CollectedSiteReport`, `installed()` is now `ok()`
-and `incompatible()` is now `incorrect()`, and `notInstalled()` is replaced by
-`unknown()`.
+`UNKNOWN`. `php artisan migrate` sets the stored reports that were installed,
+incompatible or not installed to unknown until the site is inspected again;
+an unauthorised report stays unauthorised. On `CollectedSiteReport`,
+`installed()` is now `ok()` and `incompatible()` is now `incorrect()`, and
+`notInstalled()` is replaced by `unknown()`.
 
 ### Client settings kept once per site
 
 `ClientSiteSettings` is renamed `SiteClientSettings`, and a site has one,
 instead of one per source. `ClientSiteSettingsController` is renamed
-`SiteClientSettingsController`. The routes `compass.site.client-settings.edit` and
+`SiteClientSettingsController`, `UpdateClientSiteSettingsRequest` is renamed
+`UpdateSiteClientSettingsRequest`, and `ClientSiteSettingsCollection` is
+removed. The routes `compass.site.client-settings.edit` and
 `compass.site.client-settings.update` take the site only, and the components
 `client-site-settings-form` and `client-site-settings-edit-link` are renamed
 `site-client-settings-form` and `site-client-settings-edit-link`.
@@ -69,7 +84,8 @@ A site's `key` is now kept in its `SiteClientSettings` instead of on `Site`;
 instead of `$site->key`. The key is edited on the client settings page, so the
 site edit page is removed: the routes `compass.site.edit` and
 `compass.site.update`, their `RouteName` cases `SITE_EDIT` and `SITE_UPDATE`,
-and the components `site-form` and `site-edit-link` are gone.
+the components `site-form` and `site-edit-link`, the view `sites/edit` and
+`UpdateSiteRequest` are gone.
 
 ### Composer package pages moved
 
@@ -83,6 +99,10 @@ The Composer package pages moved from `/packages/{name}` to
 `PackageSection` moved from `Collector\Composer` to `Collector`, and the
 package components moved under `composer.`, such as
 `composer.package-versions`; `package-projects` is now `composer.package-locks`.
+`composer.package-row` moved the other way and is now `package-row`. The
+views `packages/show` and `packages/version` are now `composer-packages/show`
+and `composer-packages/version`. `package-usage-row` takes a
+`dependency-type`, which may be null, and hands over `$kind`.
 `PackageUsageFinder::findLockedPackagesOfProjects()` is renamed
 `findLockedPackages()`.
 
@@ -120,7 +140,21 @@ minutes. A source without it cannot judge its sites behind.
 A driver of your own that collects repositories hands over the version of the
 repository's `package-lock.json`, or null, as the new argument
 `packageLockVersion` of `CollectedRepository`, between `packageJsonVersion` and
-`dependabotYmlVersion`.
+`dependabotYmlVersion`. When it hands over a `package.json` or
+`package-lock.json` version, Compass collects that file through the driver, so
+the driver implements `NpmFilesCollector`; otherwise it hands over null for
+both.
+
+### "Dependabot missing for Composer" only with a `composer.lock`
+
+"Dependabot missing for Composer" now applies only to a project with a
+`composer.lock`. An open alert of it on a project without one stays open until
+a file of that repository changes; mark it done to clear it.
+
+### Items per page default raised to 15
+
+If you did not publish `items_per_page`, the lists now show 15 items a page
+instead of 10. Set `COMPASS_ITEMS_PER_PAGE=10` to keep 10.
 
 ### History older than 30 days removed
 
@@ -137,7 +171,8 @@ set `COMPASS_HISTORY_DAYS` before you deploy 3.0.
 Remove these from overridden templates: `alert-check-state-count-badge`,
 `deployment-status-badge`, `site-link`, `site-report-not-checked-badge` and
 `site-report-status-badge`. Their classes, and `AlertCheckStateCount` and its
-collection, are removed with them. `site-queue-worker-fact` and
+collection, and `AlertCheckCollection::stateCounts()`, are removed with them.
+`site-queue-worker-fact` and
 `site-scheduler-fact` no longer hand over a `$badgeType`, `site-endpoint-table`
 no longer hands over its up and down counts, and `alert-check-table` no longer
 hands over its state counts.
@@ -160,10 +195,11 @@ longer used:
   without `default`
 - `site-report-status.INCOMPATIBLE`, `site-report-status.INSTALLED` and
   `site-report-status.NOT_INSTALLED`
-- `site-report.client_install_notice`, `site-report.details` and
-  `site-report.source`
+- `site-report.details` and `site-report.source`
 - `site.cancel`, `site.edit`, `site.endpoints_down`, `site.endpoints_up`,
   `site.key`, `site.key_hint`, `site.save` and `site.settings_explanation`
+
+`site-report.client_install_notice` has new text: update an overridden copy.
 
 ## 1.x to 2.0
 
