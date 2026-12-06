@@ -6,6 +6,8 @@ namespace Maarheeze\Compass\Collector;
 
 use Webmozart\Assert\Assert;
 
+use function array_key_exists;
+
 readonly class SourceConfigs
 {
     private const string REMOVED_CLIENT_DRIVER = 'compass-client';
@@ -46,5 +48,10 @@ readonly class SourceConfigs
         Assert::keyExists($this->sources, $source);
 
         return new SourceConfig($source, Assert::isMap($this->sources[$source]));
+    }
+
+    public function has(string $source): bool
+    {
+        return array_key_exists($source, $this->sources);
     }
 }

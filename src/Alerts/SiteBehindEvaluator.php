@@ -43,6 +43,15 @@ readonly class SiteBehindEvaluator
 
     private function observedBehindCondition(Site $site): ?ConditionState
     {
+        if (!$this->sourceConfigs->has($site->source)) {
+            $this->collectorLogger->debug('Site behind not observed, the source of the site is not configured', [
+                'site_id' => $site->id,
+                'source' => $site->source,
+            ]);
+
+            return null;
+        }
+
         $repository = Assert::isInstanceOf($site->repository, Repository::class);
         $behindGraceMinutes = $this->sourceConfigs
             ->get($site->source)

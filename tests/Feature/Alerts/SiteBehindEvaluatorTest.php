@@ -79,6 +79,27 @@ test('conditionObservation observes nothing for a site behind within its grace',
     expect($conditionObservation)->toBeNull();
 });
 
+test('conditionObservation observes nothing for a site behind whose source is not configured', function (): void {
+    $this->setConfiguration('compass.sources', []);
+    $repository = Repository::factory()->create([
+        'source_url' => fake()->url(),
+        'last_commit_sha' => fake()->unique()->sha1(),
+    ]);
+    $site = Site::factory()->create([
+        'repository_url' => $repository->source_url,
+        'repository_branch' => $repository->default_branch,
+        'auto_deploy' => false,
+    ]);
+    Deployment::factory()
+        ->for($site)
+        ->create(['commit_hash' => fake()->unique()->sha1()]);
+
+    $siteBehindEvaluator = $this->application()->make(SiteBehindEvaluator::class);
+    $conditionObservation = $siteBehindEvaluator->conditionObservation($site);
+
+    expect($conditionObservation)->toBeNull();
+});
+
 test('conditionObservation observes an up-to-date site no longer behind now', function (): void {
     $now = CarbonImmutable::parse(fake()->iso8601());
     $this->application()->instance(ClockInterface::class, new MockClock($now));
