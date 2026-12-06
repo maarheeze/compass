@@ -33,6 +33,7 @@ return new class extends Migration
         $now = CarbonImmutable::now();
         $deploymentsOfSites = DB::table('compass_sites')
             ->whereNotNull('deployment_status')
+            ->whereNotNull('deployment_started_at')
             ->get([
                 'id',
                 'deployment_status',
