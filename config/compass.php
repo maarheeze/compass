@@ -140,6 +140,19 @@ return [
 
     /*
     |--------------------------------------------------------------------------
+    | Site behind
+    |--------------------------------------------------------------------------
+    |
+    | The minutes a site may stay behind its repository's latest commit
+    | before "Site behind" is raised. Every new commit restarts them, so
+    | merging a series of pull requests raises it once the merging stops.
+    |
+    */
+
+    'behind_grace_minutes' => (int) Assert::integerish(env('COMPASS_BEHIND_GRACE_MINUTES', 60)),
+
+    /*
+    |--------------------------------------------------------------------------
     | Job locks
     |--------------------------------------------------------------------------
     |

@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Maarheeze\Compass\Providers;
 
+use Illuminate\Contracts\Config\Repository as ConfigurationRepository;
+use Illuminate\Contracts\Container\Container;
 use Illuminate\Contracts\Events\Dispatcher;
 use Illuminate\Support\ServiceProvider;
 use Maarheeze\Compass\Alerts\AlertTypes;
@@ -45,6 +47,7 @@ use Maarheeze\Compass\Alerts\Listeners\SiteReport\EvaluateSiteOnForgeDomain;
 use Maarheeze\Compass\Alerts\Listeners\SiteReport\EvaluateSiteReportIncorrect;
 use Maarheeze\Compass\Alerts\Listeners\SiteReport\EvaluateSiteReportUnauthorised;
 use Maarheeze\Compass\Alerts\Listeners\SiteReport\EvaluateSiteSchedulerNotRunning;
+use Maarheeze\Compass\Alerts\SiteBehindEvaluator;
 use Maarheeze\Compass\Alerts\Types\ComposerLibraryWithLock;
 use Maarheeze\Compass\Alerts\Types\ComposerMinimumStabilityUnstable;
 use Maarheeze\Compass\Alerts\Types\ComposerProjectWithoutLock;
@@ -166,5 +169,12 @@ class AlertProvider extends ServiceProvider
     public function register(): void
     {
         $this->app->singleton(AlertTypes::class);
+
+        $this->app
+            ->when(SiteBehindEvaluator::class)
+            ->needs('$behindGraceMinutes')
+            ->give(static function (Container $container): int {
+                return $container->make(ConfigurationRepository::class)->integer('compass.behind_grace_minutes');
+            });
     }
 }

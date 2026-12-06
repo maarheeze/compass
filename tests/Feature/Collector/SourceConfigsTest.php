@@ -29,31 +29,6 @@ test('get refuses a key no source is configured under', function (): void {
     $sourceConfigs->get(fake()->slug());
 })->throws(InvalidArgumentException::class);
 
-test('has is true for a key a source is configured under', function (): void {
-    $source = fake()->slug();
-    $this->setConfiguration('compass.sources', [
-        $source => [
-            'driver' => fake()->slug(),
-        ],
-    ]);
-
-    $sourceConfigs = $this->application()->make(SourceConfigs::class);
-    $hasSource = $sourceConfigs->has($source);
-
-    expect($hasSource)
-        ->toBeTrue();
-});
-
-test('has is false for a key no source is configured under', function (): void {
-    $this->setConfiguration('compass.sources', []);
-
-    $sourceConfigs = $this->application()->make(SourceConfigs::class);
-    $hasSource = $sourceConfigs->has(fake()->slug());
-
-    expect($hasSource)
-        ->toBeFalse();
-});
-
 test('all is the config of every source, by its key', function (): void {
     $sources = [fake()->unique()->slug(), fake()->unique()->slug()];
     $this->setConfiguration('compass.sources', [

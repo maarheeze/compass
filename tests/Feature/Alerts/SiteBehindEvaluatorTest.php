@@ -18,16 +18,14 @@ use Webmozart\Assert\Assert;
 test('conditionObservation observes a site behind past its grace now', function (): void {
     $now = CarbonImmutable::parse(fake()->iso8601());
     $this->application()->instance(ClockInterface::class, new MockClock($now));
-    $source = fake()->slug();
     $behindGraceMinutes = fake()->numberBetween(1, 120);
-    $this->setConfiguration('compass.sources', [$source => ['behind_grace_minutes' => $behindGraceMinutes]]);
+    $this->setConfiguration('compass.behind_grace_minutes', $behindGraceMinutes);
     $repository = Repository::factory()->create([
         'source_url' => fake()->url(),
         'last_commit_sha' => fake()->unique()->sha1(),
         'last_commit_committed_at' => $now->subSeconds(fake()->numberBetween($behindGraceMinutes * 60, 86400)),
     ]);
     $site = Site::factory()->create([
-        'source' => $source,
         'repository_url' => $repository->source_url,
         'repository_branch' => $repository->default_branch,
         'auto_deploy' => false,
@@ -55,35 +53,12 @@ test('conditionObservation observes a site behind past its grace now', function 
 test('conditionObservation observes nothing for a site behind within its grace', function (): void {
     $now = CarbonImmutable::parse(fake()->iso8601());
     $this->application()->instance(ClockInterface::class, new MockClock($now));
-    $source = fake()->slug();
     $behindGraceMinutes = fake()->numberBetween(1, 120);
-    $this->setConfiguration('compass.sources', [$source => ['behind_grace_minutes' => $behindGraceMinutes]]);
+    $this->setConfiguration('compass.behind_grace_minutes', $behindGraceMinutes);
     $repository = Repository::factory()->create([
         'source_url' => fake()->url(),
         'last_commit_sha' => fake()->unique()->sha1(),
         'last_commit_committed_at' => $now->subSeconds(fake()->numberBetween(0, $behindGraceMinutes * 60 - 1)),
-    ]);
-    $site = Site::factory()->create([
-        'source' => $source,
-        'repository_url' => $repository->source_url,
-        'repository_branch' => $repository->default_branch,
-        'auto_deploy' => false,
-    ]);
-    Deployment::factory()
-        ->for($site)
-        ->create(['commit_hash' => fake()->unique()->sha1()]);
-
-    $siteBehindEvaluator = $this->application()->make(SiteBehindEvaluator::class);
-    $conditionObservation = $siteBehindEvaluator->conditionObservation($site);
-
-    expect($conditionObservation)->toBeNull();
-});
-
-test('conditionObservation observes nothing for a site behind whose source is not configured', function (): void {
-    $this->setConfiguration('compass.sources', []);
-    $repository = Repository::factory()->create([
-        'source_url' => fake()->url(),
-        'last_commit_sha' => fake()->unique()->sha1(),
     ]);
     $site = Site::factory()->create([
         'repository_url' => $repository->source_url,

@@ -129,12 +129,6 @@ one `CollectedDeployment`, or null for a site never deployed, in place of the
 last four arguments of `CollectedSite`: `deploymentStatus`,
 `deployedCommitHash`, `deploymentStartedAt` and `deploymentEndedAt`.
 
-### `behind_grace_minutes` added to the `forge` source
-
-Add `'behind_grace_minutes' => 60` to a `forge` source: a site raises "Site
-behind" only once its repository's latest commit is older than that many
-minutes. A source without it cannot judge its sites behind.
-
 ### `packageLockVersion` added to `CollectedRepository`
 
 A driver of your own that collects repositories hands over the version of the

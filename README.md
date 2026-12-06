@@ -75,6 +75,10 @@ Without broadcasting, Compass works the same without live updates. Its events st
 
 Compass keeps the endpoint checks, the runs and the alerts marked done for `COMPASS_HISTORY_DAYS` days, 30 by default. Once a day, `compass:history-prune` removes what is older; an alert that is not done stays, however old. An endpoint's "online since" reaches back no further than that.
 
+## Site behind
+
+A site whose deployed commit is behind its repository's latest commit raises "Site behind" only once that commit is older than `COMPASS_BEHIND_GRACE_MINUTES`, 60 by default. Every new commit restarts the grace, so merging a series of pull requests raises the alert once the merging stops.
+
 ## Brand
 
 The header and the sign-in page show the application name (`APP_NAME`). To show a logo instead, override the brand view in `resources/views/vendor/compass/components/brand.blade.php`:
@@ -147,7 +151,6 @@ The token needs the scopes `server:view`, for the sites and their queue workers,
         'token' => env('COMPASS_FORGE_TOKEN'),
         'requests_per_minute' => 60,
         'auto_deploy_grace_minutes' => 5,
-        'behind_grace_minutes' => 60,
         'server_pattern' => '/.*/',
         'schedule' => [
             'sites' => ScheduleFrequency::HOURLY,
