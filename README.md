@@ -147,6 +147,7 @@ The token needs the scopes `server:view`, for the sites and their queue workers,
         'token' => env('COMPASS_FORGE_TOKEN'),
         'requests_per_minute' => 60,
         'auto_deploy_grace_minutes' => 5,
+        'behind_grace_minutes' => 60,
         'server_pattern' => '/.*/',
         'schedule' => [
             'sites' => ScheduleFrequency::HOURLY,

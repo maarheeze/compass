@@ -83,6 +83,14 @@ files, endpoints and scheduled tasks on tabs of their own, each with its own
 route, such as `compass.repository.files` and `compass.site.endpoints`. If you
 override `repositories.show` or `sites.show`, start again from the new views.
 
+### `behind_grace_minutes` added to the `forge` source
+
+Add `'behind_grace_minutes' => 60` to a `forge` source. A site is reported as
+"Site behind" only once its repository's latest commit on the default branch
+is older than that many minutes, so merging a series of pull requests raises
+the alert once the merging stops. A source without it cannot judge its sites
+behind.
+
 ### Components removed
 
 Remove these from overridden templates: `alert-check-state-count-badge`,

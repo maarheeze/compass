@@ -30,7 +30,7 @@ readonly class EvaluateSiteBehindOnSitesCollected implements ShouldQueue
 
         foreach ($siteChunks as $sites) {
             $this->dispatcher->dispatch(new HandleConditionObservations(new ConditionObservationCollection(
-                $sites->map($this->siteBehindEvaluator->conditionObservation(...)),
+                $sites->map($this->siteBehindEvaluator->conditionObservation(...))->filter(),
             )));
         }
     }
