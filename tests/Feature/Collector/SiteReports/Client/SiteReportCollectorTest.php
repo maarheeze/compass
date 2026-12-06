@@ -163,7 +163,7 @@ test('site report is unknown without asking the site when it has no deployment',
     );
     $collectedSiteReport = $siteReportCollector->siteReport(
         SiteReport::factory()
-            ->for(Site::factory()->state(['deployment_status' => null]))
+            ->for(Site::factory())
             ->create(),
     );
 
@@ -173,7 +173,7 @@ test('site report is unknown without asking the site when it has no deployment',
 });
 
 test('site report asks a site without a deployment whose client check is enabled', function (): void {
-    $site = Site::factory()->create(['deployment_status' => null]);
+    $site = Site::factory()->create();
     SiteClientSettings::factory()
         ->for($site)
         ->create(['check' => SiteClientSettingsCheck::ENABLED]);

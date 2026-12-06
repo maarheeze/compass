@@ -6,7 +6,7 @@ namespace Maarheeze\Compass\Database\Factories;
 
 use Illuminate\Database\Eloquent\Factories\Factory;
 use Maarheeze\Compass\Collector\SiteProcesses\QueueWorkerState;
-use Maarheeze\Compass\Collector\Sites\DeploymentStatus;
+use Maarheeze\Compass\Models\Deployment;
 use Maarheeze\Compass\Models\Server;
 use Maarheeze\Compass\Models\Site;
 use Maarheeze\Uuid\Uuid;
@@ -38,10 +38,6 @@ class SiteFactory extends Factory
             'auto_deploy' => fake()->optional()->boolean(),
             'auto_deploy_grace_minutes' => fake()->numberBetween(1, 60),
             'server_id' => Server::factory(),
-            'deployment_status' => fake()->optional()->randomElement(DeploymentStatus::cases()),
-            'deployed_commit_hash' => fake()->optional()->sha1(),
-            'deployment_started_at' => fake()->optional()->dateTimeBetween('-2 months', '-1 month'),
-            'deployment_ended_at' => fake()->optional()->dateTimeBetween('-1 month'),
             'queue_worker_state' => fake()->optional()->randomElement(QueueWorkerState::cases()),
             'processes_collected_at' => fake()->optional()->dateTime(),
             'run_id' => Uuid::generate(),
@@ -51,8 +47,6 @@ class SiteFactory extends Factory
 
     public function deployed(): static
     {
-        return $this->state([
-            'deployment_status' => fake()->randomElement(DeploymentStatus::cases()),
-        ]);
+        return $this->has(Deployment::factory(), 'latestDeployment');
     }
 }

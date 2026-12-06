@@ -13,11 +13,11 @@
                 <span>&middot;</span>
                 <span>{{ $site->repository->name }}</span>
             @endif
-            @if ($site->latestDeploymentTime() !== null)
+            @if ($site->latestDeployment !== null)
                 <span>&middot;</span>
                 <span>
                     {{ __('compass::site.latest_deployment_time') }}
-                    <x-compass::time :time="$site->latestDeploymentTime()" />
+                    <x-compass::time :time="$site->latestDeployment->time()" />
                 </span>
             @endif
         </div>

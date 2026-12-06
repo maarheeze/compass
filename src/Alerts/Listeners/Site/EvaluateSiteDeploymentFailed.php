@@ -31,6 +31,7 @@ readonly class EvaluateSiteDeploymentFailed implements ShouldQueue
 
         $siteChunks = Site::query()
             ->ofSource($sitesCollected->source)
+            ->with('latestDeployment')
             ->lazyById()
             ->chunk(100);
 
@@ -62,7 +63,7 @@ readonly class EvaluateSiteDeploymentFailed implements ShouldQueue
 
     private function observedCondition(Site $site): ?ConditionState
     {
-        return match ($site->deployment_status) {
+        return match ($site->latestDeployment?->status) {
             DeploymentStatus::FAILED => ConditionState::ACTIVE,
             DeploymentStatus::SUCCEEDED => ConditionState::RESOLVED,
             DeploymentStatus::CANCELLED,

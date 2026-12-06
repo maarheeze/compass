@@ -57,12 +57,10 @@
 
                 <x-compass::sidebar-section :title="__('compass::site.deployment')">
                     <dl class="space-y-2">
-                        @if ($site->deployment_status !== null)
+                        @if ($site->latestDeployment !== null)
                             <x-compass::fact :label="__('compass::site.latest_deployment')">
-                                <x-compass::enum-label :labelled-enum="$site->deployment_status" />
-                                @if ($site->latestDeploymentTime() !== null)
-                                    <span class="text-foreground-muted">&middot; <x-compass::time :time="$site->latestDeploymentTime()" /></span>
-                                @endif
+                                <x-compass::enum-label :labelled-enum="$site->latestDeployment->status" />
+                                <span class="text-foreground-muted">&middot; <x-compass::time :time="$site->latestDeployment->time()" /></span>
                             </x-compass::fact>
                         @endif
                         <x-compass::fact :label="__('compass::site.auto_deploy')">

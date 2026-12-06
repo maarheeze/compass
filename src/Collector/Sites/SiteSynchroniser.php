@@ -17,6 +17,7 @@ readonly class SiteSynchroniser
     public function __construct(
         private ClockInterface $clock,
         private CollectorLogger $collectorLogger,
+        private DeploymentSynchroniser $deploymentSynchroniser,
         private ServerSynchroniser $serverSynchroniser,
     ) {
     }
@@ -67,10 +68,6 @@ readonly class SiteSynchroniser
                 'auto_deploy' => $collectedSite->autoDeploy,
                 'auto_deploy_grace_minutes' => $autoDeployGraceMinutes,
                 'server_id' => $serverIds[$collectedSite->serverExternalId],
-                'deployment_status' => $collectedSite->deploymentStatus,
-                'deployed_commit_hash' => $collectedSite->deployedCommitHash,
-                'deployment_started_at' => $collectedSite->deploymentStartedAt,
-                'deployment_ended_at' => $collectedSite->deploymentEndedAt,
                 'run_id' => $runId,
                 'collected_at' => $collectedAt,
                 'missing_at' => null,
@@ -79,6 +76,7 @@ readonly class SiteSynchroniser
         }
 
         Site::query()->upsert($siteValues, ['source', 'external_id']);
+        $this->deploymentSynchroniser->storeLatestDeployments($collectedSites, $source);
 
         $this->collectorLogger->debug('Sites stored', [
             'created' => $collectedSiteQuery->whereKeyNot($storedSiteNames->keys())

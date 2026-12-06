@@ -20,7 +20,6 @@ use Maarheeze\Compass\Collections\SiteCollection;
 use Maarheeze\Compass\Collections\SiteDomainCollection;
 use Maarheeze\Compass\Collections\SiteEndpointCheckCollection;
 use Maarheeze\Compass\Collector\SiteProcesses\QueueWorkerState;
-use Maarheeze\Compass\Collector\Sites\DeploymentStatus;
 use Maarheeze\Compass\Database\Factories\SiteFactory;
 use Maarheeze\Compass\Models\Builders\AlertBuilder;
 use Maarheeze\Compass\Models\Builders\SiteBuilder;
@@ -36,10 +35,6 @@ use Maarheeze\Uuid\Uuid;
  * @property int $auto_deploy_grace_minutes
  * @property CarbonImmutable $collected_at
  * @property CarbonImmutable $created_at
- * @property ?string $deployed_commit_hash
- * @property ?CarbonImmutable $deployment_ended_at
- * @property ?CarbonImmutable $deployment_started_at
- * @property ?DeploymentStatus $deployment_status
  * @property string $external_id
  * @property Uuid $id
  * @property ?CarbonImmutable $missing_at
@@ -62,6 +57,7 @@ use Maarheeze\Uuid\Uuid;
  * @property-read ?SiteClientSettings $clientSettings
  * @property-read SiteDomainCollection $domains
  * @property-read SiteEndpointCheckCollection $endpointChecks
+ * @property-read ?Deployment $latestDeployment
  * @property-read ?SiteReport $report
  * @property-read ?Repository $repository
  * @property-read RunResultCollection $runResults
@@ -92,10 +88,6 @@ class Site extends Model implements AlertSubject
             'auto_deploy',
             'auto_deploy_grace_minutes',
             'collected_at',
-            'deployed_commit_hash',
-            'deployment_ended_at',
-            'deployment_started_at',
-            'deployment_status',
             'external_id',
             'missing_at',
             'missing_ignored_at',
@@ -141,6 +133,14 @@ class Site extends Model implements AlertSubject
     }
 
     /**
+     * @return HasOne<Deployment, $this>
+     */
+    public function latestDeployment(): HasOne
+    {
+        return $this->hasOne(Deployment::class);
+    }
+
+    /**
      * @return HasOne<SiteReport, $this>
      */
     public function report(): HasOne
@@ -169,20 +169,6 @@ class Site extends Model implements AlertSubject
         return Alert::query()->ofSite($this);
     }
 
-    public function hasDeployment(): bool
-    {
-        return $this->deployment_status !== null;
-    }
-
-    public function latestDeploymentTime(): ?CarbonImmutable
-    {
-        if ($this->deployment_ended_at !== null) {
-            return $this->deployment_ended_at;
-        }
-
-        return $this->deployment_started_at;
-    }
-
     /**
      * @return array<string, string>
      */
@@ -193,9 +179,6 @@ class Site extends Model implements AlertSubject
             'auto_deploy_grace_minutes' => 'integer',
             'collected_at' => 'immutable_datetime',
             'created_at' => 'immutable_datetime',
-            'deployment_ended_at' => 'immutable_datetime',
-            'deployment_started_at' => 'immutable_datetime',
-            'deployment_status' => DeploymentStatus::class,
             'missing_at' => 'immutable_datetime',
             'missing_ignored_at' => 'immutable_datetime',
             'processes_collected_at' => 'immutable_datetime',

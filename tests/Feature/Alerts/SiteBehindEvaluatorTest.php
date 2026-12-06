@@ -8,6 +8,7 @@ use Maarheeze\Compass\Alerts\ConditionState;
 use Maarheeze\Compass\Alerts\SiteBehindEvaluator;
 use Maarheeze\Compass\Alerts\Types\SiteBehind;
 use Maarheeze\Compass\Collector\Sites\DeploymentStatus;
+use Maarheeze\Compass\Models\Deployment;
 use Maarheeze\Compass\Models\Repository;
 use Maarheeze\Compass\Models\Site;
 use Psr\Clock\ClockInterface;
@@ -29,9 +30,11 @@ test('conditionObservation observes a site behind past its grace now', function 
         'source' => $source,
         'repository_url' => $repository->source_url,
         'repository_branch' => $repository->default_branch,
-        'deployed_commit_hash' => fake()->unique()->sha1(),
         'auto_deploy' => false,
     ]);
+    Deployment::factory()
+        ->for($site)
+        ->create(['commit_hash' => fake()->unique()->sha1()]);
 
     $siteBehindEvaluator = $this->application()->make(SiteBehindEvaluator::class);
     $conditionObservation = Assert::isInstanceOf(
@@ -64,9 +67,11 @@ test('conditionObservation observes nothing for a site behind within its grace',
         'source' => $source,
         'repository_url' => $repository->source_url,
         'repository_branch' => $repository->default_branch,
-        'deployed_commit_hash' => fake()->unique()->sha1(),
         'auto_deploy' => false,
     ]);
+    Deployment::factory()
+        ->for($site)
+        ->create(['commit_hash' => fake()->unique()->sha1()]);
 
     $siteBehindEvaluator = $this->application()->make(SiteBehindEvaluator::class);
     $conditionObservation = $siteBehindEvaluator->conditionObservation($site);
@@ -81,9 +86,13 @@ test('conditionObservation observes an up-to-date site no longer behind now', fu
     $site = Site::factory()->create([
         'repository_url' => $repository->source_url,
         'repository_branch' => $repository->default_branch,
-        'deployment_status' => DeploymentStatus::SUCCEEDED,
-        'deployed_commit_hash' => $repository->last_commit_sha,
     ]);
+    Deployment::factory()
+        ->for($site)
+        ->create([
+            'status' => DeploymentStatus::SUCCEEDED,
+            'commit_hash' => $repository->last_commit_sha,
+        ]);
 
     $siteBehindEvaluator = $this->application()->make(SiteBehindEvaluator::class);
     $conditionObservation = Assert::isInstanceOf(

@@ -6,6 +6,7 @@ use Carbon\CarbonImmutable;
 use Maarheeze\Compass\Analyser\Deployment\DeploymentState;
 use Maarheeze\Compass\Analyser\Deployment\DeploymentStateClassifier;
 use Maarheeze\Compass\Collector\Sites\DeploymentStatus;
+use Maarheeze\Compass\Models\Deployment;
 use Maarheeze\Compass\Models\Repository;
 use Maarheeze\Compass\Models\Site;
 use Psr\Clock\ClockInterface;
@@ -19,9 +20,11 @@ test('classify is behind when the deployed commit is not the last commit of the 
     $site = Site::factory()->create([
         'repository_url' => $repository->source_url,
         'repository_branch' => $repository->default_branch,
-        'deployed_commit_hash' => fake()->unique()->sha1(),
         'auto_deploy' => false,
     ]);
+    Deployment::factory()
+        ->for($site)
+        ->create(['commit_hash' => fake()->unique()->sha1()]);
 
     $deploymentStateClassifier = $this->application()->make(DeploymentStateClassifier::class);
     $deploymentState = $deploymentStateClassifier->classify($site);
@@ -42,10 +45,12 @@ test('classify is deploying when auto-deploy is still within its grace period fo
     $site = Site::factory()->create([
         'repository_url' => $repository->source_url,
         'repository_branch' => $repository->default_branch,
-        'deployed_commit_hash' => fake()->unique()->sha1(),
         'auto_deploy' => true,
         'auto_deploy_grace_minutes' => $autoDeployGraceMinutes,
     ]);
+    Deployment::factory()
+        ->for($site)
+        ->create(['commit_hash' => fake()->unique()->sha1()]);
 
     $deploymentStateClassifier = $this->application()->make(DeploymentStateClassifier::class);
     $deploymentState = $deploymentStateClassifier->classify($site);
@@ -66,10 +71,12 @@ test('classify is deployment overdue when auto-deploy has passed its grace perio
     $site = Site::factory()->create([
         'repository_url' => $repository->source_url,
         'repository_branch' => $repository->default_branch,
-        'deployed_commit_hash' => fake()->unique()->sha1(),
         'auto_deploy' => true,
         'auto_deploy_grace_minutes' => $autoDeployGraceMinutes,
     ]);
+    Deployment::factory()
+        ->for($site)
+        ->create(['commit_hash' => fake()->unique()->sha1()]);
 
     $deploymentStateClassifier = $this->application()->make(DeploymentStateClassifier::class);
     $deploymentState = $deploymentStateClassifier->classify($site);
@@ -83,9 +90,13 @@ test('classify is up to date when the deployed commit is the last commit of the 
     $site = Site::factory()->create([
         'repository_url' => $repository->source_url,
         'repository_branch' => $repository->default_branch,
-        'deployment_status' => DeploymentStatus::SUCCEEDED,
-        'deployed_commit_hash' => $repository->last_commit_sha,
     ]);
+    Deployment::factory()
+        ->for($site)
+        ->create([
+            'status' => DeploymentStatus::SUCCEEDED,
+            'commit_hash' => $repository->last_commit_sha,
+        ]);
 
     $deploymentStateClassifier = $this->application()->make(DeploymentStateClassifier::class);
     $deploymentState = $deploymentStateClassifier->classify($site);
@@ -99,15 +110,19 @@ test('classify is behind when the deployment of the last commit of the repositor
     $site = Site::factory()->create([
         'repository_url' => $repository->source_url,
         'repository_branch' => $repository->default_branch,
-        'deployment_status' => fake()->randomElement([
-            DeploymentStatus::CANCELLED,
-            DeploymentStatus::FAILED,
-            DeploymentStatus::QUEUED,
-            DeploymentStatus::RUNNING,
-        ]),
-        'deployed_commit_hash' => $repository->last_commit_sha,
         'auto_deploy' => false,
     ]);
+    Deployment::factory()
+        ->for($site)
+        ->create([
+            'status' => fake()->randomElement([
+                DeploymentStatus::CANCELLED,
+                DeploymentStatus::FAILED,
+                DeploymentStatus::QUEUED,
+                DeploymentStatus::RUNNING,
+            ]),
+            'commit_hash' => $repository->last_commit_sha,
+        ]);
 
     $deploymentStateClassifier = $this->application()->make(DeploymentStateClassifier::class);
     $deploymentState = $deploymentStateClassifier->classify($site);
@@ -124,8 +139,10 @@ test('classify is unknown when the site deploys another branch than the default 
     $site = Site::factory()->create([
         'repository_url' => $repository->source_url,
         'repository_branch' => fake()->unique()->word(),
-        'deployed_commit_hash' => fake()->sha1(),
     ]);
+    Deployment::factory()
+        ->for($site)
+        ->create(['commit_hash' => fake()->sha1()]);
 
     $deploymentStateClassifier = $this->application()->make(DeploymentStateClassifier::class);
     $deploymentState = $deploymentStateClassifier->classify($site);
@@ -139,7 +156,6 @@ test('classify is unknown when the site was never deployed', function (): void {
     $site = Site::factory()->create([
         'repository_url' => $repository->source_url,
         'repository_branch' => $repository->default_branch,
-        'deployed_commit_hash' => null,
     ]);
 
     $deploymentStateClassifier = $this->application()->make(DeploymentStateClassifier::class);
@@ -150,10 +166,10 @@ test('classify is unknown when the site was never deployed', function (): void {
 });
 
 test('classify is unknown when the site has no collected repository', function (): void {
-    $site = Site::factory()->create([
-        'repository_url' => fake()->url(),
-        'deployed_commit_hash' => fake()->sha1(),
-    ]);
+    $site = Site::factory()->create(['repository_url' => fake()->url()]);
+    Deployment::factory()
+        ->for($site)
+        ->create(['commit_hash' => fake()->sha1()]);
 
     $deploymentStateClassifier = $this->application()->make(DeploymentStateClassifier::class);
     $deploymentState = $deploymentStateClassifier->classify($site);

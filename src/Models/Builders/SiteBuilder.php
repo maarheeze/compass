@@ -94,7 +94,7 @@ class SiteBuilder extends Builder
     private function inListedOrder(): self
     {
         return $this
-            ->with(['report', 'repository', 'server'])
+            ->with(['latestDeployment', 'report', 'repository', 'server'])
             ->orderBy('name');
     }
 }

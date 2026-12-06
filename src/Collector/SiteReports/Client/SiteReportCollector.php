@@ -74,7 +74,7 @@ readonly class SiteReportCollector
             return true;
         }
 
-        if (!$site->hasDeployment()) {
+        if ($site->latestDeployment === null) {
             $this->collectorLogger->debug('Site report skipped for a site without a deployment', [
                 'site' => $site->name,
             ]);

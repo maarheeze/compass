@@ -83,6 +83,17 @@ files, endpoints and scheduled tasks on tabs of their own, each with its own
 route, such as `compass.repository.files` and `compass.site.endpoints`. If you
 override `repositories.show` or `sites.show`, start again from the new views.
 
+### Deployments moved off the sites
+
+A site's latest deployment is now a `Deployment` of its own, reached through
+`$site->latestDeployment`, which is null for a site never deployed. Read
+`$site->latestDeployment->status`, `commit_hash`, `started_at` and `ended_at`
+instead of `deployment_status`, `deployed_commit_hash`,
+`deployment_started_at` and `deployment_ended_at`, which `php artisan migrate`
+moves into the deployments and drops from the sites. `Site::hasDeployment()`
+is removed, and `Site::latestDeploymentTime()` is now
+`$site->latestDeployment->time()`.
+
 ### `behind_grace_minutes` added to the `forge` source
 
 Add `'behind_grace_minutes' => 60` to a `forge` source. A site is reported as

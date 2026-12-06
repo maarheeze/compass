@@ -98,7 +98,7 @@ readonly class SiteController
 
     public function show(Site $site): View
     {
-        $site->load(['domains', 'report', 'repository', 'server']);
+        $site->load(['domains', 'latestDeployment', 'report', 'repository', 'server']);
 
         return $this->view->make('compass::sites.show', [
             'alertChecks' => AlertCheck::query()->ofSiteOrItsReports($site)->listed(),

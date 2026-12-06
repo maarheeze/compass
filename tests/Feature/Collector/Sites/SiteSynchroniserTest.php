@@ -6,6 +6,7 @@ use Carbon\CarbonImmutable;
 use Maarheeze\Compass\Collections\CollectedSiteCollection;
 use Maarheeze\Compass\Collector\Sites\CollectedSite;
 use Maarheeze\Compass\Collector\Sites\SiteSynchroniser;
+use Maarheeze\Compass\Models\Deployment;
 use Maarheeze\Compass\Models\Server;
 use Maarheeze\Compass\Models\Site;
 use Maarheeze\Compass\Tests\Fixtures\CollectedSiteFactory;
@@ -74,12 +75,11 @@ test('store sites stores the latest deployment of a collected site', function ()
         Uuid::generate(),
     );
 
-    $this->assertDatabaseHas(Site::class, [
-        'external_id' => $collectedSite->externalId,
-        'deployment_status' => $collectedSite->deploymentStatus,
-        'deployed_commit_hash' => $collectedSite->deployedCommitHash,
-        'deployment_started_at' => $collectedSite->deploymentStartedAt,
-        'deployment_ended_at' => $collectedSite->deploymentEndedAt,
+    $this->assertDatabaseHas(Deployment::class, [
+        'status' => $collectedSite->deploymentStatus,
+        'commit_hash' => $collectedSite->deployedCommitHash,
+        'started_at' => $collectedSite->deploymentStartedAt,
+        'ended_at' => $collectedSite->deploymentEndedAt,
     ]);
 });
 
@@ -94,11 +94,7 @@ test('store sites stores no deployment for a collected site that was never deplo
         Uuid::generate(),
     );
 
-    $this->assertDatabaseHas(Site::class, [
-        'external_id' => $collectedSite->externalId,
-        'deployment_status' => null,
-        'deployed_commit_hash' => null,
-    ]);
+    $this->assertDatabaseEmpty(Deployment::class);
 });
 
 test('store sites updates the name of a known site', function (): void {

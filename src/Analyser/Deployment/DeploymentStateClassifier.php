@@ -29,13 +29,15 @@ readonly class DeploymentStateClassifier
             return DeploymentState::UNKNOWN;
         }
 
-        if ($site->deployed_commit_hash === null) {
+        $latestDeployment = $site->latestDeployment;
+
+        if ($latestDeployment === null || $latestDeployment->commit_hash === null) {
             return DeploymentState::UNKNOWN;
         }
 
         if (
-            $site->deployed_commit_hash === $repository->last_commit_sha
-            && $site->deployment_status === DeploymentStatus::SUCCEEDED
+            $latestDeployment->commit_hash === $repository->last_commit_sha
+            && $latestDeployment->status === DeploymentStatus::SUCCEEDED
         ) {
             return DeploymentState::UP_TO_DATE;
         }

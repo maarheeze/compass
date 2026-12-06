@@ -24,7 +24,7 @@ readonly class EvaluateSiteBehindOnRepositoriesCollected implements ShouldQueue
     {
         $siteChunks = Site::query()
             ->ofRepositorySource($repositoriesCollected->source)
-            ->with('repository')
+            ->with(['latestDeployment', 'repository'])
             ->lazyById()
             ->chunk(100);
 

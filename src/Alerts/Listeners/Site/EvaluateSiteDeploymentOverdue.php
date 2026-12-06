@@ -33,7 +33,7 @@ readonly class EvaluateSiteDeploymentOverdue implements ShouldQueue
 
         $siteChunks = Site::query()
             ->ofSource($sitesCollected->source)
-            ->with('repository')
+            ->with(['latestDeployment', 'repository'])
             ->lazyById()
             ->chunk(100);
 
