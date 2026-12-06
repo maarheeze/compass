@@ -46,10 +46,18 @@ no client alerts. "Site report incompatible" is now "Site report incorrect":
 `php artisan migrate` renames its alerts, checks and notification
 subscriptions.
 
+The cases of `SiteReportStatus` are renamed: `INSTALLED` is now `OK`,
+`INCOMPATIBLE` is now `INCORRECT`, and `NOT_INSTALLED` is gone, next to the new
+`UNKNOWN`. `php artisan migrate` sets every stored report to unknown until the
+site is inspected again. On `CollectedSiteReport`, `installed()` is now `ok()`
+and `incompatible()` is now `incorrect()`, and `notInstalled()` is replaced by
+`unknown()`.
+
 ### Client settings kept once per site
 
 `ClientSiteSettings` is renamed `SiteClientSettings`, and a site has one,
-instead of one per source. The routes `compass.site.client-settings.edit` and
+instead of one per source. `ClientSiteSettingsController` is renamed
+`SiteClientSettingsController`. The routes `compass.site.client-settings.edit` and
 `compass.site.client-settings.update` take the site only, and the components
 `client-site-settings-form` and `client-site-settings-edit-link` are renamed
 `site-client-settings-form` and `site-client-settings-edit-link`.
@@ -60,21 +68,23 @@ A site's `key` is now kept in its `SiteClientSettings` instead of on `Site`;
 `php artisan migrate` moves the keys over. Read `$site->clientSettings?->key`
 instead of `$site->key`. The key is edited on the client settings page, so the
 site edit page is removed: the routes `compass.site.edit` and
-`compass.site.update` and the components `site-form` and `site-edit-link` are
-gone.
+`compass.site.update`, their `RouteName` cases `SITE_EDIT` and `SITE_UPDATE`,
+and the components `site-form` and `site-edit-link` are gone.
 
-### Package pages split into Composer and npm
+### Composer package pages moved
 
 The Composer package pages moved from `/packages/{name}` to
-`/packages/composer/{name}`, next to the new npm pages at `/packages/npm/{name}`.
-Use the routes `compass.composer-package` and `compass.composer-package.version`
-instead of `compass.package` and `compass.package.version`.
+`/packages/composer/{name}`. Use the routes `compass.composer-package` and
+`compass.composer-package.version` instead of `compass.package` and
+`compass.package.version`, and the `RouteName` cases `COMPOSER_PACKAGE` and
+`COMPOSER_PACKAGE_VERSION` instead of `PACKAGE` and `PACKAGE_VERSION`.
+`PackageController` and `PackageVersionController` are renamed
+`ComposerPackageController` and `ComposerPackageVersionController`.
 `PackageSection` moved from `Collector\Composer` to `Collector`, and the
 package components moved under `composer.`, such as
 `composer.package-versions`; `package-projects` is now `composer.package-locks`.
-The package pages list every repository that locks or requires a package, not
-only projects and libraries: `PackageUsageFinder::findLockedPackagesOfProjects()`
-is renamed `findLockedPackages()`.
+`PackageUsageFinder::findLockedPackagesOfProjects()` is renamed
+`findLockedPackages()`.
 
 ### Repository and site pages split into tabs
 
@@ -101,11 +111,26 @@ last four arguments of `CollectedSite`: `deploymentStatus`,
 
 ### `behind_grace_minutes` added to the `forge` source
 
-Add `'behind_grace_minutes' => 60` to a `forge` source. A site is reported as
-"Site behind" only once its repository's latest commit on the default branch
-is older than that many minutes, so merging a series of pull requests raises
-the alert once the merging stops. A source without it cannot judge its sites
-behind.
+Add `'behind_grace_minutes' => 60` to a `forge` source: a site raises "Site
+behind" only once its repository's latest commit is older than that many
+minutes. A source without it cannot judge its sites behind.
+
+### `packageLockVersion` added to `CollectedRepository`
+
+A driver of your own that collects repositories hands over the version of the
+repository's `package-lock.json`, or null, as the new argument
+`packageLockVersion` of `CollectedRepository`, between `packageJsonVersion` and
+`dependabotYmlVersion`.
+
+### History older than 30 days removed
+
+Once a day, Compass now removes the endpoint checks and runs created, and the
+alerts marked done, longer ago than `history_days`, 30 by default. To keep more,
+set `COMPASS_HISTORY_DAYS` before you deploy 3.0.
+
+### `CollectorSchedule` removed
+
+`CollectorSchedule` is removed, without a replacement.
 
 ### Components removed
 
