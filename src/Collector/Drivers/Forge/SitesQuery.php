@@ -8,6 +8,7 @@ use Carbon\CarbonImmutable;
 use Generator;
 use Maarheeze\Compass\Collections\CollectedSiteCollection;
 use Maarheeze\Compass\Collector\RequestBudgetExhausted;
+use Maarheeze\Compass\Collector\Sites\CollectedDeployment;
 use Maarheeze\Compass\Collector\Sites\CollectedSite;
 use Maarheeze\Compass\Collector\Sites\DeploymentStatus;
 use UnexpectedValueException;
@@ -54,7 +55,7 @@ readonly class SitesQuery
         $relationships = Assert::isArray($siteResource['relationships']);
         $serverIdentifier = Assert::isArray(Assert::isArray($relationships['server'])['data']);
         $serverAttributes = $this->getIncludedAttributes($serverIdentifier, $includedResources);
-        $deploymentAttributes = $this->getDeploymentAttributes(
+        $latestDeployment = $this->getLatestDeployment(
             Assert::isArray($relationships['latestDeployment'])['data'],
             $includedResources,
         );
@@ -76,10 +77,7 @@ readonly class SitesQuery
             Assert::string($serverIdentifier['id']),
             Assert::string($serverAttributes['name']),
             Assert::nullOrString($serverAttributes['ip_address']),
-            $this->getDeploymentStatus($deploymentAttributes),
-            $this->getDeployedCommitHash($deploymentAttributes),
-            $this->getDeploymentStartedAt($deploymentAttributes),
-            $this->getDeploymentEndedAt($deploymentAttributes),
+            $latestDeployment,
         );
     }
 
@@ -99,37 +97,11 @@ readonly class SitesQuery
     }
 
     /**
-     * @param ?array<mixed> $deploymentAttributes
+     * @param array<mixed> $deploymentAttributes
      */
-    private function getDeployedCommitHash(?array $deploymentAttributes): ?string
+    private function getDeploymentEndedAt(array $deploymentAttributes): ?CarbonImmutable
     {
-        if ($deploymentAttributes === null) {
-            return null;
-        }
-
-        return Assert::nullOrString(Assert::isArray($deploymentAttributes['commit'])['hash']);
-    }
-
-    /**
-     * @param array<string, array<mixed>> $includedResources
-     *
-     * @return ?array<mixed>
-     */
-    private function getDeploymentAttributes(mixed $deploymentIdentifier, array $includedResources): ?array
-    {
-        if ($deploymentIdentifier === null) {
-            return null;
-        }
-
-        return $this->getIncludedAttributes($deploymentIdentifier, $includedResources);
-    }
-
-    /**
-     * @param ?array<mixed> $deploymentAttributes
-     */
-    private function getDeploymentEndedAt(?array $deploymentAttributes): ?CarbonImmutable
-    {
-        if ($deploymentAttributes === null || $deploymentAttributes['ended_at'] === null) {
+        if ($deploymentAttributes['ended_at'] === null) {
             return null;
         }
 
@@ -137,26 +109,10 @@ readonly class SitesQuery
     }
 
     /**
-     * @param ?array<mixed> $deploymentAttributes
+     * @param array<mixed> $deploymentAttributes
      */
-    private function getDeploymentStartedAt(?array $deploymentAttributes): ?CarbonImmutable
+    private function getDeploymentStatus(array $deploymentAttributes): DeploymentStatus
     {
-        if ($deploymentAttributes === null) {
-            return null;
-        }
-
-        return CarbonImmutable::parse(Assert::string($deploymentAttributes['started_at']));
-    }
-
-    /**
-     * @param ?array<mixed> $deploymentAttributes
-     */
-    private function getDeploymentStatus(?array $deploymentAttributes): ?DeploymentStatus
-    {
-        if ($deploymentAttributes === null) {
-            return null;
-        }
-
         return match (Assert::string($deploymentAttributes['status'])) {
             'pending', 'queued' => DeploymentStatus::QUEUED,
             'deploying' => DeploymentStatus::RUNNING,
@@ -199,6 +155,25 @@ readonly class SitesQuery
         }
 
         return $includedResources;
+    }
+
+    /**
+     * @param array<string, array<mixed>> $includedResources
+     */
+    private function getLatestDeployment(mixed $deploymentIdentifier, array $includedResources): ?CollectedDeployment
+    {
+        if ($deploymentIdentifier === null) {
+            return null;
+        }
+
+        $deploymentAttributes = $this->getIncludedAttributes($deploymentIdentifier, $includedResources);
+
+        return new CollectedDeployment(
+            $this->getDeploymentStatus($deploymentAttributes),
+            Assert::nullOrString(Assert::isArray($deploymentAttributes['commit'])['hash']),
+            CarbonImmutable::parse(Assert::string($deploymentAttributes['started_at'])),
+            $this->getDeploymentEndedAt($deploymentAttributes),
+        );
     }
 
     /**

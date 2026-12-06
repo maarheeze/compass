@@ -52,16 +52,18 @@ readonly class DeploymentSynchroniser
      */
     private function deploymentValue(CollectedSite $collectedSite, Uuid $siteId): ?array
     {
-        if ($collectedSite->deploymentStatus === null) {
+        $latestDeployment = $collectedSite->latestDeployment;
+
+        if ($latestDeployment === null) {
             return null;
         }
 
         return [
             'site_id' => $siteId,
-            'status' => $collectedSite->deploymentStatus,
-            'commit_hash' => $collectedSite->deployedCommitHash,
-            'started_at' => $collectedSite->deploymentStartedAt,
-            'ended_at' => $collectedSite->deploymentEndedAt,
+            'status' => $latestDeployment->status,
+            'commit_hash' => $latestDeployment->commitHash,
+            'started_at' => $latestDeployment->startedAt,
+            'ended_at' => $latestDeployment->endedAt,
         ];
     }
 

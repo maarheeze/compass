@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Maarheeze\Compass\Tests\Fixtures;
 
 use Carbon\CarbonImmutable;
+use Maarheeze\Compass\Collector\Sites\CollectedDeployment;
 use Maarheeze\Compass\Collector\Sites\CollectedSite;
 use Maarheeze\Compass\Collector\Sites\DeploymentStatus;
 use Maarheeze\Compass\Models\Site;
@@ -29,9 +30,6 @@ class CollectedSiteFactory
             fake()->slug(),
             fake()->ipv4(),
             null,
-            null,
-            null,
-            null,
         );
     }
 
@@ -55,9 +53,6 @@ class CollectedSiteFactory
             fake()->slug(),
             fake()->ipv4(),
             null,
-            null,
-            null,
-            null,
         );
     }
 
@@ -76,9 +71,6 @@ class CollectedSiteFactory
             fake()->slug(),
             fake()->ipv4(),
             null,
-            null,
-            null,
-            null,
         );
     }
 
@@ -96,10 +88,12 @@ class CollectedSiteFactory
             fake()->numerify('####'),
             fake()->slug(),
             fake()->ipv4(),
-            $deploymentStatus,
-            fake()->sha1(),
-            CarbonImmutable::parse(fake()->iso8601()),
-            CarbonImmutable::parse(fake()->iso8601()),
+            new CollectedDeployment(
+                $deploymentStatus,
+                fake()->sha1(),
+                CarbonImmutable::parse(fake()->iso8601()),
+                CarbonImmutable::parse(fake()->iso8601()),
+            ),
         );
     }
 }

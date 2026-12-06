@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 use Carbon\CarbonImmutable;
 use Maarheeze\Compass\Collections\CollectedSiteCollection;
+use Maarheeze\Compass\Collector\Sites\CollectedDeployment;
 use Maarheeze\Compass\Collector\Sites\CollectedSite;
 use Maarheeze\Compass\Collector\Sites\SiteSynchroniser;
 use Maarheeze\Compass\Models\Deployment;
@@ -13,6 +14,7 @@ use Maarheeze\Compass\Tests\Fixtures\CollectedSiteFactory;
 use Maarheeze\Uuid\Uuid;
 use Psr\Clock\ClockInterface;
 use Symfony\Component\Clock\MockClock;
+use Webmozart\Assert\Assert;
 
 test('store sites creates a site for a new collected site', function (): void {
     $collectedSite = CollectedSiteFactory::make();
@@ -66,6 +68,7 @@ test('store sites stamps a site with the moment it was collected', function (): 
 
 test('store sites stores the latest deployment of a collected site', function (): void {
     $collectedSite = CollectedSiteFactory::make();
+    $latestDeployment = Assert::isInstanceOf($collectedSite->latestDeployment, CollectedDeployment::class);
 
     $siteSynchroniser = $this->application()->make(SiteSynchroniser::class);
     $siteSynchroniser->storeSites(
@@ -76,10 +79,10 @@ test('store sites stores the latest deployment of a collected site', function ()
     );
 
     $this->assertDatabaseHas(Deployment::class, [
-        'status' => $collectedSite->deploymentStatus,
-        'commit_hash' => $collectedSite->deployedCommitHash,
-        'started_at' => $collectedSite->deploymentStartedAt,
-        'ended_at' => $collectedSite->deploymentEndedAt,
+        'status' => $latestDeployment->status,
+        'commit_hash' => $latestDeployment->commitHash,
+        'started_at' => $latestDeployment->startedAt,
+        'ended_at' => $latestDeployment->endedAt,
     ]);
 });
 
@@ -111,9 +114,6 @@ test('store sites updates the name of a known site', function (): void {
         fake()->numerify('####'),
         fake()->slug(),
         fake()->ipv4(),
-        null,
-        null,
-        null,
         null,
     );
 

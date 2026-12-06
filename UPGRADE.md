@@ -94,6 +94,11 @@ moves into the deployments and drops from the sites. `Site::hasDeployment()`
 is removed, and `Site::latestDeploymentTime()` is now
 `$site->latestDeployment->time()`.
 
+A driver of your own that collects sites hands over the latest deployment as
+one `CollectedDeployment`, or null for a site never deployed, in place of the
+last four arguments of `CollectedSite`: `deploymentStatus`,
+`deployedCommitHash`, `deploymentStartedAt` and `deploymentEndedAt`.
+
 ### `behind_grace_minutes` added to the `forge` source
 
 Add `'behind_grace_minutes' => 60` to a `forge` source. A site is reported as

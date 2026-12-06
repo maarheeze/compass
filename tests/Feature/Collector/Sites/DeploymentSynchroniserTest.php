@@ -3,13 +3,16 @@
 declare(strict_types=1);
 
 use Maarheeze\Compass\Collections\CollectedSiteCollection;
+use Maarheeze\Compass\Collector\Sites\CollectedDeployment;
 use Maarheeze\Compass\Collector\Sites\DeploymentSynchroniser;
 use Maarheeze\Compass\Models\Deployment;
 use Maarheeze\Compass\Models\Site;
 use Maarheeze\Compass\Tests\Fixtures\CollectedSiteFactory;
+use Webmozart\Assert\Assert;
 
 test('store latest deployments replaces the deployment of a site with its latest one', function (): void {
     $collectedSite = CollectedSiteFactory::make();
+    $latestDeployment = Assert::isInstanceOf($collectedSite->latestDeployment, CollectedDeployment::class);
     $site = Site::factory()->create(['external_id' => $collectedSite->externalId]);
     Deployment::factory()
         ->for($site)
@@ -20,10 +23,10 @@ test('store latest deployments replaces the deployment of a site with its latest
 
     $this->assertDatabaseHas(Deployment::class, [
         'site_id' => $site->id,
-        'status' => $collectedSite->deploymentStatus,
-        'commit_hash' => $collectedSite->deployedCommitHash,
-        'started_at' => $collectedSite->deploymentStartedAt,
-        'ended_at' => $collectedSite->deploymentEndedAt,
+        'status' => $latestDeployment->status,
+        'commit_hash' => $latestDeployment->commitHash,
+        'started_at' => $latestDeployment->startedAt,
+        'ended_at' => $latestDeployment->endedAt,
     ]);
 });
 

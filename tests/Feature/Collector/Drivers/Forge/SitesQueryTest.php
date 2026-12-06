@@ -10,9 +10,11 @@ use Maarheeze\Compass\Collector\Drivers\Forge\ForgeClient;
 use Maarheeze\Compass\Collector\Drivers\Forge\SitesQuery;
 use Maarheeze\Compass\Collector\HttpExchangeLogger;
 use Maarheeze\Compass\Collector\RequestBudget;
+use Maarheeze\Compass\Collector\Sites\CollectedDeployment;
 use Maarheeze\Compass\Collector\Sites\CollectedSite;
 use Maarheeze\Compass\Collector\Sites\DeploymentStatus;
 use Maarheeze\Compass\Tests\Fixtures\CollectedSiteFactory;
+use Webmozart\Assert\Assert;
 
 test('pages request the sites of the forge organisation', function (): void {
     $organisation = fake()->slug();
@@ -84,6 +86,7 @@ test('pages request the next page with their server and latest deployment from t
 
 test('pages hold the collected sites in the response', function (): void {
     $collectedSite = CollectedSiteFactory::withDeploymentStatus(DeploymentStatus::SUCCEEDED);
+    $latestDeployment = Assert::isInstanceOf($collectedSite->latestDeployment, CollectedDeployment::class);
     $organisation = fake()->slug();
     $serverSlug = fake()->slug();
     $deploymentId = fake()->numerify('####');
@@ -136,12 +139,12 @@ test('pages hold the collected sites in the response', function (): void {
                     'type' => 'deployments',
                     'attributes' => [
                         'commit' => [
-                            'hash' => $collectedSite->deployedCommitHash,
+                            'hash' => $latestDeployment->commitHash,
                             'message' => fake()->sentence(),
                         ],
                         'status' => 'finished',
-                        'started_at' => $collectedSite->deploymentStartedAt?->toIso8601String(),
-                        'ended_at' => $collectedSite->deploymentEndedAt?->toIso8601String(),
+                        'started_at' => $latestDeployment->startedAt->toIso8601String(),
+                        'ended_at' => $latestDeployment->endedAt?->toIso8601String(),
                     ],
                 ],
             ],
@@ -176,10 +179,7 @@ test('pages hold the collected sites in the response', function (): void {
                 $collectedSite->serverExternalId,
                 $collectedSite->serverName,
                 $collectedSite->serverIpAddress,
-                $collectedSite->deploymentStatus,
-                $collectedSite->deployedCommitHash,
-                $collectedSite->deploymentStartedAt,
-                $collectedSite->deploymentEndedAt,
+                $latestDeployment,
             ),
         ]));
 });
@@ -266,7 +266,7 @@ test('pages map the deployment status of forge to the deployment status of the c
     );
     $sitesQueryResult = $sitesQuery->pages()->current();
 
-    expect($sitesQueryResult->collectedSites->sole()->deploymentStatus)
+    expect($sitesQueryResult->collectedSites->sole()->latestDeployment?->status)
         ->toBe($deploymentStatus);
 })->with([
     'pending' => ['pending', DeploymentStatus::QUEUED],
@@ -343,13 +343,7 @@ test('pages hold no deployment for a site that was never deployed', function ():
         ->collectedSites
         ->sole();
 
-    expect($collectedSite->deploymentStatus)
-        ->toBeNull()
-        ->and($collectedSite->deployedCommitHash)
-        ->toBeNull()
-        ->and($collectedSite->deploymentStartedAt)
-        ->toBeNull()
-        ->and($collectedSite->deploymentEndedAt)
+    expect($collectedSite->latestDeployment)
         ->toBeNull();
 });
 
@@ -432,7 +426,11 @@ test('pages hold no end time for a deployment that has not ended', function (): 
     );
     $sitesQueryResult = $sitesQuery->pages()->current();
 
-    expect($sitesQueryResult->collectedSites->sole()->deploymentEndedAt)
+    $latestDeployment = Assert::isInstanceOf(
+        $sitesQueryResult->collectedSites->sole()->latestDeployment,
+        CollectedDeployment::class,
+    );
+    expect($latestDeployment->endedAt)
         ->toBeNull();
 });
 
