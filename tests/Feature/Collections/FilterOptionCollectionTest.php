@@ -53,12 +53,12 @@ test('sorted by label is the options in the natural order of their label', funct
 
 test('sorted by label descending is the options in the reversed natural order of their label', function (): void {
     $filterOptions = new FilterOptionCollection();
-    $filterOptions->countOption('php83', ['php' => 'php83'], null);
-    $filterOptions->countOption('php84', ['php' => 'php84'], null);
-    $filterOptions->countOption('php74', ['php' => 'php74'], null);
+    $filterOptions->countOption('8.3', ['php' => '8.3'], null);
+    $filterOptions->countOption('8.4', ['php' => '8.4'], null);
+    $filterOptions->countOption('7.4', ['php' => '7.4'], null);
 
     $filterOptionsSortedByLabelDescending = $filterOptions->sortedByLabelDescending();
 
     expect($filterOptionsSortedByLabelDescending->pluck('label')->all())
-        ->toBe(['php84', 'php83', 'php74']);
+        ->toBe(['8.4', '8.3', '7.4']);
 });

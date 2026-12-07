@@ -212,10 +212,10 @@ test('of external ids leaves out a site with another id', function (): void {
 });
 
 test('of php version keeps a site on the php version', function (): void {
-    $site = Site::factory()->create(['php_version' => 'php84']);
+    $site = Site::factory()->create(['php_version' => '8.4']);
 
     $sitesOfPhpVersion = Site::query()
-        ->ofPhpVersion('php84')
+        ->ofPhpVersion('8.4')
         ->get();
 
     expect($sitesOfPhpVersion->sole()->is($site))
@@ -223,10 +223,10 @@ test('of php version keeps a site on the php version', function (): void {
 });
 
 test('of php version leaves out a site on another php version', function (): void {
-    Site::factory()->create(['php_version' => 'php83']);
+    Site::factory()->create(['php_version' => '8.3']);
 
     $sitesOfPhpVersion = Site::query()
-        ->ofPhpVersion('php84')
+        ->ofPhpVersion('8.4')
         ->get();
 
     expect($sitesOfPhpVersion)

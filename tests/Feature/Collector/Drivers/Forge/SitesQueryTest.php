@@ -6,6 +6,7 @@ use Illuminate\Cache\RateLimiter;
 use Illuminate\Http\Client\Factory as HttpFactory;
 use Illuminate\Http\Client\Request as HttpRequest;
 use Maarheeze\Compass\Collections\CollectedSiteCollection;
+use Maarheeze\Compass\Collector\CollectorLogger;
 use Maarheeze\Compass\Collector\Drivers\Forge\ForgeClient;
 use Maarheeze\Compass\Collector\Drivers\Forge\SitesQuery;
 use Maarheeze\Compass\Collector\HttpExchangeLogger;
@@ -30,6 +31,7 @@ test('pages request the sites of the forge organisation', function (): void {
     ]);
 
     $sitesQuery = new SitesQuery(
+        $this->application()->make(CollectorLogger::class),
         new ForgeClient(
             $http,
             $this->application()->make(HttpExchangeLogger::class),
@@ -65,6 +67,7 @@ test('pages request the next page with their server and latest deployment from t
     $http->fake(['*' => $responseSequence]);
 
     $sitesQuery = new SitesQuery(
+        $this->application()->make(CollectorLogger::class),
         new ForgeClient(
             $http,
             $this->application()->make(HttpExchangeLogger::class),
@@ -101,7 +104,7 @@ test('pages hold the collected sites in the response', function (): void {
                         'name' => $collectedSite->name,
                         'url' => $collectedSite->url,
                         'status' => fake()->slug(),
-                        'php_version' => $collectedSite->phpVersion,
+                        'php_version' => sprintf('php%s', str_replace('.', '', Assert::string($collectedSite->phpVersion))),
                         'quick_deploy' => $collectedSite->autoDeploy,
                         'repository' => [
                             'url' => $collectedSite->repositoryUrl,
@@ -155,6 +158,7 @@ test('pages hold the collected sites in the response', function (): void {
     ]);
 
     $sitesQuery = new SitesQuery(
+        $this->application()->make(CollectorLogger::class),
         new ForgeClient(
             $http,
             $this->application()->make(HttpExchangeLogger::class),
@@ -256,6 +260,7 @@ test('pages map the deployment status of forge to the deployment status of the c
         ]);
 
     $sitesQuery = new SitesQuery(
+        $this->application()->make(CollectorLogger::class),
         new ForgeClient(
             $this->application()->make(HttpFactory::class),
             $this->application()->make(HttpExchangeLogger::class),
@@ -330,6 +335,7 @@ test('pages hold no deployment for a site that was never deployed', function ():
         ]);
 
     $sitesQuery = new SitesQuery(
+        $this->application()->make(CollectorLogger::class),
         new ForgeClient(
             $this->application()->make(HttpFactory::class),
             $this->application()->make(HttpExchangeLogger::class),
@@ -416,6 +422,7 @@ test('pages hold no end time for a deployment that has not ended', function (): 
         ]);
 
     $sitesQuery = new SitesQuery(
+        $this->application()->make(CollectorLogger::class),
         new ForgeClient(
             $this->application()->make(HttpFactory::class),
             $this->application()->make(HttpExchangeLogger::class),
@@ -446,6 +453,7 @@ test('pages end with the page without a next cursor', function (): void {
     ]);
 
     $sitesQuery = new SitesQuery(
+        $this->application()->make(CollectorLogger::class),
         new ForgeClient(
             $http,
             $this->application()->make(HttpExchangeLogger::class),
@@ -458,3 +466,75 @@ test('pages end with the page without a next cursor', function (): void {
 
     $http->assertSentCount(1);
 });
+
+test('pages read the php version of forge as major and minor', function (?string $forgePhpVersion, ?string $phpVersion): void {
+    $serverId = fake()->numerify('####');
+    $this->application()
+        ->make(HttpFactory::class)
+        ->fake([
+            '*' => HttpFactory::response([
+                'data' => [
+                    [
+                        'id' => fake()->numerify('#######'),
+                        'type' => 'sites',
+                        'attributes' => [
+                            'name' => fake()->domainName(),
+                            'url' => fake()->url(),
+                            'status' => fake()->slug(),
+                            'php_version' => $forgePhpVersion,
+                            'quick_deploy' => null,
+                            'repository' => [
+                                'url' => null,
+                                'branch' => null,
+                            ],
+                        ],
+                        'relationships' => [
+                            'server' => [
+                                'data' => [
+                                    'type' => 'servers',
+                                    'id' => $serverId,
+                                ],
+                            ],
+                            'latestDeployment' => [
+                                'data' => null,
+                            ],
+                        ],
+                    ],
+                ],
+                'included' => [
+                    [
+                        'id' => $serverId,
+                        'type' => 'servers',
+                        'attributes' => [
+                            'slug' => fake()->slug(),
+                            'name' => fake()->slug(),
+                            'ip_address' => fake()->ipv4(),
+                        ],
+                    ],
+                ],
+                'meta' => [
+                    'next_cursor' => null,
+                ],
+            ]),
+        ]);
+
+    $sitesQuery = new SitesQuery(
+        $this->application()->make(CollectorLogger::class),
+        new ForgeClient(
+            $this->application()->make(HttpFactory::class),
+            $this->application()->make(HttpExchangeLogger::class),
+            fake()->sha1(),
+            new RequestBudget($this->application()->make(RateLimiter::class), fake()->slug(), fake()->numberBetween(10, 100)),
+        ),
+        fake()->slug(),
+    );
+    $sitesQueryResult = $sitesQuery->pages()->current();
+
+    expect($sitesQueryResult->collectedSites->sole()->phpVersion)
+        ->toBe($phpVersion);
+})->with([
+    'php 8.4' => ['php84', '8.4'],
+    'php 7.4' => ['php74', '7.4'],
+    'no php' => [null, null],
+    'unknown format' => ['hhvm', null],
+]);

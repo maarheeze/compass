@@ -107,7 +107,7 @@ test('store sites updates the name of a known site', function (): void {
         fake()->unique()->domainName(),
         fake()->url(),
         fake()->url(),
-        fake()->numerify('php8#'),
+        fake()->numerify('8.#'),
         fake()->url(),
         fake()->word(),
         fake()->optional()->boolean(),

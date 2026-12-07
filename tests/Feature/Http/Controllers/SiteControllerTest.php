@@ -56,11 +56,11 @@ test('index on a server contains only the sites on that server', function (): vo
 });
 
 test('index on a php version contains only the sites on that php version', function (): void {
-    $site = Site::factory()->create(['php_version' => 'php84']);
-    Site::factory()->create(['php_version' => 'php83']);
+    $site = Site::factory()->create(['php_version' => '8.4']);
+    Site::factory()->create(['php_version' => '8.3']);
     $this->actingAs(User::factory()->create(), AuthenticationProvider::GUARD);
 
-    $response = $this->get(route(RouteName::SITES, [SiteFilter::PHP_VERSION_PARAMETER => 'php84']));
+    $response = $this->get(route(RouteName::SITES, [SiteFilter::PHP_VERSION_PARAMETER => '8.4']));
 
     $response->assertViewHas('sites', static function (LengthAwarePaginator $viewSites) use ($site): bool {
         return Assert::isInstanceOf($viewSites->sole(), Site::class)->is($site);
@@ -79,13 +79,13 @@ test('index contains the server filter of the site filter', function (): void {
 });
 
 test('index contains the php version filter of the site filter', function (): void {
-    Site::factory()->create(['php_version' => 'php84']);
+    Site::factory()->create(['php_version' => '8.4']);
     $this->actingAs(User::factory()->create(), AuthenticationProvider::GUARD);
 
-    $response = $this->get(route(RouteName::SITES, [SiteFilter::PHP_VERSION_PARAMETER => 'php83']));
+    $response = $this->get(route(RouteName::SITES, [SiteFilter::PHP_VERSION_PARAMETER => '8.3']));
 
     $response->assertViewHas('phpVersionFilter', static function (Filter $viewPhpVersionFilter): bool {
-        return $viewPhpVersionFilter->options->sole()->queryParameters === [SiteFilter::PHP_VERSION_PARAMETER => 'php84'];
+        return $viewPhpVersionFilter->options->sole()->queryParameters === [SiteFilter::PHP_VERSION_PARAMETER => '8.4'];
     });
 });
 

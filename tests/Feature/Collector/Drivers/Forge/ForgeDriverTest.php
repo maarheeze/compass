@@ -6,6 +6,7 @@ use Illuminate\Cache\RateLimiter;
 use Illuminate\Http\Client\Factory as HttpFactory;
 use Maarheeze\Compass\Collections\CollectedSiteCollection;
 use Maarheeze\Compass\Collector\CollectingFailed;
+use Maarheeze\Compass\Collector\CollectorLogger;
 use Maarheeze\Compass\Collector\Drivers\Forge\ForgeClient;
 use Maarheeze\Compass\Collector\Drivers\Forge\ForgeDriver;
 use Maarheeze\Compass\Collector\HttpExchangeLogger;
@@ -17,6 +18,7 @@ test('site domains throws collecting failed when forge fails', function (): void
     $http->fake(['*' => HttpFactory::response(null, 500)]);
 
     $forgeDriver = new ForgeDriver(
+        $this->application()->make(CollectorLogger::class),
         new ForgeClient(
             $http,
             $this->application()->make(HttpExchangeLogger::class),
@@ -34,6 +36,7 @@ test('site processes throws collecting failed when forge fails', function (): vo
     $http->fake(['*' => HttpFactory::response(null, 500)]);
 
     $forgeDriver = new ForgeDriver(
+        $this->application()->make(CollectorLogger::class),
         new ForgeClient(
             $http,
             $this->application()->make(HttpExchangeLogger::class),
@@ -64,6 +67,7 @@ test('sites yields the collected sites of each page', function (): void {
     $http->fake(['*' => $responseSequence]);
 
     $forgeDriver = new ForgeDriver(
+        $this->application()->make(CollectorLogger::class),
         new ForgeClient(
             $http,
             $this->application()->make(HttpExchangeLogger::class),
@@ -130,6 +134,7 @@ test('sites yields only the collected sites on servers matching the server patte
     ]);
 
     $forgeDriver = new ForgeDriver(
+        $this->application()->make(CollectorLogger::class),
         new ForgeClient(
             $http,
             $this->application()->make(HttpExchangeLogger::class),
@@ -149,6 +154,7 @@ test('sites throws collecting failed when forge fails', function (): void {
     $http->fake(['*' => HttpFactory::response(null, 500)]);
 
     $forgeDriver = new ForgeDriver(
+        $this->application()->make(CollectorLogger::class),
         new ForgeClient(
             $http,
             $this->application()->make(HttpExchangeLogger::class),

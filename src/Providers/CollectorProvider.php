@@ -9,6 +9,7 @@ use Illuminate\Config\Repository as ConfigurationRepository;
 use Illuminate\Contracts\Container\Container;
 use Illuminate\Http\Client\Factory as HttpFactory;
 use Illuminate\Support\ServiceProvider;
+use Maarheeze\Compass\Collector\CollectorLogger;
 use Maarheeze\Compass\Collector\Drivers\Forge\ForgeClient;
 use Maarheeze\Compass\Collector\Drivers\Forge\ForgeDriver;
 use Maarheeze\Compass\Collector\Drivers\GitHub\GitHubClient;
@@ -80,6 +81,7 @@ class CollectorProvider extends ServiceProvider
     {
         return static function (Container $container, SourceConfig $sourceConfig): ForgeDriver {
             return new ForgeDriver(
+                $container->make(CollectorLogger::class),
                 new ForgeClient(
                     $container->make(HttpFactory::class),
                     $container->make(HttpExchangeLogger::class),

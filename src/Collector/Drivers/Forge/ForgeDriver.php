@@ -8,6 +8,7 @@ use Generator;
 use Maarheeze\Compass\Collections\CollectedSiteCollection;
 use Maarheeze\Compass\Collections\CollectedSiteDomainCollection;
 use Maarheeze\Compass\Collector\CollectingFailed;
+use Maarheeze\Compass\Collector\CollectorLogger;
 use Maarheeze\Compass\Collector\RequestBudgetExhausted;
 use Maarheeze\Compass\Collector\SiteDomains\SiteDomainsCollector;
 use Maarheeze\Compass\Collector\SiteProcesses\CollectedSiteProcesses;
@@ -18,6 +19,7 @@ use Maarheeze\Compass\Models\Site;
 readonly class ForgeDriver implements SiteDomainsCollector, SiteProcessesCollector, SitesCollector
 {
     public function __construct(
+        private CollectorLogger $collectorLogger,
         private ForgeClient $forgeClient,
         private string $organisation,
         private string $serverPattern,
@@ -62,7 +64,7 @@ readonly class ForgeDriver implements SiteDomainsCollector, SiteProcessesCollect
      */
     public function sites(): Generator
     {
-        $sitesQuery = new SitesQuery($this->forgeClient, $this->organisation);
+        $sitesQuery = new SitesQuery($this->collectorLogger, $this->forgeClient, $this->organisation);
 
         try {
             foreach ($sitesQuery->pages() as $sitesQueryResult) {

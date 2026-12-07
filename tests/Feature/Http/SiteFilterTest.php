@@ -24,16 +24,16 @@ test('sites on a server and a php version are the sites on both', function (): v
     $server = Server::factory()->create(['name' => $serverName]);
     $matchingSite = Site::factory()->create([
         'server_id' => $server->id,
-        'php_version' => 'php84',
+        'php_version' => '8.4',
     ]);
     Site::factory()->create([
         'server_id' => $server->id,
-        'php_version' => 'php83',
+        'php_version' => '8.3',
     ]);
     Site::factory()->create([
-        'php_version' => 'php84',
+        'php_version' => '8.4',
     ]);
-    $siteFilter = new SiteFilter($serverName, 'php84');
+    $siteFilter = new SiteFilter($serverName, '8.4');
 
     $filteredSites = $siteFilter->sites(Site::query())->get();
 
@@ -55,27 +55,27 @@ test('php version filter counts only the sites on the chosen server', function (
     $server = Server::factory()->create(['name' => $serverName]);
     Site::factory()->create([
         'server_id' => $server->id,
-        'php_version' => 'php84',
+        'php_version' => '8.4',
     ]);
     Site::factory()->create([
-        'php_version' => 'php83',
+        'php_version' => '8.3',
     ]);
     $siteFilter = new SiteFilter($serverName, null);
 
     $phpVersionFilter = $siteFilter->phpVersionFilter(Site::query(), $this->application()->make(Translator::class));
 
     expect($phpVersionFilter->options->sole()->queryParameters)
-        ->toBe([SiteFilter::PHP_VERSION_PARAMETER => 'php84']);
+        ->toBe([SiteFilter::PHP_VERSION_PARAMETER => '8.4']);
 });
 
 test('php version filter counts the sites of every php version on a chosen php version', function (): void {
-    Site::factory()->create(['php_version' => 'php84']);
-    $siteFilter = new SiteFilter(null, 'php83');
+    Site::factory()->create(['php_version' => '8.4']);
+    $siteFilter = new SiteFilter(null, '8.3');
 
     $phpVersionFilter = $siteFilter->phpVersionFilter(Site::query(), $this->application()->make(Translator::class));
 
     expect($phpVersionFilter->options->sole()->queryParameters)
-        ->toBe([SiteFilter::PHP_VERSION_PARAMETER => 'php84']);
+        ->toBe([SiteFilter::PHP_VERSION_PARAMETER => '8.4']);
 });
 
 test('server filter is filtered on the server', function (): void {
@@ -89,12 +89,12 @@ test('server filter is filtered on the server', function (): void {
 
 test('server filter counts only the sites on the chosen php version', function (): void {
     $site = Site::factory()->create([
-        'php_version' => 'php84',
+        'php_version' => '8.4',
     ]);
     Site::factory()->create([
-        'php_version' => 'php83',
+        'php_version' => '8.3',
     ]);
-    $siteFilter = new SiteFilter(null, 'php84');
+    $siteFilter = new SiteFilter(null, '8.4');
 
     $serverFilter = $siteFilter->serverFilter(Site::query(), $this->application()->make(Translator::class));
 

@@ -7,6 +7,7 @@ namespace Maarheeze\Compass\Collector\Drivers\Forge;
 use Carbon\CarbonImmutable;
 use Generator;
 use Maarheeze\Compass\Collections\CollectedSiteCollection;
+use Maarheeze\Compass\Collector\CollectorLogger;
 use Maarheeze\Compass\Collector\RequestBudgetExhausted;
 use Maarheeze\Compass\Collector\Sites\CollectedDeployment;
 use Maarheeze\Compass\Collector\Sites\CollectedSite;
@@ -15,11 +16,15 @@ use UnexpectedValueException;
 use Webmozart\Assert\Assert;
 
 use function array_key_exists;
+use function preg_match;
 use function sprintf;
 
 readonly class SitesQuery
 {
+    private const string PHP_VERSION_PATTERN = '/^php(\d)(\d+)$/';
+
     public function __construct(
+        private CollectorLogger $collectorLogger,
         private ForgeClient $forgeClient,
         private string $organisation,
     ) {
@@ -70,7 +75,7 @@ readonly class SitesQuery
                 Assert::string($serverAttributes['slug']),
                 Assert::string($siteResource['id']),
             ),
-            Assert::nullOrString($siteAttributes['php_version']),
+            $this->getPhpVersion($siteAttributes),
             Assert::nullOrString($repositoryAttributes['url']),
             Assert::nullOrString($repositoryAttributes['branch']),
             Assert::nullOrBoolean($siteAttributes['quick_deploy']),
@@ -182,6 +187,28 @@ readonly class SitesQuery
     private function getNextCursor(array $metaResponse): ?string
     {
         return Assert::nullOrString($metaResponse['next_cursor']);
+    }
+
+    /**
+     * @param array<mixed> $siteAttributes
+     */
+    private function getPhpVersion(array $siteAttributes): ?string
+    {
+        $forgePhpVersion = Assert::nullOrString($siteAttributes['php_version']);
+
+        if ($forgePhpVersion === null) {
+            return null;
+        }
+
+        if (preg_match(self::PHP_VERSION_PATTERN, $forgePhpVersion, $phpVersionParts) !== 1) {
+            $this->collectorLogger->debug('PHP version left unknown, Forge sent a format that is not read', [
+                'php_version' => $forgePhpVersion,
+            ]);
+
+            return null;
+        }
+
+        return sprintf('%s.%s', $phpVersionParts[1], $phpVersionParts[2]);
     }
 
     /**

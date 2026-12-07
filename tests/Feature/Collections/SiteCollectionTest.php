@@ -10,17 +10,17 @@ use Maarheeze\Compass\View\FilterOption;
 
 test('php version filter options count the sites per php version, newest first', function (): void {
     $sites = new SiteCollection([
-        Site::factory()->make(['php_version' => 'php83']),
-        Site::factory()->make(['php_version' => 'php84']),
-        Site::factory()->make(['php_version' => 'php84']),
+        Site::factory()->make(['php_version' => '8.3']),
+        Site::factory()->make(['php_version' => '8.4']),
+        Site::factory()->make(['php_version' => '8.4']),
     ]);
 
     $phpVersionFilterOptions = $sites->phpVersionFilterOptions();
 
     expect($phpVersionFilterOptions->all())
         ->toEqual([
-            new FilterOption('php84', 2, [SiteFilter::PHP_VERSION_PARAMETER => 'php84'], null),
-            new FilterOption('php83', 1, [SiteFilter::PHP_VERSION_PARAMETER => 'php83'], null),
+            new FilterOption('8.4', 2, [SiteFilter::PHP_VERSION_PARAMETER => '8.4'], null),
+            new FilterOption('8.3', 1, [SiteFilter::PHP_VERSION_PARAMETER => '8.3'], null),
         ]);
 });
 
