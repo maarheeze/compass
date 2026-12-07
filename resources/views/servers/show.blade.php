@@ -28,15 +28,23 @@
 
                 <x-compass::sidebar-section :title="__('compass::server.monitors')">
                     <div class="space-y-1 text-sm">
-                        @forelse ($serverMonitors as $serverMonitor)
+                        @foreach ($serverMonitors as $serverMonitor)
                             <div>
                                 <x-compass::enum-label :labelled-enum="$serverMonitor->type" />
                                 {{ $serverMonitor->operator->symbol() }} {{ $serverMonitor->threshold }}%
                                 <span class="text-foreground-muted">&middot; <x-compass::enum-label :labelled-enum="$serverMonitor->state" /></span>
                             </div>
-                        @empty
+                        @endforeach
+                        @foreach ($missingRequiredServerMonitors as $missingRequiredServerMonitor)
+                            <div>
+                                <x-compass::enum-label :labelled-enum="$missingRequiredServerMonitor->type" />
+                                {{ $missingRequiredServerMonitor->operator->symbol() }} {{ $missingRequiredServerMonitor->threshold }}%
+                                <span class="text-foreground-muted">&middot; {{ __('compass::server.monitors_missing') }}</span>
+                            </div>
+                        @endforeach
+                        @if ($serverMonitors->isEmpty() && $missingRequiredServerMonitors->isEmpty())
                             <p>{{ __('compass::server.monitors_none') }}</p>
-                        @endforelse
+                        @endif
                     </div>
                     @if ($server->monitors_collected_at !== null)
                         <p class="text-xs text-foreground-muted">

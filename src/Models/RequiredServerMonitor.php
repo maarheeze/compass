@@ -6,6 +6,7 @@ namespace Maarheeze\Compass\Models;
 
 use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\HasBuilder;
 use Illuminate\Database\Eloquent\HasCollection;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -13,6 +14,7 @@ use Maarheeze\Compass\Collections\RequiredServerMonitorCollection;
 use Maarheeze\Compass\Collector\ServerMonitors\ServerMonitorOperator;
 use Maarheeze\Compass\Collector\ServerMonitors\ServerMonitorType;
 use Maarheeze\Compass\Database\Factories\RequiredServerMonitorFactory;
+use Maarheeze\Compass\Models\Builders\RequiredServerMonitorBuilder;
 use Maarheeze\Uuid\Laravel\Model\Casts\UuidCast;
 use Maarheeze\Uuid\Laravel\Model\Concerns\HasUuidAsId;
 use Maarheeze\Uuid\Uuid;
@@ -30,12 +32,15 @@ use Maarheeze\Uuid\Uuid;
  */
 class RequiredServerMonitor extends Model
 {
+    /** @use HasBuilder<RequiredServerMonitorBuilder> */
+    use HasBuilder;
     /** @use HasCollection<RequiredServerMonitorCollection> */
     use HasCollection;
     /** @use HasFactory<RequiredServerMonitorFactory> */
     use HasFactory;
     use HasUuidAsId;
 
+    protected static string $builder = RequiredServerMonitorBuilder::class;
     protected static string $collectionClass = RequiredServerMonitorCollection::class;
 
     /**

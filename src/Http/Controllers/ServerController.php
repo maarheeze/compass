@@ -31,18 +31,24 @@ readonly class ServerController
 
     public function show(Server $server): View
     {
+        $serverMonitors = $server->monitors()->listed();
+
         return $this->view->make('compass::servers.show', [
             'alertChecks' => AlertCheck::query()->ofSubject($server)->listed(),
             'alerts' => $server
                 ->alerts()
                 ->notDone()
                 ->listed(),
+            'missingRequiredServerMonitors' => $server
+                ->requiredMonitors()
+                ->listed()
+                ->requiredServerMonitorsMissingFrom($serverMonitors),
             'recentAlertsUrl' => $this->urlGenerator->route(
                 RouteName::ALERTS->value,
                 AlertHistoryEntryFilter::serverRouteParameters($server),
             ),
             'server' => $server,
-            'serverMonitors' => $server->monitors()->listed(),
+            'serverMonitors' => $serverMonitors,
         ]);
     }
 

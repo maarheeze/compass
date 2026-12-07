@@ -30,7 +30,11 @@ readonly class ServerMonitorSynchroniser
         CollectedServerMonitorCollection $collectedServerMonitors,
         ConfiguredServerMonitorCollection $configuredServerMonitors,
     ): void {
-        $this->connection->transaction(function () use ($server, $collectedServerMonitors, $configuredServerMonitors): void {
+        $this->connection->transaction(function () use (
+            $server,
+            $collectedServerMonitors,
+            $configuredServerMonitors,
+        ): void {
             $droppedServerMonitors = $server->monitors()
                 ->whereNotIn('external_id', $collectedServerMonitors->externalIds())
                 ->get();
@@ -38,7 +42,9 @@ readonly class ServerMonitorSynchroniser
             foreach ($droppedServerMonitors as $droppedServerMonitor) {
                 $droppedServerMonitor->delete();
 
-                $this->collectorLogger->debug('Server monitor deleted', ['external_id' => $droppedServerMonitor->external_id]);
+                $this->collectorLogger->debug('Server monitor deleted', [
+                    'external_id' => $droppedServerMonitor->external_id,
+                ]);
             }
 
             foreach ($collectedServerMonitors as $collectedServerMonitor) {
@@ -52,8 +58,10 @@ readonly class ServerMonitorSynchroniser
         });
     }
 
-    private function storeRequiredServerMonitors(Server $server, ConfiguredServerMonitorCollection $configuredServerMonitors): void
-    {
+    private function storeRequiredServerMonitors(
+        Server $server,
+        ConfiguredServerMonitorCollection $configuredServerMonitors,
+    ): void {
         $server->requiredMonitors()->delete();
 
         foreach ($configuredServerMonitors as $configuredServerMonitor) {
@@ -78,7 +86,9 @@ readonly class ServerMonitorSynchroniser
         $serverMonitor->state = $collectedServerMonitor->state;
 
         if (!$serverMonitor->exists) {
-            $this->collectorLogger->debug('Server monitor created', ['external_id' => $collectedServerMonitor->externalId]);
+            $this->collectorLogger->debug('Server monitor created', [
+                'external_id' => $collectedServerMonitor->externalId,
+            ]);
         }
 
         $serverMonitor->save();

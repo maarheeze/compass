@@ -7,6 +7,7 @@ return [
     'ip_address' => 'IP address',
     'monitors' => 'Monitors',
     'monitors_checked' => 'Checked',
+    'monitors_missing' => 'Missing',
     'monitors_none' => 'No monitors.',
     'none' => 'No servers.',
     'overview' => 'Overview',

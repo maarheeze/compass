@@ -17,8 +17,8 @@ readonly class ConfiguredServerMonitors
     ) {
         $configuredServerMonitors = new ConfiguredServerMonitorCollection();
 
-        foreach ($sourceConfig->listSetting('monitors') as $configuredServerMonitorSetting) {
-            $configuredServerMonitors->push($this->getConfiguredServerMonitor(Assert::isMap($configuredServerMonitorSetting)));
+        foreach ($sourceConfig->listSetting('monitors') as $monitorSetting) {
+            $configuredServerMonitors->push($this->getConfiguredServerMonitor(Assert::isMap($monitorSetting)));
         }
 
         $this->configuredServerMonitors = $configuredServerMonitors;
@@ -30,18 +30,18 @@ readonly class ConfiguredServerMonitors
     }
 
     /**
-     * @param array<string, mixed> $configuredServerMonitorSetting
+     * @param array<string, mixed> $monitorSetting
      */
-    private function getConfiguredServerMonitor(array $configuredServerMonitorSetting): ConfiguredServerMonitor
+    private function getConfiguredServerMonitor(array $monitorSetting): ConfiguredServerMonitor
     {
-        Assert::keyExists($configuredServerMonitorSetting, 'type');
-        Assert::keyExists($configuredServerMonitorSetting, 'operator');
-        Assert::keyExists($configuredServerMonitorSetting, 'threshold');
+        Assert::keyExists($monitorSetting, 'type');
+        Assert::keyExists($monitorSetting, 'operator');
+        Assert::keyExists($monitorSetting, 'threshold');
 
         return new ConfiguredServerMonitor(
-            Assert::isInstanceOf($configuredServerMonitorSetting['type'], ServerMonitorType::class),
-            Assert::isInstanceOf($configuredServerMonitorSetting['operator'], ServerMonitorOperator::class),
-            (float) Assert::numeric($configuredServerMonitorSetting['threshold']),
+            Assert::isInstanceOf($monitorSetting['type'], ServerMonitorType::class),
+            Assert::isInstanceOf($monitorSetting['operator'], ServerMonitorOperator::class),
+            (float) Assert::numeric($monitorSetting['threshold']),
         );
     }
 }

@@ -6,7 +6,6 @@ namespace Maarheeze\Compass\Alerts;
 
 use Carbon\CarbonImmutable;
 use Maarheeze\Compass\Alerts\Types\ServerMonitorMissing;
-use Maarheeze\Compass\Models\RequiredServerMonitor;
 use Maarheeze\Compass\Models\Server;
 use Psr\Clock\ClockInterface;
 
@@ -27,20 +26,14 @@ readonly class ServerMonitorMissingEvaluator
         );
     }
 
-    private function hasRequiredMonitorMissing(Server $server): bool
-    {
-        $serverMonitors = $server->monitors;
-
-        return $server->requiredMonitors->contains(static function (RequiredServerMonitor $requiredServerMonitor) use ($serverMonitors): bool {
-            return !$serverMonitors->hasMonitorMatching($requiredServerMonitor);
-        });
-    }
-
     private function observedCondition(Server $server): ConditionState
     {
+        $requiredServerMonitors = $server->requiredMonitors;
+        $requiredServerMonitorsMissing = $requiredServerMonitors->requiredServerMonitorsMissingFrom($server->monitors);
+
         return match (true) {
-            $server->requiredMonitors->isEmpty() => ConditionState::NOT_APPLICABLE,
-            $this->hasRequiredMonitorMissing($server) => ConditionState::ACTIVE,
+            $requiredServerMonitors->isEmpty() => ConditionState::NOT_APPLICABLE,
+            $requiredServerMonitorsMissing->isNotEmpty() => ConditionState::ACTIVE,
             default => ConditionState::RESOLVED,
         };
     }

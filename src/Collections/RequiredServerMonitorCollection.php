@@ -12,4 +12,12 @@ use Maarheeze\Compass\Models\RequiredServerMonitor;
  */
 class RequiredServerMonitorCollection extends Collection
 {
+    public function requiredServerMonitorsMissingFrom(ServerMonitorCollection $serverMonitors): self
+    {
+        return $this
+            ->reject(static function (RequiredServerMonitor $requiredServerMonitor) use ($serverMonitors): bool {
+                return $serverMonitors->hasMonitorMatching($requiredServerMonitor);
+            })
+            ->values();
+    }
 }

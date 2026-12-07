@@ -37,7 +37,8 @@ readonly class ServerMonitorsQuery
             $serverMonitorsResponse = $this->getServerMonitorsResponse($server, $cursor);
 
             foreach (Assert::isList($serverMonitorsResponse['data']) as $serverMonitorResource) {
-                $collectedServerMonitors->push($this->getCollectedServerMonitor(Assert::isArray($serverMonitorResource)));
+                $collectedServerMonitor = $this->getCollectedServerMonitor(Assert::isArray($serverMonitorResource));
+                $collectedServerMonitors->push($collectedServerMonitor);
             }
 
             $cursor = Assert::nullOrString(Assert::isArray($serverMonitorsResponse['meta'])['next_cursor']);

@@ -6,12 +6,14 @@ use Illuminate\Pagination\LengthAwarePaginator;
 use Maarheeze\Compass\Alerts\ConditionState;
 use Maarheeze\Compass\Collections\AlertCheckCollection;
 use Maarheeze\Compass\Collections\AlertCollection;
+use Maarheeze\Compass\Collections\RequiredServerMonitorCollection;
 use Maarheeze\Compass\Collections\ServerMonitorCollection;
 use Maarheeze\Compass\Collections\SiteCollection;
 use Maarheeze\Compass\Http\AlertHistoryEntryFilter;
 use Maarheeze\Compass\Http\RouteName;
 use Maarheeze\Compass\Models\Alert;
 use Maarheeze\Compass\Models\AlertCheck;
+use Maarheeze\Compass\Models\RequiredServerMonitor;
 use Maarheeze\Compass\Models\Server;
 use Maarheeze\Compass\Models\ServerMonitor;
 use Maarheeze\Compass\Models\Site;
@@ -104,4 +106,18 @@ test('show contains the monitors of the server', function (): void {
     $response->assertViewHas('serverMonitors', static function (ServerMonitorCollection $viewServerMonitors) use ($serverMonitor): bool {
         return Assert::isInstanceOf($viewServerMonitors->sole(), ServerMonitor::class)->is($serverMonitor);
     });
+});
+
+test('show contains the required monitors the server is missing', function (): void {
+    $requiredServerMonitor = RequiredServerMonitor::factory()->create();
+    $this->actingAs(User::factory()->create(), AuthenticationProvider::GUARD);
+
+    $response = $this->get(route(RouteName::SERVER, $requiredServerMonitor->server));
+
+    $response->assertViewHas(
+        'missingRequiredServerMonitors',
+        static function (RequiredServerMonitorCollection $viewMissingRequiredServerMonitors) use ($requiredServerMonitor): bool {
+            return Assert::isInstanceOf($viewMissingRequiredServerMonitors->sole(), RequiredServerMonitor::class)->is($requiredServerMonitor);
+        },
+    );
 });
