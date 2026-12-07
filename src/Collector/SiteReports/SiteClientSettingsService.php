@@ -5,12 +5,14 @@ declare(strict_types=1);
 namespace Maarheeze\Compass\Collector\SiteReports;
 
 use Maarheeze\Compass\Collector\CollectorLogger;
+use Maarheeze\Compass\Collector\RunRecorder;
 use Maarheeze\Compass\Models\Site;
 
 readonly class SiteClientSettingsService
 {
     public function __construct(
         private CollectorLogger $collectorLogger,
+        private RunRecorder $runRecorder,
         private SiteReportSynchroniser $siteReportSynchroniser,
     ) {
     }
@@ -24,6 +26,8 @@ readonly class SiteClientSettingsService
         ]);
 
         if ($check !== SiteClientSettingsCheck::DISABLED) {
+            $this->runRecorder->startSiteInspection($site);
+
             return;
         }
 
