@@ -15,6 +15,8 @@ use Maarheeze\Compass\Alerts\Listeners\BroadcastAlertHistoryEntry;
 use Maarheeze\Compass\Alerts\Listeners\Composer\EvaluateComposerMinimumStability;
 use Maarheeze\Compass\Alerts\Listeners\Composer\EvaluateComposerWarningOnComposerJsonChanged;
 use Maarheeze\Compass\Alerts\Listeners\Composer\EvaluateComposerWarningOnComposerLockChanged;
+use Maarheeze\Compass\Alerts\Listeners\Composer\EvaluatePhpConstraintOnComposerJsonChanged;
+use Maarheeze\Compass\Alerts\Listeners\Composer\EvaluatePhpConstraintOnSitesCollected;
 use Maarheeze\Compass\Alerts\Listeners\Dependabot\EvaluateDependabotCoverageOnComposerJsonChanged;
 use Maarheeze\Compass\Alerts\Listeners\Dependabot\EvaluateDependabotCoverageOnComposerLockChanged;
 use Maarheeze\Compass\Alerts\Listeners\Dependabot\EvaluateDependabotCoverageOnDependabotYmlChanged;
@@ -50,6 +52,7 @@ use Maarheeze\Compass\Alerts\Listeners\SiteReport\EvaluateSiteSchedulerNotRunnin
 use Maarheeze\Compass\Alerts\SiteBehindEvaluator;
 use Maarheeze\Compass\Alerts\Types\ComposerLibraryWithLock;
 use Maarheeze\Compass\Alerts\Types\ComposerMinimumStabilityUnstable;
+use Maarheeze\Compass\Alerts\Types\ComposerPhpConstraintBelowSites;
 use Maarheeze\Compass\Alerts\Types\ComposerProjectWithoutLock;
 use Maarheeze\Compass\Alerts\Types\ComposerTypeMissing;
 use Maarheeze\Compass\Alerts\Types\ComposerTypeUnknown;
@@ -98,6 +101,7 @@ class AlertProvider extends ServiceProvider
         $alertTypes->register(new RepositoryMissing());
         $alertTypes->register(new ComposerLibraryWithLock());
         $alertTypes->register(new ComposerMinimumStabilityUnstable());
+        $alertTypes->register(new ComposerPhpConstraintBelowSites());
         $alertTypes->register(new ComposerProjectWithoutLock());
         $alertTypes->register(new ComposerTypeMissing());
         $alertTypes->register(new ComposerTypeUnknown());
@@ -138,6 +142,7 @@ class AlertProvider extends ServiceProvider
         $events->listen(ComposerJsonChanged::class, EvaluateComposerWarningOnComposerJsonChanged::class);
         $events->listen(ComposerLockChanged::class, EvaluateComposerWarningOnComposerLockChanged::class);
         $events->listen(ComposerJsonChanged::class, EvaluateComposerMinimumStability::class);
+        $events->listen(ComposerJsonChanged::class, EvaluatePhpConstraintOnComposerJsonChanged::class);
         $events->listen(PackageJsonChanged::class, EvaluateNpmWarningOnPackageJsonChanged::class);
         $events->listen(PackageLockChanged::class, EvaluateNpmWarningOnPackageLockChanged::class);
         $events->listen(ComposerJsonChanged::class, EvaluateDependabotCoverageOnComposerJsonChanged::class);
@@ -156,6 +161,7 @@ class AlertProvider extends ServiceProvider
         $events->listen(SiteMissingIgnored::class, EvaluateSiteMissingOnSiteMissingIgnored::class);
         $events->listen(RepositoriesCollected::class, EvaluateSiteBehindOnRepositoriesCollected::class);
         $events->listen(SitesCollected::class, EvaluateSiteBehindOnSitesCollected::class);
+        $events->listen(SitesCollected::class, EvaluatePhpConstraintOnSitesCollected::class);
         $events->listen(SitesCollected::class, EvaluateSiteDeploymentFailed::class);
         $events->listen(SitesCollected::class, EvaluateSiteDeploymentOverdue::class);
         $events->listen(SiteInspected::class, EvaluateSiteQueueWorkerNotRunningOnSiteInspected::class);

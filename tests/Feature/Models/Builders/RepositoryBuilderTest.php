@@ -12,6 +12,7 @@ use Maarheeze\Compass\Models\DependabotYml;
 use Maarheeze\Compass\Models\PackageJson;
 use Maarheeze\Compass\Models\PackageLock;
 use Maarheeze\Compass\Models\Repository;
+use Maarheeze\Compass\Models\Site;
 use Maarheeze\Uuid\Uuid;
 
 test('collected keeps a collected repository', function (): void {
@@ -623,5 +624,32 @@ test('package lock out of date leaves out a repository that never had a package-
         ->get();
 
     expect($repositoriesWithPackageLockOutOfDate)
+        ->toBeEmpty();
+});
+
+test('with sites of source keeps a repository with a site of the source', function (): void {
+    $repository = Repository::factory()->create(['source_url' => fake()->url()]);
+    $site = Site::factory()->create(['repository_url' => $repository->source_url]);
+
+    $repositoriesWithSitesOfSource = Repository::query()
+        ->withSitesOfSource($site->source)
+        ->get();
+
+    expect($repositoriesWithSitesOfSource->sole()->is($repository))
+        ->toBeTrue();
+});
+
+test('with sites of source leaves out a repository with only sites of another source', function (): void {
+    $repository = Repository::factory()->create(['source_url' => fake()->url()]);
+    Site::factory()->create([
+        'repository_url' => $repository->source_url,
+        'source' => fake()->unique()->slug(),
+    ]);
+
+    $repositoriesWithSitesOfSource = Repository::query()
+        ->withSitesOfSource(fake()->unique()->slug())
+        ->get();
+
+    expect($repositoriesWithSitesOfSource)
         ->toBeEmpty();
 });

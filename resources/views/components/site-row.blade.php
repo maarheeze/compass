@@ -7,7 +7,7 @@
             <span title="{{ $site->server->ip_address }}">{{ $site->server->name }}</span>
             @if ($site->php_version)
                 <span>&middot;</span>
-                <span>{{ $site->php_version }}</span>
+                <span>PHP {{ $site->php_version }}</span>
             @endif
             @if ($site->repository)
                 <span>&middot;</span>

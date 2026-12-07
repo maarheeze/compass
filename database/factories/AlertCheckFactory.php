@@ -9,6 +9,7 @@ use Maarheeze\Compass\Alerts\AlertType;
 use Maarheeze\Compass\Alerts\ConditionState;
 use Maarheeze\Compass\Alerts\Types\ComposerLibraryWithLock;
 use Maarheeze\Compass\Alerts\Types\ComposerMinimumStabilityUnstable;
+use Maarheeze\Compass\Alerts\Types\ComposerPhpConstraintBelowSites;
 use Maarheeze\Compass\Alerts\Types\ComposerProjectWithoutLock;
 use Maarheeze\Compass\Alerts\Types\ComposerTypeMissing;
 use Maarheeze\Compass\Alerts\Types\ComposerTypeUnknown;
@@ -63,6 +64,7 @@ class AlertCheckFactory extends Factory
         $alertType = fake()->randomElement([
             new ComposerLibraryWithLock(),
             new ComposerMinimumStabilityUnstable(),
+            new ComposerPhpConstraintBelowSites(),
             new ComposerProjectWithoutLock(),
             new ComposerTypeMissing(),
             new ComposerTypeUnknown(),

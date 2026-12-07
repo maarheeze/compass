@@ -104,7 +104,7 @@ test('pages hold the collected sites in the response', function (): void {
                         'name' => $collectedSite->name,
                         'url' => $collectedSite->url,
                         'status' => fake()->slug(),
-                        'php_version' => sprintf('php%s', str_replace('.', '', Assert::string($collectedSite->phpVersion))),
+                        'php_version' => sprintf('PHP %s', $collectedSite->phpVersion),
                         'quick_deploy' => $collectedSite->autoDeploy,
                         'repository' => [
                             'url' => $collectedSite->repositoryUrl,
@@ -533,8 +533,8 @@ test('pages read the php version of forge as major and minor', function (?string
     expect($sitesQueryResult->collectedSites->sole()->phpVersion)
         ->toBe($phpVersion);
 })->with([
-    'php 8.4' => ['php84', '8.4'],
-    'php 7.4' => ['php74', '7.4'],
+    'php 8.5' => ['PHP 8.5', '8.5'],
+    'php 7.4' => ['PHP 7.4', '7.4'],
     'no php' => [null, null],
-    'unknown format' => ['hhvm', null],
+    'unknown format' => ['php84', null],
 ]);

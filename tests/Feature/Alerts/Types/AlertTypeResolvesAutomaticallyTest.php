@@ -5,6 +5,7 @@ declare(strict_types=1);
 use Maarheeze\Compass\Alerts\AlertType;
 use Maarheeze\Compass\Alerts\Types\ComposerLibraryWithLock;
 use Maarheeze\Compass\Alerts\Types\ComposerMinimumStabilityUnstable;
+use Maarheeze\Compass\Alerts\Types\ComposerPhpConstraintBelowSites;
 use Maarheeze\Compass\Alerts\Types\ComposerProjectWithoutLock;
 use Maarheeze\Compass\Alerts\Types\ComposerTypeMissing;
 use Maarheeze\Compass\Alerts\Types\ComposerTypeUnknown;
@@ -36,6 +37,7 @@ test('resolves automatically is true for an alert type whose condition is observ
 })->with([
     [new ComposerLibraryWithLock()],
     [new ComposerMinimumStabilityUnstable()],
+    [new ComposerPhpConstraintBelowSites()],
     [new ComposerProjectWithoutLock()],
     [new ComposerTypeMissing()],
     [new ComposerTypeUnknown()],

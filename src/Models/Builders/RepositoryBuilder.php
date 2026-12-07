@@ -130,6 +130,13 @@ class RepositoryBuilder extends Builder
         return $this->where('run_id', $runId);
     }
 
+    public function withSitesOfSource(string $source): self
+    {
+        return $this->whereHas('sites', static function (SiteBuilder $siteQuery) use ($source): void {
+            $siteQuery->ofSource($source);
+        });
+    }
+
     private function inListedOrder(): self
     {
         return $this

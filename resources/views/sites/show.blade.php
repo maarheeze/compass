@@ -35,10 +35,10 @@
                         </x-compass::fact>
                         <x-compass::fact :label="__('compass::site.server')">
                             <span title="{{ $site->server->ip_address }}">{{ $site->server->name }}</span>
-                            @if ($site->php_version)
-                                <span class="text-foreground-muted">&middot; {{ $site->php_version }}</span>
-                            @endif
                         </x-compass::fact>
+                        @if ($site->php_version)
+                            <x-compass::fact :label="__('compass::site.php_version')">{{ $site->php_version }}</x-compass::fact>
+                        @endif
                         <x-compass::fact :label="__('compass::site.domains')">
                             @forelse ($site->domains as $siteDomain)
                                 <div>

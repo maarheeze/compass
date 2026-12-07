@@ -21,7 +21,7 @@ use function sprintf;
 
 readonly class SitesQuery
 {
-    private const string PHP_VERSION_PATTERN = '/^php(\d)(\d+)$/';
+    private const string PHP_VERSION_PATTERN = '/^PHP (\d+\.\d+)$/';
 
     public function __construct(
         private CollectorLogger $collectorLogger,
@@ -208,7 +208,7 @@ readonly class SitesQuery
             return null;
         }
 
-        return sprintf('%s.%s', $phpVersionParts[1], $phpVersionParts[2]);
+        return $phpVersionParts[1];
     }
 
     /**

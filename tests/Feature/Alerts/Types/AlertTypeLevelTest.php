@@ -6,6 +6,7 @@ use Maarheeze\Compass\Alerts\AlertLevel;
 use Maarheeze\Compass\Alerts\AlertType;
 use Maarheeze\Compass\Alerts\Types\ComposerLibraryWithLock;
 use Maarheeze\Compass\Alerts\Types\ComposerMinimumStabilityUnstable;
+use Maarheeze\Compass\Alerts\Types\ComposerPhpConstraintBelowSites;
 use Maarheeze\Compass\Alerts\Types\ComposerProjectWithoutLock;
 use Maarheeze\Compass\Alerts\Types\ComposerTypeMissing;
 use Maarheeze\Compass\Alerts\Types\ComposerTypeUnknown;
@@ -37,6 +38,7 @@ test('level is the level of the alert type', function (AlertType $alertType, Ale
 })->with([
     [new ComposerLibraryWithLock(), AlertLevel::WARNING],
     [new ComposerMinimumStabilityUnstable(), AlertLevel::WARNING],
+    [new ComposerPhpConstraintBelowSites(), AlertLevel::NOTICE],
     [new ComposerProjectWithoutLock(), AlertLevel::WARNING],
     [new ComposerTypeMissing(), AlertLevel::WARNING],
     [new ComposerTypeUnknown(), AlertLevel::WARNING],

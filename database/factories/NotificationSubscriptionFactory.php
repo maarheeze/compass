@@ -8,6 +8,7 @@ use Illuminate\Database\Eloquent\Factories\Factory;
 use Maarheeze\Compass\Alerts\NotificationChannel;
 use Maarheeze\Compass\Alerts\Types\ComposerLibraryWithLock;
 use Maarheeze\Compass\Alerts\Types\ComposerMinimumStabilityUnstable;
+use Maarheeze\Compass\Alerts\Types\ComposerPhpConstraintBelowSites;
 use Maarheeze\Compass\Alerts\Types\ComposerProjectWithoutLock;
 use Maarheeze\Compass\Alerts\Types\ComposerTypeMissing;
 use Maarheeze\Compass\Alerts\Types\ComposerTypeUnknown;
@@ -46,6 +47,7 @@ class NotificationSubscriptionFactory extends Factory
             'alert_type_identifier' => fake()->randomElement([
                 new ComposerLibraryWithLock()->identifier(),
                 new ComposerMinimumStabilityUnstable()->identifier(),
+                new ComposerPhpConstraintBelowSites()->identifier(),
                 new ComposerProjectWithoutLock()->identifier(),
                 new ComposerTypeMissing()->identifier(),
                 new ComposerTypeUnknown()->identifier(),
