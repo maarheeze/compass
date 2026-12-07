@@ -8,6 +8,7 @@ use Illuminate\Contracts\Auth\Factory as AuthenticationFactory;
 use Laravel\Socialite\Two\GithubProvider;
 use Laravel\Socialite\Two\InvalidStateException;
 use Laravel\Socialite\Two\User as OAuthUser;
+use Maarheeze\Compass\Collector\CollectorLogger;
 use Maarheeze\Compass\Models\User;
 use Maarheeze\Compass\Providers\AuthenticationProvider;
 use Webmozart\Assert\Assert;
@@ -16,6 +17,7 @@ readonly class GitHubAuthentication
 {
     public function __construct(
         private AuthenticationFactory $authentication,
+        private CollectorLogger $collectorLogger,
         private GithubProvider $github,
         private OrganisationMembership $organisationMembership,
     ) {
@@ -65,6 +67,7 @@ readonly class GitHubAuthentication
         );
 
         $this->authentication->guard(AuthenticationProvider::GUARD)->login($user, true);
+        $this->collectorLogger->info('User signed in', ['user' => $user->nickname]);
 
         return $user;
     }

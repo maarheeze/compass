@@ -14,7 +14,9 @@ use Maarheeze\Compass\Authentication\AuthenticationExpired;
 use Maarheeze\Compass\Authentication\GitHubAuthentication;
 use Maarheeze\Compass\Authentication\NotAnOrganisationMember;
 use Maarheeze\Compass\Authentication\NoVerifiedEmail;
+use Maarheeze\Compass\Collector\CollectorLogger;
 use Maarheeze\Compass\Http\RouteName;
+use Maarheeze\Compass\Models\User;
 use Maarheeze\Compass\Providers\AuthenticationProvider;
 use Webmozart\Assert\Assert;
 
@@ -22,6 +24,7 @@ readonly class GitHubController
 {
     public function __construct(
         private AuthenticationFactory $authentication,
+        private CollectorLogger $collectorLogger,
         private GitHubAuthentication $githubAuthentication,
         private Redirector $redirector,
         private Translator $translator,
@@ -58,7 +61,11 @@ readonly class GitHubController
 
     public function logout(Request $request): RedirectResponse
     {
-        $this->authentication->guard(AuthenticationProvider::GUARD)->logout();
+        $guard = $this->authentication->guard(AuthenticationProvider::GUARD);
+        $user = Assert::isInstanceOf($guard->user(), User::class);
+
+        $guard->logout();
+        $this->collectorLogger->info('User signed out', ['user' => $user->nickname]);
 
         $request->session()->invalidate();
         $request->session()->regenerateToken();
