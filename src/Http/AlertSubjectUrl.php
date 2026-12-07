@@ -8,6 +8,7 @@ use Illuminate\Contracts\Routing\UrlGenerator;
 use LogicException;
 use Maarheeze\Compass\Alerts\AlertSubject;
 use Maarheeze\Compass\Models\Repository;
+use Maarheeze\Compass\Models\Server;
 use Maarheeze\Compass\Models\Site;
 use Maarheeze\Compass\Models\SiteEndpoint;
 use Maarheeze\Compass\Models\SiteReport;
@@ -24,6 +25,7 @@ readonly class AlertSubjectUrl
     {
         return match (true) {
             $alertSubject instanceof Repository => $this->urlGenerator->route(RouteName::REPOSITORY->value, $alertSubject),
+            $alertSubject instanceof Server => $this->urlGenerator->route(RouteName::SERVER->value, $alertSubject),
             $alertSubject instanceof Site => $this->urlGenerator->route(RouteName::SITE->value, $alertSubject),
             $alertSubject instanceof SiteEndpoint => $this->urlGenerator->route(RouteName::SITE->value, $alertSubject->siteReport->site),
             $alertSubject instanceof SiteReport => $this->urlGenerator->route(RouteName::SITE->value, $alertSubject->site),
@@ -35,6 +37,7 @@ readonly class AlertSubjectUrl
     {
         return match (true) {
             $alertSubject instanceof Repository => $this->urlGenerator->route(RouteName::REPOSITORY->value, $alertSubject),
+            $alertSubject instanceof Server => $this->urlGenerator->route(RouteName::SERVER->value, $alertSubject),
             $alertSubject instanceof Site => $this->urlGenerator->route(RouteName::SITE->value, $alertSubject),
             $alertSubject instanceof SiteEndpoint => $this->urlGenerator->route(RouteName::SITE_ENDPOINT_CHECKS->value, [
                 $alertSubject->siteReport->site,

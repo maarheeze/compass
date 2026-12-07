@@ -11,6 +11,7 @@ use Maarheeze\Compass\Alerts\AlertType;
 use Maarheeze\Compass\Alerts\AlertTypes;
 use Maarheeze\Compass\Http\AlertHistoryEntryFilter;
 use Maarheeze\Compass\Models\Repository;
+use Maarheeze\Compass\Models\Server;
 use Maarheeze\Compass\Models\Site;
 use Maarheeze\Uuid\Uuid;
 use Webmozart\Assert\Assert;
@@ -42,6 +43,16 @@ class AlertHistoryEntryFilterRequest extends FormRequest
                 'nullable',
                 'uuid',
                 Rule::exists(Repository::class, 'id'),
+            ],
+            AlertHistoryEntryFilter::SERVER_PARAMETER => [
+                'nullable',
+                'uuid',
+                Rule::exists(Server::class, 'id'),
+                sprintf(
+                    'prohibits:%s,%s',
+                    AlertHistoryEntryFilter::REPOSITORY_PARAMETER,
+                    AlertHistoryEntryFilter::SITE_PARAMETER,
+                ),
             ],
             AlertHistoryEntryFilter::SITE_PARAMETER => [
                 'nullable',
@@ -87,6 +98,19 @@ class AlertHistoryEntryFilterRequest extends FormRequest
             ->firstOrFail();
     }
 
+    private function selectedServer(): ?Server
+    {
+        $serverId = $this->validated(AlertHistoryEntryFilter::SERVER_PARAMETER);
+
+        if ($serverId === null) {
+            return null;
+        }
+
+        return Server::query()
+            ->whereKey(Uuid::fromString(Assert::string($serverId)))
+            ->firstOrFail();
+    }
+
     private function site(): ?Site
     {
         $siteId = $this->validated(AlertHistoryEntryFilter::SITE_PARAMETER);
@@ -100,8 +124,14 @@ class AlertHistoryEntryFilterRequest extends FormRequest
             ->firstOrFail();
     }
 
-    private function subject(): Repository|Site|null
+    private function subject(): Repository|Server|Site|null
     {
+        $server = $this->selectedServer();
+
+        if ($server !== null) {
+            return $server;
+        }
+
         $site = $this->site();
 
         if ($site !== null) {

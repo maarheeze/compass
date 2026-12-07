@@ -5,6 +5,7 @@ declare(strict_types=1);
 use Illuminate\Contracts\Translation\Translator;
 use Maarheeze\Compass\Http\RouteName;
 use Maarheeze\Compass\Models\Repository;
+use Maarheeze\Compass\Models\Server;
 use Maarheeze\Compass\Models\Site;
 use Maarheeze\Compass\Models\SiteEndpoint;
 use Maarheeze\Compass\Models\SiteReport;
@@ -30,6 +31,15 @@ test('subject list url is the site list for a site, its report or its endpoint',
 
     expect($alertSubjectBreadcrumb->subjectListUrl)
         ->toBe(route(RouteName::SITES));
+});
+
+test('subject list url is the server list for a server', function (): void {
+    $server = Server::factory()->create();
+
+    $alertSubjectBreadcrumb = $this->application()->make(AlertSubjectBreadcrumb::class, ['alertSubject' => $server]);
+
+    expect($alertSubjectBreadcrumb->subjectListUrl)
+        ->toBe(route(RouteName::SERVERS));
 });
 
 test('subject list label is the navigation label of the repository list for a repository', function (): void {

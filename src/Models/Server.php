@@ -10,10 +10,14 @@ use Illuminate\Database\Eloquent\HasBuilder;
 use Illuminate\Database\Eloquent\HasCollection;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Maarheeze\Compass\Alerts\AlertSubject;
+use Maarheeze\Compass\Collections\AlertCheckCollection;
+use Maarheeze\Compass\Collections\AlertCollection;
 use Maarheeze\Compass\Collections\ServerCollection;
 use Maarheeze\Compass\Collections\SiteCollection;
 use Maarheeze\Compass\Database\Factories\ServerFactory;
 use Maarheeze\Compass\Models\Builders\ServerBuilder;
+use Maarheeze\Compass\Models\Concerns\HasAlerts;
 use Maarheeze\Uuid\Laravel\Model\Concerns\HasUuidAsId;
 use Maarheeze\Uuid\Uuid;
 
@@ -26,11 +30,14 @@ use Maarheeze\Uuid\Uuid;
  * @property string $source
  * @property CarbonImmutable $updated_at
  *
+ * @property-read AlertCheckCollection $alertChecks
+ * @property-read AlertCollection $alerts
  * @property-read SiteCollection $sites
  * @property-read int $sites_count
  */
-class Server extends Model
+class Server extends Model implements AlertSubject
 {
+    use HasAlerts;
     /** @use HasBuilder<ServerBuilder> */
     use HasBuilder;
     /** @use HasCollection<ServerCollection> */

@@ -3,8 +3,14 @@
 declare(strict_types=1);
 
 use Illuminate\Pagination\LengthAwarePaginator;
+use Maarheeze\Compass\Alerts\ConditionState;
+use Maarheeze\Compass\Collections\AlertCheckCollection;
+use Maarheeze\Compass\Collections\AlertCollection;
 use Maarheeze\Compass\Collections\SiteCollection;
+use Maarheeze\Compass\Http\AlertHistoryEntryFilter;
 use Maarheeze\Compass\Http\RouteName;
+use Maarheeze\Compass\Models\Alert;
+use Maarheeze\Compass\Models\AlertCheck;
 use Maarheeze\Compass\Models\Server;
 use Maarheeze\Compass\Models\Site;
 use Maarheeze\Compass\Models\User;
@@ -43,4 +49,45 @@ test('show contains only the sites on the server', function (): void {
     $response->assertViewHas('sites', static function (SiteCollection $viewSites) use ($site): bool {
         return Assert::isInstanceOf($viewSites->sole(), Site::class)->is($site);
     });
+});
+
+test('show contains the alerts of the server that are not done', function (): void {
+    $server = Server::factory()->create();
+    $alert = Alert::factory()
+        ->active()
+        ->for($server, 'subject')
+        ->create();
+    $this->actingAs(User::factory()->create(), AuthenticationProvider::GUARD);
+
+    $response = $this->get(route(RouteName::SERVER, $server));
+
+    $response->assertViewHas('alerts', static function (AlertCollection $viewAlerts) use ($alert): bool {
+        return Assert::isInstanceOf($viewAlerts->sole(), Alert::class)->is($alert);
+    });
+});
+
+test('show contains the checks of the server that apply', function (): void {
+    $server = Server::factory()->create();
+    $applicableAlertCheck = AlertCheck::factory()
+        ->for($server, 'subject')
+        ->create(['condition' => fake()->randomElement([ConditionState::ACTIVE, ConditionState::RESOLVED])]);
+    $this->actingAs(User::factory()->create(), AuthenticationProvider::GUARD);
+
+    $response = $this->get(route(RouteName::SERVER, $server));
+
+    $response->assertViewHas(
+        'alertChecks',
+        static function (AlertCheckCollection $viewAlertChecks) use ($applicableAlertCheck): bool {
+            return $viewAlertChecks->sole()->is($applicableAlertCheck);
+        },
+    );
+});
+
+test('show links to the recent alerts of the server', function (): void {
+    $server = Server::factory()->create();
+    $this->actingAs(User::factory()->create(), AuthenticationProvider::GUARD);
+
+    $response = $this->get(route(RouteName::SERVER, $server));
+
+    $response->assertViewHas('recentAlertsUrl', route(RouteName::ALERTS, AlertHistoryEntryFilter::serverRouteParameters($server)));
 });

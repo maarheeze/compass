@@ -10,6 +10,7 @@ use Maarheeze\Compass\Http\AlertHistoryEntryFilter;
 use Maarheeze\Compass\Models\Alert;
 use Maarheeze\Compass\Models\AlertHistoryEntry;
 use Maarheeze\Compass\Models\Repository;
+use Maarheeze\Compass\Models\Server;
 use Maarheeze\Compass\Models\Site;
 use Maarheeze\Compass\Models\SiteEndpoint;
 use Maarheeze\Compass\View\FilterOption;
@@ -207,6 +208,15 @@ test('repository route parameters select the repository', function (): void {
         ->toBe([AlertHistoryEntryFilter::REPOSITORY_PARAMETER => $repository->id->toString()]);
 });
 
+test('server route parameters select the server', function (): void {
+    $server = Server::factory()->create();
+
+    $serverRouteParameters = AlertHistoryEntryFilter::serverRouteParameters($server);
+
+    expect($serverRouteParameters)
+        ->toBe([AlertHistoryEntryFilter::SERVER_PARAMETER => $server->id->toString()]);
+});
+
 test('alert history entries of a site are the entries of the alerts of the site and its endpoints', function (): void {
     $siteEndpoint = SiteEndpoint::factory()->create();
     $siteAlert = Alert::factory()
@@ -241,13 +251,17 @@ test('subject filter is absent without a subject', function (): void {
         ->toBeNull();
 });
 
-test('subject filter is filtered on the repository or the site', function (): void {
+test('subject filter is filtered on the repository, the server or the site', function (): void {
     $alertHistoryEntryFilter = new AlertHistoryEntryFilter(null, null, Repository::factory()->create());
 
     $subjectFilter = $alertHistoryEntryFilter->subjectFilter(AlertHistoryEntry::query(), $this->application()->make(Translator::class));
 
     expect($subjectFilter?->parameterNames)
-        ->toBe([AlertHistoryEntryFilter::REPOSITORY_PARAMETER, AlertHistoryEntryFilter::SITE_PARAMETER]);
+        ->toBe([
+            AlertHistoryEntryFilter::REPOSITORY_PARAMETER,
+            AlertHistoryEntryFilter::SERVER_PARAMETER,
+            AlertHistoryEntryFilter::SITE_PARAMETER,
+        ]);
 });
 
 test('subject filter holds only the subject, selected by its route parameters', function (): void {

@@ -36,6 +36,7 @@ use Maarheeze\Compass\Http\ItemsPerPage;
 use Maarheeze\Compass\Http\RouteName;
 use Maarheeze\Compass\Models\Repository;
 use Maarheeze\Compass\Models\Run;
+use Maarheeze\Compass\Models\Server;
 use Maarheeze\Compass\Models\Site;
 use Maarheeze\Compass\Models\SiteEndpoint;
 use Maarheeze\Compass\Models\SiteReport;
@@ -157,6 +158,7 @@ class CompassServiceProvider extends ServiceProvider
 
         Relation::morphMap([
             'repository' => Repository::class,
+            'server' => Server::class,
             'site' => Site::class,
             'site-endpoint' => SiteEndpoint::class,
             'site-report' => SiteReport::class,

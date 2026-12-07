@@ -13,6 +13,7 @@ use Maarheeze\Compass\Http\RouteName;
 use Maarheeze\Compass\Models\Alert;
 use Maarheeze\Compass\Models\AlertHistoryEntry;
 use Maarheeze\Compass\Models\Repository;
+use Maarheeze\Compass\Models\Server;
 use Maarheeze\Compass\Models\Site;
 use Maarheeze\Compass\Models\User;
 use Maarheeze\Compass\Providers\AuthenticationProvider;
@@ -648,6 +649,28 @@ test('index on a repository hands over the subject filter', function (): void {
     $response->assertViewHas('subjectFilter', static function (Filter $subjectFilter) use ($repository): bool {
         return $subjectFilter->options->sole()->queryParameters === AlertHistoryEntryFilter::repositoryRouteParameters($repository);
     });
+});
+
+test('index on a server hands over the subject filter', function (): void {
+    $server = Server::factory()->create();
+    $this->actingAs(User::factory()->create(), AuthenticationProvider::GUARD);
+
+    $response = $this->get(route(RouteName::ALERTS, AlertHistoryEntryFilter::serverRouteParameters($server)));
+
+    $response->assertViewHas('subjectFilter', static function (Filter $subjectFilter) use ($server): bool {
+        return $subjectFilter->options->sole()->queryParameters === AlertHistoryEntryFilter::serverRouteParameters($server);
+    });
+});
+
+test('index refuses a server and a site together', function (): void {
+    $this->actingAs(User::factory()->create(), AuthenticationProvider::GUARD);
+
+    $response = $this->get(route(RouteName::ALERTS, [
+        ...AlertHistoryEntryFilter::serverRouteParameters(Server::factory()->create()),
+        ...AlertHistoryEntryFilter::siteRouteParameters(Site::factory()->create()),
+    ]));
+
+    $response->assertInvalid(AlertHistoryEntryFilter::SERVER_PARAMETER);
 });
 
 test('index without a subject hands over no subject filter', function (): void {

@@ -6,6 +6,7 @@ use Maarheeze\Compass\Http\AlertSubjectUrl;
 use Maarheeze\Compass\Http\EndpointPathRouteParameter;
 use Maarheeze\Compass\Http\RouteName;
 use Maarheeze\Compass\Models\Repository;
+use Maarheeze\Compass\Models\Server;
 use Maarheeze\Compass\Models\Site;
 use Maarheeze\Compass\Models\SiteEndpoint;
 use Maarheeze\Compass\Models\SiteReport;
@@ -92,4 +93,24 @@ test('subject page url is the compass page of the site of a site report', functi
 
     expect($subjectPageUrl)
         ->toBe(route(RouteName::SITE, $siteReport->site));
+});
+
+test('url is the compass page of a server', function (): void {
+    $server = Server::factory()->create();
+
+    $alertSubjectUrl = $this->application()->make(AlertSubjectUrl::class);
+    $url = $alertSubjectUrl->url($server);
+
+    expect($url)
+        ->toBe(route(RouteName::SERVER, $server));
+});
+
+test('subject page url is the compass page of a server', function (): void {
+    $server = Server::factory()->create();
+
+    $alertSubjectUrl = $this->application()->make(AlertSubjectUrl::class);
+    $subjectPageUrl = $alertSubjectUrl->subjectPageUrl($server);
+
+    expect($subjectPageUrl)
+        ->toBe(route(RouteName::SERVER, $server));
 });

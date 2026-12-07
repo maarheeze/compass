@@ -11,6 +11,7 @@ use Maarheeze\Compass\Collections\AlertTypeCollection;
 use Maarheeze\Compass\Collections\FilterOptionCollection;
 use Maarheeze\Compass\Models\Builders\AlertHistoryEntryBuilder;
 use Maarheeze\Compass\Models\Repository;
+use Maarheeze\Compass\Models\Server;
 use Maarheeze\Compass\Models\Site;
 use Maarheeze\Compass\View\Filter;
 use Maarheeze\Compass\View\FilterOption;
@@ -21,12 +22,13 @@ readonly class AlertHistoryEntryFilter
     public const string ALERT_TYPE_PARAMETER = 'alert-type';
     public const string ENTRY_TYPE_PARAMETER = 'entry-type';
     public const string REPOSITORY_PARAMETER = 'repository';
+    public const string SERVER_PARAMETER = 'server';
     public const string SITE_PARAMETER = 'site';
 
     public function __construct(
         public ?AlertType $alertType,
         public ?AlertHistoryEntryType $entryType,
-        public Repository|Site|null $subject,
+        public Repository|Server|Site|null $subject,
     ) {
     }
 
@@ -52,6 +54,14 @@ readonly class AlertHistoryEntryFilter
     public static function repositoryRouteParameters(Repository $repository): array
     {
         return [self::REPOSITORY_PARAMETER => $repository->id->toString()];
+    }
+
+    /**
+     * @return array<string, string>
+     */
+    public static function serverRouteParameters(Server $server): array
+    {
+        return [self::SERVER_PARAMETER => $server->id->toString()];
     }
 
     /**
@@ -106,7 +116,7 @@ readonly class AlertHistoryEntryFilter
 
         return new Filter(
             Assert::string($translator->get('compass::alert.subject')),
-            [self::REPOSITORY_PARAMETER, self::SITE_PARAMETER],
+            [self::REPOSITORY_PARAMETER, self::SERVER_PARAMETER, self::SITE_PARAMETER],
             new FilterOptionCollection([
                 new FilterOption(
                     $this->subject->name,
@@ -148,10 +158,11 @@ readonly class AlertHistoryEntryFilter
     /**
      * @return array<string, string>
      */
-    private function subjectRouteParameters(Repository|Site $subject): array
+    private function subjectRouteParameters(Repository|Server|Site $subject): array
     {
         return match (true) {
             $subject instanceof Repository => self::repositoryRouteParameters($subject),
+            $subject instanceof Server => self::serverRouteParameters($subject),
             $subject instanceof Site => self::siteRouteParameters($subject),
         };
     }
