@@ -34,7 +34,7 @@
                             @endif
                         </x-compass::fact>
                         <x-compass::fact :label="__('compass::site.server')">
-                            <span title="{{ $site->server->ip_address }}">{{ $site->server->name }}</span>
+                            <x-compass::server-link :server="$site->server" />
                         </x-compass::fact>
                         @if ($site->php_version)
                             <x-compass::fact :label="__('compass::site.php_version')">{{ $site->php_version }}</x-compass::fact>

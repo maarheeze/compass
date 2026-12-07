@@ -13,6 +13,7 @@ use Maarheeze\Compass\Models\Alert;
 use Maarheeze\Compass\Models\Issue;
 use Maarheeze\Compass\Models\PullRequest;
 use Maarheeze\Compass\Models\Repository;
+use Maarheeze\Compass\Models\Server;
 use Maarheeze\Compass\Models\Site;
 use Maarheeze\Compass\Models\User;
 use Maarheeze\Compass\Providers\AuthenticationProvider;
@@ -71,13 +72,29 @@ test('data tabs mark the repositories tab as active on an npm package page', fun
         ->toBe(route(RouteName::REPOSITORIES));
 });
 
+test('data tabs mark the servers tab as active on a server page', function (): void {
+    $this->actingAs(User::factory()->create(), AuthenticationProvider::GUARD);
+    $request = Request::create(route(RouteName::SERVER, fake()->uuid()));
+    $request->setRouteResolver(function () use ($request): Route {
+        return $this->application()
+            ->make(Router::class)
+            ->getRoutes()
+            ->match($request);
+    });
+
+    $navigation = $this->application()->make(Navigation::class, ['request' => $request]);
+
+    expect($navigation->dataTabs->where('isActive', true)->sole()->url)
+        ->toBe(route(RouteName::SERVERS));
+});
+
 test('data tabs label each tab with its translated label', function (): void {
     $this->actingAs(User::factory()->create(), AuthenticationProvider::GUARD);
 
     $navigation = $this->application()->make(Navigation::class);
 
     expect($navigation->dataTabs->pluck('label')->all())
-        ->toBe(['Dashboard', 'Repositories', 'Issues', 'Pull requests', 'Sites']);
+        ->toBe(['Dashboard', 'Repositories', 'Issues', 'Pull requests', 'Sites', 'Servers']);
 });
 
 test('data tabs count the rows of their page', function (): void {
@@ -94,15 +111,16 @@ test('data tabs count the rows of their page', function (): void {
     PullRequest::factory()
         ->count($pullRequestCount)
         ->create(['repository_id' => null]);
+    $server = Server::factory()->create();
     $siteCount = fake()->numberBetween(1, 3);
     Site::factory()
         ->count($siteCount)
-        ->create();
+        ->create(['server_id' => $server->id]);
 
     $navigation = $this->application()->make(Navigation::class);
 
     expect($navigation->dataTabs->pluck('count')->all())
-        ->toBe([0, $repositoryCount, $issueCount, $pullRequestCount, $siteCount]);
+        ->toBe([0, $repositoryCount, $issueCount, $pullRequestCount, $siteCount, 1]);
 });
 
 test('dashboard tab counts the alerts that are not done, muted ones included', function (): void {

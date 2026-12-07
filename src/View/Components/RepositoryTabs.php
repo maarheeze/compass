@@ -56,7 +56,7 @@ class RepositoryTabs extends Component
             new NavigationTab(
                 $urlGenerator->route(RouteName::REPOSITORY_SITES->value, $repository),
                 Assert::string($translator->get('compass::navigation.sites')),
-                'compass::icons.server',
+                'compass::icons.globe',
                 $request->routeIs(RouteName::REPOSITORY_SITES->value),
                 $repository->sites()->count(),
             ),

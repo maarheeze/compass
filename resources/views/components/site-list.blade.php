@@ -2,7 +2,7 @@
 
 <x-compass::list>
     <x-slot:icon>
-        <x-compass::icons.server />
+        <x-compass::icons.globe />
     </x-slot:icon>
     <x-slot:title>{{ __('compass::navigation.sites') }}</x-slot:title>
     <x-slot:empty>{{ __('compass::site.none') }}</x-slot:empty>

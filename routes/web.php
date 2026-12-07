@@ -17,6 +17,7 @@ use Maarheeze\Compass\Http\Controllers\NpmPackageVersionController;
 use Maarheeze\Compass\Http\Controllers\PullRequestController;
 use Maarheeze\Compass\Http\Controllers\RepositoryController;
 use Maarheeze\Compass\Http\Controllers\RunController;
+use Maarheeze\Compass\Http\Controllers\ServerController;
 use Maarheeze\Compass\Http\Controllers\SettingsController;
 use Maarheeze\Compass\Http\Controllers\SiteClientSettingsController;
 use Maarheeze\Compass\Http\Controllers\SiteController;
@@ -73,6 +74,9 @@ Route::middleware('web')
             Route::get('/packages/npm/{packageName}', [NpmPackageController::class, 'show'])
                 ->where('packageName', '.+')
                 ->name(RouteName::NPM_PACKAGE);
+
+            Route::get('/servers', [ServerController::class, 'index'])->name(RouteName::SERVERS);
+            Route::get('/servers/{server}', [ServerController::class, 'show'])->name(RouteName::SERVER);
 
             Route::prefix('/sites')->group(static function (): void {
                 Route::get('/', [SiteController::class, 'index'])->name(RouteName::SITES);

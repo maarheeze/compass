@@ -6,12 +6,14 @@ namespace Maarheeze\Compass\Models;
 
 use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\HasBuilder;
 use Illuminate\Database\Eloquent\HasCollection;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Maarheeze\Compass\Collections\ServerCollection;
 use Maarheeze\Compass\Collections\SiteCollection;
 use Maarheeze\Compass\Database\Factories\ServerFactory;
+use Maarheeze\Compass\Models\Builders\ServerBuilder;
 use Maarheeze\Uuid\Laravel\Model\Concerns\HasUuidAsId;
 use Maarheeze\Uuid\Uuid;
 
@@ -25,15 +27,19 @@ use Maarheeze\Uuid\Uuid;
  * @property CarbonImmutable $updated_at
  *
  * @property-read SiteCollection $sites
+ * @property-read int $sites_count
  */
 class Server extends Model
 {
+    /** @use HasBuilder<ServerBuilder> */
+    use HasBuilder;
     /** @use HasCollection<ServerCollection> */
     use HasCollection;
     /** @use HasFactory<ServerFactory> */
     use HasFactory;
     use HasUuidAsId;
 
+    protected static string $builder = ServerBuilder::class;
     protected static string $collectionClass = ServerCollection::class;
 
     /**

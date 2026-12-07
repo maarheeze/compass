@@ -11,5 +11,6 @@ return [
     'pull_requests' => 'Pull requests',
     'repositories' => 'Repositories',
     'runs' => 'Runs',
+    'servers' => 'Servers',
     'sites' => 'Sites',
 ];

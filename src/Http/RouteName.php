@@ -40,6 +40,8 @@ enum RouteName: string
     case REPOSITORY_SITES = 'compass.repository.sites';
     case RUNS = 'compass.runs';
     case RUNS_RUN = 'compass.runs.run';
+    case SERVER = 'compass.server';
+    case SERVERS = 'compass.servers';
     case SETTINGS_EDIT = 'compass.settings.edit';
     case SETTINGS_UPDATE = 'compass.settings.update';
     case SITE = 'compass.site';

@@ -20,6 +20,7 @@ use Maarheeze\Compass\Models\Alert;
 use Maarheeze\Compass\Models\Issue;
 use Maarheeze\Compass\Models\PullRequest;
 use Maarheeze\Compass\Models\Repository;
+use Maarheeze\Compass\Models\Server;
 use Maarheeze\Compass\Models\Site;
 use Maarheeze\Compass\Models\User;
 use Maarheeze\Compass\Queue\FailedJobs;
@@ -114,7 +115,7 @@ class Navigation extends Component
             new NavigationTab(
                 $urlGenerator->route(RouteName::SITES->value),
                 Assert::string($translator->get('compass::navigation.sites')),
-                'compass::icons.server',
+                'compass::icons.globe',
                 $request->routeIs(
                     RouteName::SITES->value,
                     RouteName::SITE->value,
@@ -124,6 +125,13 @@ class Navigation extends Component
                     RouteName::SITE_CLIENT_SETTINGS_EDIT->value,
                 ),
                 Site::query()->count(),
+            ),
+            new NavigationTab(
+                $urlGenerator->route(RouteName::SERVERS->value),
+                Assert::string($translator->get('compass::navigation.servers')),
+                'compass::icons.server',
+                $request->routeIs(RouteName::SERVERS->value, RouteName::SERVER->value),
+                Server::query()->count(),
             ),
         ]);
     }
