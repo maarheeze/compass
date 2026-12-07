@@ -6,6 +6,7 @@ namespace Maarheeze\Compass\Collector\Npm\Lock;
 
 use JsonException;
 use Maarheeze\Compass\Collections\PackageLockPackageCollection;
+use Maarheeze\Compass\Collector\CollectorLogger;
 use Maarheeze\Compass\Collector\PackageSection;
 use Maarheeze\Compass\Models\PackageLockPackage;
 use Webmozart\Assert\Assert;
@@ -24,12 +25,25 @@ readonly class PackageLockReader
 {
     private const string NODE_MODULES_PREFIX = 'node_modules/';
 
+    private const int NPM_6_LOCK_FILE_VERSION = 1;
+
+    public function __construct(
+        private CollectorLogger $collectorLogger,
+    ) {
+    }
+
     /**
      * @throws JsonException
      */
     public function read(string $json): PackageLockSummary
     {
         $packageLock = Assert::isArray(json_decode($json, true, flags: JSON_THROW_ON_ERROR));
+
+        if ($packageLock['lockfileVersion'] === self::NPM_6_LOCK_FILE_VERSION) {
+            $this->collectorLogger->debug('Package lock skipped, lock file version 1 is not read');
+
+            return new PackageLockSummary(new PackageLockPackageCollection());
+        }
 
         Assert::inArray($packageLock['lockfileVersion'], [2, 3]);
 

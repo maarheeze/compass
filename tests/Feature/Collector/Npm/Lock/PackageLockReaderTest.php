@@ -116,10 +116,17 @@ test('locked packages leave out a linked package', function (): void {
         ->toBeEmpty();
 });
 
-test('read refuses a lock file of version 1', function (): void {
+test('locked packages are empty for a lock file of version 1', function (): void {
     $packageLockReader = $this->application()->make(PackageLockReader::class);
-    $packageLockReader->read(json_encode([
+    $packageLockSummary = $packageLockReader->read(json_encode([
         'lockfileVersion' => 1,
-        'dependencies' => [],
+        'dependencies' => [
+            fake()->slug() => [
+                'version' => fake()->semver(),
+            ],
+        ],
     ], JSON_THROW_ON_ERROR));
-})->throws(InvalidArgumentException::class);
+
+    expect($packageLockSummary->lockedPackages)
+        ->toBeEmpty();
+});
