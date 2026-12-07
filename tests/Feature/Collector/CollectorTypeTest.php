@@ -7,6 +7,7 @@ use Maarheeze\Compass\Collector\Issues\Jobs\CollectIssues;
 use Maarheeze\Compass\Collector\PullRequests\Jobs\CollectPullRequests;
 use Maarheeze\Compass\Collector\QueuePriority;
 use Maarheeze\Compass\Collector\Repositories\Jobs\CollectRepositories;
+use Maarheeze\Compass\Collector\ServerMonitors\Jobs\CollectServerMonitorsOfServers;
 use Maarheeze\Compass\Collector\SiteProcesses\Jobs\CollectSiteProcessesOfSites;
 use Maarheeze\Compass\Collector\Sites\Jobs\CollectSites;
 use Maarheeze\Compass\Collector\WorkflowRuns\Jobs\CollectWorkflowRunsOfRepositories;
@@ -24,6 +25,7 @@ test('job is the job that collects the collector type', function (
     'issues' => [CollectorType::ISSUES, CollectIssues::class],
     'pull requests' => [CollectorType::PULL_REQUESTS, CollectPullRequests::class],
     'repositories' => [CollectorType::REPOSITORIES, CollectRepositories::class],
+    'server monitors' => [CollectorType::SERVER_MONITORS, CollectServerMonitorsOfServers::class],
     'site processes' => [CollectorType::SITE_PROCESSES, CollectSiteProcessesOfSites::class],
     'sites' => [CollectorType::SITES, CollectSites::class],
     'workflow runs' => [CollectorType::WORKFLOW_RUNS, CollectWorkflowRunsOfRepositories::class],
@@ -41,6 +43,7 @@ test('scheduled priority is the queue priority of a scheduled run of the collect
     'issues' => [CollectorType::ISSUES, QueuePriority::MEDIUM],
     'pull requests' => [CollectorType::PULL_REQUESTS, QueuePriority::MEDIUM],
     'repositories' => [CollectorType::REPOSITORIES, QueuePriority::LOW],
+    'server monitors' => [CollectorType::SERVER_MONITORS, QueuePriority::LOW],
     'site processes' => [CollectorType::SITE_PROCESSES, QueuePriority::LOW],
     'sites' => [CollectorType::SITES, QueuePriority::MEDIUM],
     'workflow runs' => [CollectorType::WORKFLOW_RUNS, QueuePriority::LOW],
@@ -62,6 +65,7 @@ test('requires schedule is false for the collector types that do not need one', 
     'issues' => [CollectorType::ISSUES],
     'pull requests' => [CollectorType::PULL_REQUESTS],
     'repositories' => [CollectorType::REPOSITORIES],
+    'server monitors' => [CollectorType::SERVER_MONITORS],
     'site processes' => [CollectorType::SITE_PROCESSES],
     'sites' => [CollectorType::SITES],
 ]);

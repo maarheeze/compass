@@ -38,3 +38,25 @@ test('listed page has the given number of servers per page', function (): void {
     expect($listedServersPage->perPage())
         ->toBe($itemsPerPage);
 });
+
+test('of source keeps a server of the source', function (): void {
+    $serverOfSource = Server::factory()->create();
+
+    $serversOfSource = Server::query()
+        ->ofSource($serverOfSource->source)
+        ->get();
+
+    expect($serversOfSource->sole()->is($serverOfSource))
+        ->toBeTrue();
+});
+
+test('of source leaves out a server of another source', function (): void {
+    Server::factory()->create(['source' => fake()->unique()->slug()]);
+
+    $serversOfSource = Server::query()
+        ->ofSource(fake()->unique()->slug())
+        ->get();
+
+    expect($serversOfSource)
+        ->toBeEmpty();
+});

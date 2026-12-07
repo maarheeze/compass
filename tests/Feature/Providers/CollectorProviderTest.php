@@ -11,11 +11,13 @@ use Maarheeze\Compass\Collector\Issues\IssuesCollector;
 use Maarheeze\Compass\Collector\Issues\IssueType;
 use Maarheeze\Compass\Collector\PullRequests\PullRequestsCollector;
 use Maarheeze\Compass\Collector\Repositories\RepositoriesCollector;
+use Maarheeze\Compass\Collector\ServerMonitors\ServerMonitorsCollector;
 use Maarheeze\Compass\Collector\SiteDomains\SiteDomainsCollector;
 use Maarheeze\Compass\Collector\SiteProcesses\SiteProcessesCollector;
 use Maarheeze\Compass\Collector\SiteReports\Client\SiteClient;
 use Maarheeze\Compass\Collector\Sites\SitesCollector;
 use Maarheeze\Compass\Collector\SourceDrivers;
+use Maarheeze\Compass\Models\Server;
 use Maarheeze\Compass\Models\Site;
 use Maarheeze\Compass\Models\SiteReport;
 use Webmozart\Assert\Assert;
@@ -345,6 +347,39 @@ test('a forge source collects the processes of a site of its organisation with i
 
     $sourceDrivers = $this->application()->make(SourceDrivers::class);
     $sourceDrivers->collector($source, SiteProcessesCollector::class)->siteProcesses($site);
+
+    $http->assertSent(static function (HttpRequest $request) use ($organisation, $token): bool {
+        return str_starts_with($request->url(), sprintf('https://forge.laravel.com/api/orgs/%s/', $organisation))
+            && $request->hasHeader('Authorization', sprintf('Bearer %s', $token));
+    });
+});
+
+test('a forge source collects the monitors of a server of its organisation with its token', function (): void {
+    $source = fake()->slug();
+    $organisation = fake()->slug();
+    $token = fake()->sha1();
+    $this->setConfiguration('compass.sources', [
+        $source => [
+            'driver' => 'forge',
+            'organisation' => $organisation,
+            'token' => $token,
+            'requests_per_minute' => fake()->numberBetween(10, 100),
+            'server_pattern' => '/.*/',
+        ],
+    ]);
+    $server = Server::factory()->create();
+    $http = $this->application()->make(HttpFactory::class);
+    $http->fake([
+        '*' => HttpFactory::response([
+            'data' => [],
+            'meta' => [
+                'next_cursor' => null,
+            ],
+        ]),
+    ]);
+
+    $sourceDrivers = $this->application()->make(SourceDrivers::class);
+    $sourceDrivers->collector($source, ServerMonitorsCollector::class)->serverMonitors($server);
 
     $http->assertSent(static function (HttpRequest $request) use ($organisation, $token): bool {
         return str_starts_with($request->url(), sprintf('https://forge.laravel.com/api/orgs/%s/', $organisation))

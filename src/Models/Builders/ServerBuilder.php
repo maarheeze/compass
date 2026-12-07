@@ -25,4 +25,9 @@ class ServerBuilder extends Builder
             ->paginate($itemsPerPage->value)
             ->withQueryString();
     }
+
+    public function ofSource(string $source): self
+    {
+        return $this->where('source', $source);
+    }
 }

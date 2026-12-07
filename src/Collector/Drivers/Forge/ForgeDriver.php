@@ -5,18 +5,21 @@ declare(strict_types=1);
 namespace Maarheeze\Compass\Collector\Drivers\Forge;
 
 use Generator;
+use Maarheeze\Compass\Collections\CollectedServerMonitorCollection;
 use Maarheeze\Compass\Collections\CollectedSiteCollection;
 use Maarheeze\Compass\Collections\CollectedSiteDomainCollection;
 use Maarheeze\Compass\Collector\CollectingFailed;
 use Maarheeze\Compass\Collector\CollectorLogger;
 use Maarheeze\Compass\Collector\RequestBudgetExhausted;
+use Maarheeze\Compass\Collector\ServerMonitors\ServerMonitorsCollector;
 use Maarheeze\Compass\Collector\SiteDomains\SiteDomainsCollector;
 use Maarheeze\Compass\Collector\SiteProcesses\CollectedSiteProcesses;
 use Maarheeze\Compass\Collector\SiteProcesses\SiteProcessesCollector;
 use Maarheeze\Compass\Collector\Sites\SitesCollector;
+use Maarheeze\Compass\Models\Server;
 use Maarheeze\Compass\Models\Site;
 
-readonly class ForgeDriver implements SiteDomainsCollector, SiteProcessesCollector, SitesCollector
+readonly class ForgeDriver implements ServerMonitorsCollector, SiteDomainsCollector, SiteProcessesCollector, SitesCollector
 {
     public function __construct(
         private CollectorLogger $collectorLogger,
@@ -24,6 +27,21 @@ readonly class ForgeDriver implements SiteDomainsCollector, SiteProcessesCollect
         private string $organisation,
         private string $serverPattern,
     ) {
+    }
+
+    /**
+     * @throws CollectingFailed
+     * @throws RequestBudgetExhausted
+     */
+    public function serverMonitors(Server $server): CollectedServerMonitorCollection
+    {
+        $serverMonitorsQuery = new ServerMonitorsQuery($this->forgeClient, $this->organisation);
+
+        try {
+            return $serverMonitorsQuery->serverMonitors($server);
+        } catch (ForgeRequestFailed $forgeRequestFailed) {
+            throw CollectingFailed::fromThrowable($forgeRequestFailed);
+        }
     }
 
     /**

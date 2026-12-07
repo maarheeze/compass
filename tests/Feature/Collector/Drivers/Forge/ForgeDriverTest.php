@@ -11,7 +11,26 @@ use Maarheeze\Compass\Collector\Drivers\Forge\ForgeClient;
 use Maarheeze\Compass\Collector\Drivers\Forge\ForgeDriver;
 use Maarheeze\Compass\Collector\HttpExchangeLogger;
 use Maarheeze\Compass\Collector\RequestBudget;
+use Maarheeze\Compass\Models\Server;
 use Maarheeze\Compass\Models\Site;
+
+test('server monitors throws collecting failed when forge fails', function (): void {
+    $http = $this->application()->make(HttpFactory::class);
+    $http->fake(['*' => HttpFactory::response(null, 500)]);
+
+    $forgeDriver = new ForgeDriver(
+        $this->application()->make(CollectorLogger::class),
+        new ForgeClient(
+            $http,
+            $this->application()->make(HttpExchangeLogger::class),
+            fake()->sha1(),
+            new RequestBudget($this->application()->make(RateLimiter::class), fake()->slug(), fake()->numberBetween(10, 100)),
+        ),
+        fake()->slug(),
+        '/.*/',
+    );
+    $forgeDriver->serverMonitors(Server::factory()->create());
+})->throws(CollectingFailed::class);
 
 test('site domains throws collecting failed when forge fails', function (): void {
     $http = $this->application()->make(HttpFactory::class);

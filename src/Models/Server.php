@@ -14,6 +14,7 @@ use Maarheeze\Compass\Alerts\AlertSubject;
 use Maarheeze\Compass\Collections\AlertCheckCollection;
 use Maarheeze\Compass\Collections\AlertCollection;
 use Maarheeze\Compass\Collections\ServerCollection;
+use Maarheeze\Compass\Collections\ServerMonitorCollection;
 use Maarheeze\Compass\Collections\SiteCollection;
 use Maarheeze\Compass\Database\Factories\ServerFactory;
 use Maarheeze\Compass\Models\Builders\ServerBuilder;
@@ -32,6 +33,7 @@ use Maarheeze\Uuid\Uuid;
  *
  * @property-read AlertCheckCollection $alertChecks
  * @property-read AlertCollection $alerts
+ * @property-read ServerMonitorCollection $monitors
  * @property-read SiteCollection $sites
  * @property-read int $sites_count
  */
@@ -65,6 +67,14 @@ class Server extends Model implements AlertSubject
     public function getTable(): string
     {
         return 'compass_servers';
+    }
+
+    /**
+     * @return HasMany<ServerMonitor, $this>
+     */
+    public function monitors(): HasMany
+    {
+        return $this->hasMany(ServerMonitor::class);
     }
 
     /**

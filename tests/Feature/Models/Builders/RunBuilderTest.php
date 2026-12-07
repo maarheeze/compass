@@ -135,6 +135,12 @@ test('run type filter options count the runs of each collector and task in displ
                 RunTypeFilter::collectorTypeRouteParameters(CollectorType::SITE_PROCESSES),
                 null,
             ),
+            new FilterOption(
+                'Server monitors',
+                0,
+                RunTypeFilter::collectorTypeRouteParameters(CollectorType::SERVER_MONITORS),
+                null,
+            ),
             new FilterOption('Site reports', 0, RunTypeFilter::taskTypeRouteParameters(TaskType::SITE_REPORTS), null),
             new FilterOption('Site endpoints', 1, RunTypeFilter::taskTypeRouteParameters(TaskType::SITE_ENDPOINTS), null),
             new FilterOption('Memberships', 0, RunTypeFilter::taskTypeRouteParameters(TaskType::MEMBERSHIPS), null),
