@@ -27,13 +27,11 @@ readonly class HttpExchangeLogger
             $this->collectorLogger->debug('Request sent', [
                 'method' => $request->getMethod(),
                 'url' => (string) $request->getUri(),
-                'body' => (string) $request->getBody(),
             ]);
 
             return $handler($request, $options)->then(function (ResponseInterface $response): ResponseInterface {
                 $this->collectorLogger->debug('Answer received', [
                     'status' => $response->getStatusCode(),
-                    'body' => (string) $response->getBody(),
                 ]);
 
                 return $response;
