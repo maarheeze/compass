@@ -47,7 +47,6 @@ readonly class ServerMonitorSynchroniser
         $serverMonitor->operator = $collectedServerMonitor->operator;
         $serverMonitor->threshold = $collectedServerMonitor->threshold;
         $serverMonitor->state = $collectedServerMonitor->state;
-        $serverMonitor->state_changed_at = $collectedServerMonitor->stateChangedAt;
 
         if (!$serverMonitor->exists) {
             $this->collectorLogger->debug('Server monitor created', ['external_id' => $collectedServerMonitor->externalId]);

@@ -20,7 +20,6 @@ test('store server monitors creates a monitor for a new collected monitor', func
         Assert::isInstanceOf(fake()->randomElement(ServerMonitorOperator::cases()), ServerMonitorOperator::class),
         fake()->randomFloat(2, 0, 100),
         Assert::isInstanceOf(fake()->randomElement(ServerMonitorState::cases()), ServerMonitorState::class),
-        null,
     );
 
     $serverMonitorSynchroniser = $this->application()->make(ServerMonitorSynchroniser::class);
@@ -33,7 +32,6 @@ test('store server monitors creates a monitor for a new collected monitor', func
         'operator' => $collectedServerMonitor->operator,
         'threshold' => $collectedServerMonitor->threshold,
         'state' => $collectedServerMonitor->state,
-        'state_changed_at' => null,
     ]);
 });
 
@@ -45,7 +43,6 @@ test('store server monitors updates the state of a known monitor', function (): 
         $serverMonitor->operator,
         $serverMonitor->threshold,
         ServerMonitorState::ALERT,
-        $serverMonitor->state_changed_at,
     );
 
     $serverMonitorSynchroniser = $this->application()->make(ServerMonitorSynchroniser::class);

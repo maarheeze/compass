@@ -4,8 +4,6 @@ declare(strict_types=1);
 
 namespace Maarheeze\Compass\Collector\ServerMonitors;
 
-use Carbon\CarbonImmutable;
-
 readonly class CollectedServerMonitor
 {
     public function __construct(
@@ -14,7 +12,6 @@ readonly class CollectedServerMonitor
         public ServerMonitorOperator $operator,
         public float $threshold,
         public ServerMonitorState $state,
-        public ?CarbonImmutable $stateChangedAt,
     ) {
     }
 }

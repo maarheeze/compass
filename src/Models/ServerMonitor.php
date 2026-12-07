@@ -25,7 +25,6 @@ use Maarheeze\Uuid\Uuid;
  * @property ServerMonitorOperator $operator
  * @property Uuid $server_id
  * @property ServerMonitorState $state
- * @property ?CarbonImmutable $state_changed_at
  * @property float $threshold
  * @property ServerMonitorType $type
  * @property CarbonImmutable $updated_at
@@ -52,7 +51,6 @@ class ServerMonitor extends Model
             'operator',
             'server_id',
             'state',
-            'state_changed_at',
             'threshold',
             'type',
         ];
@@ -81,7 +79,6 @@ class ServerMonitor extends Model
             'operator' => ServerMonitorOperator::class,
             'server_id' => UuidCast::class,
             'state' => ServerMonitorState::class,
-            'state_changed_at' => 'immutable_datetime',
             'threshold' => 'float',
             'type' => ServerMonitorType::class,
             'updated_at' => 'immutable_datetime',

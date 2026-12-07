@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Maarheeze\Compass\Collector\Drivers\Forge;
 
-use Carbon\CarbonImmutable;
 use Maarheeze\Compass\Collections\CollectedServerMonitorCollection;
 use Maarheeze\Compass\Collector\RequestBudgetExhausted;
 use Maarheeze\Compass\Collector\ServerMonitors\CollectedServerMonitor;
@@ -60,7 +59,6 @@ readonly class ServerMonitorsQuery
             ServerMonitorOperator::from(Assert::string($serverMonitorAttributes['operator'])),
             (float) Assert::numeric($serverMonitorAttributes['threshold']),
             $this->getServerMonitorState(Assert::string($serverMonitorAttributes['state'])),
-            $this->getServerMonitorStateChangedAt($serverMonitorAttributes),
         );
     }
 
@@ -89,17 +87,5 @@ readonly class ServerMonitorsQuery
             'UNKNOWN' => ServerMonitorState::UNKNOWN,
             default => throw new UnexpectedValueException('unknown server monitor state'),
         };
-    }
-
-    /**
-     * @param array<mixed> $serverMonitorAttributes
-     */
-    private function getServerMonitorStateChangedAt(array $serverMonitorAttributes): ?CarbonImmutable
-    {
-        if ($serverMonitorAttributes['state_changed_at'] === null) {
-            return null;
-        }
-
-        return CarbonImmutable::parse(Assert::string($serverMonitorAttributes['state_changed_at']));
     }
 }

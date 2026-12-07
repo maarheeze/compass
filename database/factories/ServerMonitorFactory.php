@@ -33,7 +33,6 @@ class ServerMonitorFactory extends Factory
             'operator' => fake()->randomElement(ServerMonitorOperator::cases()),
             'threshold' => fake()->randomFloat(2, 0, 100),
             'state' => fake()->randomElement(ServerMonitorState::cases()),
-            'state_changed_at' => fake()->optional()->dateTime(),
         ];
     }
 }

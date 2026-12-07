@@ -38,7 +38,6 @@ test('handle stores the monitors forge lists for the server', function (): void 
                             'operator' => $operator->value,
                             'threshold' => fake()->numberBetween(1, 100),
                             'state' => fake()->randomElement(['OK', 'ALERT', 'UNKNOWN']),
-                            'state_changed_at' => null,
                         ],
                     ],
                 ],

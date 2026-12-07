@@ -22,7 +22,6 @@ return new class extends Migration
             $table->string('operator');
             $table->float('threshold');
             $table->string('state');
-            $table->timestamp('state_changed_at')->nullable();
 
             $table->timestamps();
 

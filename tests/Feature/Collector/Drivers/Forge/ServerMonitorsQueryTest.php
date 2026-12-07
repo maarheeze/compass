@@ -2,7 +2,6 @@
 
 declare(strict_types=1);
 
-use Carbon\CarbonImmutable;
 use Illuminate\Cache\RateLimiter;
 use Illuminate\Http\Client\Factory as HttpFactory;
 use Illuminate\Http\Client\Request as HttpRequest;
@@ -58,7 +57,6 @@ test('server monitors hold the monitors in the response', function (): void {
         Assert::isInstanceOf(fake()->randomElement(ServerMonitorOperator::cases()), ServerMonitorOperator::class),
         fake()->randomFloat(2, 0, 100),
         ServerMonitorState::OK,
-        CarbonImmutable::instance(fake()->dateTime())->startOfSecond(),
     );
     $http = $this->application()->make(HttpFactory::class);
     $http->fake([
@@ -72,7 +70,6 @@ test('server monitors hold the monitors in the response', function (): void {
                         'operator' => $collectedServerMonitor->operator->value,
                         'threshold' => $collectedServerMonitor->threshold,
                         'state' => 'OK',
-                        'state_changed_at' => $collectedServerMonitor->stateChangedAt?->toIso8601String(),
                     ],
                 ],
             ],
@@ -110,7 +107,6 @@ test('server monitors map the state forge reports', function (string $forgeState
                         'operator' => Assert::isInstanceOf(fake()->randomElement(ServerMonitorOperator::cases()), ServerMonitorOperator::class)->value,
                         'threshold' => fake()->numberBetween(1, 100),
                         'state' => $forgeState,
-                        'state_changed_at' => null,
                     ],
                 ],
             ],
