@@ -17,8 +17,10 @@ use Maarheeze\Compass\Collector\CollectorLogger;
 use Maarheeze\Compass\Collector\Concerns\RetriesWhileLocked;
 use Maarheeze\Compass\Collector\Events\ServerMonitorsCollected;
 use Maarheeze\Compass\Collector\RequestBudgetExhausted;
+use Maarheeze\Compass\Collector\ServerMonitors\ConfiguredServerMonitors;
 use Maarheeze\Compass\Collector\ServerMonitors\ServerMonitorsCollector;
 use Maarheeze\Compass\Collector\ServerMonitors\ServerMonitorSynchroniser;
+use Maarheeze\Compass\Collector\SourceConfigs;
 use Maarheeze\Compass\Collector\SourceDrivers;
 use Maarheeze\Compass\Collector\SubjectJob;
 use Maarheeze\Compass\Models\Server;
@@ -47,14 +49,20 @@ class CollectServerMonitors implements SubjectJob
         Context $context,
         Dispatcher $events,
         ServerMonitorSynchroniser $serverMonitorSynchroniser,
+        SourceConfigs $sourceConfigs,
         SourceDrivers $sourceDrivers,
     ): void {
         $serverMonitorsCollector = $sourceDrivers->collector($this->server->source, ServerMonitorsCollector::class);
+        $configuredServerMonitors = new ConfiguredServerMonitors($sourceConfigs->get($this->server->source));
 
         $context->add('server', $this->server->name);
 
         $collectedServerMonitors = $serverMonitorsCollector->serverMonitors($this->server);
-        $serverMonitorSynchroniser->storeServerMonitors($this->server, $collectedServerMonitors);
+        $serverMonitorSynchroniser->storeServerMonitors(
+            $this->server,
+            $collectedServerMonitors,
+            $configuredServerMonitors->configuredServerMonitors(),
+        );
 
         $collectorLogger->debug('Server monitors collected', ['monitor_count' => $collectedServerMonitors->count()]);
 

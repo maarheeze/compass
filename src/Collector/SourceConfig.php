@@ -32,6 +32,18 @@ readonly class SourceConfig
     }
 
     /**
+     * @return list<mixed>
+     */
+    public function listSetting(string $settingName): array
+    {
+        if (!array_key_exists($settingName, $this->settings)) {
+            return [];
+        }
+
+        return Assert::isList($this->settings[$settingName]);
+    }
+
+    /**
      * @return array<string, mixed>
      */
     public function mapSetting(string $settingName): array

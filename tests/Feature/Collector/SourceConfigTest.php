@@ -96,6 +96,44 @@ test('integer setting refuses a setting that is unset or not a whole number', fu
     ],
 ]);
 
+test('list setting is the setting of the source under its name', function (): void {
+    $settingName = fake()->word();
+    $settingValue = [fake()->word()];
+    $sourceConfig = new SourceConfig(fake()->slug(), [$settingName => $settingValue]);
+
+    $listSetting = $sourceConfig->listSetting($settingName);
+
+    expect($listSetting)
+        ->toBe($settingValue);
+});
+
+test('list setting is empty for a setting the source does not have', function (): void {
+    $sourceConfig = new SourceConfig(fake()->slug(), []);
+
+    $listSetting = $sourceConfig->listSetting(fake()->word());
+
+    expect($listSetting)
+        ->toBeEmpty();
+});
+
+test('list setting refuses a setting that is not a list', function (mixed $settingValue): void {
+    $settingName = fake()->word();
+    $sourceConfig = new SourceConfig(fake()->slug(), [$settingName => $settingValue]);
+
+    $sourceConfig->listSetting($settingName);
+})->throws(InvalidArgumentException::class)->with([
+    'a string' => [
+        function (): string {
+            return fake()->word();
+        },
+    ],
+    'a map' => [
+        function (): array {
+            return [fake()->unique()->word() => fake()->word()];
+        },
+    ],
+]);
+
 test('map setting is the setting of the source under its name', function (): void {
     $settingName = fake()->word();
     $settingValue = [fake()->unique()->word() => fake()->word()];

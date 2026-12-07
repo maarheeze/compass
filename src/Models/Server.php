@@ -13,6 +13,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 use Maarheeze\Compass\Alerts\AlertSubject;
 use Maarheeze\Compass\Collections\AlertCheckCollection;
 use Maarheeze\Compass\Collections\AlertCollection;
+use Maarheeze\Compass\Collections\RequiredServerMonitorCollection;
 use Maarheeze\Compass\Collections\ServerCollection;
 use Maarheeze\Compass\Collections\ServerMonitorCollection;
 use Maarheeze\Compass\Collections\SiteCollection;
@@ -35,6 +36,7 @@ use Maarheeze\Uuid\Uuid;
  * @property-read AlertCheckCollection $alertChecks
  * @property-read AlertCollection $alerts
  * @property-read ServerMonitorCollection $monitors
+ * @property-read RequiredServerMonitorCollection $requiredMonitors
  * @property-read SiteCollection $sites
  * @property-read int $sites_count
  */
@@ -76,6 +78,14 @@ class Server extends Model implements AlertSubject
     public function monitors(): HasMany
     {
         return $this->hasMany(ServerMonitor::class);
+    }
+
+    /**
+     * @return HasMany<RequiredServerMonitor, $this>
+     */
+    public function requiredMonitors(): HasMany
+    {
+        return $this->hasMany(RequiredServerMonitor::class);
     }
 
     /**

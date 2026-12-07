@@ -7,6 +7,7 @@ namespace Maarheeze\Compass\Collector\ServerMonitors;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\ConnectionInterface;
 use Maarheeze\Compass\Collections\CollectedServerMonitorCollection;
+use Maarheeze\Compass\Collections\ConfiguredServerMonitorCollection;
 use Maarheeze\Compass\Collector\CollectorLogger;
 use Maarheeze\Compass\Models\Server;
 use Psr\Clock\ClockInterface;
@@ -24,9 +25,12 @@ readonly class ServerMonitorSynchroniser
     /**
      * @throws Throwable
      */
-    public function storeServerMonitors(Server $server, CollectedServerMonitorCollection $collectedServerMonitors): void
-    {
-        $this->connection->transaction(function () use ($server, $collectedServerMonitors): void {
+    public function storeServerMonitors(
+        Server $server,
+        CollectedServerMonitorCollection $collectedServerMonitors,
+        ConfiguredServerMonitorCollection $configuredServerMonitors,
+    ): void {
+        $this->connection->transaction(function () use ($server, $collectedServerMonitors, $configuredServerMonitors): void {
             $droppedServerMonitors = $server->monitors()
                 ->whereNotIn('external_id', $collectedServerMonitors->externalIds())
                 ->get();
@@ -41,9 +45,28 @@ readonly class ServerMonitorSynchroniser
                 $this->storeServerMonitor($server, $collectedServerMonitor);
             }
 
+            $this->storeRequiredServerMonitors($server, $configuredServerMonitors);
+
             $server->monitors_collected_at = CarbonImmutable::instance($this->clock->now());
             $server->save();
         });
+    }
+
+    private function storeRequiredServerMonitors(Server $server, ConfiguredServerMonitorCollection $configuredServerMonitors): void
+    {
+        $server->requiredMonitors()->delete();
+
+        foreach ($configuredServerMonitors as $configuredServerMonitor) {
+            $server->requiredMonitors()->create([
+                'type' => $configuredServerMonitor->type,
+                'operator' => $configuredServerMonitor->operator,
+                'threshold' => $configuredServerMonitor->threshold,
+            ]);
+        }
+
+        $this->collectorLogger->debug('Required server monitors stored', [
+            'required_monitor_count' => $configuredServerMonitors->count(),
+        ]);
     }
 
     private function storeServerMonitor(Server $server, CollectedServerMonitor $collectedServerMonitor): void

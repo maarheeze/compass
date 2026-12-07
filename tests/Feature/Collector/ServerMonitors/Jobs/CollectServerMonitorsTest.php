@@ -9,6 +9,7 @@ use Maarheeze\Compass\Collector\Events\ServerMonitorsCollected;
 use Maarheeze\Compass\Collector\ServerMonitors\Jobs\CollectServerMonitors;
 use Maarheeze\Compass\Collector\ServerMonitors\ServerMonitorOperator;
 use Maarheeze\Compass\Collector\ServerMonitors\ServerMonitorType;
+use Maarheeze\Compass\Models\RequiredServerMonitor;
 use Maarheeze\Compass\Models\Server;
 use Maarheeze\Compass\Models\ServerMonitor;
 use Webmozart\Assert\Assert;
@@ -58,6 +59,50 @@ test('handle stores the monitors forge lists for the server', function (): void 
         'external_id' => $externalId,
         'type' => $type,
         'operator' => $operator,
+    ]);
+});
+
+test('handle stores the monitors the source requires for the server', function (): void {
+    $source = fake()->slug();
+    $type = Assert::isInstanceOf(fake()->randomElement(ServerMonitorType::cases()), ServerMonitorType::class);
+    $operator = Assert::isInstanceOf(fake()->randomElement(ServerMonitorOperator::cases()), ServerMonitorOperator::class);
+    $threshold = fake()->numberBetween(1, 100);
+    $this->setConfiguration('compass.sources', [
+        $source => [
+            'driver' => 'forge',
+            'organisation' => fake()->slug(),
+            'token' => fake()->sha1(),
+            'requests_per_minute' => fake()->numberBetween(10, 100),
+            'server_pattern' => '/.*/',
+            'monitors' => [
+                [
+                    'type' => $type,
+                    'operator' => $operator,
+                    'threshold' => $threshold,
+                ],
+            ],
+        ],
+    ]);
+    $server = Server::factory()->create(['source' => $source]);
+    $this->application()
+        ->make(HttpFactory::class)
+        ->fake([
+            '*' => HttpFactory::response([
+                'data' => [],
+                'meta' => [
+                    'next_cursor' => null,
+                ],
+            ]),
+        ]);
+
+    $collectServerMonitors = new CollectServerMonitors($server);
+    $this->application()->call([$collectServerMonitors, 'handle']);
+
+    $this->assertDatabaseHas(RequiredServerMonitor::class, [
+        'server_id' => $server->id,
+        'type' => $type,
+        'operator' => $operator,
+        'threshold' => $threshold,
     ]);
 });
 

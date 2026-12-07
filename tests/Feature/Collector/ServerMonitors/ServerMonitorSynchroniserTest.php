@@ -4,11 +4,14 @@ declare(strict_types=1);
 
 use Carbon\CarbonImmutable;
 use Maarheeze\Compass\Collections\CollectedServerMonitorCollection;
+use Maarheeze\Compass\Collections\ConfiguredServerMonitorCollection;
 use Maarheeze\Compass\Collector\ServerMonitors\CollectedServerMonitor;
+use Maarheeze\Compass\Collector\ServerMonitors\ConfiguredServerMonitor;
 use Maarheeze\Compass\Collector\ServerMonitors\ServerMonitorOperator;
 use Maarheeze\Compass\Collector\ServerMonitors\ServerMonitorState;
 use Maarheeze\Compass\Collector\ServerMonitors\ServerMonitorSynchroniser;
 use Maarheeze\Compass\Collector\ServerMonitors\ServerMonitorType;
+use Maarheeze\Compass\Models\RequiredServerMonitor;
 use Maarheeze\Compass\Models\Server;
 use Maarheeze\Compass\Models\ServerMonitor;
 use Psr\Clock\ClockInterface;
@@ -26,7 +29,11 @@ test('store server monitors creates a monitor for a new collected monitor', func
     );
 
     $serverMonitorSynchroniser = $this->application()->make(ServerMonitorSynchroniser::class);
-    $serverMonitorSynchroniser->storeServerMonitors($server, new CollectedServerMonitorCollection([$collectedServerMonitor]));
+    $serverMonitorSynchroniser->storeServerMonitors(
+        $server,
+        new CollectedServerMonitorCollection([$collectedServerMonitor]),
+        new ConfiguredServerMonitorCollection(),
+    );
 
     $this->assertDatabaseHas(ServerMonitor::class, [
         'server_id' => $server->id,
@@ -49,7 +56,11 @@ test('store server monitors updates the state of a known monitor', function (): 
     );
 
     $serverMonitorSynchroniser = $this->application()->make(ServerMonitorSynchroniser::class);
-    $serverMonitorSynchroniser->storeServerMonitors($serverMonitor->server, new CollectedServerMonitorCollection([$collectedServerMonitor]));
+    $serverMonitorSynchroniser->storeServerMonitors(
+        $serverMonitor->server,
+        new CollectedServerMonitorCollection([$collectedServerMonitor]),
+        new ConfiguredServerMonitorCollection(),
+    );
 
     $this->assertDatabaseHas(ServerMonitor::class, [
         'id' => $serverMonitor->id,
@@ -61,7 +72,11 @@ test('store server monitors deletes a monitor that is no longer collected', func
     $serverMonitor = ServerMonitor::factory()->create();
 
     $serverMonitorSynchroniser = $this->application()->make(ServerMonitorSynchroniser::class);
-    $serverMonitorSynchroniser->storeServerMonitors($serverMonitor->server, new CollectedServerMonitorCollection());
+    $serverMonitorSynchroniser->storeServerMonitors(
+        $serverMonitor->server,
+        new CollectedServerMonitorCollection(),
+        new ConfiguredServerMonitorCollection(),
+    );
 
     $this->assertModelMissing($serverMonitor);
 });
@@ -70,7 +85,11 @@ test('store server monitors keeps the monitors of another server', function (): 
     $serverMonitor = ServerMonitor::factory()->create();
 
     $serverMonitorSynchroniser = $this->application()->make(ServerMonitorSynchroniser::class);
-    $serverMonitorSynchroniser->storeServerMonitors(Server::factory()->create(), new CollectedServerMonitorCollection());
+    $serverMonitorSynchroniser->storeServerMonitors(
+        Server::factory()->create(),
+        new CollectedServerMonitorCollection(),
+        new ConfiguredServerMonitorCollection(),
+    );
 
     $this->assertModelExists($serverMonitor);
 });
@@ -81,10 +100,63 @@ test('store server monitors stamps the server with the moment its monitors were 
     $server = Server::factory()->create(['monitors_collected_at' => null]);
 
     $serverMonitorSynchroniser = $this->application()->make(ServerMonitorSynchroniser::class);
-    $serverMonitorSynchroniser->storeServerMonitors($server, new CollectedServerMonitorCollection());
+    $serverMonitorSynchroniser->storeServerMonitors(
+        $server,
+        new CollectedServerMonitorCollection(),
+        new ConfiguredServerMonitorCollection(),
+    );
 
     $this->assertDatabaseHas(Server::class, [
         'id' => $server->id,
         'monitors_collected_at' => $now,
     ]);
+});
+
+test('store server monitors stores the configured monitors as the monitors the server requires', function (): void {
+    $server = Server::factory()->create();
+    $configuredServerMonitor = new ConfiguredServerMonitor(
+        Assert::isInstanceOf(fake()->randomElement(ServerMonitorType::cases()), ServerMonitorType::class),
+        Assert::isInstanceOf(fake()->randomElement(ServerMonitorOperator::cases()), ServerMonitorOperator::class),
+        fake()->randomFloat(2, 0, 100),
+    );
+
+    $serverMonitorSynchroniser = $this->application()->make(ServerMonitorSynchroniser::class);
+    $serverMonitorSynchroniser->storeServerMonitors(
+        $server,
+        new CollectedServerMonitorCollection(),
+        new ConfiguredServerMonitorCollection([$configuredServerMonitor]),
+    );
+
+    $this->assertDatabaseHas(RequiredServerMonitor::class, [
+        'server_id' => $server->id,
+        'type' => $configuredServerMonitor->type,
+        'operator' => $configuredServerMonitor->operator,
+        'threshold' => $configuredServerMonitor->threshold,
+    ]);
+});
+
+test('store server monitors deletes a required monitor that is no longer configured', function (): void {
+    $requiredServerMonitor = RequiredServerMonitor::factory()->create();
+
+    $serverMonitorSynchroniser = $this->application()->make(ServerMonitorSynchroniser::class);
+    $serverMonitorSynchroniser->storeServerMonitors(
+        $requiredServerMonitor->server,
+        new CollectedServerMonitorCollection(),
+        new ConfiguredServerMonitorCollection(),
+    );
+
+    $this->assertModelMissing($requiredServerMonitor);
+});
+
+test('store server monitors keeps the required monitors of another server', function (): void {
+    $requiredServerMonitor = RequiredServerMonitor::factory()->create();
+
+    $serverMonitorSynchroniser = $this->application()->make(ServerMonitorSynchroniser::class);
+    $serverMonitorSynchroniser->storeServerMonitors(
+        Server::factory()->create(),
+        new CollectedServerMonitorCollection(),
+        new ConfiguredServerMonitorCollection(),
+    );
+
+    $this->assertModelExists($requiredServerMonitor);
 });
