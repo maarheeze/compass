@@ -42,6 +42,7 @@ readonly class ServerController
                 AlertHistoryEntryFilter::serverRouteParameters($server),
             ),
             'server' => $server,
+            'serverMonitors' => $server->monitors()->listed(),
         ]);
     }
 

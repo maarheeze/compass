@@ -25,6 +25,26 @@
                         </x-compass::fact>
                     </dl>
                 </x-compass::sidebar-section>
+
+                <x-compass::sidebar-section :title="__('compass::server.monitors')">
+                    <div class="space-y-1 text-sm">
+                        @forelse ($serverMonitors as $serverMonitor)
+                            <div>
+                                <x-compass::enum-label :labelled-enum="$serverMonitor->type" />
+                                {{ $serverMonitor->operator->symbol() }} {{ $serverMonitor->threshold }}%
+                                <span class="text-foreground-muted">&middot; <x-compass::enum-label :labelled-enum="$serverMonitor->state" /></span>
+                            </div>
+                        @empty
+                            <p>{{ __('compass::server.monitors_none') }}</p>
+                        @endforelse
+                    </div>
+                    @if ($server->monitors_collected_at !== null)
+                        <p class="text-xs text-foreground-muted">
+                            {{ __('compass::server.monitors_checked') }}
+                            <x-compass::time :time="$server->monitors_collected_at" />
+                        </p>
+                    @endif
+                </x-compass::sidebar-section>
             </x-slot:aside>
         </x-compass::page-columns>
     </main>

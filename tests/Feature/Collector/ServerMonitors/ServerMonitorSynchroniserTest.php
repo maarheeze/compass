@@ -2,6 +2,7 @@
 
 declare(strict_types=1);
 
+use Carbon\CarbonImmutable;
 use Maarheeze\Compass\Collections\CollectedServerMonitorCollection;
 use Maarheeze\Compass\Collector\ServerMonitors\CollectedServerMonitor;
 use Maarheeze\Compass\Collector\ServerMonitors\ServerMonitorOperator;
@@ -10,6 +11,8 @@ use Maarheeze\Compass\Collector\ServerMonitors\ServerMonitorSynchroniser;
 use Maarheeze\Compass\Collector\ServerMonitors\ServerMonitorType;
 use Maarheeze\Compass\Models\Server;
 use Maarheeze\Compass\Models\ServerMonitor;
+use Psr\Clock\ClockInterface;
+use Symfony\Component\Clock\MockClock;
 use Webmozart\Assert\Assert;
 
 test('store server monitors creates a monitor for a new collected monitor', function (): void {
@@ -70,4 +73,18 @@ test('store server monitors keeps the monitors of another server', function (): 
     $serverMonitorSynchroniser->storeServerMonitors(Server::factory()->create(), new CollectedServerMonitorCollection());
 
     $this->assertModelExists($serverMonitor);
+});
+
+test('store server monitors stamps the server with the moment its monitors were collected', function (): void {
+    $now = CarbonImmutable::parse(fake()->iso8601());
+    $this->application()->instance(ClockInterface::class, new MockClock($now));
+    $server = Server::factory()->create(['monitors_collected_at' => null]);
+
+    $serverMonitorSynchroniser = $this->application()->make(ServerMonitorSynchroniser::class);
+    $serverMonitorSynchroniser->storeServerMonitors($server, new CollectedServerMonitorCollection());
+
+    $this->assertDatabaseHas(Server::class, [
+        'id' => $server->id,
+        'monitors_collected_at' => $now,
+    ]);
 });

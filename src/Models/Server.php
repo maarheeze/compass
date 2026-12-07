@@ -27,6 +27,7 @@ use Maarheeze\Uuid\Uuid;
  * @property string $external_id
  * @property Uuid $id
  * @property ?string $ip_address
+ * @property ?CarbonImmutable $monitors_collected_at
  * @property string $name
  * @property string $source
  * @property CarbonImmutable $updated_at
@@ -92,6 +93,7 @@ class Server extends Model implements AlertSubject
     {
         return [
             'created_at' => 'immutable_datetime',
+            'monitors_collected_at' => 'immutable_datetime',
             'updated_at' => 'immutable_datetime',
         ];
     }

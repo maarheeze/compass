@@ -4,15 +4,18 @@ declare(strict_types=1);
 
 namespace Maarheeze\Compass\Collector\ServerMonitors;
 
+use Carbon\CarbonImmutable;
 use Illuminate\Database\ConnectionInterface;
 use Maarheeze\Compass\Collections\CollectedServerMonitorCollection;
 use Maarheeze\Compass\Collector\CollectorLogger;
 use Maarheeze\Compass\Models\Server;
+use Psr\Clock\ClockInterface;
 use Throwable;
 
 readonly class ServerMonitorSynchroniser
 {
     public function __construct(
+        private ClockInterface $clock,
         private CollectorLogger $collectorLogger,
         private ConnectionInterface $connection,
     ) {
@@ -37,6 +40,9 @@ readonly class ServerMonitorSynchroniser
             foreach ($collectedServerMonitors as $collectedServerMonitor) {
                 $this->storeServerMonitor($server, $collectedServerMonitor);
             }
+
+            $server->monitors_collected_at = CarbonImmutable::instance($this->clock->now());
+            $server->save();
         });
     }
 

@@ -21,6 +21,8 @@ use Maarheeze\Compass\Collector\PackageSection;
 use Maarheeze\Compass\Collector\Repositories\RepositoryVisibility;
 use Maarheeze\Compass\Collector\RunResultStatus;
 use Maarheeze\Compass\Collector\RunStatus;
+use Maarheeze\Compass\Collector\ServerMonitors\ServerMonitorState;
+use Maarheeze\Compass\Collector\ServerMonitors\ServerMonitorType;
 use Maarheeze\Compass\Collector\SiteDomains\SiteDomainStatus;
 use Maarheeze\Compass\Collector\SiteDomains\SiteDomainType;
 use Maarheeze\Compass\Collector\SiteEndpoint\SiteEndpointState;
@@ -60,6 +62,8 @@ test('label key has a translation', function (LabelledEnum $labelledEnum): void 
     RunResultStatus::cases(),
     RunStatus::cases(),
     SchedulerHealth::cases(),
+    ServerMonitorState::cases(),
+    ServerMonitorType::cases(),
     SiteDomainStatus::cases(),
     SiteDomainType::cases(),
     SiteEndpointState::cases(),

@@ -6,12 +6,14 @@ use Illuminate\Pagination\LengthAwarePaginator;
 use Maarheeze\Compass\Alerts\ConditionState;
 use Maarheeze\Compass\Collections\AlertCheckCollection;
 use Maarheeze\Compass\Collections\AlertCollection;
+use Maarheeze\Compass\Collections\ServerMonitorCollection;
 use Maarheeze\Compass\Collections\SiteCollection;
 use Maarheeze\Compass\Http\AlertHistoryEntryFilter;
 use Maarheeze\Compass\Http\RouteName;
 use Maarheeze\Compass\Models\Alert;
 use Maarheeze\Compass\Models\AlertCheck;
 use Maarheeze\Compass\Models\Server;
+use Maarheeze\Compass\Models\ServerMonitor;
 use Maarheeze\Compass\Models\Site;
 use Maarheeze\Compass\Models\User;
 use Maarheeze\Compass\Providers\AuthenticationProvider;
@@ -89,5 +91,17 @@ test('sites contains only the sites on the server', function (): void {
 
     $response->assertViewHas('sites', static function (SiteCollection $viewSites) use ($site): bool {
         return Assert::isInstanceOf($viewSites->sole(), Site::class)->is($site);
+    });
+});
+
+test('show contains the monitors of the server', function (): void {
+    $serverMonitor = ServerMonitor::factory()->create();
+    ServerMonitor::factory()->create();
+    $this->actingAs(User::factory()->create(), AuthenticationProvider::GUARD);
+
+    $response = $this->get(route(RouteName::SERVER, $serverMonitor->server));
+
+    $response->assertViewHas('serverMonitors', static function (ServerMonitorCollection $viewServerMonitors) use ($serverMonitor): bool {
+        return Assert::isInstanceOf($viewServerMonitors->sole(), ServerMonitor::class)->is($serverMonitor);
     });
 });
