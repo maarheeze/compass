@@ -29,6 +29,8 @@ use Maarheeze\Uuid\Laravel\Model\Casts\UuidCast;
 use Maarheeze\Uuid\Laravel\Model\Concerns\HasUuidAsId;
 use Maarheeze\Uuid\Uuid;
 
+use function sprintf;
+
 /**
  * @property CarbonImmutable $collected_at
  * @property ?string $composer_json_version
@@ -176,6 +178,15 @@ class Repository extends Model implements AlertSubject
     public function getTable(): string
     {
         return 'compass_repositories';
+    }
+
+    public function compareUrl(string $baseCommitHash): ?string
+    {
+        if ($this->source_url === null) {
+            return null;
+        }
+
+        return sprintf('%s/compare/%s...%s', $this->source_url, $baseCommitHash, $this->default_branch);
     }
 
     /**

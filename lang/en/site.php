@@ -36,5 +36,6 @@ return [
     'scheduled_tasks_none' => 'No scheduled tasks reported.',
     'scheduler' => 'Scheduler',
     'server' => 'Server',
+    'undeployed_commits' => 'Undeployed commits',
     'unknown' => 'Unknown',
 ];
