@@ -5,6 +5,7 @@ declare(strict_types=1);
 use Maarheeze\Compass\Alerts\AlertTypes;
 use Maarheeze\Compass\Collections\AlertCollection;
 use Maarheeze\Compass\Models\Alert;
+use Maarheeze\Compass\View\AlertRowTarget;
 use Maarheeze\Compass\View\Components\AlertTable;
 
 test('unmuted open alerts are the unmuted open alerts of the alerts', function (): void {
@@ -118,4 +119,11 @@ test('render renders the alert table view', function (): void {
 
     expect($alertTable->render()->name())
         ->toBe('compass::components.alert-table');
+});
+
+test('alert row target opens the subject of an alert', function (): void {
+    $alertTable = $this->application()->make(AlertTable::class, ['alerts' => new AlertCollection()]);
+
+    expect($alertTable->alertRowTarget)
+        ->toBe(AlertRowTarget::SUBJECT);
 });

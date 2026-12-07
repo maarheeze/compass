@@ -11,8 +11,10 @@ use Illuminate\Contracts\View\View;
 use Illuminate\View\Component;
 use Maarheeze\Compass\Alerts\AlertStatus;
 use Maarheeze\Compass\Alerts\ConditionState;
+use Maarheeze\Compass\Http\AlertSubjectUrl;
 use Maarheeze\Compass\Http\RouteName;
 use Maarheeze\Compass\Models\Alert;
+use Maarheeze\Compass\View\AlertRowTarget;
 use Webmozart\Assert\Assert;
 
 class AlertRow extends Component
@@ -21,10 +23,15 @@ class AlertRow extends Component
 
     public function __construct(
         public readonly Alert $alert,
+        AlertRowTarget $alertRowTarget,
+        AlertSubjectUrl $alertSubjectUrl,
         UrlGenerator $urlGenerator,
         private readonly ViewFactory $view,
     ) {
-        $this->url = $urlGenerator->route(RouteName::ALERT->value, $alert);
+        $this->url = match ($alertRowTarget) {
+            AlertRowTarget::ALERT => $urlGenerator->route(RouteName::ALERT->value, $alert),
+            AlertRowTarget::SUBJECT => $alertSubjectUrl->subjectPageUrl($alert->subject),
+        };
     }
 
     public function render(): View

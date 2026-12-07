@@ -53,3 +53,43 @@ test('url is the compass page of the site of a site report', function (): void {
     expect($url)
         ->toBe(route(RouteName::SITE, $siteReport->site));
 });
+
+test('subject page url is the compass page of a repository', function (): void {
+    $repository = Repository::factory()->create();
+
+    $alertSubjectUrl = $this->application()->make(AlertSubjectUrl::class);
+    $subjectPageUrl = $alertSubjectUrl->subjectPageUrl($repository);
+
+    expect($subjectPageUrl)
+        ->toBe(route(RouteName::REPOSITORY, $repository));
+});
+
+test('subject page url is the compass page of a site', function (): void {
+    $site = Site::factory()->create();
+
+    $alertSubjectUrl = $this->application()->make(AlertSubjectUrl::class);
+    $subjectPageUrl = $alertSubjectUrl->subjectPageUrl($site);
+
+    expect($subjectPageUrl)
+        ->toBe(route(RouteName::SITE, $site));
+});
+
+test('subject page url is the compass page of the site of a site endpoint', function (): void {
+    $siteEndpoint = SiteEndpoint::factory()->create();
+
+    $alertSubjectUrl = $this->application()->make(AlertSubjectUrl::class);
+    $subjectPageUrl = $alertSubjectUrl->subjectPageUrl($siteEndpoint);
+
+    expect($subjectPageUrl)
+        ->toBe(route(RouteName::SITE, $siteEndpoint->siteReport->site));
+});
+
+test('subject page url is the compass page of the site of a site report', function (): void {
+    $siteReport = SiteReport::factory()->create();
+
+    $alertSubjectUrl = $this->application()->make(AlertSubjectUrl::class);
+    $subjectPageUrl = $alertSubjectUrl->subjectPageUrl($siteReport);
+
+    expect($subjectPageUrl)
+        ->toBe(route(RouteName::SITE, $siteReport->site));
+});

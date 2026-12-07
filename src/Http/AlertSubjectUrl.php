@@ -20,6 +20,17 @@ readonly class AlertSubjectUrl
     ) {
     }
 
+    public function subjectPageUrl(AlertSubject $alertSubject): string
+    {
+        return match (true) {
+            $alertSubject instanceof Repository => $this->urlGenerator->route(RouteName::REPOSITORY->value, $alertSubject),
+            $alertSubject instanceof Site => $this->urlGenerator->route(RouteName::SITE->value, $alertSubject),
+            $alertSubject instanceof SiteEndpoint => $this->urlGenerator->route(RouteName::SITE->value, $alertSubject->siteReport->site),
+            $alertSubject instanceof SiteReport => $this->urlGenerator->route(RouteName::SITE->value, $alertSubject->site),
+            default => throw new LogicException('alert subject without page'),
+        };
+    }
+
     public function url(AlertSubject $alertSubject): string
     {
         return match (true) {

@@ -1,5 +1,3 @@
-@props(['alerts'])
-
 <x-compass::list :attributes="$attributes">
     <x-slot:icon>
         <x-compass::icons.alert />
@@ -8,9 +6,9 @@
     <x-slot:empty>{{ __('compass::alert.none') }}</x-slot:empty>
     <x-slot:rows>
         @foreach ($alerts as $alert)
-            <x-compass::alert-row :alert="$alert">
+            <x-compass::alert-row :alert="$alert" :alert-row-target="$alertRowTarget">
                 <x-slot:actions>
-                    <x-compass::alert-row-actions :alert="$alert" />
+                    <x-compass::alert-row-actions :alert="$alert" :alert-row-target="$alertRowTarget" />
                 </x-slot:actions>
             </x-compass::alert-row>
         @endforeach

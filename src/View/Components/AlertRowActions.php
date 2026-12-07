@@ -13,11 +13,13 @@ use Maarheeze\Compass\Alerts\AlertMuter;
 use Maarheeze\Compass\Alerts\AlertReopener;
 use Maarheeze\Compass\Authentication\AuthenticatedUser;
 use Maarheeze\Compass\Models\Alert;
+use Maarheeze\Compass\View\AlertRowTarget;
 
 class AlertRowActions extends Component
 {
     public function __construct(
         public readonly Alert $alert,
+        public readonly AlertRowTarget $alertRowTarget,
         private readonly AlertAssigner $alertAssigner,
         private readonly AlertDoneMarker $alertDoneMarker,
         private readonly AlertMuter $alertMuter,

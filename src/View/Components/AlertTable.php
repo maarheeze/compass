@@ -10,10 +10,12 @@ use Illuminate\View\Component;
 use Maarheeze\Compass\Alerts\AlertTypes;
 use Maarheeze\Compass\Collections\AlertCollection;
 use Maarheeze\Compass\Collections\AlertLevelCountCollection;
+use Maarheeze\Compass\View\AlertRowTarget;
 
 class AlertTable extends Component
 {
     public readonly AlertLevelCountCollection $alertLevelCounts;
+    public readonly AlertRowTarget $alertRowTarget;
     public readonly int $doneAlertCount;
     public readonly int $mutedOpenAlertCount;
     public readonly AlertCollection $mutedOrDoneAlerts;
@@ -24,6 +26,7 @@ class AlertTable extends Component
         AlertTypes $alertTypes,
         private readonly ViewFactory $view,
     ) {
+        $this->alertRowTarget = AlertRowTarget::SUBJECT;
         $this->unmutedOpenAlerts = $alerts->unmutedOpen();
         $this->alertLevelCounts = $this->unmutedOpenAlerts->levelCounts($alertTypes);
         $this->mutedOrDoneAlerts = $alerts->mutedOrDone();
