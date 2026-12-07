@@ -139,7 +139,7 @@ Collects the repositories of an organisation, with their latest commit, composer
 
 ### Laravel Forge
 
-Collects the sites of a Forge organisation, with what is deployed and how that deployment went, their domains and the state of their queue workers, and the monitors of their servers. Alerts on sites that are behind their repository, deployments that are overdue and sites that disappeared.
+Collects the sites of a Forge organisation, with what is deployed and how that deployment went, their domains and the state of their queue workers, and the monitors of their servers. Alerts on sites that are behind their repository, deployments that are overdue, sites that disappeared and servers with a monitor in alert.
 
 The token needs the scopes `server:view`, for the sites, their queue workers and the server monitors, and `site:meta`, for their domains.
 

@@ -2,7 +2,10 @@
 
 declare(strict_types=1);
 
+use Illuminate\Contracts\Events\Dispatcher;
 use Illuminate\Http\Client\Factory as HttpFactory;
+use Illuminate\Support\Testing\Fakes\EventFake;
+use Maarheeze\Compass\Collector\Events\ServerMonitorsCollected;
 use Maarheeze\Compass\Collector\ServerMonitors\Jobs\CollectServerMonitors;
 use Maarheeze\Compass\Collector\ServerMonitors\ServerMonitorOperator;
 use Maarheeze\Compass\Collector\ServerMonitors\ServerMonitorType;
@@ -56,6 +59,39 @@ test('handle stores the monitors forge lists for the server', function (): void 
         'type' => $type,
         'operator' => $operator,
     ]);
+});
+
+test('handle raises that the monitors of the server were collected', function (): void {
+    $source = fake()->slug();
+    $this->setConfiguration('compass.sources', [
+        $source => [
+            'driver' => 'forge',
+            'organisation' => fake()->slug(),
+            'token' => fake()->sha1(),
+            'requests_per_minute' => fake()->numberBetween(10, 100),
+            'server_pattern' => '/.*/',
+        ],
+    ]);
+    $eventFake = new EventFake($this->application()->make(Dispatcher::class));
+    $this->application()->instance(Dispatcher::class, $eventFake);
+    $server = Server::factory()->create(['source' => $source]);
+    $this->application()
+        ->make(HttpFactory::class)
+        ->fake([
+            '*' => HttpFactory::response([
+                'data' => [],
+                'meta' => [
+                    'next_cursor' => null,
+                ],
+            ]),
+        ]);
+
+    $collectServerMonitors = new CollectServerMonitors($server);
+    $this->application()->call([$collectServerMonitors, 'handle']);
+
+    $eventFake->assertDispatched(ServerMonitorsCollected::class, static function (ServerMonitorsCollected $serverMonitorsCollected) use ($server): bool {
+        return $serverMonitorsCollected->server === $server;
+    });
 });
 
 test('lock key is the server', function (): void {

@@ -16,6 +16,7 @@ use Maarheeze\Compass\Alerts\Types\DependabotNpmMissing;
 use Maarheeze\Compass\Alerts\Types\DependabotUpdateFailed;
 use Maarheeze\Compass\Alerts\Types\NpmWithoutLock;
 use Maarheeze\Compass\Alerts\Types\RepositoryMissing;
+use Maarheeze\Compass\Alerts\Types\ServerMonitorAlert;
 use Maarheeze\Compass\Alerts\Types\SiteBehind;
 use Maarheeze\Compass\Alerts\Types\SiteDebugEnabled;
 use Maarheeze\Compass\Alerts\Types\SiteDeploymentFailed;
@@ -47,6 +48,7 @@ test('resolves automatically is true for an alert type whose condition is observ
     [new DependabotNpmMissing()],
     [new NpmWithoutLock()],
     [new RepositoryMissing()],
+    [new ServerMonitorAlert()],
     [new SiteBehind()],
     [new SiteDebugEnabled()],
     [new SiteDeploymentFailed()],

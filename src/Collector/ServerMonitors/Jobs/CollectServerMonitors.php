@@ -6,6 +6,7 @@ namespace Maarheeze\Compass\Collector\ServerMonitors\Jobs;
 
 use Illuminate\Bus\Batchable;
 use Illuminate\Bus\Queueable;
+use Illuminate\Contracts\Events\Dispatcher;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Log\Context\Repository as Context;
 use Illuminate\Queue\InteractsWithQueue;
@@ -14,6 +15,7 @@ use Maarheeze\Compass\Alerts\AlertSubject;
 use Maarheeze\Compass\Collector\CollectingFailed;
 use Maarheeze\Compass\Collector\CollectorLogger;
 use Maarheeze\Compass\Collector\Concerns\RetriesWhileLocked;
+use Maarheeze\Compass\Collector\Events\ServerMonitorsCollected;
 use Maarheeze\Compass\Collector\RequestBudgetExhausted;
 use Maarheeze\Compass\Collector\ServerMonitors\ServerMonitorsCollector;
 use Maarheeze\Compass\Collector\ServerMonitors\ServerMonitorSynchroniser;
@@ -43,6 +45,7 @@ class CollectServerMonitors implements SubjectJob
     public function handle(
         CollectorLogger $collectorLogger,
         Context $context,
+        Dispatcher $events,
         ServerMonitorSynchroniser $serverMonitorSynchroniser,
         SourceDrivers $sourceDrivers,
     ): void {
@@ -54,6 +57,8 @@ class CollectServerMonitors implements SubjectJob
         $serverMonitorSynchroniser->storeServerMonitors($this->server, $collectedServerMonitors);
 
         $collectorLogger->debug('Server monitors collected', ['monitor_count' => $collectedServerMonitors->count()]);
+
+        $events->dispatch(new ServerMonitorsCollected($this->server));
     }
 
     public function lockKey(): string
