@@ -20,6 +20,7 @@ test('store servers creates the server of a collected site', function (): void {
         'external_id' => $collectedSite->serverExternalId,
         'name' => $collectedSite->serverName,
         'ip_address' => $collectedSite->serverIpAddress,
+        'operating_system' => $collectedSite->serverOperatingSystem,
     ]);
 });
 

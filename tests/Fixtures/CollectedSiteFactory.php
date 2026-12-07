@@ -29,6 +29,7 @@ class CollectedSiteFactory
             fake()->numerify('####'),
             fake()->slug(),
             fake()->ipv4(),
+            fake()->optional()->numerify('Ubuntu ##.04'),
             null,
         );
     }
@@ -52,6 +53,7 @@ class CollectedSiteFactory
             fake()->numerify('####'),
             fake()->slug(),
             fake()->ipv4(),
+            fake()->optional()->numerify('Ubuntu ##.04'),
             null,
         );
     }
@@ -70,6 +72,7 @@ class CollectedSiteFactory
             $serverExternalId,
             fake()->slug(),
             fake()->ipv4(),
+            fake()->optional()->numerify('Ubuntu ##.04'),
             null,
         );
     }
@@ -88,6 +91,7 @@ class CollectedSiteFactory
             fake()->numerify('####'),
             fake()->slug(),
             fake()->ipv4(),
+            fake()->optional()->numerify('Ubuntu ##.04'),
             new CollectedDeployment(
                 $deploymentStatus,
                 fake()->sha1(),

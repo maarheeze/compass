@@ -114,6 +114,7 @@ test('store sites updates the name of a known site', function (): void {
         fake()->numerify('####'),
         fake()->slug(),
         fake()->ipv4(),
+        fake()->optional()->numerify('Ubuntu ##.04'),
         null,
     );
 

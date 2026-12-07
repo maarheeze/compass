@@ -10,6 +10,7 @@ return [
     'monitors_missing' => 'Missing',
     'monitors_none' => 'No monitors.',
     'none' => 'No servers.',
+    'operating_system' => 'Operating system',
     'overview' => 'Overview',
     'site_count' => ':count site|:count sites',
 ];

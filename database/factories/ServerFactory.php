@@ -27,6 +27,7 @@ class ServerFactory extends Factory
             'external_id' => fake()->unique()->numerify('#######'),
             'name' => fake()->unique()->slug(),
             'ip_address' => fake()->optional()->ipv4(),
+            'operating_system' => fake()->optional()->numerify('Ubuntu ##.04'),
             'monitors_collected_at' => fake()->optional()->dateTime(),
         ];
     }

@@ -68,6 +68,7 @@ test('handle stores the sites of the page', function (): void {
                             'slug' => fake()->slug(),
                             'name' => fake()->slug(),
                             'ip_address' => null,
+                            'ubuntu_version' => null,
                         ],
                     ],
                 ],

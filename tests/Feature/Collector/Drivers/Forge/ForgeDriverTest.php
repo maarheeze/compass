@@ -143,6 +143,7 @@ test('sites yields only the collected sites on servers matching the server patte
                         'slug' => fake()->slug(),
                         'name' => fake()->slug(),
                         'ip_address' => null,
+                        'ubuntu_version' => null,
                     ],
                 ],
             ],

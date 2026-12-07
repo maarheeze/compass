@@ -16,6 +16,13 @@
             <x-slot:aside>
                 <x-compass::sidebar-section :title="__('compass::server.about')">
                     <dl class="space-y-2">
+                        <x-compass::fact :label="__('compass::server.operating_system')">
+                            @if ($server->operating_system)
+                                {{ $server->operating_system }}
+                            @else
+                                &mdash;
+                            @endif
+                        </x-compass::fact>
                         <x-compass::fact :label="__('compass::server.ip_address')">
                             @if ($server->ip_address)
                                 {{ $server->ip_address }}

@@ -92,6 +92,7 @@ test('pages hold the collected sites in the response', function (): void {
     $latestDeployment = Assert::isInstanceOf($collectedSite->latestDeployment, CollectedDeployment::class);
     $organisation = fake()->slug();
     $serverSlug = fake()->slug();
+    $ubuntuVersion = fake()->numerify('##.04');
     $deploymentId = fake()->numerify('####');
     $http = $this->application()->make(HttpFactory::class);
     $http->fake([
@@ -135,6 +136,7 @@ test('pages hold the collected sites in the response', function (): void {
                         'slug' => $serverSlug,
                         'name' => $collectedSite->serverName,
                         'ip_address' => $collectedSite->serverIpAddress,
+                        'ubuntu_version' => $ubuntuVersion,
                     ],
                 ],
                 [
@@ -183,6 +185,7 @@ test('pages hold the collected sites in the response', function (): void {
                 $collectedSite->serverExternalId,
                 $collectedSite->serverName,
                 $collectedSite->serverIpAddress,
+                sprintf('Ubuntu %s', $ubuntuVersion),
                 $latestDeployment,
             ),
         ]));
@@ -237,6 +240,7 @@ test('pages map the deployment status of forge to the deployment status of the c
                             'slug' => fake()->slug(),
                             'name' => fake()->slug(),
                             'ip_address' => fake()->ipv4(),
+                            'ubuntu_version' => null,
                         ],
                     ],
                     [
@@ -325,6 +329,7 @@ test('pages hold no deployment for a site that was never deployed', function ():
                             'slug' => fake()->slug(),
                             'name' => fake()->slug(),
                             'ip_address' => fake()->ipv4(),
+                            'ubuntu_version' => null,
                         ],
                     ],
                 ],
@@ -399,6 +404,7 @@ test('pages hold no end time for a deployment that has not ended', function (): 
                             'slug' => fake()->slug(),
                             'name' => fake()->slug(),
                             'ip_address' => fake()->ipv4(),
+                            'ubuntu_version' => null,
                         ],
                     ],
                     [
@@ -509,6 +515,7 @@ test('pages read the php version of forge as major and minor', function (?string
                             'slug' => fake()->slug(),
                             'name' => fake()->slug(),
                             'ip_address' => fake()->ipv4(),
+                            'ubuntu_version' => null,
                         ],
                     ],
                 ],
@@ -538,3 +545,71 @@ test('pages read the php version of forge as major and minor', function (?string
     'no php' => [null, null],
     'unknown format' => ['php84', null],
 ]);
+
+test('pages leave the operating system unknown for a server without an ubuntu version', function (): void {
+    $serverId = fake()->numerify('####');
+    $this->application()
+        ->make(HttpFactory::class)
+        ->fake([
+            '*' => HttpFactory::response([
+                'data' => [
+                    [
+                        'id' => fake()->numerify('#######'),
+                        'type' => 'sites',
+                        'attributes' => [
+                            'name' => fake()->domainName(),
+                            'url' => fake()->url(),
+                            'status' => fake()->slug(),
+                            'php_version' => null,
+                            'quick_deploy' => null,
+                            'repository' => [
+                                'url' => null,
+                                'branch' => null,
+                            ],
+                        ],
+                        'relationships' => [
+                            'server' => [
+                                'data' => [
+                                    'type' => 'servers',
+                                    'id' => $serverId,
+                                ],
+                            ],
+                            'latestDeployment' => [
+                                'data' => null,
+                            ],
+                        ],
+                    ],
+                ],
+                'included' => [
+                    [
+                        'id' => $serverId,
+                        'type' => 'servers',
+                        'attributes' => [
+                            'slug' => fake()->slug(),
+                            'name' => fake()->slug(),
+                            'ip_address' => fake()->ipv4(),
+                            'ubuntu_version' => null,
+                        ],
+                    ],
+                ],
+                'meta' => [
+                    'next_cursor' => null,
+                ],
+            ]),
+        ]);
+
+    $sitesQuery = new SitesQuery(
+        $this->application()->make(CollectorLogger::class),
+        new ForgeClient(
+            $this->application()->make(HttpFactory::class),
+            $this->application()->make(HttpExchangeLogger::class),
+            fake()->sha1(),
+            new RequestBudget($this->application()->make(RateLimiter::class), fake()->slug(), fake()->numberBetween(10, 100)),
+        ),
+        fake()->slug(),
+    );
+    $sitesQueryResult = $sitesQuery->pages()->current();
+
+    expect($sitesQueryResult->collectedSites->sole()->serverOperatingSystem)
+        ->toBeNull();
+});

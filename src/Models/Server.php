@@ -30,6 +30,7 @@ use Maarheeze\Uuid\Uuid;
  * @property ?string $ip_address
  * @property ?CarbonImmutable $monitors_collected_at
  * @property string $name
+ * @property ?string $operating_system
  * @property string $source
  * @property CarbonImmutable $updated_at
  *
@@ -63,6 +64,7 @@ class Server extends Model implements AlertSubject
             'external_id',
             'ip_address',
             'name',
+            'operating_system',
             'source',
         ];
     }

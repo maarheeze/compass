@@ -82,6 +82,7 @@ readonly class SitesQuery
             Assert::string($serverIdentifier['id']),
             Assert::string($serverAttributes['name']),
             Assert::nullOrString($serverAttributes['ip_address']),
+            $this->getServerOperatingSystem($serverAttributes),
             $latestDeployment,
         );
     }
@@ -209,6 +210,20 @@ readonly class SitesQuery
         }
 
         return $phpVersionParts[1];
+    }
+
+    /**
+     * @param array<mixed> $serverAttributes
+     */
+    private function getServerOperatingSystem(array $serverAttributes): ?string
+    {
+        $ubuntuVersion = Assert::nullOrString($serverAttributes['ubuntu_version']);
+
+        if ($ubuntuVersion === null) {
+            return null;
+        }
+
+        return sprintf('Ubuntu %s', $ubuntuVersion);
     }
 
     /**

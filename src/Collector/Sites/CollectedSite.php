@@ -18,6 +18,7 @@ readonly class CollectedSite
         public string $serverExternalId,
         public string $serverName,
         public ?string $serverIpAddress,
+        public ?string $serverOperatingSystem,
         public ?CollectedDeployment $latestDeployment,
     ) {
     }

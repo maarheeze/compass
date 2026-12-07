@@ -43,6 +43,7 @@ readonly class ServerSynchroniser
                 'external_id' => $collectedSite->serverExternalId,
                 'name' => $collectedSite->serverName,
                 'ip_address' => $collectedSite->serverIpAddress,
+                'operating_system' => $collectedSite->serverOperatingSystem,
             ];
         }
 
