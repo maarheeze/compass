@@ -77,6 +77,7 @@ Route::middleware('web')
 
             Route::get('/servers', [ServerController::class, 'index'])->name(RouteName::SERVERS);
             Route::get('/servers/{server}', [ServerController::class, 'show'])->name(RouteName::SERVER);
+            Route::get('/servers/{server}/sites', [ServerController::class, 'sites'])->name(RouteName::SERVER_SITES);
 
             Route::prefix('/sites')->group(static function (): void {
                 Route::get('/', [SiteController::class, 'index'])->name(RouteName::SITES);

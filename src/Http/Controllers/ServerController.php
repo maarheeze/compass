@@ -42,6 +42,13 @@ readonly class ServerController
                 AlertHistoryEntryFilter::serverRouteParameters($server),
             ),
             'server' => $server,
+        ]);
+    }
+
+    public function sites(Server $server): View
+    {
+        return $this->view->make('compass::servers.sites', [
+            'server' => $server,
             'sites' => $server->sites()->listed(),
         ]);
     }

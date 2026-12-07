@@ -1,0 +1,12 @@
+<x-compass::layouts.app>
+    <x-slot:title>{{ $server->name }}</x-slot:title>
+    <x-compass::navigation />
+
+    <x-compass::server-header :server="$server" />
+
+    <main class="mx-auto max-w-7xl space-y-6 px-4 py-6 md:px-6 lg:px-8">
+        <x-compass::site-list :sites="$sites" />
+    </main>
+
+    <x-compass::footer />
+</x-compass::layouts.app>

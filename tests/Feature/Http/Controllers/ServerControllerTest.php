@@ -39,18 +39,6 @@ test('show contains the server', function (): void {
     });
 });
 
-test('show contains only the sites on the server', function (): void {
-    $site = Site::factory()->create();
-    Site::factory()->create();
-    $this->actingAs(User::factory()->create(), AuthenticationProvider::GUARD);
-
-    $response = $this->get(route(RouteName::SERVER, $site->server));
-
-    $response->assertViewHas('sites', static function (SiteCollection $viewSites) use ($site): bool {
-        return Assert::isInstanceOf($viewSites->sole(), Site::class)->is($site);
-    });
-});
-
 test('show contains the alerts of the server that are not done', function (): void {
     $server = Server::factory()->create();
     $alert = Alert::factory()
@@ -90,4 +78,16 @@ test('show links to the recent alerts of the server', function (): void {
     $response = $this->get(route(RouteName::SERVER, $server));
 
     $response->assertViewHas('recentAlertsUrl', route(RouteName::ALERTS, AlertHistoryEntryFilter::serverRouteParameters($server)));
+});
+
+test('sites contains only the sites on the server', function (): void {
+    $site = Site::factory()->create();
+    Site::factory()->create();
+    $this->actingAs(User::factory()->create(), AuthenticationProvider::GUARD);
+
+    $response = $this->get(route(RouteName::SERVER_SITES, $site->server));
+
+    $response->assertViewHas('sites', static function (SiteCollection $viewSites) use ($site): bool {
+        return Assert::isInstanceOf($viewSites->sole(), Site::class)->is($site);
+    });
 });

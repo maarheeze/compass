@@ -2,9 +2,7 @@
     <x-slot:title>{{ $server->name }}</x-slot:title>
     <x-compass::navigation />
 
-    <div class="mx-auto max-w-7xl px-4 pt-6 md:px-6 lg:px-8">
-        <h1 class="text-lg font-semibold text-foreground">{{ $server->name }}</h1>
-    </div>
+    <x-compass::server-header :server="$server" />
 
     <main class="mx-auto max-w-7xl space-y-6 px-4 py-6 md:px-6 lg:px-8">
         <x-compass::page-columns>
@@ -14,8 +12,6 @@
             </div>
 
             <x-compass::alert-check-table :alert-checks="$alertChecks" />
-
-            <x-compass::site-list :sites="$sites" />
 
             <x-slot:aside>
                 <x-compass::sidebar-section :title="__('compass::server.about')">
