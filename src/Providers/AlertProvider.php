@@ -35,6 +35,7 @@ use Maarheeze\Compass\Alerts\Listeners\Repository\EvaluateRepositoryMissingOnRep
 use Maarheeze\Compass\Alerts\Listeners\Repository\EvaluateRepositoryMissingOnRepositoryMissingIgnored;
 use Maarheeze\Compass\Alerts\Listeners\SendAlertNotifications;
 use Maarheeze\Compass\Alerts\Listeners\Server\EvaluateServerMonitorAlertOnServerMonitorsCollected;
+use Maarheeze\Compass\Alerts\Listeners\Server\EvaluateServerMonitorMissingOnServerMonitorsCollected;
 use Maarheeze\Compass\Alerts\Listeners\Site\EvaluateSiteBehindOnRepositoriesCollected;
 use Maarheeze\Compass\Alerts\Listeners\Site\EvaluateSiteBehindOnSitesCollected;
 use Maarheeze\Compass\Alerts\Listeners\Site\EvaluateSiteDeploymentFailed;
@@ -65,6 +66,7 @@ use Maarheeze\Compass\Alerts\Types\DependabotUpdateFailed;
 use Maarheeze\Compass\Alerts\Types\NpmWithoutLock;
 use Maarheeze\Compass\Alerts\Types\RepositoryMissing;
 use Maarheeze\Compass\Alerts\Types\ServerMonitorAlert;
+use Maarheeze\Compass\Alerts\Types\ServerMonitorMissing;
 use Maarheeze\Compass\Alerts\Types\SiteBehind;
 use Maarheeze\Compass\Alerts\Types\SiteDebugEnabled;
 use Maarheeze\Compass\Alerts\Types\SiteDeploymentFailed;
@@ -127,6 +129,7 @@ class AlertProvider extends ServiceProvider
         $alertTypes->register(new SiteReportUnauthorised());
         $alertTypes->register(new SiteSchedulerNotRunning());
         $alertTypes->register(new ServerMonitorAlert());
+        $alertTypes->register(new ServerMonitorMissing());
 
         Alert::addGlobalScope(new RegisteredAlertTypes($alertTypes));
         AlertCheck::addGlobalScope(new RegisteredAlertTypes($alertTypes));
@@ -171,6 +174,7 @@ class AlertProvider extends ServiceProvider
         $events->listen(SiteInspected::class, EvaluateSiteQueueWorkerNotRunningOnSiteInspected::class);
         $events->listen(SiteProcessesCollected::class, EvaluateSiteQueueWorkerNotRunningOnSiteProcessesCollected::class);
         $events->listen(ServerMonitorsCollected::class, EvaluateServerMonitorAlertOnServerMonitorsCollected::class);
+        $events->listen(ServerMonitorsCollected::class, EvaluateServerMonitorMissingOnServerMonitorsCollected::class);
 
         AlertHistoryEntry::created(static function (AlertHistoryEntry $alertHistoryEntry) use ($events): void {
             $events->dispatch(new AlertHistoryEntryCreated($alertHistoryEntry));

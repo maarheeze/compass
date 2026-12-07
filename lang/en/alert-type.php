@@ -18,6 +18,7 @@ return [
     'npm-without-lock' => 'package.json without package-lock.json',
     'repository-missing' => 'Repository is missing',
     'server-monitor-alert' => 'Server monitor alert',
+    'server-monitor-missing' => 'Server monitor missing',
     'site-behind' => 'Site behind',
     'site-debug-enabled' => 'Debug enabled',
     'site-deployment-failed' => 'Deployment failed',

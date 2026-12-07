@@ -164,7 +164,7 @@ The token needs the scopes `server:view`, for the sites, their queue workers and
 ],
 ```
 
-`monitors` lists the Forge monitors every server must have, each with its type, operator and threshold. Without it, no monitor is required.
+`monitors` lists the Forge monitors every server must have, each with its type, operator and threshold, and Compass alerts on a server that lacks one. Without it, no monitor is required.
 
 `requests_per_minute` caps the requests Compass sends to Forge a minute. A job that would go over waits until the minute has room, and so does a job Forge answers with too many requests, for as long as Forge asks.
 
