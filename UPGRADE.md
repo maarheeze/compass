@@ -53,8 +53,10 @@ hands over `$clientPath`.
 Compass trusts only an answer that carries the `X-Compass-Client` header, which
 `maarheeze/compass-client-laravel` sends from 4.1.0 on. Update the client on
 your sites: a site with an older client shows its client as unknown and raises
-no client alerts. "Site report incompatible" is now "Site report incorrect":
-`SiteReportIncompatible` is renamed `SiteReportIncorrect`, and
+no client alerts. The new "Site log entry" alerts need client 5.0: a site with
+an older client reports no log entries and raises none of them. "Site report
+incompatible" is now "Site report incorrect": `SiteReportIncompatible` is
+renamed `SiteReportIncorrect`, and
 `php artisan migrate` renames its alerts, checks and notification
 subscriptions.
 
