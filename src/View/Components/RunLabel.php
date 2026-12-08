@@ -4,13 +4,12 @@ declare(strict_types=1);
 
 namespace Maarheeze\Compass\View\Components;
 
-use Illuminate\Contracts\Translation\Translator;
 use Illuminate\Contracts\View\Factory as ViewFactory;
 use Illuminate\Contracts\View\View;
 use Illuminate\View\Component;
 use Maarheeze\Compass\Collector\TaskType;
 use Maarheeze\Compass\Models\Run;
-use Maarheeze\Compass\View\LabelledEnum;
+use Maarheeze\Compass\View\RunTypeLabel;
 use Webmozart\Assert\Assert;
 
 use function sprintf;
@@ -21,7 +20,7 @@ class RunLabel extends Component
 
     public function __construct(
         Run $run,
-        private readonly Translator $translator,
+        private readonly RunTypeLabel $runTypeLabel,
         private readonly ViewFactory $view,
     ) {
         $this->label = $this->runLabel($run);
@@ -46,14 +45,9 @@ class RunLabel extends Component
     private function runTypeLabel(Run $run): string
     {
         if ($run->collector === null) {
-            return $this->translatedLabel(Assert::isInstanceOf($run->task, TaskType::class));
+            return $this->runTypeLabel->taskLabel(Assert::isInstanceOf($run->task, TaskType::class));
         }
 
-        return sprintf('%s · %s', $run->source, $this->translatedLabel($run->collector));
-    }
-
-    private function translatedLabel(LabelledEnum $labelledEnum): string
-    {
-        return Assert::string($this->translator->get($labelledEnum->labelKey()));
+        return $this->runTypeLabel->collectorLabel(Assert::string($run->source), $run->collector);
     }
 }

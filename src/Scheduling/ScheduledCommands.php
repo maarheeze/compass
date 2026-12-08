@@ -71,6 +71,15 @@ readonly class ScheduledCommands
         return $command;
     }
 
+    private function label(Event $event, string $command): string
+    {
+        if ($event->description === null) {
+            return $command;
+        }
+
+        return $event->description;
+    }
+
     private function scheduledCommand(Event $event): ?ScheduledCommand
     {
         $command = $this->command($event);
@@ -81,6 +90,7 @@ readonly class ScheduledCommands
 
         return new ScheduledCommand(
             $command,
+            $this->label($event, $command),
             $event->mutexName(),
             CarbonImmutable::instance($event->nextRunDate($this->clock->now())),
         );

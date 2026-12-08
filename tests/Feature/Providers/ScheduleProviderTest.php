@@ -153,3 +153,59 @@ test('the history prune is scheduled daily', function (): void {
     expect($scheduledEvent->expression)
         ->toBe('0 0 * * *');
 });
+
+test('a collector of a source is described by its source and collector', function (): void {
+    $source = fake()->slug();
+    $this->setConfiguration('compass.sources', [
+        $source => [
+            'driver' => fake()->slug(),
+            'schedule' => [
+                CollectorType::PULL_REQUESTS->value => Assert::isInstanceOf(fake()->randomElement(ScheduleFrequency::cases()), ScheduleFrequency::class),
+            ],
+        ],
+    ]);
+    $schedule = $this->application()->make(Schedule::class);
+
+    $scheduledCollectEvent = new Collection($schedule->events())->sole(static function (Event $event): bool {
+        return $event->command !== null && str_contains($event->command, CollectCommand::SIGNATURE);
+    });
+
+    expect($scheduledCollectEvent->description)
+        ->toBe(sprintf('%s · Pull requests', $source));
+});
+
+test('a collector that is not a collector type is not described', function (): void {
+    $this->setConfiguration('compass.sources', [
+        fake()->slug() => [
+            'driver' => fake()->slug(),
+            'schedule' => [
+                fake()->slug() => Assert::isInstanceOf(fake()->randomElement(ScheduleFrequency::cases()), ScheduleFrequency::class),
+            ],
+        ],
+    ]);
+    $schedule = $this->application()->make(Schedule::class);
+
+    $scheduledCollectEvent = new Collection($schedule->events())->sole(static function (Event $event): bool {
+        return $event->command !== null && str_contains($event->command, CollectCommand::SIGNATURE);
+    });
+
+    expect($scheduledCollectEvent->description)
+        ->toBeNull();
+});
+
+test('a task is described by its task', function (string $signature, string $label): void {
+    $this->setConfiguration('compass.sources', []);
+    $schedule = $this->application()->make(Schedule::class);
+
+    $scheduledEvent = new Collection($schedule->events())->sole(static function (Event $event) use ($signature): bool {
+        return $event->command !== null && str_ends_with($event->command, $signature);
+    });
+
+    expect($scheduledEvent->description)
+        ->toBe($label);
+})->with([
+    'endpoint checks' => [CheckSiteEndpointsCommand::SIGNATURE, 'Site endpoints'],
+    'history prune' => [PruneHistoryCommand::SIGNATURE, 'History cleanup'],
+    'membership check' => [CheckMembershipsCommand::SIGNATURE, 'Memberships'],
+    'site inspections' => [InspectSitesCommand::SIGNATURE, 'Site reports'],
+]);

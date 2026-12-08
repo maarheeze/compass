@@ -16,6 +16,7 @@ use Webmozart\Assert\Assert;
 class InspectSitesCommand extends Command
 {
     public const string SIGNATURE = 'compass:sites-inspect';
+    public const TaskType TASK_TYPE = TaskType::SITE_REPORTS;
 
     public function handle(RunRecorder $runRecorder): int
     {
@@ -27,7 +28,7 @@ class InspectSitesCommand extends Command
             return self::FAILURE;
         }
 
-        $runRecorder->startTask(Uuid::generate(), TaskType::SITE_REPORTS, new InspectSites(), $queuePriority);
+        $runRecorder->startTask(Uuid::generate(), self::TASK_TYPE, new InspectSites(), $queuePriority);
 
         return self::SUCCESS;
     }

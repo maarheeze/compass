@@ -3,7 +3,7 @@
 <li class="flex gap-2">
     <x-compass::icons.sync class="mt-0.5 size-4 shrink-0 text-foreground-muted" />
     <div class="min-w-0">
-        <div class="break-words font-mono text-foreground">{{ $scheduledCommand->command }}</div>
+        <div class="break-words text-foreground">{{ $scheduledCommand->label }}</div>
         <div class="flex flex-wrap items-center gap-x-2 text-xs text-foreground-muted">
             <span>
                 {{ __('compass::run.next_run') }}

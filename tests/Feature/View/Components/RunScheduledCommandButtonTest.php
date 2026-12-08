@@ -10,6 +10,7 @@ use Maarheeze\Compass\View\Components\RunScheduledCommandButton;
 test('run url is the run route', function (): void {
     $scheduledCommand = new ScheduledCommand(
         fake()->slug(),
+        fake()->sentence(),
         fake()->sha1(),
         CarbonImmutable::instance(fake()->dateTime()),
     );

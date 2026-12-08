@@ -16,6 +16,7 @@ use Webmozart\Assert\Assert;
 class PruneHistoryCommand extends Command
 {
     public const string SIGNATURE = 'compass:history-prune';
+    public const TaskType TASK_TYPE = TaskType::HISTORY;
 
     public function handle(RunRecorder $runRecorder): int
     {
@@ -27,7 +28,7 @@ class PruneHistoryCommand extends Command
             return self::FAILURE;
         }
 
-        $runRecorder->startTask(Uuid::generate(), TaskType::HISTORY, new PruneHistory(), $queuePriority);
+        $runRecorder->startTask(Uuid::generate(), self::TASK_TYPE, new PruneHistory(), $queuePriority);
 
         return self::SUCCESS;
     }

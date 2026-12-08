@@ -63,6 +63,34 @@ test('all leaves out a scheduled event that is not an artisan command', function
         ->toBeEmpty();
 });
 
+test('all labels a scheduled command with the description of its event', function (): void {
+    $description = fake()->sentence();
+    $schedule = new Schedule();
+    $schedule
+        ->command(sprintf('compass:%s', fake()->slug()))
+        ->description($description);
+    $this->application()->instance(Schedule::class, $schedule);
+
+    $scheduledCommands = $this->application()->make(ScheduledCommands::class);
+    $allScheduledCommands = $scheduledCommands->all();
+
+    expect($allScheduledCommands->sole()->label)
+        ->toBe($description);
+});
+
+test('all labels a scheduled command without a description with its command', function (): void {
+    $command = sprintf('compass:%s', fake()->slug());
+    $schedule = new Schedule();
+    $schedule->command($command);
+    $this->application()->instance(Schedule::class, $schedule);
+
+    $scheduledCommands = $this->application()->make(ScheduledCommands::class);
+    $allScheduledCommands = $scheduledCommands->all();
+
+    expect($allScheduledCommands->sole()->label)
+        ->toBe($command);
+});
+
 test('all names a scheduled command by the mutex name of its event', function (): void {
     $schedule = new Schedule();
     $event = $schedule->command(sprintf('compass:%s', fake()->slug()));

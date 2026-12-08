@@ -16,6 +16,7 @@ use Webmozart\Assert\Assert;
 class CheckMembershipsCommand extends Command
 {
     public const string SIGNATURE = 'compass:memberships-check';
+    public const TaskType TASK_TYPE = TaskType::MEMBERSHIPS;
 
     public function handle(RunRecorder $runRecorder): int
     {
@@ -27,7 +28,7 @@ class CheckMembershipsCommand extends Command
             return self::FAILURE;
         }
 
-        $runRecorder->startTask(Uuid::generate(), TaskType::MEMBERSHIPS, new CheckMemberships(), $queuePriority);
+        $runRecorder->startTask(Uuid::generate(), self::TASK_TYPE, new CheckMemberships(), $queuePriority);
 
         return self::SUCCESS;
     }

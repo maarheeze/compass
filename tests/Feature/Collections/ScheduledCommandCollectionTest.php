@@ -10,11 +10,13 @@ use Maarheeze\Compass\Scheduling\ScheduledCommand;
 test('mutex names are the mutex names of the scheduled commands', function (): void {
     $scheduledCommand = new ScheduledCommand(
         fake()->slug(),
+        fake()->sentence(),
         fake()->unique()->sha1(),
         CarbonImmutable::instance(fake()->dateTime()),
     );
     $otherScheduledCommand = new ScheduledCommand(
         fake()->slug(),
+        fake()->sentence(),
         fake()->unique()->sha1(),
         CarbonImmutable::instance(fake()->dateTime()),
     );
@@ -29,11 +31,13 @@ test('mutex names are the mutex names of the scheduled commands', function (): v
 test('with command is the scheduled command of the command', function (): void {
     $scheduledCommand = new ScheduledCommand(
         fake()->unique()->slug(),
+        fake()->sentence(),
         fake()->sha1(),
         CarbonImmutable::instance(fake()->dateTime()),
     );
     $otherScheduledCommand = new ScheduledCommand(
         fake()->unique()->slug(),
+        fake()->sentence(),
         fake()->sha1(),
         CarbonImmutable::instance(fake()->dateTime()),
     );
@@ -47,7 +51,7 @@ test('with command is the scheduled command of the command', function (): void {
 
 test('with command is null for a command of no scheduled command', function (): void {
     $scheduledCommandCollection = new ScheduledCommandCollection([
-        new ScheduledCommand(fake()->unique()->slug(), fake()->sha1(), CarbonImmutable::instance(fake()->dateTime())),
+        new ScheduledCommand(fake()->unique()->slug(), fake()->sentence(), fake()->sha1(), CarbonImmutable::instance(fake()->dateTime())),
     ]);
 
     $scheduledCommandWithCommand = $scheduledCommandCollection->withCommand(fake()->unique()->slug());
@@ -59,11 +63,13 @@ test('with command is null for a command of no scheduled command', function (): 
 test('with mutex name is the scheduled command of the mutex name', function (): void {
     $scheduledCommand = new ScheduledCommand(
         fake()->slug(),
+        fake()->sentence(),
         fake()->unique()->sha1(),
         CarbonImmutable::instance(fake()->dateTime()),
     );
     $otherScheduledCommand = new ScheduledCommand(
         fake()->slug(),
+        fake()->sentence(),
         fake()->unique()->sha1(),
         CarbonImmutable::instance(fake()->dateTime()),
     );
@@ -77,7 +83,7 @@ test('with mutex name is the scheduled command of the mutex name', function (): 
 
 test('with mutex name refuses a mutex name of no scheduled command', function (): void {
     $scheduledCommandCollection = new ScheduledCommandCollection([
-        new ScheduledCommand(fake()->slug(), fake()->unique()->sha1(), CarbonImmutable::instance(fake()->dateTime())),
+        new ScheduledCommand(fake()->slug(), fake()->sentence(), fake()->unique()->sha1(), CarbonImmutable::instance(fake()->dateTime())),
     ]);
 
     $scheduledCommandCollection->withMutexName(fake()->unique()->sha1());

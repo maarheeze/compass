@@ -10,6 +10,7 @@ readonly class ScheduledCommand
 {
     public function __construct(
         public string $command,
+        public string $label,
         public string $mutexName,
         public CarbonImmutable $nextRunAt,
     ) {

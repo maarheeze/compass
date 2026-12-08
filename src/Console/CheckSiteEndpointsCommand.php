@@ -17,6 +17,7 @@ use Psr\Clock\ClockInterface;
 class CheckSiteEndpointsCommand extends Command
 {
     public const string SIGNATURE = 'compass:endpoints-check';
+    public const TaskType TASK_TYPE = TaskType::SITE_ENDPOINTS;
 
     public function handle(ClockInterface $clock, RunRecorder $runRecorder): void
     {
@@ -30,7 +31,7 @@ class CheckSiteEndpointsCommand extends Command
 
         $runRecorder->startTask(
             Uuid::generate(),
-            TaskType::SITE_ENDPOINTS,
+            self::TASK_TYPE,
             new CheckSiteEndpoints(),
             QueuePriority::MEDIUM,
         );
