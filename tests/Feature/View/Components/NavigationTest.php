@@ -120,26 +120,20 @@ test('data tabs count the rows of their page', function (): void {
     $navigation = $this->application()->make(Navigation::class);
 
     expect($navigation->dataTabs->pluck('count')->all())
-        ->toBe([0, $repositoryCount, $issueCount, $pullRequestCount, $siteCount, 1]);
+        ->toBe([null, $repositoryCount, $issueCount, $pullRequestCount, $siteCount, 1]);
 });
 
-test('dashboard tab counts the alerts that are not done, muted ones included', function (): void {
+test('dashboard tab has no count', function (): void {
     $this->actingAs(User::factory()->create(), AuthenticationProvider::GUARD);
-    $alertCount = fake()->numberBetween(1, 3);
     Alert::factory()
-        ->count($alertCount)
         ->active()
-        ->muted()
-        ->create();
-    Alert::factory()
-        ->done()
         ->create();
 
     $navigation = $this->application()->make(Navigation::class);
 
     $firstDataTab = Assert::isInstanceOf($navigation->dataTabs->first(), NavigationTab::class);
     expect($firstDataTab->count)
-        ->toBe($alertCount);
+        ->toBeNull();
 });
 
 test('runs tab has no count', function (): void {

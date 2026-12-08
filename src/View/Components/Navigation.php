@@ -79,7 +79,7 @@ class Navigation extends Component
                 Assert::string($translator->get('compass::navigation.dashboard')),
                 'compass::icons.home',
                 $request->routeIs(RouteName::DASHBOARD->value),
-                Alert::query()->notDone()->count(),
+                null,
             ),
             new NavigationTab(
                 $urlGenerator->route(RouteName::REPOSITORIES->value),
