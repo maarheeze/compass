@@ -107,6 +107,10 @@ readonly class GitHubClient
         try {
             $response->throw();
         } catch (RequestException $exception) {
+            if ($response->notFound()) {
+                throw new GitHubAnsweredNotFound($exception);
+            }
+
             throw new GitHubQueryFailed($exception);
         }
 

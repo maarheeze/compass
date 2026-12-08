@@ -26,6 +26,16 @@
                         @if ($repository->composerJson?->php_constraint)
                             <x-compass::fact :label="__('compass::repository.php')">{{ $repository->composerJson->php_constraint }}</x-compass::fact>
                         @endif
+                        <x-compass::fact :label="__('compass::repository.dependabot_security_updates')">
+                            @if ($repository->dependabot_security_updates_state === null)
+                                {{ __('compass::repository.unknown') }}
+                            @else
+                                <x-compass::enum-label :labelled-enum="$repository->dependabot_security_updates_state" />
+                                @if ($repository->dependabot_security_updates_collected_at !== null)
+                                    <span class="text-foreground-muted">&middot; <x-compass::time :time="$repository->dependabot_security_updates_collected_at" /></span>
+                                @endif
+                            @endif
+                        </x-compass::fact>
                     </dl>
                 </x-compass::sidebar-section>
 

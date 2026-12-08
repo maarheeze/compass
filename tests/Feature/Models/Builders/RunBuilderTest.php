@@ -128,6 +128,12 @@ test('run type filter options count the runs of each collector and task in displ
                 RunTypeFilter::collectorTypeRouteParameters(CollectorType::WORKFLOW_RUNS),
                 null,
             ),
+            new FilterOption(
+                'Dependabot security updates',
+                0,
+                RunTypeFilter::collectorTypeRouteParameters(CollectorType::DEPENDABOT_SECURITY_UPDATES),
+                null,
+            ),
             new FilterOption('Sites', 2, RunTypeFilter::collectorTypeRouteParameters(CollectorType::SITES), null),
             new FilterOption(
                 'Site processes',

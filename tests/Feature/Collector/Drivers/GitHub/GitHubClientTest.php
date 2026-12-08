@@ -5,6 +5,7 @@ declare(strict_types=1);
 use Illuminate\Cache\RateLimiter;
 use Illuminate\Http\Client\Factory as HttpFactory;
 use Illuminate\Http\Client\Request as HttpRequest;
+use Maarheeze\Compass\Collector\Drivers\GitHub\GitHubAnsweredNotFound;
 use Maarheeze\Compass\Collector\Drivers\GitHub\GitHubAnsweredWithError;
 use Maarheeze\Compass\Collector\Drivers\GitHub\GitHubClient;
 use Maarheeze\Compass\Collector\Drivers\GitHub\GitHubQueryFailed;
@@ -241,6 +242,20 @@ test('get throws when github refuses the request', function (): void {
     );
     $gitHubClient->get(fake()->slug());
 })->throws(GitHubQueryFailed::class);
+
+test('get throws that github answered not found when github answers not found', function (): void {
+    $this->application()
+        ->make(HttpFactory::class)
+        ->fake(['*' => HttpFactory::response(null, 404)]);
+
+    $gitHubClient = new GitHubClient(
+        $this->application()->make(HttpFactory::class),
+        $this->application()->make(HttpExchangeLogger::class),
+        fake()->sha1(),
+        new RequestBudget($this->application()->make(RateLimiter::class), fake()->slug(), fake()->numberBetween(10, 100)),
+    );
+    $gitHubClient->get(fake()->slug());
+})->throws(GitHubAnsweredNotFound::class);
 
 test('get throws when github cannot be reached', function (): void {
     $this->application()

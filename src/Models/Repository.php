@@ -19,6 +19,7 @@ use Maarheeze\Compass\Collections\PullRequestCollection;
 use Maarheeze\Compass\Collections\RepositoryCollection;
 use Maarheeze\Compass\Collections\RunResultCollection;
 use Maarheeze\Compass\Collections\SiteCollection;
+use Maarheeze\Compass\Collector\DependabotSecurityUpdates\DependabotSecurityUpdatesState;
 use Maarheeze\Compass\Collector\Repositories\RepositoryVisibility;
 use Maarheeze\Compass\Database\Factories\RepositoryFactory;
 use Maarheeze\Compass\Models\Builders\RepositoryBuilder;
@@ -37,6 +38,8 @@ use function sprintf;
  * @property ?string $composer_lock_version
  * @property CarbonImmutable $created_at
  * @property string $default_branch
+ * @property ?CarbonImmutable $dependabot_security_updates_collected_at
+ * @property ?DependabotSecurityUpdatesState $dependabot_security_updates_state
  * @property ?string $dependabot_yml_version
  * @property string $external_id
  * @property string $full_name
@@ -197,6 +200,8 @@ class Repository extends Model implements AlertSubject
         return [
             'collected_at' => 'immutable_datetime',
             'created_at' => 'immutable_datetime',
+            'dependabot_security_updates_collected_at' => 'immutable_datetime',
+            'dependabot_security_updates_state' => DependabotSecurityUpdatesState::class,
             'last_commit_committed_at' => 'immutable_datetime',
             'missing_at' => 'immutable_datetime',
             'missing_ignored_at' => 'immutable_datetime',

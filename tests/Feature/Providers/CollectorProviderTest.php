@@ -7,6 +7,7 @@ use Illuminate\Http\Client\Request as HttpRequest;
 use Illuminate\Support\Arr;
 use Maarheeze\Compass\Collector\Composer\ComposerFilesCollector;
 use Maarheeze\Compass\Collector\Dependabot\DependabotFilesCollector;
+use Maarheeze\Compass\Collector\DependabotSecurityUpdates\DependabotSecurityUpdatesCollector;
 use Maarheeze\Compass\Collector\Issues\IssuesCollector;
 use Maarheeze\Compass\Collector\Issues\IssueType;
 use Maarheeze\Compass\Collector\PullRequests\PullRequestsCollector;
@@ -210,6 +211,30 @@ test('a github source reads the dependabot files of its organisation with its to
 
     $sourceDrivers = $this->application()->make(SourceDrivers::class);
     $sourceDrivers->collector($source, DependabotFilesCollector::class)->content(fake()->slug(), fake()->sha1());
+
+    $http->assertSent(static function (HttpRequest $request) use ($organisation, $token): bool {
+        return str_starts_with($request->url(), sprintf('https://api.github.com/repos/%s/', $organisation))
+            && $request->hasHeader('Authorization', sprintf('Bearer %s', $token));
+    });
+});
+
+test('a github source collects the dependabot security updates of its organisation with its token', function (): void {
+    $source = fake()->slug();
+    $organisation = fake()->slug();
+    $token = fake()->sha1();
+    $this->setConfiguration('compass.sources', [
+        $source => [
+            'driver' => 'github',
+            'organisation' => $organisation,
+            'token' => $token,
+            'requests_per_minute' => fake()->numberBetween(10, 100),
+        ],
+    ]);
+    $http = $this->application()->make(HttpFactory::class);
+    $http->fake(['*' => HttpFactory::response(['enabled' => true, 'paused' => false])]);
+
+    $sourceDrivers = $this->application()->make(SourceDrivers::class);
+    $sourceDrivers->collector($source, DependabotSecurityUpdatesCollector::class)->dependabotSecurityUpdates(fake()->slug());
 
     $http->assertSent(static function (HttpRequest $request) use ($organisation, $token): bool {
         return str_starts_with($request->url(), sprintf('https://api.github.com/repos/%s/', $organisation))

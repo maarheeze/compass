@@ -93,7 +93,7 @@ Compass collects from the sources listed under `sources` in `config/compass.php`
 
 ### GitHub
 
-Collects the repositories of an organisation, with their latest commit, composer, npm and Dependabot files, open issues and pull requests, and the Actions runs that failed. Alerts on composer setups that need a look, missing Dependabot coverage, Dependabot entries that break the `dependabot` rules, failed Dependabot updates and repositories that disappeared.
+Collects the repositories of an organisation, with their latest commit, composer, npm and Dependabot files, open issues and pull requests, the Actions runs that failed, and whether Dependabot security updates are on. Alerts on composer setups that need a look, missing Dependabot coverage, Dependabot entries that break the `dependabot` rules, failed Dependabot updates and repositories that disappeared.
 
 ```php
 'sources' => [
@@ -112,6 +112,7 @@ Collects the repositories of an organisation, with their latest commit, composer
             'issues' => ScheduleFrequency::HOURLY,
             'pull_requests' => ScheduleFrequency::HOURLY,
             'workflow_runs' => ScheduleFrequency::DAILY,
+            'dependabot_security_updates' => ScheduleFrequency::DAILY,
         ],
     ],
 ],
@@ -122,6 +123,8 @@ Collects the repositories of an organisation, with their latest commit, composer
 `requests_per_minute` caps the requests Compass sends to GitHub a minute, REST and GraphQL together. A job that would go over waits until the minute has room, and so does a job GitHub answers with its rate limit, for as long as GitHub asks.
 
 `workflow_runs` looks at the Actions runs that failed since its previous check: each check covers the interval of its schedule plus an hour, so it has to be in the schedule, and `compass:collect` refuses it without one. A failed Dependabot update raises an alert that stays until someone marks it done, since a later successful run does not prove the failure was fixed. The alert links to the repository's Dependabot updates page on GitHub. For the workflow runs the token needs to read Actions: a classic token's `repo` scope covers it, and a fine-grained token needs the Actions permission, read-only.
+
+`dependabot_security_updates` reads per repository whether Dependabot security updates are enabled, disabled or paused; a repository without Dependabot alerts has them disabled. GitHub answers this only to a user with admin access to the repository, so the token's user needs admin access to every repository, and a fine-grained token needs the Administration permission, read-only.
 
 `dependabot` in `config/compass.php` holds the Laravel validation rules each entry of a `dependabot.yml` must pass, per package ecosystem, keyed in dot notation like a form request. It ships empty; an ecosystem left out is not checked. Only the entries that cover the default branch are checked: one without a `target-branch`, or whose `target-branch` is the default branch. The rules are checked for every repository after each repositories run, and whenever a repository's `dependabot.yml` changes. Write each rule as a string, not as a rule object such as `Rule::in()`, so `config:cache` keeps working. A rule on a `*` key holds for every item of the list. For example, to keep npm updates weekly or monthly and never let them touch indirect dependencies:
 

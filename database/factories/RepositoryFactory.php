@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Maarheeze\Compass\Database\Factories;
 
 use Illuminate\Database\Eloquent\Factories\Factory;
+use Maarheeze\Compass\Collector\DependabotSecurityUpdates\DependabotSecurityUpdatesState;
 use Maarheeze\Compass\Collector\Repositories\RepositoryVisibility;
 use Maarheeze\Compass\Models\Repository;
 use Maarheeze\Uuid\Uuid;
@@ -40,6 +41,8 @@ class RepositoryFactory extends Factory
             'package_json_version' => fake()->optional()->sha1(),
             'package_lock_version' => fake()->optional()->sha1(),
             'dependabot_yml_version' => fake()->optional()->sha1(),
+            'dependabot_security_updates_state' => fake()->optional()->randomElement(DependabotSecurityUpdatesState::cases()),
+            'dependabot_security_updates_collected_at' => fake()->optional()->dateTime(),
             'run_id' => Uuid::generate(),
             'collected_at' => fake()->dateTime(),
         ];

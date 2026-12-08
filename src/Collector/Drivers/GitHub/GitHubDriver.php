@@ -11,8 +11,11 @@ use Maarheeze\Compass\Collections\CollectedPullRequestCollection;
 use Maarheeze\Compass\Collections\CollectedRepositoryCollection;
 use Maarheeze\Compass\Collections\CollectedWorkflowRunCollection;
 use Maarheeze\Compass\Collector\CollectingFailed;
+use Maarheeze\Compass\Collector\CollectorLogger;
 use Maarheeze\Compass\Collector\Composer\ComposerFilesCollector;
 use Maarheeze\Compass\Collector\Dependabot\DependabotFilesCollector;
+use Maarheeze\Compass\Collector\DependabotSecurityUpdates\CollectedDependabotSecurityUpdates;
+use Maarheeze\Compass\Collector\DependabotSecurityUpdates\DependabotSecurityUpdatesCollector;
 use Maarheeze\Compass\Collector\Issues\IssuesCollector;
 use Maarheeze\Compass\Collector\Issues\IssueTypeMapping;
 use Maarheeze\Compass\Collector\Npm\NpmFilesCollector;
@@ -24,6 +27,7 @@ use Maarheeze\Compass\Collector\WorkflowRuns\WorkflowRunsCollector;
 readonly class GitHubDriver implements
     ComposerFilesCollector,
     DependabotFilesCollector,
+    DependabotSecurityUpdatesCollector,
     IssuesCollector,
     NpmFilesCollector,
     PullRequestsCollector,
@@ -31,6 +35,7 @@ readonly class GitHubDriver implements
     WorkflowRunsCollector
 {
     public function __construct(
+        private CollectorLogger $collectorLogger,
         private GitHubClient $gitHubClient,
         private string $organisation,
         private IssueTypeMapping $issueTypeMapping,
@@ -47,6 +52,25 @@ readonly class GitHubDriver implements
 
         try {
             return $blobQuery->text($repositoryName, $version);
+        } catch (GitHubQueryFailed $gitHubQueryFailed) {
+            throw CollectingFailed::fromThrowable($gitHubQueryFailed);
+        }
+    }
+
+    /**
+     * @throws CollectingFailed
+     * @throws RequestBudgetExhausted
+     */
+    public function dependabotSecurityUpdates(string $repositoryName): CollectedDependabotSecurityUpdates
+    {
+        $dependabotSecurityUpdatesQuery = new DependabotSecurityUpdatesQuery(
+            $this->collectorLogger,
+            $this->gitHubClient,
+            $this->organisation,
+        );
+
+        try {
+            return $dependabotSecurityUpdatesQuery->dependabotSecurityUpdates($repositoryName);
         } catch (GitHubQueryFailed $gitHubQueryFailed) {
             throw CollectingFailed::fromThrowable($gitHubQueryFailed);
         }

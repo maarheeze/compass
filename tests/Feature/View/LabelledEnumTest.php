@@ -14,6 +14,7 @@ use Maarheeze\Compass\Analyser\Deployment\DeploymentState;
 use Maarheeze\Compass\Analyser\Processes\QueueWorkerHealth;
 use Maarheeze\Compass\Analyser\Processes\SchedulerHealth;
 use Maarheeze\Compass\Collector\CollectorType;
+use Maarheeze\Compass\Collector\DependabotSecurityUpdates\DependabotSecurityUpdatesState;
 use Maarheeze\Compass\Collector\Issues\IssueType;
 use Maarheeze\Compass\Collector\MissingState;
 use Maarheeze\Compass\Collector\PackageSection;
@@ -47,6 +48,7 @@ test('label key has a translation', function (LabelledEnum $labelledEnum): void 
     AlertStatus::cases(),
     CollectorType::cases(),
     ConditionState::cases(),
+    DependabotSecurityUpdatesState::cases(),
     DeploymentState::cases(),
     DeploymentStatus::cases(),
     IssueType::cases(),

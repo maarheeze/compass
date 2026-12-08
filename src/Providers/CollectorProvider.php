@@ -101,6 +101,7 @@ class CollectorProvider extends ServiceProvider
     {
         return static function (Container $container, SourceConfig $sourceConfig): GitHubDriver {
             return new GitHubDriver(
+                $container->make(CollectorLogger::class),
                 new GitHubClient(
                     $container->make(HttpFactory::class),
                     $container->make(HttpExchangeLogger::class),
