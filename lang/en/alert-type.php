@@ -13,6 +13,7 @@ return [
     'dependabot-composer-missing' => 'Dependabot missing for Composer',
     'dependabot-npm-config-differs' => 'Dependabot config differs for npm',
     'dependabot-npm-missing' => 'Dependabot missing for npm',
+    'dependabot-security-updates-off' => 'Dependabot security updates off',
     'dependabot-update-failed' => 'Dependabot update failed',
     'dependabot-update-failed-provider-page' => 'Dependabot updates',
     'npm-without-lock' => 'package.json without package-lock.json',

@@ -6,6 +6,7 @@ namespace Maarheeze\Compass\Collector\DependabotSecurityUpdates\Jobs;
 
 use Illuminate\Bus\Batchable;
 use Illuminate\Bus\Queueable;
+use Illuminate\Contracts\Events\Dispatcher;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Log\Context\Repository as Context;
 use Illuminate\Queue\InteractsWithQueue;
@@ -16,6 +17,7 @@ use Maarheeze\Compass\Collector\CollectorLogger;
 use Maarheeze\Compass\Collector\Concerns\RetriesWhileLocked;
 use Maarheeze\Compass\Collector\DependabotSecurityUpdates\DependabotSecurityUpdatesCollector;
 use Maarheeze\Compass\Collector\DependabotSecurityUpdates\DependabotSecurityUpdatesSynchroniser;
+use Maarheeze\Compass\Collector\Events\DependabotSecurityUpdatesCollected;
 use Maarheeze\Compass\Collector\RequestBudgetExhausted;
 use Maarheeze\Compass\Collector\SourceDrivers;
 use Maarheeze\Compass\Collector\SubjectJob;
@@ -42,6 +44,7 @@ class CollectDependabotSecurityUpdates implements SubjectJob
         CollectorLogger $collectorLogger,
         Context $context,
         DependabotSecurityUpdatesSynchroniser $dependabotSecurityUpdatesSynchroniser,
+        Dispatcher $events,
         SourceDrivers $sourceDrivers,
     ): void {
         $dependabotSecurityUpdatesCollector = $sourceDrivers->collector(
@@ -62,6 +65,8 @@ class CollectDependabotSecurityUpdates implements SubjectJob
         $collectorLogger->debug('Dependabot security updates collected', [
             'dependabot_security_updates_state' => $collectedDependabotSecurityUpdates->dependabotSecurityUpdatesState->value,
         ]);
+
+        $events->dispatch(new DependabotSecurityUpdatesCollected($this->repository));
     }
 
     public function lockKey(): string
