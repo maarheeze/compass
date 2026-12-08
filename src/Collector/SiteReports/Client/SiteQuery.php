@@ -132,7 +132,7 @@ readonly class SiteQuery
             return null;
         }
 
-        return CarbonImmutable::parse($moment);
+        return CarbonImmutable::parse($moment)->utc();
     }
 
     /**

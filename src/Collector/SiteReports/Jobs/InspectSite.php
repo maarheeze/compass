@@ -12,18 +12,25 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Log\Context\Repository as Context;
 use Illuminate\Queue\InteractsWithQueue;
 use Illuminate\Queue\SerializesModels;
+use Maarheeze\Compass\Alerts\AlertLevel;
 use Maarheeze\Compass\Alerts\AlertSubject;
 use Maarheeze\Compass\Collector\CollectingFailed;
 use Maarheeze\Compass\Collector\CollectorLogger;
 use Maarheeze\Compass\Collector\Concerns\RetriesWhileLocked;
 use Maarheeze\Compass\Collector\Events\SiteInspected;
+use Maarheeze\Compass\Collector\Events\SiteLogEntryFound;
 use Maarheeze\Compass\Collector\MissingState;
 use Maarheeze\Compass\Collector\SiteReports\Client\SiteReportCollector;
+use Maarheeze\Compass\Collector\SiteReports\CollectedSiteReport;
 use Maarheeze\Compass\Collector\SiteReports\SiteClientSettingsCheck;
 use Maarheeze\Compass\Collector\SiteReports\SiteReportSynchroniser;
 use Maarheeze\Compass\Collector\SubjectJob;
 use Maarheeze\Compass\Models\Site;
+use Maarheeze\Compass\Models\SiteReport;
 use Throwable;
+
+use function array_filter;
+use function array_values;
 
 class InspectSite implements SubjectJob
 {
@@ -67,15 +74,19 @@ class InspectSite implements SubjectJob
         }
 
         $siteReport = $this->site->report()->firstOrNew();
-        $siteReportSynchroniser->storeReport(
-            $siteReport,
-            $siteReportCollector->siteReport($siteReport),
-            $schedulerGraceMinutes,
-        );
+        $collectedSiteReport = $siteReportCollector->siteReport($siteReport);
+        $alertLevelsWithNewLogEntry = $this->alertLevelsWithNewLogEntry($siteReport, $collectedSiteReport);
+        $siteReportSynchroniser->storeReport($siteReport, $collectedSiteReport, $schedulerGraceMinutes);
 
         $collectorLogger->debug('Site inspected', ['status' => $siteReport->status->value]);
 
         $events->dispatch(new SiteInspected($siteReport));
+
+        foreach ($alertLevelsWithNewLogEntry as $alertLevel) {
+            $collectorLogger->debug('Site log entry found', ['alert_level' => $alertLevel->value]);
+
+            $events->dispatch(new SiteLogEntryFound($siteReport, $alertLevel));
+        }
     }
 
     public function lockKey(): string
@@ -91,6 +102,25 @@ class InspectSite implements SubjectJob
     public function subject(): AlertSubject&Model
     {
         return $this->site;
+    }
+
+    /**
+     * @return list<AlertLevel>
+     */
+    private function alertLevelsWithNewLogEntry(SiteReport $siteReport, CollectedSiteReport $collectedSiteReport): array
+    {
+        $collectedLastLoggedAt = $collectedSiteReport->lastLoggedAt;
+
+        if ($collectedLastLoggedAt === null) {
+            return [];
+        }
+
+        return array_values(array_filter(
+            AlertLevel::bySeverity(),
+            static function (AlertLevel $alertLevel) use ($collectedLastLoggedAt, $siteReport): bool {
+                return $collectedLastLoggedAt->hasNewLogEntry($alertLevel, $siteReport);
+            },
+        ));
     }
 
     private function hasDisabledClientCheck(): bool

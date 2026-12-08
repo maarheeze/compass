@@ -24,6 +24,9 @@ use Maarheeze\Compass\Alerts\Types\SiteDebugEnabled;
 use Maarheeze\Compass\Alerts\Types\SiteDeploymentFailed;
 use Maarheeze\Compass\Alerts\Types\SiteDeploymentOverdue;
 use Maarheeze\Compass\Alerts\Types\SiteEndpointDown;
+use Maarheeze\Compass\Alerts\Types\SiteLogEntryCritical;
+use Maarheeze\Compass\Alerts\Types\SiteLogEntryNotice;
+use Maarheeze\Compass\Alerts\Types\SiteLogEntryWarning;
 use Maarheeze\Compass\Alerts\Types\SiteMissing;
 use Maarheeze\Compass\Alerts\Types\SiteNotInProduction;
 use Maarheeze\Compass\Alerts\Types\SiteOnForgeDomain;
@@ -58,6 +61,9 @@ test('level is the level of the alert type', function (AlertType $alertType, Ale
     [new SiteDeploymentFailed(), AlertLevel::WARNING],
     [new SiteDeploymentOverdue(), AlertLevel::NOTICE],
     [new SiteEndpointDown(), AlertLevel::CRITICAL],
+    [new SiteLogEntryCritical(), AlertLevel::CRITICAL],
+    [new SiteLogEntryNotice(), AlertLevel::NOTICE],
+    [new SiteLogEntryWarning(), AlertLevel::WARNING],
     [new SiteMissing(), AlertLevel::NOTICE],
     [new SiteNotInProduction(), AlertLevel::WARNING],
     [new SiteOnForgeDomain(), AlertLevel::CRITICAL],

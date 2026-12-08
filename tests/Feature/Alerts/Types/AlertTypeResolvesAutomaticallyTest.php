@@ -23,6 +23,9 @@ use Maarheeze\Compass\Alerts\Types\SiteDebugEnabled;
 use Maarheeze\Compass\Alerts\Types\SiteDeploymentFailed;
 use Maarheeze\Compass\Alerts\Types\SiteDeploymentOverdue;
 use Maarheeze\Compass\Alerts\Types\SiteEndpointDown;
+use Maarheeze\Compass\Alerts\Types\SiteLogEntryCritical;
+use Maarheeze\Compass\Alerts\Types\SiteLogEntryNotice;
+use Maarheeze\Compass\Alerts\Types\SiteLogEntryWarning;
 use Maarheeze\Compass\Alerts\Types\SiteMissing;
 use Maarheeze\Compass\Alerts\Types\SiteNotInProduction;
 use Maarheeze\Compass\Alerts\Types\SiteOnForgeDomain;
@@ -71,3 +74,14 @@ test('resolves automatically is false for a failed dependabot update, which only
     expect($resolvesAutomatically)
         ->toBeFalse();
 });
+
+test('resolves automatically is false for a site log entry, which only marking done closes', function (AlertType $alertType): void {
+    $resolvesAutomatically = $alertType->resolvesAutomatically();
+
+    expect($resolvesAutomatically)
+        ->toBeFalse();
+})->with([
+    [new SiteLogEntryCritical()],
+    [new SiteLogEntryNotice()],
+    [new SiteLogEntryWarning()],
+]);

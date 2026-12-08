@@ -46,6 +46,7 @@ use Maarheeze\Compass\Alerts\Listeners\Site\EvaluateSiteQueueWorkerNotRunningOnS
 use Maarheeze\Compass\Alerts\Listeners\Site\EvaluateSiteQueueWorkerNotRunningOnSiteProcessesCollected;
 use Maarheeze\Compass\Alerts\Listeners\SiteEndpoint\EvaluateSiteEndpointDown;
 use Maarheeze\Compass\Alerts\Listeners\SiteReport\EvaluateSiteDebugEnabled;
+use Maarheeze\Compass\Alerts\Listeners\SiteReport\EvaluateSiteLogEntries;
 use Maarheeze\Compass\Alerts\Listeners\SiteReport\EvaluateSiteNotInProduction;
 use Maarheeze\Compass\Alerts\Listeners\SiteReport\EvaluateSiteOnForgeDomain;
 use Maarheeze\Compass\Alerts\Listeners\SiteReport\EvaluateSiteReportIncorrect;
@@ -72,6 +73,9 @@ use Maarheeze\Compass\Alerts\Types\SiteDebugEnabled;
 use Maarheeze\Compass\Alerts\Types\SiteDeploymentFailed;
 use Maarheeze\Compass\Alerts\Types\SiteDeploymentOverdue;
 use Maarheeze\Compass\Alerts\Types\SiteEndpointDown;
+use Maarheeze\Compass\Alerts\Types\SiteLogEntryCritical;
+use Maarheeze\Compass\Alerts\Types\SiteLogEntryNotice;
+use Maarheeze\Compass\Alerts\Types\SiteLogEntryWarning;
 use Maarheeze\Compass\Alerts\Types\SiteMissing;
 use Maarheeze\Compass\Alerts\Types\SiteNotInProduction;
 use Maarheeze\Compass\Alerts\Types\SiteOnForgeDomain;
@@ -89,6 +93,7 @@ use Maarheeze\Compass\Collector\Events\RepositoryMissingIgnored;
 use Maarheeze\Compass\Collector\Events\ServerMonitorsCollected;
 use Maarheeze\Compass\Collector\Events\SiteEndpointChecked;
 use Maarheeze\Compass\Collector\Events\SiteInspected;
+use Maarheeze\Compass\Collector\Events\SiteLogEntryFound;
 use Maarheeze\Compass\Collector\Events\SiteMissingIgnored;
 use Maarheeze\Compass\Collector\Events\SiteProcessesCollected;
 use Maarheeze\Compass\Collector\Events\SitesCollected;
@@ -127,6 +132,9 @@ class AlertProvider extends ServiceProvider
         $alertTypes->register(new SiteReportIncorrect());
         $alertTypes->register(new SiteReportUnauthorised());
         $alertTypes->register(new SiteSchedulerNotRunning());
+        $alertTypes->register(new SiteLogEntryCritical());
+        $alertTypes->register(new SiteLogEntryWarning());
+        $alertTypes->register(new SiteLogEntryNotice());
         $alertTypes->register(new ServerMonitorAlert());
         $alertTypes->register(new ServerMonitorMissing());
 
@@ -142,6 +150,7 @@ class AlertProvider extends ServiceProvider
         $events->listen(SiteInspected::class, EvaluateSiteReportUnauthorised::class);
         $events->listen(SiteInspected::class, EvaluateSiteReportIncorrect::class);
         $events->listen(SiteInspected::class, EvaluateSiteSchedulerNotRunning::class);
+        $events->listen(SiteLogEntryFound::class, EvaluateSiteLogEntries::class);
         $events->listen(RepositoriesCollected::class, EvaluateRepositoryMissingOnRepositoriesCollected::class);
         $events->listen(RepositoryMissingIgnored::class, EvaluateRepositoryMissingOnRepositoryMissingIgnored::class);
         $events->listen(ComposerJsonChanged::class, EvaluateComposerWarningOnComposerJsonChanged::class);

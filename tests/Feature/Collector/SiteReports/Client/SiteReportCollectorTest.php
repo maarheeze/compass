@@ -128,6 +128,42 @@ test('site report holds the last logged moments the client reported', function (
         ->toEqual(new CollectedLastLoggedAt($criticalLastLoggedAt, null, null));
 });
 
+test('site report holds a last logged moment in another time zone as the same moment in utc', function (): void {
+    $siteClientSettings = SiteClientSettings::factory()->create(['check' => SiteClientSettingsCheck::ENABLED]);
+    $criticalLastLoggedAt = CarbonImmutable::instance(fake()->dateTime())
+        ->startOfSecond()
+        ->setTimezone('Europe/Amsterdam');
+    $http = $this->application()->make(HttpFactory::class);
+    $http->fake(['*' => HttpFactory::response([
+        'last_logged_at' => [
+            'critical' => $criticalLastLoggedAt->toIso8601String(),
+            'notice' => null,
+            'warning' => null,
+        ],
+    ], 200, ['X-Compass-Client' => fake()->semver()]),
+    ]);
+
+    $siteReportCollector = new SiteReportCollector(
+        $this->application()->make(CollectorLogger::class),
+        new Randomizer(),
+        new SiteClient(
+            sprintf('/%s', fake()->slug()),
+            $http,
+            $this->application()->make(HttpExchangeLogger::class),
+            $this->application()->make(ScheduledCommands::class),
+            $this->application()->make(UrlGenerator::class),
+        ),
+    );
+    $collectedSiteReport = $siteReportCollector->siteReport(
+        SiteReport::factory()
+            ->for($siteClientSettings->site)
+            ->create(),
+    );
+
+    expect($collectedSiteReport->lastLoggedAt?->critical?->toIso8601String())
+        ->toBe($criticalLastLoggedAt->utc()->toIso8601String());
+});
+
 test('site report is incorrect when the client reports last logged moments without every level', function (): void {
     $siteClientSettings = SiteClientSettings::factory()->create(['check' => SiteClientSettingsCheck::ENABLED]);
     $http = $this->application()->make(HttpFactory::class);

@@ -2,13 +2,16 @@
 
 declare(strict_types=1);
 
+use Carbon\CarbonImmutable;
 use Illuminate\Contracts\Events\Dispatcher;
 use Illuminate\Http\Client\Factory as HttpFactory;
 use Illuminate\Http\Client\Request as HttpRequest;
 use Illuminate\Log\Context\Repository as Context;
 use Illuminate\Support\Testing\Fakes\EventFake;
+use Maarheeze\Compass\Alerts\AlertLevel;
 use Maarheeze\Compass\Collector\CollectingFailed;
 use Maarheeze\Compass\Collector\Events\SiteInspected;
+use Maarheeze\Compass\Collector\Events\SiteLogEntryFound;
 use Maarheeze\Compass\Collector\SiteReports\Jobs\InspectSite;
 use Maarheeze\Compass\Collector\SiteReports\SiteClientSettingsCheck;
 use Maarheeze\Compass\Collector\SiteReports\SiteReportStatus;
@@ -145,6 +148,63 @@ test('handle raises site inspected with the report of the site', function (): vo
     $eventFake->assertDispatched(SiteInspected::class, static function (SiteInspected $siteInspected) use ($site): bool {
         return $siteInspected->siteReport->site_id->equals($site->id);
     });
+});
+
+test('handle raises site log entry found for a level with a new moment', function (): void {
+    $eventFake = new EventFake($this->application()->make(Dispatcher::class));
+    $this->application()->instance(Dispatcher::class, $eventFake);
+    $storedLastLoggedAt = CarbonImmutable::instance(fake()->dateTime())->startOfSecond();
+    $site = SiteClientSettings::factory()
+        ->create(['check' => SiteClientSettingsCheck::ENABLED])
+        ->site;
+    SiteReport::factory()
+        ->for($site)
+        ->create(['warning_last_logged_at' => $storedLastLoggedAt]);
+    $this->application()
+        ->make(HttpFactory::class)
+        ->fake(['*' => HttpFactory::response([
+            'last_logged_at' => [
+                'critical' => null,
+                'notice' => null,
+                'warning' => $storedLastLoggedAt->addMinute()->toIso8601String(),
+            ],
+        ], 200, ['X-Compass-Client' => fake()->semver()]),
+        ]);
+
+    $inspectSite = new InspectSite($site);
+    $this->application()->call([$inspectSite, 'handle']);
+
+    $eventFake->assertDispatched(SiteLogEntryFound::class, static function (SiteLogEntryFound $siteLogEntryFound) use ($site): bool {
+        return $siteLogEntryFound->siteReport->site_id->equals($site->id)
+            && $siteLogEntryFound->alertLevel === AlertLevel::WARNING;
+    });
+});
+
+test('handle raises no site log entry found for the stored moment', function (): void {
+    $eventFake = new EventFake($this->application()->make(Dispatcher::class));
+    $this->application()->instance(Dispatcher::class, $eventFake);
+    $storedLastLoggedAt = CarbonImmutable::instance(fake()->dateTime())->startOfSecond();
+    $site = SiteClientSettings::factory()
+        ->create(['check' => SiteClientSettingsCheck::ENABLED])
+        ->site;
+    SiteReport::factory()
+        ->for($site)
+        ->create(['warning_last_logged_at' => $storedLastLoggedAt]);
+    $this->application()
+        ->make(HttpFactory::class)
+        ->fake(['*' => HttpFactory::response([
+            'last_logged_at' => [
+                'critical' => null,
+                'notice' => null,
+                'warning' => $storedLastLoggedAt->toIso8601String(),
+            ],
+        ], 200, ['X-Compass-Client' => fake()->semver()]),
+        ]);
+
+    $inspectSite = new InspectSite($site);
+    $this->application()->call([$inspectSite, 'handle']);
+
+    $eventFake->assertNotDispatched(SiteLogEntryFound::class);
 });
 
 test('lock key is the site', function (): void {

@@ -10,6 +10,7 @@ use Illuminate\Database\Eloquent\HasCollection;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Maarheeze\Compass\Alerts\AlertLevel;
 use Maarheeze\Compass\Alerts\AlertSubject;
 use Maarheeze\Compass\Collections\AlertCheckCollection;
 use Maarheeze\Compass\Collections\AlertCollection;
@@ -109,6 +110,15 @@ class SiteReport extends Model implements AlertSubject
     public function site(): BelongsTo
     {
         return $this->belongsTo(Site::class);
+    }
+
+    public function lastLoggedAt(AlertLevel $alertLevel): ?CarbonImmutable
+    {
+        return match ($alertLevel) {
+            AlertLevel::CRITICAL => $this->critical_last_logged_at,
+            AlertLevel::NOTICE => $this->notice_last_logged_at,
+            AlertLevel::WARNING => $this->warning_last_logged_at,
+        };
     }
 
     /**
