@@ -35,7 +35,7 @@ readonly class GitHubClient
 
         try {
             $response = $this->http
-                ->baseUrl('https://api.github.com')
+                ->baseUrl(GitHubApi::BASE_URL)
                 ->withMiddleware($this->httpExchangeLogger)
                 ->withToken($this->token)
                 ->acceptJson()
@@ -59,7 +59,7 @@ readonly class GitHubClient
 
         try {
             $response = $this->http
-                ->baseUrl('https://api.github.com')
+                ->baseUrl(GitHubApi::BASE_URL)
                 ->withMiddleware($this->httpExchangeLogger)
                 ->withToken($this->token)
                 ->acceptJson()
