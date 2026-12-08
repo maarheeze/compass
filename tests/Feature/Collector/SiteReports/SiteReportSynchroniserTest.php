@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 use Carbon\CarbonImmutable;
 use Maarheeze\Compass\Collector\SiteEndpoint\EndpointPath;
+use Maarheeze\Compass\Collector\SiteReports\CollectedLastLoggedAt;
 use Maarheeze\Compass\Collector\SiteReports\CollectedScheduledTask;
 use Maarheeze\Compass\Collector\SiteReports\CollectedScheduler;
 use Maarheeze\Compass\Collector\SiteReports\CollectedSiteEndpoint;
@@ -63,7 +64,7 @@ test('delete deletes the scheduled tasks of the site report', function (): void 
 
 test('store report stores what an ok client reported', function (): void {
     $siteReport = SiteReport::factory()->create();
-    $collectedSiteReport = CollectedSiteReport::ok(fake()->boolean(), fake()->word(), fake()->company(), [], fake()->boolean(), fake()->slug(), new CollectedScheduler(null, []));
+    $collectedSiteReport = CollectedSiteReport::ok(fake()->boolean(), fake()->word(), fake()->company(), [], null, fake()->boolean(), fake()->slug(), new CollectedScheduler(null, []));
 
     $siteReportSynchroniser = $this->application()->make(SiteReportSynchroniser::class);
     $siteReportSynchroniser->storeReport($siteReport, $collectedSiteReport, fake()->numberBetween(1, 60));
@@ -86,6 +87,7 @@ test('store report stores the scheduler and the queue driver an ok client report
         fake()->word(),
         fake()->company(),
         [],
+        null,
         fake()->boolean(),
         fake()->slug(),
         new CollectedScheduler($schedulerLastRanAt, []),
@@ -114,7 +116,7 @@ test('store report stores the scheduler grace minutes on the report', function (
     ]);
 })->with([
     'ok' => function (): CollectedSiteReport {
-        return CollectedSiteReport::ok(fake()->boolean(), fake()->word(), fake()->company(), [], fake()->boolean(), fake()->slug(), new CollectedScheduler(null, []));
+        return CollectedSiteReport::ok(fake()->boolean(), fake()->word(), fake()->company(), [], null, fake()->boolean(), fake()->slug(), new CollectedScheduler(null, []));
     },
     'incorrect' => function (): CollectedSiteReport {
         return CollectedSiteReport::incorrect();
@@ -132,6 +134,7 @@ test('store report stores the scheduled tasks an ok client reported', function (
         fake()->word(),
         fake()->company(),
         [],
+        null,
         fake()->boolean(),
         fake()->slug(),
         new CollectedScheduler(null, [$collectedScheduledTask]),
@@ -149,7 +152,7 @@ test('store report stores the scheduled tasks an ok client reported', function (
 
 test('store report deletes a scheduled task the client no longer reports', function (): void {
     $siteScheduledTask = SiteScheduledTask::factory()->create();
-    $collectedSiteReport = CollectedSiteReport::ok(fake()->boolean(), fake()->word(), fake()->company(), [], fake()->boolean(), fake()->slug(), new CollectedScheduler(null, []));
+    $collectedSiteReport = CollectedSiteReport::ok(fake()->boolean(), fake()->word(), fake()->company(), [], null, fake()->boolean(), fake()->slug(), new CollectedScheduler(null, []));
 
     $siteReportSynchroniser = $this->application()->make(SiteReportSynchroniser::class);
     $siteReportSynchroniser->storeReport($siteScheduledTask->siteReport, $collectedSiteReport, fake()->numberBetween(1, 60));
@@ -159,7 +162,7 @@ test('store report deletes a scheduled task the client no longer reports', funct
 
 test('store report keeps the scheduled tasks of a client that did not report its scheduler', function (): void {
     $siteScheduledTask = SiteScheduledTask::factory()->create();
-    $collectedSiteReport = CollectedSiteReport::ok(fake()->boolean(), fake()->word(), fake()->company(), [], fake()->boolean(), fake()->slug(), null);
+    $collectedSiteReport = CollectedSiteReport::ok(fake()->boolean(), fake()->word(), fake()->company(), [], null, fake()->boolean(), fake()->slug(), null);
 
     $siteReportSynchroniser = $this->application()->make(SiteReportSynchroniser::class);
     $siteReportSynchroniser->storeReport($siteScheduledTask->siteReport, $collectedSiteReport, fake()->numberBetween(1, 60));
@@ -183,23 +186,63 @@ test('store report stores whether the client reported its scheduler', function (
 })->with([
     'reported' => [
         function (): CollectedSiteReport {
-            return CollectedSiteReport::ok(null, null, null, null, null, null, new CollectedScheduler(null, []));
+            return CollectedSiteReport::ok(null, null, null, null, null, null, null, new CollectedScheduler(null, []));
         },
         true,
     ],
     'not reported' => [
         function (): CollectedSiteReport {
-            return CollectedSiteReport::ok(null, null, null, null, null, null, null);
+            return CollectedSiteReport::ok(null, null, null, null, null, null, null, null);
         },
         false,
     ],
 ]);
 
+test('store report stores the last logged moments an ok client reported', function (): void {
+    $siteReport = SiteReport::factory()->create();
+    $criticalLastLoggedAt = CarbonImmutable::instance(fake()->dateTime())->startOfSecond();
+    $noticeLastLoggedAt = CarbonImmutable::instance(fake()->dateTime())->startOfSecond();
+    $collectedSiteReport = CollectedSiteReport::ok(
+        null,
+        null,
+        null,
+        null,
+        new CollectedLastLoggedAt($criticalLastLoggedAt, $noticeLastLoggedAt, null),
+        null,
+        null,
+        null,
+    );
+
+    $siteReportSynchroniser = $this->application()->make(SiteReportSynchroniser::class);
+    $siteReportSynchroniser->storeReport($siteReport, $collectedSiteReport, fake()->numberBetween(1, 60));
+
+    $this->assertDatabaseHas(SiteReport::class, [
+        'id' => $siteReport->id,
+        'critical_last_logged_at' => $criticalLastLoggedAt,
+        'notice_last_logged_at' => $noticeLastLoggedAt,
+        'warning_last_logged_at' => null,
+    ]);
+});
+
+test('store report keeps the last logged moments of a client that did not report them', function (): void {
+    $criticalLastLoggedAt = CarbonImmutable::instance(fake()->dateTime())->startOfSecond();
+    $siteReport = SiteReport::factory()->create(['critical_last_logged_at' => $criticalLastLoggedAt]);
+    $collectedSiteReport = CollectedSiteReport::ok(null, null, null, null, null, null, null, null);
+
+    $siteReportSynchroniser = $this->application()->make(SiteReportSynchroniser::class);
+    $siteReportSynchroniser->storeReport($siteReport, $collectedSiteReport, fake()->numberBetween(1, 60));
+
+    $this->assertDatabaseHas(SiteReport::class, [
+        'id' => $siteReport->id,
+        'critical_last_logged_at' => $criticalLastLoggedAt,
+    ]);
+});
+
 test('store report stamps the report with the moment it was collected', function (): void {
     $now = CarbonImmutable::parse(fake()->iso8601());
     $this->application()->instance(ClockInterface::class, new MockClock($now));
     $siteReport = SiteReport::factory()->create();
-    $collectedSiteReport = CollectedSiteReport::ok(fake()->boolean(), fake()->word(), fake()->company(), [], fake()->boolean(), fake()->slug(), new CollectedScheduler(null, []));
+    $collectedSiteReport = CollectedSiteReport::ok(fake()->boolean(), fake()->word(), fake()->company(), [], null, fake()->boolean(), fake()->slug(), new CollectedScheduler(null, []));
 
     $siteReportSynchroniser = $this->application()->make(SiteReportSynchroniser::class);
     $siteReportSynchroniser->storeReport($siteReport, $collectedSiteReport, fake()->numberBetween(1, 60));
@@ -222,7 +265,7 @@ test('store report stores a site report not stored yet', function (CollectedSite
     ]);
 })->with([
     'ok' => function (): CollectedSiteReport {
-        return CollectedSiteReport::ok(fake()->boolean(), fake()->word(), fake()->company(), [], fake()->boolean(), fake()->slug(), new CollectedScheduler(null, []));
+        return CollectedSiteReport::ok(fake()->boolean(), fake()->word(), fake()->company(), [], null, fake()->boolean(), fake()->slug(), new CollectedScheduler(null, []));
     },
     'unauthorised' => function (): CollectedSiteReport {
         return CollectedSiteReport::unauthorised();
@@ -235,7 +278,7 @@ test('store report stores the reported endpoints', function (): void {
         new EndpointPath(sprintf('/%s', fake()->slug())),
         fake()->numberBetween(1, 60),
     );
-    $collectedSiteReport = CollectedSiteReport::ok(fake()->boolean(), fake()->word(), fake()->company(), [$collectedSiteEndpoint], fake()->boolean(), fake()->slug(), new CollectedScheduler(null, []));
+    $collectedSiteReport = CollectedSiteReport::ok(fake()->boolean(), fake()->word(), fake()->company(), [$collectedSiteEndpoint], null, fake()->boolean(), fake()->slug(), new CollectedScheduler(null, []));
 
     $siteReportSynchroniser = $this->application()->make(SiteReportSynchroniser::class);
     $siteReportSynchroniser->storeReport($siteReport, $collectedSiteReport, fake()->numberBetween(1, 60));
@@ -252,7 +295,7 @@ test('store report stores the reported frequency of an endpoint that is still re
     $frequencyMinutes = fake()->numberBetween(1, 60);
     $collectedSiteReport = CollectedSiteReport::ok(fake()->boolean(), fake()->word(), fake()->company(), [
         new CollectedSiteEndpoint($siteEndpoint->path, $frequencyMinutes),
-    ], fake()->boolean(), fake()->slug(), new CollectedScheduler(null, []));
+    ], null, fake()->boolean(), fake()->slug(), new CollectedScheduler(null, []));
 
     $siteReportSynchroniser = $this->application()->make(SiteReportSynchroniser::class);
     $siteReportSynchroniser->storeReport($siteEndpoint->siteReport, $collectedSiteReport, fake()->numberBetween(1, 60));
@@ -271,7 +314,7 @@ test('store report makes a new endpoint due at once', function (): void {
         new EndpointPath(sprintf('/%s', fake()->slug())),
         fake()->numberBetween(1, 60),
     );
-    $collectedSiteReport = CollectedSiteReport::ok(fake()->boolean(), fake()->word(), fake()->company(), [$collectedSiteEndpoint], fake()->boolean(), fake()->slug(), new CollectedScheduler(null, []));
+    $collectedSiteReport = CollectedSiteReport::ok(fake()->boolean(), fake()->word(), fake()->company(), [$collectedSiteEndpoint], null, fake()->boolean(), fake()->slug(), new CollectedScheduler(null, []));
 
     $siteReportSynchroniser = $this->application()->make(SiteReportSynchroniser::class);
     $siteReportSynchroniser->storeReport($siteReport, $collectedSiteReport, fake()->numberBetween(1, 60));
@@ -292,7 +335,7 @@ test('store report makes an endpoint whose frequency changed due at once', funct
     ]);
     $collectedSiteReport = CollectedSiteReport::ok(fake()->boolean(), fake()->word(), fake()->company(), [
         new CollectedSiteEndpoint($siteEndpoint->path, fake()->numberBetween(31, 60)),
-    ], fake()->boolean(), fake()->slug(), new CollectedScheduler(null, []));
+    ], null, fake()->boolean(), fake()->slug(), new CollectedScheduler(null, []));
 
     $siteReportSynchroniser = $this->application()->make(SiteReportSynchroniser::class);
     $siteReportSynchroniser->storeReport($siteEndpoint->siteReport, $collectedSiteReport, fake()->numberBetween(1, 60));
@@ -307,7 +350,7 @@ test('store report keeps the due time of an endpoint whose frequency did not cha
     $siteEndpoint = SiteEndpoint::factory()->create();
     $collectedSiteReport = CollectedSiteReport::ok(fake()->boolean(), fake()->word(), fake()->company(), [
         new CollectedSiteEndpoint($siteEndpoint->path, $siteEndpoint->frequency_minutes),
-    ], fake()->boolean(), fake()->slug(), new CollectedScheduler(null, []));
+    ], null, fake()->boolean(), fake()->slug(), new CollectedScheduler(null, []));
 
     $siteReportSynchroniser = $this->application()->make(SiteReportSynchroniser::class);
     $siteReportSynchroniser->storeReport($siteEndpoint->siteReport, $collectedSiteReport, fake()->numberBetween(1, 60));
@@ -322,7 +365,7 @@ test('store report keeps the endpoints that are still reported', function (): vo
     $siteEndpoint = SiteEndpoint::factory()->create();
     $collectedSiteReport = CollectedSiteReport::ok(fake()->boolean(), fake()->word(), fake()->company(), [
         new CollectedSiteEndpoint($siteEndpoint->path, fake()->numberBetween(1, 60)),
-    ], fake()->boolean(), fake()->slug(), new CollectedScheduler(null, []));
+    ], null, fake()->boolean(), fake()->slug(), new CollectedScheduler(null, []));
 
     $siteReportSynchroniser = $this->application()->make(SiteReportSynchroniser::class);
     $siteReportSynchroniser->storeReport($siteEndpoint->siteReport, $collectedSiteReport, fake()->numberBetween(1, 60));
@@ -332,7 +375,7 @@ test('store report keeps the endpoints that are still reported', function (): vo
 
 test('store report deletes the endpoints that are no longer reported', function (): void {
     $siteEndpoint = SiteEndpoint::factory()->create();
-    $collectedSiteReport = CollectedSiteReport::ok(fake()->boolean(), fake()->word(), fake()->company(), [], fake()->boolean(), fake()->slug(), new CollectedScheduler(null, []));
+    $collectedSiteReport = CollectedSiteReport::ok(fake()->boolean(), fake()->word(), fake()->company(), [], null, fake()->boolean(), fake()->slug(), new CollectedScheduler(null, []));
 
     $siteReportSynchroniser = $this->application()->make(SiteReportSynchroniser::class);
     $siteReportSynchroniser->storeReport($siteEndpoint->siteReport, $collectedSiteReport, fake()->numberBetween(1, 60));
@@ -342,7 +385,7 @@ test('store report deletes the endpoints that are no longer reported', function 
 
 test('store report keeps the endpoints of a client that did not report them', function (): void {
     $siteEndpoint = SiteEndpoint::factory()->create();
-    $collectedSiteReport = CollectedSiteReport::ok(fake()->boolean(), fake()->word(), fake()->company(), null, fake()->boolean(), fake()->slug(), new CollectedScheduler(null, []));
+    $collectedSiteReport = CollectedSiteReport::ok(fake()->boolean(), fake()->word(), fake()->company(), null, null, fake()->boolean(), fake()->slug(), new CollectedScheduler(null, []));
 
     $siteReportSynchroniser = $this->application()->make(SiteReportSynchroniser::class);
     $siteReportSynchroniser->storeReport($siteEndpoint->siteReport, $collectedSiteReport, fake()->numberBetween(1, 60));
@@ -356,7 +399,7 @@ test('store report deletes the alerts of the endpoints that are no longer report
         ->siteEndpointDown()
         ->for($siteEndpoint, 'subject')
         ->create();
-    $collectedSiteReport = CollectedSiteReport::ok(fake()->boolean(), fake()->word(), fake()->company(), [], fake()->boolean(), fake()->slug(), new CollectedScheduler(null, []));
+    $collectedSiteReport = CollectedSiteReport::ok(fake()->boolean(), fake()->word(), fake()->company(), [], null, fake()->boolean(), fake()->slug(), new CollectedScheduler(null, []));
 
     $siteReportSynchroniser = $this->application()->make(SiteReportSynchroniser::class);
     $siteReportSynchroniser->storeReport($siteEndpoint->siteReport, $collectedSiteReport, fake()->numberBetween(1, 60));
@@ -372,7 +415,7 @@ test('store report keeps the alerts of the endpoints that are still reported', f
         ->create();
     $collectedSiteReport = CollectedSiteReport::ok(fake()->boolean(), fake()->word(), fake()->company(), [
         new CollectedSiteEndpoint($siteEndpoint->path, fake()->numberBetween(1, 60)),
-    ], fake()->boolean(), fake()->slug(), new CollectedScheduler(null, []));
+    ], null, fake()->boolean(), fake()->slug(), new CollectedScheduler(null, []));
 
     $siteReportSynchroniser = $this->application()->make(SiteReportSynchroniser::class);
     $siteReportSynchroniser->storeReport($siteEndpoint->siteReport, $collectedSiteReport, fake()->numberBetween(1, 60));

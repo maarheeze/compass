@@ -8,6 +8,7 @@ use Carbon\CarbonImmutable;
 use Illuminate\Http\Client\Response;
 use InvalidArgumentException;
 use Maarheeze\Compass\Collector\SiteEndpoint\EndpointPath;
+use Maarheeze\Compass\Collector\SiteReports\CollectedLastLoggedAt;
 use Maarheeze\Compass\Collector\SiteReports\CollectedScheduledTask;
 use Maarheeze\Compass\Collector\SiteReports\CollectedScheduler;
 use Maarheeze\Compass\Collector\SiteReports\CollectedSiteEndpoint;
@@ -25,6 +26,7 @@ readonly class SiteQuery
         'app_env',
         'app_name',
         'endpoints',
+        'last_logged_at',
         'maintenance_mode',
         'queue_driver',
         'scheduler',
@@ -62,6 +64,7 @@ readonly class SiteQuery
             $this->getOptionalString($reportResponse, 'app_env'),
             $this->getOptionalString($reportResponse, 'app_name'),
             $this->getEndpoints($reportResponse),
+            $this->getLastLoggedAt($reportResponse),
             $this->getOptionalBoolean($reportResponse, 'maintenance_mode'),
             $this->getOptionalString($reportResponse, 'queue_driver'),
             $this->getScheduler($reportResponse),
@@ -100,6 +103,36 @@ readonly class SiteQuery
         }
 
         return $collectedSiteEndpoints;
+    }
+
+    /**
+     * @param array<mixed> $reportResponse
+     */
+    private function getLastLoggedAt(array $reportResponse): ?CollectedLastLoggedAt
+    {
+        if (!array_key_exists('last_logged_at', $reportResponse)) {
+            return null;
+        }
+
+        $lastLoggedAtResponse = Assert::isMap($reportResponse['last_logged_at']);
+        Assert::keyExists($lastLoggedAtResponse, 'critical');
+        Assert::keyExists($lastLoggedAtResponse, 'notice');
+        Assert::keyExists($lastLoggedAtResponse, 'warning');
+
+        return new CollectedLastLoggedAt(
+            $this->getMoment(Assert::nullOrString($lastLoggedAtResponse['critical'])),
+            $this->getMoment(Assert::nullOrString($lastLoggedAtResponse['notice'])),
+            $this->getMoment(Assert::nullOrString($lastLoggedAtResponse['warning'])),
+        );
+    }
+
+    private function getMoment(?string $moment): ?CarbonImmutable
+    {
+        if ($moment === null) {
+            return null;
+        }
+
+        return CarbonImmutable::parse($moment);
     }
 
     /**
@@ -198,18 +231,9 @@ readonly class SiteQuery
         Assert::keyExists($schedulerResponse, 'tasks');
 
         return new CollectedScheduler(
-            $this->getSchedulerLastRanAt(Assert::nullOrString($schedulerResponse['last_ran_at'])),
+            $this->getMoment(Assert::nullOrString($schedulerResponse['last_ran_at'])),
             $this->getScheduledTasks(Assert::isList($schedulerResponse['tasks'])),
         );
-    }
-
-    private function getSchedulerLastRanAt(?string $lastRanAt): ?CarbonImmutable
-    {
-        if ($lastRanAt === null) {
-            return null;
-        }
-
-        return CarbonImmutable::parse($lastRanAt);
     }
 
     /**

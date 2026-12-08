@@ -35,6 +35,9 @@ class SiteReportFactory extends Factory
             'scheduler_grace_minutes' => fake()->optional()->numberBetween(1, 60),
             'scheduler_reported' => fake()->boolean(),
             'queue_driver' => fake()->optional()->randomElement(['sync', 'database', 'redis']),
+            'critical_last_logged_at' => fake()->optional()->dateTime(),
+            'warning_last_logged_at' => fake()->optional()->dateTime(),
+            'notice_last_logged_at' => fake()->optional()->dateTime(),
             'collected_at' => fake()->dateTime(),
         ];
     }

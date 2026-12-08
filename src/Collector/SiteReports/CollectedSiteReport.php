@@ -15,6 +15,7 @@ readonly class CollectedSiteReport
         public ?string $appEnv,
         public ?string $appName,
         public ?array $endpoints,
+        public ?CollectedLastLoggedAt $lastLoggedAt,
         public ?bool $maintenanceMode,
         public ?string $queueDriver,
         public ?CollectedScheduler $scheduler,
@@ -23,7 +24,7 @@ readonly class CollectedSiteReport
 
     public static function incorrect(): self
     {
-        return new self(SiteReportStatus::INCORRECT, null, null, null, [], null, null, null);
+        return new self(SiteReportStatus::INCORRECT, null, null, null, [], null, null, null, null);
     }
 
     /**
@@ -34,6 +35,7 @@ readonly class CollectedSiteReport
         ?string $appEnv,
         ?string $appName,
         ?array $endpoints,
+        ?CollectedLastLoggedAt $lastLoggedAt,
         ?bool $maintenanceMode,
         ?string $queueDriver,
         ?CollectedScheduler $scheduler,
@@ -44,6 +46,7 @@ readonly class CollectedSiteReport
             $appEnv,
             $appName,
             $endpoints,
+            $lastLoggedAt,
             $maintenanceMode,
             $queueDriver,
             $scheduler,
@@ -52,11 +55,11 @@ readonly class CollectedSiteReport
 
     public static function unauthorised(): self
     {
-        return new self(SiteReportStatus::UNAUTHORISED, null, null, null, [], null, null, null);
+        return new self(SiteReportStatus::UNAUTHORISED, null, null, null, [], null, null, null, null);
     }
 
     public static function unknown(): self
     {
-        return new self(SiteReportStatus::UNKNOWN, null, null, null, [], null, null, null);
+        return new self(SiteReportStatus::UNKNOWN, null, null, null, [], null, null, null, null);
     }
 }

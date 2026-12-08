@@ -29,8 +29,10 @@ use Maarheeze\Uuid\Uuid;
  * @property ?string $app_name
  * @property CarbonImmutable $collected_at
  * @property CarbonImmutable $created_at
+ * @property ?CarbonImmutable $critical_last_logged_at
  * @property Uuid $id
  * @property ?bool $maintenance_mode
+ * @property ?CarbonImmutable $notice_last_logged_at
  * @property ?string $queue_driver
  * @property ?int $scheduler_grace_minutes
  * @property ?CarbonImmutable $scheduler_last_ran_at
@@ -38,6 +40,7 @@ use Maarheeze\Uuid\Uuid;
  * @property Uuid $site_id
  * @property SiteReportStatus $status
  * @property CarbonImmutable $updated_at
+ * @property ?CarbonImmutable $warning_last_logged_at
  *
  * @property-read AlertCheckCollection $alertChecks
  * @property-read AlertCollection $alerts
@@ -66,13 +69,16 @@ class SiteReport extends Model implements AlertSubject
             'app_env',
             'app_name',
             'collected_at',
+            'critical_last_logged_at',
             'maintenance_mode',
+            'notice_last_logged_at',
             'queue_driver',
             'scheduler_grace_minutes',
             'scheduler_last_ran_at',
             'scheduler_reported',
             'site_id',
             'status',
+            'warning_last_logged_at',
         ];
     }
 
@@ -114,13 +120,16 @@ class SiteReport extends Model implements AlertSubject
             'app_debug' => 'boolean',
             'collected_at' => 'immutable_datetime',
             'created_at' => 'immutable_datetime',
+            'critical_last_logged_at' => 'immutable_datetime',
             'maintenance_mode' => 'boolean',
+            'notice_last_logged_at' => 'immutable_datetime',
             'scheduler_grace_minutes' => 'integer',
             'scheduler_last_ran_at' => 'immutable_datetime',
             'scheduler_reported' => 'boolean',
             'site_id' => UuidCast::class,
             'status' => SiteReportStatus::class,
             'updated_at' => 'immutable_datetime',
+            'warning_last_logged_at' => 'immutable_datetime',
         ];
     }
 

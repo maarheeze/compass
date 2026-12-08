@@ -12,6 +12,7 @@ use Maarheeze\Compass\Collector\HttpExchangeLogger;
 use Maarheeze\Compass\Collector\SiteEndpoint\EndpointPath;
 use Maarheeze\Compass\Collector\SiteReports\Client\SiteClient;
 use Maarheeze\Compass\Collector\SiteReports\Client\SiteReportCollector;
+use Maarheeze\Compass\Collector\SiteReports\CollectedLastLoggedAt;
 use Maarheeze\Compass\Collector\SiteReports\CollectedScheduledTask;
 use Maarheeze\Compass\Collector\SiteReports\CollectedScheduler;
 use Maarheeze\Compass\Collector\SiteReports\CollectedSiteEndpoint;
@@ -86,10 +87,76 @@ test('site report holds what the client reported', function (): void {
             $appEnv,
             $appName,
             [new CollectedSiteEndpoint(new EndpointPath($path), $frequencyMinutes)],
+            null,
             $maintenanceMode,
             $queueDriver,
             new CollectedScheduler($schedulerLastRanAt, [new CollectedScheduledTask($command, $expression)]),
         ));
+});
+
+test('site report holds the last logged moments the client reported', function (): void {
+    $siteClientSettings = SiteClientSettings::factory()->create(['check' => SiteClientSettingsCheck::ENABLED]);
+    $criticalLastLoggedAt = CarbonImmutable::instance(fake()->dateTime())->startOfSecond();
+    $http = $this->application()->make(HttpFactory::class);
+    $http->fake(['*' => HttpFactory::response([
+        'last_logged_at' => [
+            'critical' => $criticalLastLoggedAt->toIso8601String(),
+            'notice' => null,
+            'warning' => null,
+        ],
+    ], 200, ['X-Compass-Client' => fake()->semver()]),
+    ]);
+
+    $siteReportCollector = new SiteReportCollector(
+        $this->application()->make(CollectorLogger::class),
+        new Randomizer(),
+        new SiteClient(
+            sprintf('/%s', fake()->slug()),
+            $http,
+            $this->application()->make(HttpExchangeLogger::class),
+            $this->application()->make(ScheduledCommands::class),
+            $this->application()->make(UrlGenerator::class),
+        ),
+    );
+    $collectedSiteReport = $siteReportCollector->siteReport(
+        SiteReport::factory()
+            ->for($siteClientSettings->site)
+            ->create(),
+    );
+
+    expect($collectedSiteReport->lastLoggedAt)
+        ->toEqual(new CollectedLastLoggedAt($criticalLastLoggedAt, null, null));
+});
+
+test('site report is incorrect when the client reports last logged moments without every level', function (): void {
+    $siteClientSettings = SiteClientSettings::factory()->create(['check' => SiteClientSettingsCheck::ENABLED]);
+    $http = $this->application()->make(HttpFactory::class);
+    $http->fake(['*' => HttpFactory::response([
+        'last_logged_at' => [
+            'critical' => null,
+        ],
+    ], 200, ['X-Compass-Client' => fake()->semver()]),
+    ]);
+
+    $siteReportCollector = new SiteReportCollector(
+        $this->application()->make(CollectorLogger::class),
+        new Randomizer(),
+        new SiteClient(
+            sprintf('/%s', fake()->slug()),
+            $http,
+            $this->application()->make(HttpExchangeLogger::class),
+            $this->application()->make(ScheduledCommands::class),
+            $this->application()->make(UrlGenerator::class),
+        ),
+    );
+    $collectedSiteReport = $siteReportCollector->siteReport(
+        SiteReport::factory()
+            ->for($siteClientSettings->site)
+            ->create(),
+    );
+
+    expect($collectedSiteReport)
+        ->toEqual(CollectedSiteReport::incorrect());
 });
 
 test('site report is incorrect when the client reports a scheduler without its tasks', function (): void {

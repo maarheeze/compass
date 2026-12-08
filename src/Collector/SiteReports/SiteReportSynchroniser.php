@@ -116,6 +116,21 @@ readonly class SiteReportSynchroniser
         }
     }
 
+    private function storeLastLoggedAt(SiteReport $siteReport, ?CollectedLastLoggedAt $collectedLastLoggedAt): void
+    {
+        if ($collectedLastLoggedAt === null) {
+            $this->collectorLogger->debug('Site report last logged moments left alone, the report has none', [
+                'site' => $siteReport->site->name,
+            ]);
+
+            return;
+        }
+
+        $siteReport->critical_last_logged_at = $collectedLastLoggedAt->critical;
+        $siteReport->notice_last_logged_at = $collectedLastLoggedAt->notice;
+        $siteReport->warning_last_logged_at = $collectedLastLoggedAt->warning;
+    }
+
     private function storeScheduledTasks(SiteReport $siteReport, ?CollectedScheduler $collectedScheduler): void
     {
         if ($collectedScheduler === null) {
@@ -154,6 +169,8 @@ readonly class SiteReportSynchroniser
         if ($collectedSiteReport->scheduler !== null) {
             $siteReport->scheduler_last_ran_at = $collectedSiteReport->scheduler->lastRanAt;
         }
+
+        $this->storeLastLoggedAt($siteReport, $collectedSiteReport->lastLoggedAt);
 
         $siteReport->save();
     }

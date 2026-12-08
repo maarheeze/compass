@@ -58,6 +58,7 @@ readonly class SiteReportCollector
             $clientReport->appEnv,
             $clientReport->appName,
             $clientReport->endpoints,
+            $clientReport->lastLoggedAt,
             $clientReport->maintenanceMode,
             $clientReport->queueDriver,
             $clientReport->scheduler,
