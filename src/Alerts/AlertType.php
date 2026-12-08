@@ -6,8 +6,6 @@ namespace Maarheeze\Compass\Alerts;
 
 interface AlertType
 {
-    public function group(): AlertTypeGroup;
-
     public function identifier(): string;
 
     public function level(): AlertLevel;

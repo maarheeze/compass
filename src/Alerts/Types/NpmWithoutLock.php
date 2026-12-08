@@ -6,15 +6,9 @@ namespace Maarheeze\Compass\Alerts\Types;
 
 use Maarheeze\Compass\Alerts\AlertLevel;
 use Maarheeze\Compass\Alerts\AlertType;
-use Maarheeze\Compass\Alerts\AlertTypeGroup;
 
 readonly class NpmWithoutLock implements AlertType
 {
-    public function group(): AlertTypeGroup
-    {
-        return AlertTypeGroup::NPM;
-    }
-
     public function identifier(): string
     {
         return 'npm-without-lock';

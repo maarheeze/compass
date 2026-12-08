@@ -6,15 +6,9 @@ namespace Maarheeze\Compass\Alerts\Types;
 
 use Maarheeze\Compass\Alerts\AlertLevel;
 use Maarheeze\Compass\Alerts\AlertType;
-use Maarheeze\Compass\Alerts\AlertTypeGroup;
 
 readonly class SiteEndpointDown implements AlertType
 {
-    public function group(): AlertTypeGroup
-    {
-        return AlertTypeGroup::ENDPOINT;
-    }
-
     public function identifier(): string
     {
         return 'site-endpoint-down';

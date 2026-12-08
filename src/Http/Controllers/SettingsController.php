@@ -9,7 +9,7 @@ use Illuminate\Contracts\View\Factory as ViewFactory;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Routing\Redirector;
-use Maarheeze\Compass\Alerts\AlertTypes;
+use Maarheeze\Compass\Alerts\AlertLevel;
 use Maarheeze\Compass\Alerts\NotificationChannel;
 use Maarheeze\Compass\Alerts\NotificationSubscriptionReplacer;
 use Maarheeze\Compass\Authentication\AuthenticatedUser;
@@ -20,7 +20,6 @@ use Throwable;
 readonly class SettingsController
 {
     public function __construct(
-        private AlertTypes $alertTypes,
         private AuthenticatedUser $authenticatedUser,
         private NotificationSubscriptionReplacer $notificationSubscriptionReplacer,
         private Redirector $redirector,
@@ -32,7 +31,7 @@ readonly class SettingsController
     public function edit(): View
     {
         return $this->view->make('compass::settings.edit', [
-            'alertTypes' => $this->alertTypes->alertTypes(),
+            'alertLevels' => AlertLevel::bySeverity(),
             'notificationChannels' => NotificationChannel::cases(),
             'notificationSubscriptions' => $this->authenticatedUser->user()->notificationSubscriptions,
             'updateUrl' => $this->urlGenerator->route(RouteName::SETTINGS_UPDATE->value),

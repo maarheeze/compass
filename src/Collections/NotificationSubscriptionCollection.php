@@ -17,12 +17,9 @@ use function in_array;
  */
 class NotificationSubscriptionCollection extends Collection
 {
-    public function hasSubscription(AlertLevel $alertLevel, NotificationChannel $notificationChannel): bool
+    public function alertLevel(NotificationChannel $notificationChannel): ?AlertLevel
     {
-        return $this
-            ->where('level', $alertLevel)
-            ->where('channel', $notificationChannel)
-            ->isNotEmpty();
+        return $this->firstWhere('channel', $notificationChannel)?->level;
     }
 
     /**

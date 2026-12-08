@@ -11,6 +11,13 @@ test('and lower is the level itself and the levels below it', function (): void 
         ->toEqualCanonicalizing([AlertLevel::WARNING, AlertLevel::NOTICE]);
 });
 
+test('by severity is critical, warning, notice', function (): void {
+    $alertLevels = AlertLevel::bySeverity();
+
+    expect($alertLevels)
+        ->toBe([AlertLevel::CRITICAL, AlertLevel::WARNING, AlertLevel::NOTICE]);
+});
+
 test('order puts critical before warning before notice', function (): void {
     $orders = [AlertLevel::CRITICAL->order(), AlertLevel::WARNING->order(), AlertLevel::NOTICE->order()];
 

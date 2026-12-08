@@ -11,8 +11,6 @@ use Maarheeze\Compass\Alerts\AlertStatus;
 use Maarheeze\Compass\Alerts\AlertTypes;
 use Maarheeze\Compass\Models\Alert;
 
-use function usort;
-
 /**
  * @extends Collection<array-key, Alert>
  */
@@ -27,13 +25,9 @@ class AlertCollection extends Collection
 
     public function levelCounts(AlertTypes $alertTypes): AlertLevelCountCollection
     {
-        $alertLevels = AlertLevel::cases();
-        usort($alertLevels, static function (AlertLevel $alertLevel, AlertLevel $otherAlertLevel): int {
-            return $alertLevel->order() <=> $otherAlertLevel->order();
-        });
         $alertLevelCounts = new AlertLevelCountCollection();
 
-        foreach ($alertLevels as $alertLevel) {
+        foreach (AlertLevel::bySeverity() as $alertLevel) {
             $count = $this
                 ->filter(static function (Alert $alert) use ($alertLevel, $alertTypes): bool {
                     return self::alertLevel($alert, $alertTypes) === $alertLevel;

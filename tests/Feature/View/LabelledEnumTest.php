@@ -7,7 +7,6 @@ use Maarheeze\Compass\Alerts\AlertCheckState;
 use Maarheeze\Compass\Alerts\AlertHistoryEntryType;
 use Maarheeze\Compass\Alerts\AlertLevel;
 use Maarheeze\Compass\Alerts\AlertStatus;
-use Maarheeze\Compass\Alerts\AlertTypeGroup;
 use Maarheeze\Compass\Alerts\ConditionState;
 use Maarheeze\Compass\Alerts\NotificationChannel;
 use Maarheeze\Compass\Analyser\Composer\RepositoryKind;
@@ -46,7 +45,6 @@ test('label key has a translation', function (LabelledEnum $labelledEnum): void 
     AlertHistoryEntryType::cases(),
     AlertLevel::cases(),
     AlertStatus::cases(),
-    AlertTypeGroup::cases(),
     CollectorType::cases(),
     ConditionState::cases(),
     DeploymentState::cases(),

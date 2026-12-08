@@ -6,15 +6,9 @@ namespace Maarheeze\Compass\Alerts\Types;
 
 use Maarheeze\Compass\Alerts\AlertLevel;
 use Maarheeze\Compass\Alerts\AlertType;
-use Maarheeze\Compass\Alerts\AlertTypeGroup;
 
 readonly class ComposerProjectWithoutLock implements AlertType
 {
-    public function group(): AlertTypeGroup
-    {
-        return AlertTypeGroup::COMPOSER;
-    }
-
     public function identifier(): string
     {
         return 'composer-project-without-lock';

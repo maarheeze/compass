@@ -16,34 +16,50 @@
                 <p class="rounded-md border border-red-600/30 bg-red-50 px-4 py-3 text-sm text-red-700 dark:border-red-400/30 dark:bg-red-400/10 dark:text-red-300">{{ __('compass::settings.notifications_refused') }}</p>
             @enderror
 
-            @foreach ($alertTypes->alertTypeGroups() as $alertTypeGroup)
-                <section class="overflow-hidden rounded-md border border-border bg-canvas text-sm">
-                    <h2 class="border-b border-border bg-canvas-subtle px-4 py-2 font-semibold text-foreground">
-                        <x-compass::enum-label :labelled-enum="$alertTypeGroup" />
-                    </h2>
-
-                    <ul class="divide-y divide-border">
-                        @foreach ($alertTypes->ofGroup($alertTypeGroup) as $alertType)
-                            <li class="flex items-center justify-between px-4 py-2">
-                                <div class="flex items-center gap-2">
-                                    <span class="text-foreground">
-                                        <x-compass::alert-type-label :identifier="$alertType->identifier()" />
-                                    </span>
-                                    <x-compass::alert-level-badge :identifier="$alertType->identifier()" />
-                                </div>
-                                <div class="flex items-center gap-4">
-                                    @foreach ($notificationChannels as $notificationChannel)
-                                        <x-compass::notification-channel-checkbox
-                                            :alert-type="$alertType"
+            <section class="overflow-hidden rounded-md border border-border bg-canvas text-sm">
+                <table class="w-full">
+                    <thead class="border-b border-border bg-canvas-subtle">
+                        <tr>
+                            <th class="px-4 py-2"></th>
+                            @foreach ($notificationChannels as $notificationChannel)
+                                <th class="w-24 px-4 py-2 text-center font-semibold text-foreground">
+                                    <x-compass::enum-label :labelled-enum="$notificationChannel" />
+                                </th>
+                            @endforeach
+                        </tr>
+                    </thead>
+                    <tbody class="divide-y divide-border">
+                        <tr>
+                            <th class="px-4 py-2 text-left font-normal text-foreground">
+                                <x-compass::notification-level-label :alert-level="null" />
+                            </th>
+                            @foreach ($notificationChannels as $notificationChannel)
+                                <td class="px-4 py-2">
+                                    <x-compass::notification-level-radio
+                                        :notification-channel="$notificationChannel"
+                                        :alert-level="null"
+                                        :notification-subscriptions="$notificationSubscriptions" />
+                                </td>
+                            @endforeach
+                        </tr>
+                        @foreach ($alertLevels as $alertLevel)
+                            <tr>
+                                <th class="px-4 py-2 text-left font-normal text-foreground">
+                                    <x-compass::notification-level-label :alert-level="$alertLevel" />
+                                </th>
+                                @foreach ($notificationChannels as $notificationChannel)
+                                    <td class="px-4 py-2">
+                                        <x-compass::notification-level-radio
                                             :notification-channel="$notificationChannel"
+                                            :alert-level="$alertLevel"
                                             :notification-subscriptions="$notificationSubscriptions" />
-                                    @endforeach
-                                </div>
-                            </li>
+                                    </td>
+                                @endforeach
+                            </tr>
                         @endforeach
-                    </ul>
-                </section>
-            @endforeach
+                    </tbody>
+                </table>
+            </section>
 
             <x-compass::primary-button>{{ __('compass::settings.save') }}</x-compass::primary-button>
         </form>

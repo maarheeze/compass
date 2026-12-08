@@ -3,35 +3,29 @@
 declare(strict_types=1);
 
 use Maarheeze\Compass\Alerts\AlertLevel;
+use Maarheeze\Compass\Alerts\NotificationChannel;
 use Maarheeze\Compass\Collections\NotificationSubscriptionCollection;
 use Maarheeze\Compass\Models\NotificationSubscription;
 use Webmozart\Assert\Assert;
 
-test('has subscription is true for the level and channel of a subscription', function (): void {
+test('alert level is the level of the subscription on the channel', function (): void {
     $notificationSubscription = NotificationSubscription::factory()->create();
     $notificationSubscriptions = new NotificationSubscriptionCollection([$notificationSubscription]);
 
-    $hasSubscription = $notificationSubscriptions->hasSubscription(
-        $notificationSubscription->level,
-        $notificationSubscription->channel,
-    );
+    $alertLevel = $notificationSubscriptions->alertLevel($notificationSubscription->channel);
 
-    expect($hasSubscription)
-        ->toBeTrue();
+    expect($alertLevel)
+        ->toBe($notificationSubscription->level);
 });
 
-test('has subscription is false for another level', function (): void {
-    [$alertLevel, $otherAlertLevel] = fake()->randomElements(AlertLevel::cases(), 2);
-    $notificationSubscription = NotificationSubscription::factory()->create(['level' => $alertLevel]);
-    $notificationSubscriptions = new NotificationSubscriptionCollection([$notificationSubscription]);
+test('alert level is null without a subscription on the channel', function (): void {
+    $notificationChannel = Assert::isInstanceOf(fake()->randomElement(NotificationChannel::cases()), NotificationChannel::class);
+    $notificationSubscriptions = new NotificationSubscriptionCollection();
 
-    $hasSubscription = $notificationSubscriptions->hasSubscription(
-        Assert::isInstanceOf($otherAlertLevel, AlertLevel::class),
-        $notificationSubscription->channel,
-    );
+    $alertLevel = $notificationSubscriptions->alertLevel($notificationChannel);
 
-    expect($hasSubscription)
-        ->toBeFalse();
+    expect($alertLevel)
+        ->toBeNull();
 });
 
 test('notification channels are the channels of the subscriptions to the level or a lower one', function (): void {

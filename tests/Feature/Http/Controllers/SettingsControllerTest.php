@@ -3,7 +3,6 @@
 declare(strict_types=1);
 
 use Maarheeze\Compass\Alerts\AlertLevel;
-use Maarheeze\Compass\Alerts\AlertTypes;
 use Maarheeze\Compass\Alerts\NotificationChannel;
 use Maarheeze\Compass\Collections\NotificationSubscriptionCollection;
 use Maarheeze\Compass\Http\RouteName;
@@ -12,14 +11,12 @@ use Maarheeze\Compass\Models\User;
 use Maarheeze\Compass\Providers\AuthenticationProvider;
 use Webmozart\Assert\Assert;
 
-test('edit contains the registered alert types', function (): void {
+test('edit contains the alert levels by severity', function (): void {
     $this->actingAs(User::factory()->create(), AuthenticationProvider::GUARD);
 
     $response = $this->get(route(RouteName::SETTINGS_EDIT));
 
-    $response->assertViewHas('alertTypes', $this->application()
-        ->make(AlertTypes::class)
-        ->alertTypes());
+    $response->assertViewHas('alertLevels', AlertLevel::bySeverity());
 });
 
 test('edit contains every notification channel', function (): void {

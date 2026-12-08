@@ -7,7 +7,6 @@ namespace Maarheeze\Compass\Alerts\Types;
 use Maarheeze\Compass\Alerts\AlertLevel;
 use Maarheeze\Compass\Alerts\AlertSubject;
 use Maarheeze\Compass\Alerts\AlertType;
-use Maarheeze\Compass\Alerts\AlertTypeGroup;
 use Maarheeze\Compass\Alerts\ProviderPage;
 use Maarheeze\Compass\Models\Repository;
 use Webmozart\Assert\Assert;
@@ -16,11 +15,6 @@ use function sprintf;
 
 readonly class DependabotUpdateFailed implements AlertType, ProviderPage
 {
-    public function group(): AlertTypeGroup
-    {
-        return AlertTypeGroup::DEPENDABOT;
-    }
-
     public function identifier(): string
     {
         return 'dependabot-update-failed';

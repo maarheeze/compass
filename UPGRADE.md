@@ -160,12 +160,24 @@ set `COMPASS_HISTORY_DAYS` before you deploy 3.0.
 
 `CollectorSchedule` is removed, without a replacement.
 
+### Notifications subscribed to per level
+
+Users now subscribe to an alert level instead of to alert types, and
+`php artisan migrate` removes the existing subscriptions: every user chooses
+again on the settings page.
+
+### `group()` removed from `AlertType`
+
+Remove `group()` from an installation's own alert types. `AlertTypeGroup` is
+removed with it.
+
 ### Components removed
 
 Remove these from overridden templates: `alert-check-state-count-badge`,
-`deployment-status-badge`, `site-link`, `site-report-not-checked-badge` and
-`site-report-status-badge`. Their classes, and `AlertCheckStateCount` and its
-collection, and `AlertCheckCollection::stateCounts()`, are removed with them.
+`deployment-status-badge`, `notification-channel-checkbox`, `site-link`,
+`site-report-not-checked-badge` and `site-report-status-badge`. Their classes,
+and `AlertCheckStateCount` and its collection, and
+`AlertCheckCollection::stateCounts()`, are removed with them.
 `site-queue-worker-fact` and
 `site-scheduler-fact` no longer hand over a `$badgeType`, `site-endpoint-table`
 no longer hands over its up and down counts, and `alert-check-table` no longer
@@ -177,6 +189,7 @@ If you override the package's translations, remove these keys, which are no
 longer used:
 
 - `alert-check-state-count`, the whole file
+- `alert-type-group`, the whole file
 - `alert-type.site-report-incompatible`
 - `collector-type.SITE_REPORTS`
 - `composer.composer_json_none`, `composer.composer_lock_none`,

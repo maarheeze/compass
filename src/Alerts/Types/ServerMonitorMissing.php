@@ -6,15 +6,9 @@ namespace Maarheeze\Compass\Alerts\Types;
 
 use Maarheeze\Compass\Alerts\AlertLevel;
 use Maarheeze\Compass\Alerts\AlertType;
-use Maarheeze\Compass\Alerts\AlertTypeGroup;
 
 readonly class ServerMonitorMissing implements AlertType
 {
-    public function group(): AlertTypeGroup
-    {
-        return AlertTypeGroup::HOSTING_PROVIDER;
-    }
-
     public function identifier(): string
     {
         return 'server-monitor-missing';
