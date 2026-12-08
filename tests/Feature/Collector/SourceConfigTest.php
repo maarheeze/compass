@@ -17,6 +17,35 @@ test('driver is the driver the source names', function (): void {
         ->toBe($driverName);
 });
 
+test('has setting is true for a setting the source has', function (): void {
+    $settingName = fake()->word();
+    $sourceConfig = new SourceConfig(fake()->slug(), [$settingName => fake()->sha1()]);
+
+    $hasSetting = $sourceConfig->hasSetting($settingName);
+
+    expect($hasSetting)
+        ->toBeTrue();
+});
+
+test('has setting is false for a setting the source does not have', function (): void {
+    $sourceConfig = new SourceConfig(fake()->slug(), []);
+
+    $hasSetting = $sourceConfig->hasSetting(fake()->word());
+
+    expect($hasSetting)
+        ->toBeFalse();
+});
+
+test('has setting is false for a setting that is unset, as env gives it', function (): void {
+    $settingName = fake()->word();
+    $sourceConfig = new SourceConfig(fake()->slug(), [$settingName => null]);
+
+    $hasSetting = $sourceConfig->hasSetting($settingName);
+
+    expect($hasSetting)
+        ->toBeFalse();
+});
+
 test('setting is the setting of the source under its name', function (): void {
     $settingName = fake()->word();
     $settingValue = fake()->sha1();

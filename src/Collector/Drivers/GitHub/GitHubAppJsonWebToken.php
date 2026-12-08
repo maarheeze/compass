@@ -6,7 +6,6 @@ namespace Maarheeze\Compass\Collector\Drivers\GitHub;
 
 use Carbon\CarbonImmutable;
 use InvalidArgumentException;
-use LogicException;
 use Webmozart\Assert\Assert;
 
 use function base64_encode;
@@ -60,10 +59,7 @@ readonly class GitHubAppJsonWebToken
         }
 
         $signature = '';
-
-        if (!openssl_sign($signingInput, $signature, $privateKey, OPENSSL_ALGO_SHA256)) {
-            throw new LogicException('The GitHub App token cannot be signed.');
-        }
+        Assert::true(openssl_sign($signingInput, $signature, $privateKey, OPENSSL_ALGO_SHA256));
 
         return Assert::string($signature);
     }

@@ -10,6 +10,7 @@ use Maarheeze\Compass\Collector\DependabotSecurityUpdates\CollectedDependabotSec
 use Maarheeze\Compass\Collector\DependabotSecurityUpdates\DependabotSecurityUpdatesState;
 use Maarheeze\Compass\Collector\Drivers\GitHub\DependabotSecurityUpdatesQuery;
 use Maarheeze\Compass\Collector\Drivers\GitHub\GitHubClient;
+use Maarheeze\Compass\Collector\Drivers\GitHub\GitHubPersonalAccessToken;
 use Maarheeze\Compass\Collector\Drivers\GitHub\GitHubQueryFailed;
 use Maarheeze\Compass\Collector\HttpExchangeLogger;
 use Maarheeze\Compass\Collector\RequestBudget;
@@ -25,7 +26,7 @@ test('dependabot security updates request the automated security fixes of the re
         new GitHubClient(
             $http,
             $this->application()->make(HttpExchangeLogger::class),
-            fake()->sha1(),
+            new GitHubPersonalAccessToken(fake()->sha1()),
             new RequestBudget($this->application()->make(RateLimiter::class), fake()->slug(), fake()->numberBetween(10, 100)),
         ),
         $organisation,
@@ -54,7 +55,7 @@ test('dependabot security updates have the state github answers', function (
         new GitHubClient(
             $http,
             $this->application()->make(HttpExchangeLogger::class),
-            fake()->sha1(),
+            new GitHubPersonalAccessToken(fake()->sha1()),
             new RequestBudget($this->application()->make(RateLimiter::class), fake()->slug(), fake()->numberBetween(10, 100)),
         ),
         fake()->slug(),
@@ -79,7 +80,7 @@ test('dependabot security updates are disabled when github answers that dependab
         new GitHubClient(
             $http,
             $this->application()->make(HttpExchangeLogger::class),
-            fake()->sha1(),
+            new GitHubPersonalAccessToken(fake()->sha1()),
             new RequestBudget($this->application()->make(RateLimiter::class), fake()->slug(), fake()->numberBetween(10, 100)),
         ),
         fake()->slug(),
@@ -99,7 +100,7 @@ test('dependabot security updates throws when github fails otherwise', function 
         new GitHubClient(
             $http,
             $this->application()->make(HttpExchangeLogger::class),
-            fake()->sha1(),
+            new GitHubPersonalAccessToken(fake()->sha1()),
             new RequestBudget($this->application()->make(RateLimiter::class), fake()->slug(), fake()->numberBetween(10, 100)),
         ),
         fake()->slug(),

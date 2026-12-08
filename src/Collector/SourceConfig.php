@@ -24,6 +24,11 @@ readonly class SourceConfig
         return $this->setting('driver');
     }
 
+    public function hasSetting(string $settingName): bool
+    {
+        return array_key_exists($settingName, $this->settings) && $this->settings[$settingName] !== null;
+    }
+
     public function integerSetting(string $settingName): int
     {
         Assert::keyExists($this->settings, $settingName);

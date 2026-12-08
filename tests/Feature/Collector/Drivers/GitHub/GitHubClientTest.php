@@ -8,6 +8,7 @@ use Illuminate\Http\Client\Request as HttpRequest;
 use Maarheeze\Compass\Collector\Drivers\GitHub\GitHubAnsweredNotFound;
 use Maarheeze\Compass\Collector\Drivers\GitHub\GitHubAnsweredWithError;
 use Maarheeze\Compass\Collector\Drivers\GitHub\GitHubClient;
+use Maarheeze\Compass\Collector\Drivers\GitHub\GitHubPersonalAccessToken;
 use Maarheeze\Compass\Collector\Drivers\GitHub\GitHubQueryFailed;
 use Maarheeze\Compass\Collector\HttpExchangeLogger;
 use Maarheeze\Compass\Collector\RequestBudget;
@@ -21,7 +22,7 @@ test('query is posted to the github graphql api', function (): void {
     $gitHubClient = new GitHubClient(
         $http,
         $this->application()->make(HttpExchangeLogger::class),
-        fake()->sha1(),
+        new GitHubPersonalAccessToken(fake()->sha1()),
         new RequestBudget($this->application()->make(RateLimiter::class), fake()->slug(), fake()->numberBetween(10, 100)),
     );
     $gitHubClient->query(fake()->sentence(), []);
@@ -44,7 +45,7 @@ test('query is sent with its token', function (): void {
     $gitHubClient = new GitHubClient(
         $http,
         $this->application()->make(HttpExchangeLogger::class),
-        $token,
+        new GitHubPersonalAccessToken($token),
         new RequestBudget($this->application()->make(RateLimiter::class), fake()->slug(), fake()->numberBetween(10, 100)),
     );
     $gitHubClient->query(fake()->sentence(), []);
@@ -67,7 +68,7 @@ test('query is sent with its variables', function (): void {
     $gitHubClient = new GitHubClient(
         $http,
         $this->application()->make(HttpExchangeLogger::class),
-        fake()->sha1(),
+        new GitHubPersonalAccessToken(fake()->sha1()),
         new RequestBudget($this->application()->make(RateLimiter::class), fake()->slug(), fake()->numberBetween(10, 100)),
     );
     $gitHubClient->query($query, $variables);
@@ -97,7 +98,7 @@ test('query throws when github answers with errors', function (): void {
     $gitHubClient = new GitHubClient(
         $this->application()->make(HttpFactory::class),
         $this->application()->make(HttpExchangeLogger::class),
-        fake()->sha1(),
+        new GitHubPersonalAccessToken(fake()->sha1()),
         new RequestBudget($this->application()->make(RateLimiter::class), fake()->slug(), fake()->numberBetween(10, 100)),
     );
     $gitHubClient->query(fake()->sentence(), []);
@@ -124,7 +125,7 @@ test('query throws with the errors github answered with behind it, in their orde
     $gitHubClient = new GitHubClient(
         $this->application()->make(HttpFactory::class),
         $this->application()->make(HttpExchangeLogger::class),
-        fake()->sha1(),
+        new GitHubPersonalAccessToken(fake()->sha1()),
         new RequestBudget($this->application()->make(RateLimiter::class), fake()->slug(), fake()->numberBetween(10, 100)),
     );
 
@@ -148,7 +149,7 @@ test('query throws when github refuses the request', function (): void {
     $gitHubClient = new GitHubClient(
         $this->application()->make(HttpFactory::class),
         $this->application()->make(HttpExchangeLogger::class),
-        fake()->sha1(),
+        new GitHubPersonalAccessToken(fake()->sha1()),
         new RequestBudget($this->application()->make(RateLimiter::class), fake()->slug(), fake()->numberBetween(10, 100)),
     );
     $gitHubClient->query(fake()->sentence(), []);
@@ -162,7 +163,7 @@ test('query throws when github cannot be reached', function (): void {
     $gitHubClient = new GitHubClient(
         $this->application()->make(HttpFactory::class),
         $this->application()->make(HttpExchangeLogger::class),
-        fake()->sha1(),
+        new GitHubPersonalAccessToken(fake()->sha1()),
         new RequestBudget($this->application()->make(RateLimiter::class), fake()->slug(), fake()->numberBetween(10, 100)),
     );
     $gitHubClient->query(fake()->sentence(), []);
@@ -177,7 +178,7 @@ test('get is sent to the github api', function (): void {
     $gitHubClient = new GitHubClient(
         $http,
         $this->application()->make(HttpExchangeLogger::class),
-        fake()->sha1(),
+        new GitHubPersonalAccessToken(fake()->sha1()),
         new RequestBudget($this->application()->make(RateLimiter::class), fake()->slug(), fake()->numberBetween(10, 100)),
     );
     $gitHubClient->get($path);
@@ -200,7 +201,7 @@ test('get is sent to an absolute url as is', function (): void {
     $gitHubClient = new GitHubClient(
         $http,
         $this->application()->make(HttpExchangeLogger::class),
-        fake()->sha1(),
+        new GitHubPersonalAccessToken(fake()->sha1()),
         new RequestBudget($this->application()->make(RateLimiter::class), fake()->slug(), fake()->numberBetween(10, 100)),
     );
     $gitHubClient->get($url);
@@ -219,7 +220,7 @@ test('get is sent with its token', function (): void {
     $gitHubClient = new GitHubClient(
         $http,
         $this->application()->make(HttpExchangeLogger::class),
-        $token,
+        new GitHubPersonalAccessToken($token),
         new RequestBudget($this->application()->make(RateLimiter::class), fake()->slug(), fake()->numberBetween(10, 100)),
     );
     $gitHubClient->get(fake()->slug());
@@ -237,7 +238,7 @@ test('get throws when github refuses the request', function (): void {
     $gitHubClient = new GitHubClient(
         $this->application()->make(HttpFactory::class),
         $this->application()->make(HttpExchangeLogger::class),
-        fake()->sha1(),
+        new GitHubPersonalAccessToken(fake()->sha1()),
         new RequestBudget($this->application()->make(RateLimiter::class), fake()->slug(), fake()->numberBetween(10, 100)),
     );
     $gitHubClient->get(fake()->slug());
@@ -251,7 +252,7 @@ test('get throws that github answered not found when github answers not found', 
     $gitHubClient = new GitHubClient(
         $this->application()->make(HttpFactory::class),
         $this->application()->make(HttpExchangeLogger::class),
-        fake()->sha1(),
+        new GitHubPersonalAccessToken(fake()->sha1()),
         new RequestBudget($this->application()->make(RateLimiter::class), fake()->slug(), fake()->numberBetween(10, 100)),
     );
     $gitHubClient->get(fake()->slug());
@@ -265,7 +266,7 @@ test('get throws when github cannot be reached', function (): void {
     $gitHubClient = new GitHubClient(
         $this->application()->make(HttpFactory::class),
         $this->application()->make(HttpExchangeLogger::class),
-        fake()->sha1(),
+        new GitHubPersonalAccessToken(fake()->sha1()),
         new RequestBudget($this->application()->make(RateLimiter::class), fake()->slug(), fake()->numberBetween(10, 100)),
     );
     $gitHubClient->get(fake()->slug());
@@ -280,7 +281,7 @@ test('get sends nothing while the request budget is exhausted', function (): voi
     $gitHubClient = new GitHubClient(
         $http,
         $this->application()->make(HttpExchangeLogger::class),
-        fake()->sha1(),
+        new GitHubPersonalAccessToken(fake()->sha1()),
         $requestBudget,
     );
 
@@ -299,7 +300,7 @@ test('get waits when github answers that its rate limit is reached', function (i
     $gitHubClient = new GitHubClient(
         $this->application()->make(HttpFactory::class),
         $this->application()->make(HttpExchangeLogger::class),
-        fake()->sha1(),
+        new GitHubPersonalAccessToken(fake()->sha1()),
         new RequestBudget($this->application()->make(RateLimiter::class), fake()->slug(), fake()->numberBetween(10, 100)),
     );
     $gitHubClient->get(fake()->slug());
@@ -319,7 +320,7 @@ test('get throws when github forbids the request without a rate limit reached', 
     $gitHubClient = new GitHubClient(
         $this->application()->make(HttpFactory::class),
         $this->application()->make(HttpExchangeLogger::class),
-        fake()->sha1(),
+        new GitHubPersonalAccessToken(fake()->sha1()),
         new RequestBudget($this->application()->make(RateLimiter::class), fake()->slug(), fake()->numberBetween(10, 100)),
     );
     $gitHubClient->get(fake()->slug());
@@ -334,7 +335,7 @@ test('query sends nothing while the request budget is exhausted', function (): v
     $gitHubClient = new GitHubClient(
         $http,
         $this->application()->make(HttpExchangeLogger::class),
-        fake()->sha1(),
+        new GitHubPersonalAccessToken(fake()->sha1()),
         $requestBudget,
     );
 
@@ -353,7 +354,7 @@ test('query waits when github answers with too many requests', function (): void
     $gitHubClient = new GitHubClient(
         $this->application()->make(HttpFactory::class),
         $this->application()->make(HttpExchangeLogger::class),
-        fake()->sha1(),
+        new GitHubPersonalAccessToken(fake()->sha1()),
         new RequestBudget($this->application()->make(RateLimiter::class), fake()->slug(), fake()->numberBetween(10, 100)),
     );
     $gitHubClient->query(fake()->sentence(), []);

@@ -6,14 +6,19 @@ namespace Maarheeze\Compass\Providers;
 
 use Closure;
 use Illuminate\Config\Repository as ConfigurationRepository;
+use Illuminate\Contracts\Cache\Repository as CacheRepository;
 use Illuminate\Contracts\Container\Container;
 use Illuminate\Http\Client\Factory as HttpFactory;
 use Illuminate\Support\ServiceProvider;
 use Maarheeze\Compass\Collector\CollectorLogger;
 use Maarheeze\Compass\Collector\Drivers\Forge\ForgeClient;
 use Maarheeze\Compass\Collector\Drivers\Forge\ForgeDriver;
+use Maarheeze\Compass\Collector\Drivers\GitHub\GitHubAppJsonWebToken;
 use Maarheeze\Compass\Collector\Drivers\GitHub\GitHubClient;
 use Maarheeze\Compass\Collector\Drivers\GitHub\GitHubDriver;
+use Maarheeze\Compass\Collector\Drivers\GitHub\GitHubInstallationToken;
+use Maarheeze\Compass\Collector\Drivers\GitHub\GitHubPersonalAccessToken;
+use Maarheeze\Compass\Collector\Drivers\GitHub\GitHubToken;
 use Maarheeze\Compass\Collector\HttpExchangeLogger;
 use Maarheeze\Compass\Collector\Issues\IssueTypeMapping;
 use Maarheeze\Compass\Collector\JobLock;
@@ -27,6 +32,7 @@ use Maarheeze\Compass\Console\CheckSiteEndpointsCommand;
 use Maarheeze\Compass\Console\CollectCommand;
 use Maarheeze\Compass\Console\InspectSitesCommand;
 use Maarheeze\Compass\Console\PruneHistoryCommand;
+use Psr\Clock\ClockInterface;
 
 class CollectorProvider extends ServiceProvider
 {
@@ -105,12 +111,37 @@ class CollectorProvider extends ServiceProvider
                 new GitHubClient(
                     $container->make(HttpFactory::class),
                     $container->make(HttpExchangeLogger::class),
-                    $sourceConfig->setting('token'),
+                    self::gitHubToken($container, $sourceConfig),
                     $container->make(RequestBudgets::class)->forSource($sourceConfig),
                 ),
                 $sourceConfig->setting('organisation'),
                 new IssueTypeMapping($sourceConfig),
             );
         };
+    }
+
+    private static function gitHubToken(Container $container, SourceConfig $sourceConfig): GitHubToken
+    {
+        $collectorLogger = $container->make(CollectorLogger::class);
+
+        if (!$sourceConfig->hasSetting('app_id')) {
+            $collectorLogger->debug('GitHub source signs in with its token, it has no app_id', ['source' => $sourceConfig->key]);
+
+            return new GitHubPersonalAccessToken($sourceConfig->setting('token'));
+        }
+
+        $collectorLogger->debug('GitHub source signs in as its GitHub App', ['source' => $sourceConfig->key]);
+
+        return new GitHubInstallationToken(
+            $container->make(CacheRepository::class),
+            $container->make(ClockInterface::class),
+            $collectorLogger,
+            new GitHubAppJsonWebToken($sourceConfig->setting('app_id'), $sourceConfig->setting('private_key')),
+            $container->make(HttpFactory::class),
+            $container->make(HttpExchangeLogger::class),
+            $sourceConfig->setting('installation_id'),
+            $container->make(RequestBudgets::class)->forSource($sourceConfig),
+            $sourceConfig->key,
+        );
     }
 }

@@ -20,7 +20,7 @@ use Webmozart\Assert\Assert;
 use function is_string;
 use function sprintf;
 
-readonly class GitHubInstallationToken
+readonly class GitHubInstallationToken implements GitHubToken
 {
     private const int RENEWAL_MARGIN_SECONDS = 300;
 

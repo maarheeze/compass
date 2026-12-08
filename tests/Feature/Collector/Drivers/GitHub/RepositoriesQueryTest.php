@@ -8,6 +8,7 @@ use Illuminate\Http\Client\Request as HttpRequest;
 use Illuminate\Support\Arr;
 use Maarheeze\Compass\Collections\CollectedRepositoryCollection;
 use Maarheeze\Compass\Collector\Drivers\GitHub\GitHubClient;
+use Maarheeze\Compass\Collector\Drivers\GitHub\GitHubPersonalAccessToken;
 use Maarheeze\Compass\Collector\Drivers\GitHub\GitHubQueryFailed;
 use Maarheeze\Compass\Collector\Drivers\GitHub\RepositoriesQuery;
 use Maarheeze\Compass\Collector\HttpExchangeLogger;
@@ -37,7 +38,7 @@ test('pages are queried at the github graphql api', function (): void {
         new GitHubClient(
             $http,
             $this->application()->make(HttpExchangeLogger::class),
-            fake()->sha1(),
+            new GitHubPersonalAccessToken(fake()->sha1()),
             new RequestBudget($this->application()->make(RateLimiter::class), fake()->slug(), fake()->numberBetween(10, 100)),
         ),
         fake()->slug(),
@@ -77,7 +78,7 @@ test('pages query the first page for the organisation without a cursor', functio
         new GitHubClient(
             $http,
             $this->application()->make(HttpExchangeLogger::class),
-            fake()->sha1(),
+            new GitHubPersonalAccessToken(fake()->sha1()),
             new RequestBudget($this->application()->make(RateLimiter::class), fake()->slug(), fake()->numberBetween(10, 100)),
         ),
         $organisation,
@@ -129,7 +130,7 @@ test('pages query the next page from the end cursor of the page before it', func
         new GitHubClient(
             $http,
             $this->application()->make(HttpExchangeLogger::class),
-            fake()->sha1(),
+            new GitHubPersonalAccessToken(fake()->sha1()),
             new RequestBudget($this->application()->make(RateLimiter::class), fake()->slug(), fake()->numberBetween(10, 100)),
         ),
         fake()->slug(),
@@ -195,7 +196,7 @@ test('pages hold the collected repositories in the response', function (): void 
         new GitHubClient(
             $this->application()->make(HttpFactory::class),
             $this->application()->make(HttpExchangeLogger::class),
-            fake()->sha1(),
+            new GitHubPersonalAccessToken(fake()->sha1()),
             new RequestBudget($this->application()->make(RateLimiter::class), fake()->slug(), fake()->numberBetween(10, 100)),
         ),
         fake()->slug(),
@@ -251,7 +252,7 @@ test('pages map the visibility of github to the visibility of the collected repo
         new GitHubClient(
             $http,
             $this->application()->make(HttpExchangeLogger::class),
-            fake()->sha1(),
+            new GitHubPersonalAccessToken(fake()->sha1()),
             new RequestBudget($this->application()->make(RateLimiter::class), fake()->slug(), fake()->numberBetween(10, 100)),
         ),
         fake()->slug(),
@@ -302,7 +303,7 @@ test('pages skip repositories without a default branch', function (): void {
         new GitHubClient(
             $this->application()->make(HttpFactory::class),
             $this->application()->make(HttpExchangeLogger::class),
-            fake()->sha1(),
+            new GitHubPersonalAccessToken(fake()->sha1()),
             new RequestBudget($this->application()->make(RateLimiter::class), fake()->slug(), fake()->numberBetween(10, 100)),
         ),
         fake()->slug(),
@@ -335,7 +336,7 @@ test('pages end with the page without a next page', function (): void {
         new GitHubClient(
             $http,
             $this->application()->make(HttpExchangeLogger::class),
-            fake()->sha1(),
+            new GitHubPersonalAccessToken(fake()->sha1()),
             new RequestBudget($this->application()->make(RateLimiter::class), fake()->slug(), fake()->numberBetween(10, 100)),
         ),
         fake()->slug(),
@@ -365,7 +366,7 @@ test('pages throw when github answers with errors', function (): void {
         new GitHubClient(
             $this->application()->make(HttpFactory::class),
             $this->application()->make(HttpExchangeLogger::class),
-            fake()->sha1(),
+            new GitHubPersonalAccessToken(fake()->sha1()),
             new RequestBudget($this->application()->make(RateLimiter::class), fake()->slug(), fake()->numberBetween(10, 100)),
         ),
         fake()->slug(),
@@ -382,7 +383,7 @@ test('pages throw when github refuses the request', function (): void {
         new GitHubClient(
             $this->application()->make(HttpFactory::class),
             $this->application()->make(HttpExchangeLogger::class),
-            fake()->sha1(),
+            new GitHubPersonalAccessToken(fake()->sha1()),
             new RequestBudget($this->application()->make(RateLimiter::class), fake()->slug(), fake()->numberBetween(10, 100)),
         ),
         fake()->slug(),

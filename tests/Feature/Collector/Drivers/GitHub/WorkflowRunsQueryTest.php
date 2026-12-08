@@ -7,6 +7,7 @@ use Illuminate\Cache\RateLimiter;
 use Illuminate\Http\Client\Factory as HttpFactory;
 use Illuminate\Http\Client\Request as HttpRequest;
 use Maarheeze\Compass\Collector\Drivers\GitHub\GitHubClient;
+use Maarheeze\Compass\Collector\Drivers\GitHub\GitHubPersonalAccessToken;
 use Maarheeze\Compass\Collector\Drivers\GitHub\WorkflowRunsQuery;
 use Maarheeze\Compass\Collector\HttpExchangeLogger;
 use Maarheeze\Compass\Collector\RequestBudget;
@@ -25,7 +26,7 @@ test('failed workflow runs asks for the runs of the repository with each outcome
         new GitHubClient(
             $http,
             $this->application()->make(HttpExchangeLogger::class),
-            fake()->sha1(),
+            new GitHubPersonalAccessToken(fake()->sha1()),
             new RequestBudget($this->application()->make(RateLimiter::class), fake()->slug(), fake()->numberBetween(10, 100)),
         ),
         $organisation,
@@ -82,7 +83,7 @@ test('failed workflow runs are the runs github lists with their workflow, outcom
         new GitHubClient(
             $http,
             $this->application()->make(HttpExchangeLogger::class),
-            fake()->sha1(),
+            new GitHubPersonalAccessToken(fake()->sha1()),
             new RequestBudget($this->application()->make(RateLimiter::class), fake()->slug(), fake()->numberBetween(10, 100)),
         ),
         fake()->slug(),
@@ -122,7 +123,7 @@ test('failed workflow runs asks for the next page while a page is full', functio
         new GitHubClient(
             $http,
             $this->application()->make(HttpExchangeLogger::class),
-            fake()->sha1(),
+            new GitHubPersonalAccessToken(fake()->sha1()),
             new RequestBudget($this->application()->make(RateLimiter::class), fake()->slug(), fake()->numberBetween(10, 1000)),
         ),
         fake()->slug(),

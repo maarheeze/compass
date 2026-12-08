@@ -20,7 +20,7 @@ readonly class GitHubClient
     public function __construct(
         private HttpFactory $http,
         private HttpExchangeLogger $httpExchangeLogger,
-        private string $token,
+        private GitHubToken $gitHubToken,
         private RequestBudget $requestBudget,
     ) {
     }
@@ -31,13 +31,14 @@ readonly class GitHubClient
      */
     public function get(string $url): Response
     {
+        $token = $this->gitHubToken->token();
         $this->requestBudget->reserveRequest();
 
         try {
             $response = $this->http
                 ->baseUrl(GitHubApi::BASE_URL)
                 ->withMiddleware($this->httpExchangeLogger)
-                ->withToken($this->token)
+                ->withToken($token)
                 ->acceptJson()
                 ->get($url);
         } catch (ConnectionException $exception) {
@@ -55,13 +56,14 @@ readonly class GitHubClient
      */
     public function query(string $query, array $variables): Response
     {
+        $token = $this->gitHubToken->token();
         $this->requestBudget->reserveRequest();
 
         try {
             $response = $this->http
                 ->baseUrl(GitHubApi::BASE_URL)
                 ->withMiddleware($this->httpExchangeLogger)
-                ->withToken($this->token)
+                ->withToken($token)
                 ->acceptJson()
                 ->post('graphql', [
                     'query' => $query,

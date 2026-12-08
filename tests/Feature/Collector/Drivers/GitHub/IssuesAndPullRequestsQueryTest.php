@@ -8,6 +8,7 @@ use Illuminate\Http\Client\Request as HttpRequest;
 use Maarheeze\Compass\Collections\CollectedIssueCollection;
 use Maarheeze\Compass\Collections\CollectedPullRequestCollection;
 use Maarheeze\Compass\Collector\Drivers\GitHub\GitHubClient;
+use Maarheeze\Compass\Collector\Drivers\GitHub\GitHubPersonalAccessToken;
 use Maarheeze\Compass\Collector\Drivers\GitHub\GitHubQueryFailed;
 use Maarheeze\Compass\Collector\Drivers\GitHub\GitHubSearchIncomplete;
 use Maarheeze\Compass\Collector\Drivers\GitHub\IssuesAndPullRequestsQuery;
@@ -33,7 +34,7 @@ test('issues search the open issues of the unarchived repositories, oldest first
         new GitHubClient(
             $http,
             $this->application()->make(HttpExchangeLogger::class),
-            fake()->sha1(),
+            new GitHubPersonalAccessToken(fake()->sha1()),
             new RequestBudget($this->application()->make(RateLimiter::class), fake()->slug(), fake()->numberBetween(10, 100)),
         ),
         $organisation,
@@ -59,7 +60,7 @@ test('pull requests search the open pull requests of the unarchived repositories
         new GitHubClient(
             $http,
             $this->application()->make(HttpExchangeLogger::class),
-            fake()->sha1(),
+            new GitHubPersonalAccessToken(fake()->sha1()),
             new RequestBudget($this->application()->make(RateLimiter::class), fake()->slug(), fake()->numberBetween(10, 100)),
         ),
         $organisation,
@@ -103,7 +104,7 @@ test('issues continue a full page from the creation date of its last issue', fun
         new GitHubClient(
             $http,
             $this->application()->make(HttpExchangeLogger::class),
-            fake()->sha1(),
+            new GitHubPersonalAccessToken(fake()->sha1()),
             new RequestBudget($this->application()->make(RateLimiter::class), fake()->slug(), fake()->numberBetween(10, 100)),
         ),
         fake()->slug(),
@@ -157,7 +158,7 @@ test('issues leave out the issues already collected at the date they continue fr
         new GitHubClient(
             $http,
             $this->application()->make(HttpExchangeLogger::class),
-            fake()->sha1(),
+            new GitHubPersonalAccessToken(fake()->sha1()),
             new RequestBudget($this->application()->make(RateLimiter::class), fake()->slug(), fake()->numberBetween(10, 100)),
         ),
         fake()->slug(),
@@ -225,7 +226,7 @@ test('issues keep leaving out the issues seen at the date they continue from acr
         new GitHubClient(
             $http,
             $this->application()->make(HttpExchangeLogger::class),
-            fake()->sha1(),
+            new GitHubPersonalAccessToken(fake()->sha1()),
             new RequestBudget($this->application()->make(RateLimiter::class), fake()->slug(), fake()->numberBetween(10, 100)),
         ),
         fake()->slug(),
@@ -245,7 +246,7 @@ test('issues end with a page that is not full', function (): void {
         new GitHubClient(
             $http,
             $this->application()->make(HttpExchangeLogger::class),
-            fake()->sha1(),
+            new GitHubPersonalAccessToken(fake()->sha1()),
             new RequestBudget($this->application()->make(RateLimiter::class), fake()->slug(), fake()->numberBetween(10, 100)),
         ),
         fake()->slug(),
@@ -297,7 +298,7 @@ test('issues hold the collected issues in the response', function (): void {
         new GitHubClient(
             $this->application()->make(HttpFactory::class),
             $this->application()->make(HttpExchangeLogger::class),
-            fake()->sha1(),
+            new GitHubPersonalAccessToken(fake()->sha1()),
             new RequestBudget($this->application()->make(RateLimiter::class), fake()->slug(), fake()->numberBetween(10, 100)),
         ),
         fake()->slug(),
@@ -358,7 +359,7 @@ test('pull requests hold the collected pull requests in the response', function 
         new GitHubClient(
             $this->application()->make(HttpFactory::class),
             $this->application()->make(HttpExchangeLogger::class),
-            fake()->sha1(),
+            new GitHubPersonalAccessToken(fake()->sha1()),
             new RequestBudget($this->application()->make(RateLimiter::class), fake()->slug(), fake()->numberBetween(10, 100)),
         ),
         fake()->slug(),
@@ -408,7 +409,7 @@ test('issues hold no author login for an issue without a user', function (): voi
         new GitHubClient(
             $this->application()->make(HttpFactory::class),
             $this->application()->make(HttpExchangeLogger::class),
-            fake()->sha1(),
+            new GitHubPersonalAccessToken(fake()->sha1()),
             new RequestBudget($this->application()->make(RateLimiter::class), fake()->slug(), fake()->numberBetween(10, 100)),
         ),
         fake()->slug(),
@@ -448,7 +449,7 @@ test('issues hold no type for an issue without a type', function (): void {
         new GitHubClient(
             $this->application()->make(HttpFactory::class),
             $this->application()->make(HttpExchangeLogger::class),
-            fake()->sha1(),
+            new GitHubPersonalAccessToken(fake()->sha1()),
             new RequestBudget($this->application()->make(RateLimiter::class), fake()->slug(), fake()->numberBetween(10, 100)),
         ),
         fake()->slug(),
@@ -471,7 +472,7 @@ test('issues throw with github search incomplete behind it when github could not
         new GitHubClient(
             $this->application()->make(HttpFactory::class),
             $this->application()->make(HttpExchangeLogger::class),
-            fake()->sha1(),
+            new GitHubPersonalAccessToken(fake()->sha1()),
             new RequestBudget($this->application()->make(RateLimiter::class), fake()->slug(), fake()->numberBetween(10, 100)),
         ),
         fake()->slug(),
@@ -495,7 +496,7 @@ test('issues throw when github refuses the request', function (): void {
         new GitHubClient(
             $this->application()->make(HttpFactory::class),
             $this->application()->make(HttpExchangeLogger::class),
-            fake()->sha1(),
+            new GitHubPersonalAccessToken(fake()->sha1()),
             new RequestBudget($this->application()->make(RateLimiter::class), fake()->slug(), fake()->numberBetween(10, 100)),
         ),
         fake()->slug(),

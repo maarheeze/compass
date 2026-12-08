@@ -14,6 +14,7 @@ use Maarheeze\Compass\Collector\DependabotSecurityUpdates\CollectedDependabotSec
 use Maarheeze\Compass\Collector\DependabotSecurityUpdates\DependabotSecurityUpdatesState;
 use Maarheeze\Compass\Collector\Drivers\GitHub\GitHubClient;
 use Maarheeze\Compass\Collector\Drivers\GitHub\GitHubDriver;
+use Maarheeze\Compass\Collector\Drivers\GitHub\GitHubPersonalAccessToken;
 use Maarheeze\Compass\Collector\HttpExchangeLogger;
 use Maarheeze\Compass\Collector\Issues\IssueTypeMapping;
 use Maarheeze\Compass\Collector\RequestBudget;
@@ -34,7 +35,7 @@ test('content is the content of the file at its version', function (): void {
         new GitHubClient(
             $http,
             $this->application()->make(HttpExchangeLogger::class),
-            fake()->sha1(),
+            new GitHubPersonalAccessToken(fake()->sha1()),
             new RequestBudget($this->application()->make(RateLimiter::class), fake()->slug(), fake()->numberBetween(10, 100)),
         ),
         fake()->slug(),
@@ -54,7 +55,7 @@ test('content throws collecting failed when github fails', function (): void {
         new GitHubClient(
             $http,
             $this->application()->make(HttpExchangeLogger::class),
-            fake()->sha1(),
+            new GitHubPersonalAccessToken(fake()->sha1()),
             new RequestBudget($this->application()->make(RateLimiter::class), fake()->slug(), fake()->numberBetween(10, 100)),
         ),
         fake()->slug(),
@@ -72,7 +73,7 @@ test('issues yields the collected issues of each page', function (): void {
         new GitHubClient(
             $http,
             $this->application()->make(HttpExchangeLogger::class),
-            fake()->sha1(),
+            new GitHubPersonalAccessToken(fake()->sha1()),
             new RequestBudget($this->application()->make(RateLimiter::class), fake()->slug(), fake()->numberBetween(10, 100)),
         ),
         fake()->slug(),
@@ -93,7 +94,7 @@ test('issues throws collecting failed when github fails', function (): void {
         new GitHubClient(
             $http,
             $this->application()->make(HttpExchangeLogger::class),
-            fake()->sha1(),
+            new GitHubPersonalAccessToken(fake()->sha1()),
             new RequestBudget($this->application()->make(RateLimiter::class), fake()->slug(), fake()->numberBetween(10, 100)),
         ),
         fake()->slug(),
@@ -111,7 +112,7 @@ test('pull requests yields the collected pull requests of each page', function (
         new GitHubClient(
             $http,
             $this->application()->make(HttpExchangeLogger::class),
-            fake()->sha1(),
+            new GitHubPersonalAccessToken(fake()->sha1()),
             new RequestBudget($this->application()->make(RateLimiter::class), fake()->slug(), fake()->numberBetween(10, 100)),
         ),
         fake()->slug(),
@@ -132,7 +133,7 @@ test('pull requests throws collecting failed when github fails', function (): vo
         new GitHubClient(
             $http,
             $this->application()->make(HttpExchangeLogger::class),
-            fake()->sha1(),
+            new GitHubPersonalAccessToken(fake()->sha1()),
             new RequestBudget($this->application()->make(RateLimiter::class), fake()->slug(), fake()->numberBetween(10, 100)),
         ),
         fake()->slug(),
@@ -177,7 +178,7 @@ test('repositories yields the collected repositories of each page', function ():
         new GitHubClient(
             $http,
             $this->application()->make(HttpExchangeLogger::class),
-            fake()->sha1(),
+            new GitHubPersonalAccessToken(fake()->sha1()),
             new RequestBudget($this->application()->make(RateLimiter::class), fake()->slug(), fake()->numberBetween(10, 100)),
         ),
         fake()->slug(),
@@ -198,7 +199,7 @@ test('repositories throws collecting failed when github fails', function (): voi
         new GitHubClient(
             $http,
             $this->application()->make(HttpExchangeLogger::class),
-            fake()->sha1(),
+            new GitHubPersonalAccessToken(fake()->sha1()),
             new RequestBudget($this->application()->make(RateLimiter::class), fake()->slug(), fake()->numberBetween(10, 100)),
         ),
         fake()->slug(),
@@ -228,7 +229,7 @@ test('failed workflow runs are the failed runs github lists for the repository',
         new GitHubClient(
             $http,
             $this->application()->make(HttpExchangeLogger::class),
-            fake()->sha1(),
+            new GitHubPersonalAccessToken(fake()->sha1()),
             new RequestBudget($this->application()->make(RateLimiter::class), fake()->slug(), fake()->numberBetween(10, 100)),
         ),
         fake()->slug(),
@@ -254,7 +255,7 @@ test('failed workflow runs throws collecting failed when github fails', function
         new GitHubClient(
             $http,
             $this->application()->make(HttpExchangeLogger::class),
-            fake()->sha1(),
+            new GitHubPersonalAccessToken(fake()->sha1()),
             new RequestBudget($this->application()->make(RateLimiter::class), fake()->slug(), fake()->numberBetween(10, 100)),
         ),
         fake()->slug(),
@@ -272,7 +273,7 @@ test('dependabot security updates are the state github answers for the repositor
         new GitHubClient(
             $http,
             $this->application()->make(HttpExchangeLogger::class),
-            fake()->sha1(),
+            new GitHubPersonalAccessToken(fake()->sha1()),
             new RequestBudget($this->application()->make(RateLimiter::class), fake()->slug(), fake()->numberBetween(10, 100)),
         ),
         fake()->slug(),
@@ -293,7 +294,7 @@ test('dependabot security updates throws collecting failed when github fails', f
         new GitHubClient(
             $http,
             $this->application()->make(HttpExchangeLogger::class),
-            fake()->sha1(),
+            new GitHubPersonalAccessToken(fake()->sha1()),
             new RequestBudget($this->application()->make(RateLimiter::class), fake()->slug(), fake()->numberBetween(10, 100)),
         ),
         fake()->slug(),

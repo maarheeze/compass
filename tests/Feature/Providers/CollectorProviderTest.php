@@ -2,6 +2,7 @@
 
 declare(strict_types=1);
 
+use Carbon\CarbonImmutable;
 use Illuminate\Http\Client\Factory as HttpFactory;
 use Illuminate\Http\Client\Request as HttpRequest;
 use Illuminate\Support\Arr;
@@ -242,6 +243,40 @@ test('a github source collects the dependabot security updates of its organisati
     });
 });
 
+test('a github source with an app collects with the token of its installation', function (): void {
+    $source = fake()->slug();
+    $installationId = fake()->numerify('########');
+    $installationToken = fake()->sha1();
+    $privateKey = Assert::isInstanceOf(openssl_pkey_new(['private_key_bits' => 2048]), OpenSSLAsymmetricKey::class);
+    openssl_pkey_export($privateKey, $privateKeyAsString);
+    $this->setConfiguration('compass.sources', [
+        $source => [
+            'driver' => 'github',
+            'organisation' => fake()->slug(),
+            'app_id' => fake()->numerify('######'),
+            'installation_id' => $installationId,
+            'private_key' => $privateKeyAsString,
+            'requests_per_minute' => fake()->numberBetween(10, 100),
+        ],
+    ]);
+    $http = $this->application()->make(HttpFactory::class);
+    $http->fake([
+        sprintf('api.github.com/app/installations/%s/access_tokens', $installationId) => HttpFactory::response([
+            'token' => $installationToken,
+            'expires_at' => CarbonImmutable::now()->addHour()->toIso8601ZuluString(),
+        ], 201),
+        '*' => HttpFactory::response(['enabled' => true, 'paused' => false]),
+    ]);
+
+    $sourceDrivers = $this->application()->make(SourceDrivers::class);
+    $sourceDrivers->collector($source, DependabotSecurityUpdatesCollector::class)->dependabotSecurityUpdates(fake()->slug());
+
+    $http->assertSent(static function (HttpRequest $request) use ($installationToken): bool {
+        return str_contains($request->url(), '/automated-security-fixes')
+            && $request->hasHeader('Authorization', sprintf('Bearer %s', $installationToken));
+    });
+});
+
 test('a github source with a setting it needs missing or unset is refused', function (array $sourceConfig): void {
     $source = fake()->slug();
     $this->setConfiguration('compass.sources', [$source => $sourceConfig]);
@@ -274,6 +309,28 @@ test('a github source with a setting it needs missing or unset is refused', func
                 'driver' => 'github',
                 'organisation' => fake()->slug(),
                 'token' => fake()->sha1(),
+            ];
+        },
+    ],
+    'with an app without an installation id' => [
+        function (): array {
+            return [
+                'driver' => 'github',
+                'organisation' => fake()->slug(),
+                'app_id' => fake()->numerify('######'),
+                'private_key' => fake()->sha1(),
+                'requests_per_minute' => fake()->numberBetween(10, 100),
+            ];
+        },
+    ],
+    'with an app without a private key' => [
+        function (): array {
+            return [
+                'driver' => 'github',
+                'organisation' => fake()->slug(),
+                'app_id' => fake()->numerify('######'),
+                'installation_id' => fake()->numerify('########'),
+                'requests_per_minute' => fake()->numberBetween(10, 100),
             ];
         },
     ],
