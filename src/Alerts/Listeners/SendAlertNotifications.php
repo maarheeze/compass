@@ -24,7 +24,7 @@ readonly class SendAlertNotifications
     {
         $alertType = $this->alertTypes->alertType($alertOpened->alert->alert_type_identifier);
         $subscribedUsers = User::query()
-            ->subscribedTo($alertType)
+            ->subscribedTo($alertType->level())
             ->lazyById();
         $alertOpenedNotification = new AlertOpenedNotification($alertOpened->alert, $alertType);
         $notifiedUserNicknames = [];
@@ -36,6 +36,7 @@ readonly class SendAlertNotifications
         }
 
         $this->collectorLogger->debug('Alert notifications sent', [
+            'alert_level' => $alertType->level()->value,
             'alert_type' => $alertType->identifier(),
             'users' => $notifiedUserNicknames,
         ]);

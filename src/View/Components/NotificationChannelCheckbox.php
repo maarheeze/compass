@@ -21,7 +21,7 @@ class NotificationChannelCheckbox extends Component
         NotificationSubscriptionCollection $notificationSubscriptions,
         private readonly ViewFactory $view,
     ) {
-        $this->isChosen = $notificationSubscriptions->hasSubscription($alertType, $notificationChannel);
+        $this->isChosen = $notificationSubscriptions->hasSubscription($alertType->level(), $notificationChannel);
     }
 
     public function render(): View

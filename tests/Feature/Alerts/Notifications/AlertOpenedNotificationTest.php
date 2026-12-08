@@ -2,20 +2,20 @@
 
 declare(strict_types=1);
 
+use Maarheeze\Compass\Alerts\AlertLevel;
+use Maarheeze\Compass\Alerts\AlertType;
 use Maarheeze\Compass\Alerts\AlertTypes;
 use Maarheeze\Compass\Alerts\Notifications\AlertOpenedNotification;
 use Maarheeze\Compass\Models\Alert;
 use Maarheeze\Compass\Models\NotificationSubscription;
 use Maarheeze\Compass\Models\User;
 
-test('via is the channels the user subscribed to for the type of the alert', function (): void {
+test('via is the channels the user subscribed to for the level of the alert', function (): void {
     $alert = Alert::factory()->create();
     $alertType = $this->application()
         ->make(AlertTypes::class)
         ->alertType($alert->alert_type_identifier);
-    $notificationSubscription = NotificationSubscription::factory()->create([
-        'alert_type_identifier' => $alert->alert_type_identifier,
-    ]);
+    $notificationSubscription = NotificationSubscription::factory()->create(['level' => $alertType->level()]);
 
     $alertOpenedNotification = new AlertOpenedNotification($alert, $alertType);
     $channels = $alertOpenedNotification->via($notificationSubscription->user);
@@ -24,16 +24,16 @@ test('via is the channels the user subscribed to for the type of the alert', fun
         ->toBe([$notificationSubscription->channel->value]);
 });
 
-test('via leaves out the channels the user subscribed to for another alert type', function (): void {
-    $alertTypes = $this->application()->make(AlertTypes::class);
-    [$alertType, $otherAlertType] = $alertTypes
+test('via leaves out the channels the user subscribed to for a higher level', function (): void {
+    $alertType = $this->application()
+        ->make(AlertTypes::class)
         ->alertTypes()
-        ->random(2)
-        ->all();
+        ->reject(static function (AlertType $alertType): bool {
+            return $alertType->level() === AlertLevel::CRITICAL;
+        })
+        ->random();
     $alert = Alert::factory()->create(['alert_type_identifier' => $alertType->identifier()]);
-    $notificationSubscription = NotificationSubscription::factory()->create([
-        'alert_type_identifier' => $otherAlertType->identifier(),
-    ]);
+    $notificationSubscription = NotificationSubscription::factory()->create(['level' => AlertLevel::CRITICAL]);
 
     $alertOpenedNotification = new AlertOpenedNotification($alert, $alertType);
     $channels = $alertOpenedNotification->via($notificationSubscription->user);

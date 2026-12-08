@@ -38,7 +38,7 @@ class AlertOpenedNotification extends Notification implements ShouldQueue
             static function (NotificationChannel $notificationChannel): string {
                 return $notificationChannel->value;
             },
-            $notifiable->notificationSubscriptions->notificationChannels($this->alertType),
+            $notifiable->notificationSubscriptions->notificationChannels($this->alertType->level()),
         );
     }
 }

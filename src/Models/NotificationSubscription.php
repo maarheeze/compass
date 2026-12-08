@@ -9,6 +9,7 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\HasCollection;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Maarheeze\Compass\Alerts\AlertLevel;
 use Maarheeze\Compass\Alerts\NotificationChannel;
 use Maarheeze\Compass\Collections\NotificationSubscriptionCollection;
 use Maarheeze\Compass\Database\Factories\NotificationSubscriptionFactory;
@@ -17,10 +18,10 @@ use Maarheeze\Uuid\Laravel\Model\Concerns\HasUuidAsId;
 use Maarheeze\Uuid\Uuid;
 
 /**
- * @property string $alert_type_identifier
  * @property NotificationChannel $channel
  * @property CarbonImmutable $created_at
  * @property Uuid $id
+ * @property AlertLevel $level
  * @property CarbonImmutable $updated_at
  * @property Uuid $user_id
  *
@@ -42,8 +43,8 @@ class NotificationSubscription extends Model
     public function getFillable(): array
     {
         return [
-            'alert_type_identifier',
             'channel',
+            'level',
             'user_id',
         ];
     }
@@ -69,6 +70,7 @@ class NotificationSubscription extends Model
         return [
             'channel' => NotificationChannel::class,
             'created_at' => 'immutable_datetime',
+            'level' => AlertLevel::class,
             'updated_at' => 'immutable_datetime',
             'user_id' => UuidCast::class,
         ];

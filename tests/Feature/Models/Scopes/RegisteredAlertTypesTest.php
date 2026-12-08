@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 use Maarheeze\Compass\Models\Alert;
 use Maarheeze\Compass\Models\AlertCheck;
-use Maarheeze\Compass\Models\NotificationSubscription;
 
 test('apply keeps an alert of a registered alert type', function (): void {
     $alert = Alert::factory()->create();
@@ -30,14 +29,5 @@ test('apply leaves out an alert check of an alert type that is not registered', 
     $alertChecks = AlertCheck::query()->get();
 
     expect($alertChecks)
-        ->toBeEmpty();
-});
-
-test('apply leaves out a notification subscription to an alert type that is not registered', function (): void {
-    NotificationSubscription::factory()->create(['alert_type_identifier' => fake()->slug()]);
-
-    $notificationSubscriptions = NotificationSubscription::query()->get();
-
-    expect($notificationSubscriptions)
         ->toBeEmpty();
 });

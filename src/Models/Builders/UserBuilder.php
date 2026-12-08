@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Maarheeze\Compass\Models\Builders;
 
 use Illuminate\Database\Eloquent\Builder;
-use Maarheeze\Compass\Alerts\AlertType;
+use Maarheeze\Compass\Alerts\AlertLevel;
 use Maarheeze\Compass\Models\User;
 
 /**
@@ -13,10 +13,10 @@ use Maarheeze\Compass\Models\User;
  */
 class UserBuilder extends Builder
 {
-    public function subscribedTo(AlertType $alertType): self
+    public function subscribedTo(AlertLevel $alertLevel): self
     {
-        return $this->whereHas('notificationSubscriptions', static function (Builder $notificationSubscriptionQuery) use ($alertType): void {
-            $notificationSubscriptionQuery->where('alert_type_identifier', $alertType->identifier());
+        return $this->whereHas('notificationSubscriptions', static function (Builder $notificationSubscriptionQuery) use ($alertLevel): void {
+            $notificationSubscriptionQuery->whereIn('level', $alertLevel->andLower());
         });
     }
 }

@@ -2,19 +2,17 @@
 
 declare(strict_types=1);
 
-use Maarheeze\Compass\Alerts\AlertTypes;
+use Maarheeze\Compass\Alerts\AlertLevel;
 use Maarheeze\Compass\Collections\NotificationSubscriptionCollection;
 use Maarheeze\Compass\Models\NotificationSubscription;
+use Webmozart\Assert\Assert;
 
-test('has subscription is true for the alert type and channel of a subscription', function (): void {
+test('has subscription is true for the level and channel of a subscription', function (): void {
     $notificationSubscription = NotificationSubscription::factory()->create();
-    $alertType = $this->application()
-        ->make(AlertTypes::class)
-        ->alertType($notificationSubscription->alert_type_identifier);
     $notificationSubscriptions = new NotificationSubscriptionCollection([$notificationSubscription]);
 
     $hasSubscription = $notificationSubscriptions->hasSubscription(
-        $alertType,
+        $notificationSubscription->level,
         $notificationSubscription->channel,
     );
 
@@ -22,19 +20,13 @@ test('has subscription is true for the alert type and channel of a subscription'
         ->toBeTrue();
 });
 
-test('has subscription is false for another alert type', function (): void {
-    $alertTypes = $this->application()->make(AlertTypes::class);
-    [$alertType, $otherAlertType] = $alertTypes
-        ->alertTypes()
-        ->random(2)
-        ->all();
-    $notificationSubscription = NotificationSubscription::factory()->create([
-        'alert_type_identifier' => $alertType->identifier(),
-    ]);
+test('has subscription is false for another level', function (): void {
+    [$alertLevel, $otherAlertLevel] = fake()->randomElements(AlertLevel::cases(), 2);
+    $notificationSubscription = NotificationSubscription::factory()->create(['level' => $alertLevel]);
     $notificationSubscriptions = new NotificationSubscriptionCollection([$notificationSubscription]);
 
     $hasSubscription = $notificationSubscriptions->hasSubscription(
-        $otherAlertType,
+        Assert::isInstanceOf($otherAlertLevel, AlertLevel::class),
         $notificationSubscription->channel,
     );
 
@@ -42,30 +34,22 @@ test('has subscription is false for another alert type', function (): void {
         ->toBeFalse();
 });
 
-test('notification channels are the channels of the subscriptions to the alert type', function (): void {
-    $notificationSubscription = NotificationSubscription::factory()->create();
-    $alertType = $this->application()
-        ->make(AlertTypes::class)
-        ->alertType($notificationSubscription->alert_type_identifier);
+test('notification channels are the channels of the subscriptions to the level or a lower one', function (): void {
+    $notificationSubscription = NotificationSubscription::factory()->create(['level' => AlertLevel::WARNING]);
     $notificationSubscriptions = new NotificationSubscriptionCollection([$notificationSubscription]);
 
-    $notificationChannels = $notificationSubscriptions->notificationChannels($alertType);
+    $notificationChannels = $notificationSubscriptions->notificationChannels(AlertLevel::CRITICAL);
 
     expect($notificationChannels)
         ->toBe([$notificationSubscription->channel]);
 });
 
-test('notification channels leave out the subscriptions to another alert type', function (): void {
-    $alertTypes = $this->application()->make(AlertTypes::class);
-    [$alertType, $otherAlertType] = $alertTypes
-        ->alertTypes()
-        ->random(2)
-        ->all();
+test('notification channels leave out the subscriptions to a higher level', function (): void {
     $notificationSubscriptions = new NotificationSubscriptionCollection([
-        NotificationSubscription::factory()->create(['alert_type_identifier' => $otherAlertType->identifier()]),
+        NotificationSubscription::factory()->create(['level' => AlertLevel::CRITICAL]),
     ]);
 
-    $notificationChannels = $notificationSubscriptions->notificationChannels($alertType);
+    $notificationChannels = $notificationSubscriptions->notificationChannels(AlertLevel::WARNING);
 
     expect($notificationChannels)
         ->toBeEmpty();

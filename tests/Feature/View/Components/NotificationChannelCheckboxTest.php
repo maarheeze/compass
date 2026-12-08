@@ -2,16 +2,19 @@
 
 declare(strict_types=1);
 
+use Maarheeze\Compass\Alerts\AlertLevel;
+use Maarheeze\Compass\Alerts\AlertType;
 use Maarheeze\Compass\Alerts\AlertTypes;
 use Maarheeze\Compass\Collections\NotificationSubscriptionCollection;
 use Maarheeze\Compass\Models\NotificationSubscription;
 use Maarheeze\Compass\View\Components\NotificationChannelCheckbox;
 
-test('is chosen is true with a subscription for the alert type and channel', function (): void {
-    $notificationSubscription = NotificationSubscription::factory()->create();
+test('is chosen is true with a subscription for the level of the alert type and the channel', function (): void {
     $alertType = $this->application()
         ->make(AlertTypes::class)
-        ->alertType($notificationSubscription->alert_type_identifier);
+        ->alertTypes()
+        ->random();
+    $notificationSubscription = NotificationSubscription::factory()->create(['level' => $alertType->level()]);
 
     $notificationChannelCheckbox = $this->application()->make(NotificationChannelCheckbox::class, [
         'alertType' => $alertType,
@@ -23,15 +26,15 @@ test('is chosen is true with a subscription for the alert type and channel', fun
         ->toBeTrue();
 });
 
-test('is chosen is false with a subscription for another alert type only', function (): void {
-    $alertTypes = $this->application()->make(AlertTypes::class);
-    [$alertType, $otherAlertType] = $alertTypes
+test('is chosen is false with a subscription for another level only', function (): void {
+    $alertType = $this->application()
+        ->make(AlertTypes::class)
         ->alertTypes()
-        ->random(2)
-        ->all();
-    $notificationSubscription = NotificationSubscription::factory()->create([
-        'alert_type_identifier' => $otherAlertType->identifier(),
-    ]);
+        ->reject(static function (AlertType $alertType): bool {
+            return $alertType->level() === AlertLevel::CRITICAL;
+        })
+        ->random();
+    $notificationSubscription = NotificationSubscription::factory()->create(['level' => AlertLevel::CRITICAL]);
 
     $notificationChannelCheckbox = $this->application()->make(NotificationChannelCheckbox::class, [
         'alertType' => $alertType,

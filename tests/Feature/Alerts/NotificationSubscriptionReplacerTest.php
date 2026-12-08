@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-use Maarheeze\Compass\Alerts\AlertTypes;
+use Maarheeze\Compass\Alerts\AlertLevel;
 use Maarheeze\Compass\Alerts\NotificationChannel;
 use Maarheeze\Compass\Alerts\NotificationSubscriptionReplacer;
 use Maarheeze\Compass\Collections\NotificationSubscriptionCollection;
@@ -12,25 +12,21 @@ use Webmozart\Assert\Assert;
 
 test('replace stores the notification subscriptions of the user', function (): void {
     $user = User::factory()->create();
-    $alertTypeIdentifier = $this->application()
-        ->make(AlertTypes::class)
-        ->alertTypes()
-        ->random()
-        ->identifier();
+    $alertLevel = Assert::isInstanceOf(fake()->randomElement(AlertLevel::cases()), AlertLevel::class);
     $notificationChannel = Assert::isInstanceOf(fake()->randomElement(NotificationChannel::cases()), NotificationChannel::class);
 
     $notificationSubscriptionReplacer = $this->application()->make(NotificationSubscriptionReplacer::class);
     $notificationSubscriptionReplacer->replace($user, new NotificationSubscriptionCollection([
         new NotificationSubscription([
-            'alert_type_identifier' => $alertTypeIdentifier,
             'channel' => $notificationChannel,
+            'level' => $alertLevel,
         ]),
     ]));
 
     $this->assertDatabaseHas(NotificationSubscription::class, [
         'user_id' => $user->id,
-        'alert_type_identifier' => $alertTypeIdentifier,
         'channel' => $notificationChannel,
+        'level' => $alertLevel,
     ]);
 });
 
@@ -44,18 +40,6 @@ test('replace removes the previous notification subscriptions of the user', func
     $notificationSubscriptionReplacer->replace($user, new NotificationSubscriptionCollection());
 
     $this->assertModelMissing($previousNotificationSubscription);
-});
-
-test('replace keeps a subscription of the user to an alert type that is not registered', function (): void {
-    $user = User::factory()->create();
-    $unregisteredNotificationSubscription = NotificationSubscription::factory()
-        ->for($user)
-        ->create(['alert_type_identifier' => fake()->slug()]);
-
-    $notificationSubscriptionReplacer = $this->application()->make(NotificationSubscriptionReplacer::class);
-    $notificationSubscriptionReplacer->replace($user, new NotificationSubscriptionCollection());
-
-    $this->assertModelExists($unregisteredNotificationSubscription);
 });
 
 test('replace keeps the notification subscriptions of other users', function (): void {

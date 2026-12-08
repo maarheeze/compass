@@ -96,7 +96,6 @@ use Maarheeze\Compass\Collector\Events\WorkflowRunsFailed;
 use Maarheeze\Compass\Models\Alert;
 use Maarheeze\Compass\Models\AlertCheck;
 use Maarheeze\Compass\Models\AlertHistoryEntry;
-use Maarheeze\Compass\Models\NotificationSubscription;
 use Maarheeze\Compass\Models\Scopes\RegisteredAlertTypes;
 
 class AlertProvider extends ServiceProvider
@@ -133,7 +132,6 @@ class AlertProvider extends ServiceProvider
 
         Alert::addGlobalScope(new RegisteredAlertTypes($alertTypes));
         AlertCheck::addGlobalScope(new RegisteredAlertTypes($alertTypes));
-        NotificationSubscription::addGlobalScope(new RegisteredAlertTypes($alertTypes));
 
         $events->listen(AlertHistoryEntryCreated::class, BroadcastAlertHistoryEntry::class);
         $events->listen(AlertOpened::class, SendAlertNotifications::class);
