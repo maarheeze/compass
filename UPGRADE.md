@@ -2,6 +2,47 @@
 
 What to change when upgrading to the next major version, newest first.
 
+## 3.x to 4.0
+
+### Notifications subscribed to per level
+
+Users now subscribe to an alert level instead of to alert types, and
+`php artisan migrate` removes the existing subscriptions: every user chooses
+again on the settings page.
+
+### `group()` removed from `AlertType`
+
+Remove `group()` from an installation's own alert types. `AlertTypeGroup` is
+removed with it.
+
+### `serverOperatingSystem` added to `CollectedSite`
+
+A driver of your own that collects sites hands over the operating system of
+the site's server, or null, as the new argument `serverOperatingSystem` of
+`CollectedSite`, between `serverIpAddress` and `latestDeployment`.
+
+### PHP version handed over as major and minor
+
+A driver of your own that collects sites hands over the `phpVersion` of
+`CollectedSite` as the major and minor version, such as `8.4`.
+`php artisan migrate` clears the PHP versions stored in Forge's form, such as
+`php84`, until the next sites run collects them again.
+
+### Compass client 5.0 for the log entry alerts
+
+The new "Site log entry" alerts need `maarheeze/compass-client-laravel` 5.0: a
+site with an older client reports no log entries and raises none of them.
+
+### Component removed
+
+Remove `notification-channel-checkbox` from overridden templates. Its class,
+`NotificationChannelCheckbox`, is removed with it.
+
+### Translation keys removed
+
+If you override the package's translations, remove `alert-type-group`, the
+whole file.
+
 ## 2.x to 3.0
 
 ### Let the queue finish before upgrading
@@ -53,10 +94,8 @@ hands over `$clientPath`.
 Compass trusts only an answer that carries the `X-Compass-Client` header, which
 `maarheeze/compass-client-laravel` sends from 4.1.0 on. Update the client on
 your sites: a site with an older client shows its client as unknown and raises
-no client alerts. The new "Site log entry" alerts need client 5.0: a site with
-an older client reports no log entries and raises none of them. "Site report
-incompatible" is now "Site report incorrect": `SiteReportIncompatible` is
-renamed `SiteReportIncorrect`, and
+no client alerts. "Site report incompatible" is now "Site report incorrect":
+`SiteReportIncompatible` is renamed `SiteReportIncorrect`, and
 `php artisan migrate` renames its alerts, checks and notification
 subscriptions.
 
@@ -162,24 +201,12 @@ set `COMPASS_HISTORY_DAYS` before you deploy 3.0.
 
 `CollectorSchedule` is removed, without a replacement.
 
-### Notifications subscribed to per level
-
-Users now subscribe to an alert level instead of to alert types, and
-`php artisan migrate` removes the existing subscriptions: every user chooses
-again on the settings page.
-
-### `group()` removed from `AlertType`
-
-Remove `group()` from an installation's own alert types. `AlertTypeGroup` is
-removed with it.
-
 ### Components removed
 
 Remove these from overridden templates: `alert-check-state-count-badge`,
-`deployment-status-badge`, `notification-channel-checkbox`, `site-link`,
-`site-report-not-checked-badge` and `site-report-status-badge`. Their classes,
-and `AlertCheckStateCount` and its collection, and
-`AlertCheckCollection::stateCounts()`, are removed with them.
+`deployment-status-badge`, `site-link`, `site-report-not-checked-badge` and
+`site-report-status-badge`. Their classes, and `AlertCheckStateCount` and its
+collection, and `AlertCheckCollection::stateCounts()`, are removed with them.
 `site-queue-worker-fact` and
 `site-scheduler-fact` no longer hand over a `$badgeType`, `site-endpoint-table`
 no longer hands over its up and down counts, and `alert-check-table` no longer
@@ -191,7 +218,6 @@ If you override the package's translations, remove these keys, which are no
 longer used:
 
 - `alert-check-state-count`, the whole file
-- `alert-type-group`, the whole file
 - `alert-type.site-report-incompatible`
 - `collector-type.SITE_REPORTS`
 - `composer.composer_json_none`, `composer.composer_lock_none`,
