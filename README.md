@@ -126,6 +126,8 @@ The source signs in with `token`, a personal access token, or as a GitHub App in
 'private_key' => env('COMPASS_GITHUB_PRIVATE_KEY'),
 ```
 
+With `app_id` set, `token` is not used: remove it, and revoke the personal access token on GitHub.
+
 `private_key` holds the key itself: in `.env` between double quotes, or read from the `.pem` file with `file_get_contents()`. The installation ID is the number at the end of the installation's page address. Compass asks GitHub for a token of the installation, which lasts an hour, and keeps it in the cache until shortly before it expires.
 
 `issue_types` maps the names of the organisation's issue types onto Compass's types: `IssueType::BUG`, `IssueType::FEATURE` and `IssueType::TASK`. An issue whose type is not listed, or that has no type, has no type in Compass. Left out, no issue has a type.
