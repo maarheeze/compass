@@ -72,5 +72,5 @@ test('level is the level of the alert type', function (AlertType $alertType, Ale
     [new SiteQueueWorkerNotRunning(), AlertLevel::CRITICAL],
     [new SiteReportIncorrect(), AlertLevel::WARNING],
     [new SiteReportUnauthorised(), AlertLevel::WARNING],
-    [new SiteSchedulerNotRunning(), AlertLevel::CRITICAL],
+    [new SiteSchedulerNotRunning(), AlertLevel::WARNING],
 ]);

@@ -16,7 +16,7 @@ readonly class SiteSchedulerNotRunning implements AlertType
 
     public function level(): AlertLevel
     {
-        return AlertLevel::CRITICAL;
+        return AlertLevel::WARNING;
     }
 
     public function resolvesAutomatically(): bool
