@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 return [
+    'about' => 'About',
     'alert_types' => 'Alert types',
     'alerts' => 'Alerts',
     'all_alerts_muted' => 'All alerts muted',

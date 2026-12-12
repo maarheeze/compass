@@ -17,6 +17,7 @@
         "illuminate/validation": "^13.17",
         "laravel/slack-notification-channel": "^3.12",
         "laravel/socialite": "^5.31",
+        "league/commonmark": "^2.10",
         "lorisleiva/cron-translator": "^0.5.2",
         "maarheeze/uuid": "^3.0",
         "maarheeze/uuid-laravel": "^3.1",

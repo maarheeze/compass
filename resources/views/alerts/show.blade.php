@@ -43,73 +43,74 @@
             </div>
         </div>
 
-        <div data-compass-live-region="alert-details" class="rounded-md border border-border bg-canvas px-4 py-3 text-sm">
-            <dl class="grid grid-cols-[max-content_1fr] gap-x-6 gap-y-2">
-                <dt class="text-foreground-muted">{{ __('compass::alert.condition') }}</dt>
-                <dd class="text-foreground">
-                    <x-compass::enum-label :labelled-enum="$alert->condition" />
-                </dd>
+        <x-compass::page-columns>
+            <x-compass::alert-explanation :identifier="$alert->alert_type_identifier" />
 
-                <dt class="text-foreground-muted">{{ __('compass::alert.open_since') }}</dt>
-                <dd class="text-foreground">
-                    <x-compass::date-time :time="$alert->created_at" />
-                </dd>
+            <section class="space-y-3">
+                <x-compass::section-heading>
+                    <x-slot:icon>
+                        <x-compass::icons.history />
+                    </x-slot:icon>
+                    {{ __('compass::alert.history') }}
+                </x-compass::section-heading>
+                <div data-compass-live-region="alert-history" class="overflow-hidden rounded-md border border-border bg-canvas">
+                    <table class="w-full table-fixed text-left text-sm">
+                        <tbody class="divide-y divide-border">
+                            @foreach ($historyEntries as $historyEntry)
+                                <tr>
+                                    <td class="px-4 py-3">
+                                        <span class="text-base font-semibold text-foreground">
+                                            <x-compass::enum-label :labelled-enum="$historyEntry->type" />
+                                        </span>
+                                        <div class="mt-1 text-xs text-foreground-muted">
+                                            <x-compass::date-time :time="$historyEntry->occurred_at" />
+                                        </div>
+                                    </td>
+                                    <td class="w-16 px-4 py-3">
+                                        @if ($historyEntry->user)
+                                            <x-compass::avatar
+                                                :name="$historyEntry->user->nickname"
+                                                :image-url="$historyEntry->user->avatar_url"
+                                                :url="null"
+                                                class="ml-auto block size-5"
+                                            />
+                                        @endif
+                                    </td>
+                                </tr>
+                            @endforeach
+                        </tbody>
+                    </table>
+                </div>
+            </section>
 
-                <dt class="text-foreground-muted">{{ __('compass::alert.status') }}</dt>
-                <dd class="text-foreground">
-                    <x-compass::enum-label :labelled-enum="$alert->status" />
-                </dd>
-
-                <dt class="text-foreground-muted">{{ __('compass::alert.assigned_to') }}</dt>
-                <dd class="text-foreground">
-                    @if ($alert->assignee)
-                        <x-compass::avatar
-                            :name="$alert->assignee->nickname"
-                            :image-url="$alert->assignee->avatar_url"
-                            :url="null"
-                            class="size-5"
-                        />
-                    @endif
-                </dd>
-            </dl>
-        </div>
-
-        <section class="space-y-3">
-            <x-compass::section-heading>
-                <x-slot:icon>
-                    <x-compass::icons.history />
-                </x-slot:icon>
-                {{ __('compass::alert.history') }}
-            </x-compass::section-heading>
-            <div data-compass-live-region="alert-history" class="overflow-hidden rounded-md border border-border bg-canvas">
-                <table class="w-full table-fixed text-left text-sm">
-                    <tbody class="divide-y divide-border">
-                        @foreach ($historyEntries as $historyEntry)
-                            <tr>
-                                <td class="px-4 py-3">
-                                    <span class="text-base font-semibold text-foreground">
-                                        <x-compass::enum-label :labelled-enum="$historyEntry->type" />
-                                    </span>
-                                    <div class="mt-1 text-xs text-foreground-muted">
-                                        <x-compass::date-time :time="$historyEntry->occurred_at" />
-                                    </div>
-                                </td>
-                                <td class="w-16 px-4 py-3">
-                                    @if ($historyEntry->user)
-                                        <x-compass::avatar
-                                            :name="$historyEntry->user->nickname"
-                                            :image-url="$historyEntry->user->avatar_url"
-                                            :url="null"
-                                            class="ml-auto block size-5"
-                                        />
-                                    @endif
-                                </td>
-                            </tr>
-                        @endforeach
-                    </tbody>
-                </table>
-            </div>
-        </section>
+            <x-slot:aside>
+                <x-compass::sidebar-section :title="__('compass::alert.about')">
+                    <dl data-compass-live-region="alert-details" class="space-y-2">
+                        <x-compass::fact :label="__('compass::alert.condition')">
+                            <x-compass::enum-label :labelled-enum="$alert->condition" />
+                        </x-compass::fact>
+                        <x-compass::fact :label="__('compass::alert.open_since')">
+                            <x-compass::date-time :time="$alert->created_at" />
+                        </x-compass::fact>
+                        <x-compass::fact :label="__('compass::alert.status')">
+                            <x-compass::enum-label :labelled-enum="$alert->status" />
+                        </x-compass::fact>
+                        <x-compass::fact :label="__('compass::alert.assigned_to')">
+                            @if ($alert->assignee)
+                                <x-compass::avatar
+                                    :name="$alert->assignee->nickname"
+                                    :image-url="$alert->assignee->avatar_url"
+                                    :url="null"
+                                    class="size-5"
+                                />
+                            @else
+                                {{ __('compass::assignee.unassigned') }}
+                            @endif
+                        </x-compass::fact>
+                    </dl>
+                </x-compass::sidebar-section>
+            </x-slot:aside>
+        </x-compass::page-columns>
     </main>
 
     <x-compass::footer />
