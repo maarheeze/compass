@@ -12,11 +12,6 @@ use Maarheeze\Compass\Models\Alert;
 use Maarheeze\Compass\View\Components\AlertSubjectName;
 use Webmozart\Assert\Assert;
 
-use function html_entity_decode;
-
-use const ENT_HTML5;
-use const ENT_QUOTES;
-
 class AlertOpenedMailable extends Mailable
 {
     public function __construct(
@@ -29,7 +24,7 @@ class AlertOpenedMailable extends Mailable
     {
         $alertTypeLabel = Assert::string($translator->get($this->alertType->translationKey()));
         $alertSubjectName = new AlertSubjectName($this->alert->subject, $view);
-        $subjectName = html_entity_decode($alertSubjectName->render()->toHtml(), ENT_QUOTES | ENT_HTML5);
+        $subjectName = $alertSubjectName->plainText();
         $subject = Assert::string($translator->get('compass::notification.alert_opened_subject', [
             'type' => $alertTypeLabel,
             'subject' => $subjectName,

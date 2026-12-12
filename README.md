@@ -79,6 +79,17 @@ Compass keeps the endpoint checks, the runs and the alerts marked done for `COMP
 
 A site whose deployed commit is behind its repository's latest commit raises "Site behind" only once that commit is older than `COMPASS_BEHIND_GRACE_MINUTES`, 60 by default. Every new commit restarts the grace, so merging a series of pull requests raises the alert once the merging stops.
 
+## Slack
+
+Compass can post every alert that opens to one Slack channel, on top of the mail people subscribe to. Create an incoming webhook in a Slack app for that channel, and set its URL and the level from which alerts are posted, `critical`, `warning` or `notice`:
+
+```dotenv
+COMPASS_SLACK_WEBHOOK_URL=https://hooks.slack.com/services/...
+COMPASS_SLACK_ALERT_LEVEL=critical
+```
+
+Without both, Slack stays off.
+
 ## Brand
 
 The header and the sign-in page show the application name (`APP_NAME`). To show a logo instead, override the brand view in `resources/views/vendor/compass/components/brand.blade.php`:

@@ -3,7 +3,10 @@
 declare(strict_types=1);
 
 use Illuminate\Contracts\Translation\Translator;
+use Illuminate\Events\Dispatcher;
 use Maarheeze\Compass\Alerts\AlertTypes;
+use Maarheeze\Compass\Alerts\Events\AlertOpened;
+use Maarheeze\Compass\Alerts\Listeners\PostAlertToSlack;
 
 test('every registered alert type has a translation', function (): void {
     $alertTypes = $this->application()->make(AlertTypes::class);
@@ -18,4 +21,13 @@ test('every registered alert type has a translation', function (): void {
 
     expect($identifiersWithoutTranslation)
         ->toBeEmpty();
+});
+
+test('an opened alert is not posted to slack while slack is not configured', function (): void {
+    $events = $this->application()->make(Dispatcher::class);
+
+    $alertOpenedListeners = $events->getRawListeners()[AlertOpened::class];
+
+    expect($alertOpenedListeners)
+        ->not->toContain(PostAlertToSlack::class);
 });

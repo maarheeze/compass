@@ -12,8 +12,12 @@ use Illuminate\View\Component;
 use Maarheeze\Compass\Alerts\AlertSubject;
 use Webmozart\Assert\Assert;
 
+use function html_entity_decode;
 use function sprintf;
 use function trim;
+
+use const ENT_HTML5;
+use const ENT_QUOTES;
 
 class AlertSubjectName extends Component
 {
@@ -21,6 +25,11 @@ class AlertSubjectName extends Component
         private readonly AlertSubject $alertSubject,
         private readonly ViewFactory $view,
     ) {
+    }
+
+    public function plainText(): string
+    {
+        return html_entity_decode($this->render()->toHtml(), ENT_QUOTES | ENT_HTML5);
     }
 
     public function render(): Htmlable

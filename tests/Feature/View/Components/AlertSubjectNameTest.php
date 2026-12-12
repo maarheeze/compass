@@ -43,3 +43,12 @@ test('render renders the site name of a site report', function (): void {
     expect($alertSubjectName->render()->toHtml())
         ->toBe($siteReport->site->name);
 });
+
+test('plain text is the name without html entities', function (): void {
+    $repository = Repository::factory()->create(['name' => sprintf('%s & %s', fake()->word(), fake()->word())]);
+
+    $alertSubjectName = $this->application()->make(AlertSubjectName::class, ['alertSubject' => $repository]);
+
+    expect($alertSubjectName->plainText())
+        ->toBe($repository->name);
+});

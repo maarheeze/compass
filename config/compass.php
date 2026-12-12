@@ -194,6 +194,24 @@ return [
 
     /*
     |--------------------------------------------------------------------------
+    | Slack
+    |--------------------------------------------------------------------------
+    |
+    | The incoming webhook URL of a Slack app, which posts to the channel it
+    | was created for, and the alert level from which alerts are posted:
+    | critical, warning or notice. An alert that opens at or above that
+    | level is posted on top of the mail people subscribe to.
+    | Null for either keeps Slack off.
+    |
+    */
+
+    'slack' => [
+        'webhook_url' => env('COMPASS_SLACK_WEBHOOK_URL'),
+        'alert_level' => env('COMPASS_SLACK_ALERT_LEVEL', 'critical'),
+    ],
+
+    /*
+    |--------------------------------------------------------------------------
     | Signing in
     |--------------------------------------------------------------------------
     |

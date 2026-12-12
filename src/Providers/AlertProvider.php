@@ -8,6 +8,7 @@ use Illuminate\Contracts\Config\Repository as ConfigurationRepository;
 use Illuminate\Contracts\Container\Container;
 use Illuminate\Contracts\Events\Dispatcher;
 use Illuminate\Support\ServiceProvider;
+use Maarheeze\Compass\Alerts\AlertLevel;
 use Maarheeze\Compass\Alerts\AlertTypes;
 use Maarheeze\Compass\Alerts\Events\AlertHistoryEntryCreated;
 use Maarheeze\Compass\Alerts\Events\AlertOpened;
@@ -32,6 +33,7 @@ use Maarheeze\Compass\Alerts\Listeners\Dependabot\EvaluateDependabotSecurityUpda
 use Maarheeze\Compass\Alerts\Listeners\Dependabot\EvaluateDependabotUpdateFailed;
 use Maarheeze\Compass\Alerts\Listeners\Npm\EvaluateNpmWarningOnPackageJsonChanged;
 use Maarheeze\Compass\Alerts\Listeners\Npm\EvaluateNpmWarningOnPackageLockChanged;
+use Maarheeze\Compass\Alerts\Listeners\PostAlertToSlack;
 use Maarheeze\Compass\Alerts\Listeners\Repository\EvaluateRepositoryMissingOnRepositoriesCollected;
 use Maarheeze\Compass\Alerts\Listeners\Repository\EvaluateRepositoryMissingOnRepositoryMissingIgnored;
 use Maarheeze\Compass\Alerts\Listeners\SendAlertNotifications;
@@ -108,7 +110,7 @@ use Maarheeze\Compass\Models\Scopes\RegisteredAlertTypes;
 
 class AlertProvider extends ServiceProvider
 {
-    public function boot(AlertTypes $alertTypes, Dispatcher $events): void
+    public function boot(AlertTypes $alertTypes, ConfigurationRepository $configuration, Dispatcher $events): void
     {
         $alertTypes->register(new RepositoryMissing());
         $alertTypes->register(new ComposerLibraryWithLock());
@@ -188,6 +190,10 @@ class AlertProvider extends ServiceProvider
         $events->listen(ServerMonitorsCollected::class, EvaluateServerMonitorAlertOnServerMonitorsCollected::class);
         $events->listen(ServerMonitorsCollected::class, EvaluateServerMonitorMissingOnServerMonitorsCollected::class);
 
+        if ($configuration->get('compass.slack.webhook_url') !== null && $configuration->get('compass.slack.alert_level') !== null) {
+            $events->listen(AlertOpened::class, PostAlertToSlack::class);
+        }
+
         AlertHistoryEntry::created(static function (AlertHistoryEntry $alertHistoryEntry) use ($events): void {
             $events->dispatch(new AlertHistoryEntryCreated($alertHistoryEntry));
         });
@@ -202,6 +208,20 @@ class AlertProvider extends ServiceProvider
             ->needs('$behindGraceMinutes')
             ->give(static function (Container $container): int {
                 return $container->make(ConfigurationRepository::class)->integer('compass.behind_grace_minutes');
+            });
+
+        $this->app
+            ->when(PostAlertToSlack::class)
+            ->needs(AlertLevel::class)
+            ->give(static function (Container $container): AlertLevel {
+                return AlertLevel::from($container->make(ConfigurationRepository::class)->string('compass.slack.alert_level'));
+            });
+
+        $this->app
+            ->when(PostAlertToSlack::class)
+            ->needs('$slackWebhookUrl')
+            ->give(static function (Container $container): string {
+                return $container->make(ConfigurationRepository::class)->string('compass.slack.webhook_url');
             });
     }
 }
