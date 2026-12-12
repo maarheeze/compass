@@ -29,6 +29,7 @@ readonly class DependabotSecurityUpdatesOffEvaluator
             new DependabotSecurityUpdatesOff(),
             $repository,
             $observedCondition,
+            null,
             CarbonImmutable::instance($this->clock->now()),
         );
     }

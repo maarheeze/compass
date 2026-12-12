@@ -34,6 +34,7 @@ readonly class NpmWarningEvaluator
                 $this->alertType($npmWarning),
                 $repository,
                 $this->observedCondition($repository, $npmWarning, $detectedNpmWarning),
+                null,
                 $observedAt,
             ));
         }

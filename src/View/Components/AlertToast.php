@@ -43,6 +43,7 @@ class AlertToast extends Component
             AlertHistoryEntryType::ASSIGNED,
             AlertHistoryEntryType::MARKED_DONE,
             AlertHistoryEntryType::MUTED,
+            AlertHistoryEntryType::REASON_CHANGED,
             AlertHistoryEntryType::REOPENED,
             AlertHistoryEntryType::UNASSIGNED,
             AlertHistoryEntryType::UNMUTED => ToastType::NEUTRAL,

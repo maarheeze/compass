@@ -36,6 +36,7 @@ readonly class DependabotUpdateFailedEvaluator
             new DependabotUpdateFailed(),
             $repository,
             ConditionState::ACTIVE,
+            null,
             CarbonImmutable::instance($this->clock->now()),
         );
     }

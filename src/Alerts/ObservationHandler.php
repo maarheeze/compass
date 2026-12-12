@@ -48,6 +48,19 @@ readonly class ObservationHandler
             });
     }
 
+    private function changeReason(ConditionObservation $conditionObservation, ?Alert $storedAlert): void
+    {
+        Assert::isInstanceOf($storedAlert, Alert::class);
+        $storedAlert->update([
+            'reason' => $conditionObservation->reason,
+        ]);
+        $storedAlert->historyEntries()->create([
+            'type' => AlertHistoryEntryType::REASON_CHANGED,
+            'occurred_at' => $conditionObservation->observedAt,
+            'reason' => $conditionObservation->reason,
+        ]);
+    }
+
     private function lockKey(ConditionObservation $conditionObservation): string
     {
         return sprintf(
@@ -67,7 +80,11 @@ readonly class ObservationHandler
             ->notDone()
             ->ofType($conditionObservation->alertType)
             ->first();
-        $alertAction = $this->alertActionClassifier->classify($conditionObservation->condition, $storedAlert);
+        $alertAction = $this->alertActionClassifier->classify(
+            $conditionObservation->condition,
+            $conditionObservation->reason,
+            $storedAlert,
+        );
 
         $this->connection->transaction(function () use ($alertAction, $conditionObservation, $storedAlert): void {
             $conditionObservation->subject
@@ -81,6 +98,7 @@ readonly class ObservationHandler
                 );
 
             match ($alertAction) {
+                AlertAction::CHANGE_REASON => $this->changeReason($conditionObservation, $storedAlert),
                 AlertAction::OPEN => $this->open($conditionObservation),
                 AlertAction::RECUR => $this->recur($conditionObservation, $storedAlert),
                 AlertAction::RESOLVE => $this->resolve($conditionObservation, $storedAlert),
@@ -92,6 +110,8 @@ readonly class ObservationHandler
             'alert_type' => $conditionObservation->alertType->identifier(),
             'subject' => $this->subjectReference($conditionObservation),
             'condition' => $conditionObservation->condition->value,
+            'reason_key' => $conditionObservation->reason?->translationKey,
+            'reason_value' => $conditionObservation->reason?->value,
             'stored_alert_condition' => $storedAlert?->condition->value,
             'action' => $alertAction?->value,
         ]);
@@ -106,10 +126,12 @@ readonly class ObservationHandler
                 'condition' => ConditionState::ACTIVE,
                 'status' => AlertStatus::OPEN,
                 'is_muted' => false,
+                'reason' => $conditionObservation->reason,
             ]);
         $alert->historyEntries()->create([
             'type' => AlertHistoryEntryType::OPENED,
             'occurred_at' => $conditionObservation->observedAt,
+            'reason' => $conditionObservation->reason,
         ]);
 
         $this->events->dispatch(new AlertOpened($alert));
@@ -120,11 +142,13 @@ readonly class ObservationHandler
         Assert::isInstanceOf($storedAlert, Alert::class);
         $storedAlert->update([
             'condition' => ConditionState::ACTIVE,
+            'reason' => $conditionObservation->reason,
             'resolved_at' => null,
         ]);
         $storedAlert->historyEntries()->create([
             'type' => AlertHistoryEntryType::RECURRED,
             'occurred_at' => $conditionObservation->observedAt,
+            'reason' => $conditionObservation->reason,
         ]);
 
         $this->events->dispatch(new AlertRecurred($storedAlert));

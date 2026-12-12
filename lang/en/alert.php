@@ -22,6 +22,7 @@ return [
     'none' => 'No alerts.',
     'open_since' => 'Open since',
     'recent' => 'Recent alerts',
+    'reason' => 'Reason',
     'reopen' => 'Reopen',
     'status' => 'Status',
     'subject' => 'Subject',

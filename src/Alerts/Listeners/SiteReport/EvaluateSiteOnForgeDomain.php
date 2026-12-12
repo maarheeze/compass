@@ -44,6 +44,7 @@ readonly class EvaluateSiteOnForgeDomain implements ShouldQueue
                 new SiteOnForgeDomain(),
                 $siteReport,
                 $this->observedCondition($siteReport),
+                null,
                 CarbonImmutable::instance($this->clock->now()),
             ),
         ])));

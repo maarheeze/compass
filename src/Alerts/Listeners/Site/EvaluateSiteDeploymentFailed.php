@@ -49,6 +49,7 @@ readonly class EvaluateSiteDeploymentFailed implements ShouldQueue
                     new SiteDeploymentFailed(),
                     $site,
                     $observedCondition,
+                    null,
                     $observedAt,
                 ));
             }

@@ -44,6 +44,12 @@
         </div>
 
         <x-compass::page-columns>
+            @if ($alert->reason !== null)
+                <p class="text-sm text-foreground">
+                    <span class="text-foreground-muted">{{ __('compass::alert.reason') }}:</span>
+                    <x-compass::alert-reason-label :alert-reason="$alert->reason" />
+                </p>
+            @endif
             <x-compass::alert-explanation :identifier="$alert->alert_type_identifier" />
 
             <section class="space-y-3">
@@ -62,6 +68,11 @@
                                         <span class="text-base font-semibold text-foreground">
                                             <x-compass::enum-label :labelled-enum="$historyEntry->type" />
                                         </span>
+                                        @if ($historyEntry->reason !== null)
+                                            <span class="text-sm text-foreground-muted">
+                                                <x-compass::alert-reason-label :alert-reason="$historyEntry->reason" />
+                                            </span>
+                                        @endif
                                         <div class="mt-1 text-xs text-foreground-muted">
                                             <x-compass::date-time :time="$historyEntry->occurred_at" />
                                         </div>

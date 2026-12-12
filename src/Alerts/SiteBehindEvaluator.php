@@ -36,6 +36,7 @@ readonly class SiteBehindEvaluator
             new SiteBehind(),
             $site,
             $observedCondition,
+            null,
             CarbonImmutable::instance($this->clock->now()),
         );
     }

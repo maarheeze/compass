@@ -23,6 +23,7 @@ readonly class SiteMissingEvaluator
             new SiteMissing(),
             $site,
             $this->observedCondition($site),
+            null,
             CarbonImmutable::instance($this->clock->now()),
         );
     }

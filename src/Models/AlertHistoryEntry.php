@@ -11,9 +11,11 @@ use Illuminate\Database\Eloquent\HasCollection;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Maarheeze\Compass\Alerts\AlertHistoryEntryType;
+use Maarheeze\Compass\Alerts\AlertReason;
 use Maarheeze\Compass\Collections\AlertHistoryEntryCollection;
 use Maarheeze\Compass\Database\Factories\AlertHistoryEntryFactory;
 use Maarheeze\Compass\Models\Builders\AlertHistoryEntryBuilder;
+use Maarheeze\Compass\Models\Casts\AlertReasonCast;
 use Maarheeze\Uuid\Laravel\Model\Casts\UuidCast;
 use Maarheeze\Uuid\Laravel\Model\Concerns\HasUuidAsId;
 use Maarheeze\Uuid\Uuid;
@@ -23,6 +25,7 @@ use Maarheeze\Uuid\Uuid;
  * @property CarbonImmutable $created_at
  * @property Uuid $id
  * @property CarbonImmutable $occurred_at
+ * @property ?AlertReason $reason
  * @property AlertHistoryEntryType $type
  * @property CarbonImmutable $updated_at
  * @property ?Uuid $user_id
@@ -51,6 +54,7 @@ class AlertHistoryEntry extends Model
         return [
             'alert_id',
             'occurred_at',
+            'reason',
             'type',
             'user_id',
         ];
@@ -86,6 +90,7 @@ class AlertHistoryEntry extends Model
             'alert_id' => UuidCast::class,
             'created_at' => 'immutable_datetime',
             'occurred_at' => 'immutable_datetime',
+            'reason' => AlertReasonCast::class,
             'type' => AlertHistoryEntryType::class,
             'updated_at' => 'immutable_datetime',
             'user_id' => UuidCast::class,

@@ -34,6 +34,7 @@ readonly class EvaluateSiteLogEntries implements ShouldQueue
                 $this->alertType($siteLogEntryFound->alertLevel),
                 $siteLogEntryFound->siteReport,
                 ConditionState::ACTIVE,
+                null,
                 CarbonImmutable::instance($this->clock->now()),
             ),
         ])));

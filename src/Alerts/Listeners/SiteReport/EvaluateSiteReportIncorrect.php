@@ -33,6 +33,7 @@ readonly class EvaluateSiteReportIncorrect implements ShouldQueue
                 new SiteReportIncorrect(),
                 $siteReport,
                 $this->observedCondition($siteReport),
+                null,
                 CarbonImmutable::instance($this->clock->now()),
             ),
         ])));

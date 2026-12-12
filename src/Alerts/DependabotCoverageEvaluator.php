@@ -34,6 +34,7 @@ readonly class DependabotCoverageEvaluator
                 $this->alertType($packageEcosystem),
                 $repository,
                 $this->observedCondition($repository, $packageEcosystem),
+                null,
                 $observedAt,
             ));
         }

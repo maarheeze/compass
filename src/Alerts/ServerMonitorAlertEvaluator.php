@@ -30,6 +30,7 @@ readonly class ServerMonitorAlertEvaluator
             new ServerMonitorAlert(),
             $server,
             $observedCondition,
+            null,
             CarbonImmutable::instance($this->clock->now()),
         );
     }

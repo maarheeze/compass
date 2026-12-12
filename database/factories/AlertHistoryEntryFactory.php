@@ -6,6 +6,7 @@ namespace Maarheeze\Compass\Database\Factories;
 
 use Illuminate\Database\Eloquent\Factories\Factory;
 use Maarheeze\Compass\Alerts\AlertHistoryEntryType;
+use Maarheeze\Compass\Alerts\AlertReason;
 use Maarheeze\Compass\Models\Alert;
 use Maarheeze\Compass\Models\AlertHistoryEntry;
 use Maarheeze\Compass\Models\User;
@@ -31,6 +32,7 @@ class AlertHistoryEntryFactory extends Factory
             AlertHistoryEntryType::MARKED_DONE => $this->markedDone(),
             AlertHistoryEntryType::MUTED => $this->muted(),
             AlertHistoryEntryType::OPENED => $this->opened(),
+            AlertHistoryEntryType::REASON_CHANGED => $this->reasonChanged(),
             AlertHistoryEntryType::RECURRED => $this->recurred(),
             AlertHistoryEntryType::REOPENED => $this->reopened(),
             AlertHistoryEntryType::RESOLVED => $this->resolved(),
@@ -79,6 +81,15 @@ class AlertHistoryEntryFactory extends Factory
         return $this->state([
             'type' => AlertHistoryEntryType::OPENED,
             'user_id' => null,
+        ]);
+    }
+
+    public function reasonChanged(): static
+    {
+        return $this->state([
+            'type' => AlertHistoryEntryType::REASON_CHANGED,
+            'user_id' => null,
+            'reason' => new AlertReason(fake()->word(), fake()->optional()->word()),
         ]);
     }
 

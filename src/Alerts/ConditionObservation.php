@@ -17,6 +17,7 @@ readonly class ConditionObservation
         #[WithoutRelations]
         public AlertSubject $subject,
         public ConditionState $condition,
+        public ?AlertReason $reason,
         public CarbonImmutable $observedAt,
     ) {
     }

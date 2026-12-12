@@ -22,6 +22,7 @@ readonly class ServerMonitorMissingEvaluator
             new ServerMonitorMissing(),
             $server,
             $this->observedCondition($server),
+            null,
             CarbonImmutable::instance($this->clock->now()),
         );
     }

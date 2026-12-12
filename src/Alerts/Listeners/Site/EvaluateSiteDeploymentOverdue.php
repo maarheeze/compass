@@ -45,6 +45,7 @@ readonly class EvaluateSiteDeploymentOverdue implements ShouldQueue
                     new SiteDeploymentOverdue(),
                     $site,
                     $this->observedCondition($site),
+                    null,
                     $observedAt,
                 ));
             }

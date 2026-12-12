@@ -8,8 +8,10 @@ use Carbon\CarbonImmutable;
 use Maarheeze\Compass\Alerts\Types\SiteQueueWorkerNotRunning;
 use Maarheeze\Compass\Analyser\Processes\QueueWorkerHealth;
 use Maarheeze\Compass\Analyser\Processes\QueueWorkerHealthClassifier;
+use Maarheeze\Compass\Collector\SiteProcesses\QueueWorkerState;
 use Maarheeze\Compass\Models\Site;
 use Psr\Clock\ClockInterface;
+use Webmozart\Assert\Assert;
 
 readonly class SiteQueueWorkerNotRunningEvaluator
 {
@@ -31,6 +33,7 @@ readonly class SiteQueueWorkerNotRunningEvaluator
             new SiteQueueWorkerNotRunning(),
             $site,
             $observedCondition,
+            $this->reason($site, $observedCondition),
             CarbonImmutable::instance($this->clock->now()),
         );
     }
@@ -43,5 +46,14 @@ readonly class SiteQueueWorkerNotRunningEvaluator
             QueueWorkerHealth::RUNNING => ConditionState::RESOLVED,
             QueueWorkerHealth::UNKNOWN => null,
         };
+    }
+
+    private function reason(Site $site, ConditionState $observedCondition): ?AlertReason
+    {
+        if ($observedCondition !== ConditionState::ACTIVE) {
+            return null;
+        }
+
+        return new AlertReason(Assert::isInstanceOf($site->queue_worker_state, QueueWorkerState::class)->labelKey(), null);
     }
 }

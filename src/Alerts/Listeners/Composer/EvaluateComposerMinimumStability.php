@@ -35,6 +35,7 @@ readonly class EvaluateComposerMinimumStability implements ShouldQueue
                 new ComposerMinimumStabilityUnstable(),
                 $repository,
                 $this->observedCondition($repository),
+                null,
                 CarbonImmutable::instance($this->clock->now()),
             ),
         ])));

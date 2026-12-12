@@ -32,6 +32,7 @@ readonly class EvaluateSiteEndpointDown implements ShouldQueue
             new SiteEndpointDown(),
             $siteEndpoint,
             $this->observedCondition($siteEndpoint, $siteEndpointCheck),
+            null,
             $siteEndpointCheck->created_at,
         );
         $conditionObservations = new ConditionObservationCollection([

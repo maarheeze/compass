@@ -13,10 +13,11 @@ test('explanation is the package file of the alert type', function (): void {
     $this->application()
         ->make(Translator::class)
         ->addNamespace('compass', $packageLangPath);
+    $packageExplanationPath = sprintf('%s/en/alert-explanations/%s.md', $packageLangPath, $alertType->identifier());
     $packageExplanation = fake()->paragraph();
-    $this->application()
-        ->make(Filesystem::class)
-        ->put(sprintf('%s/en/alert-explanations/%s.md', $packageLangPath, $alertType->identifier()), $packageExplanation, true);
+    $filesystem = $this->application()->make(Filesystem::class);
+    $filesystem->ensureDirectoryExists(dirname($packageExplanationPath));
+    $filesystem->put($packageExplanationPath, $packageExplanation);
 
     $alertExplanations = $this->application()->make(AlertExplanations::class);
     $explanation = $alertExplanations->explanation($alertType);
@@ -33,14 +34,14 @@ test('explanation is the host file of the alert type before the package file', f
         ->make(Translator::class)
         ->addNamespace('compass', $packageLangPath);
     $this->application()->useLangPath($hostLangPath);
-    $filesystem = $this->application()->make(Filesystem::class);
-    $filesystem->put(sprintf('%s/en/alert-explanations/%s.md', $packageLangPath, $alertType->identifier()), fake()->paragraph(), true);
+    $packageExplanationPath = sprintf('%s/en/alert-explanations/%s.md', $packageLangPath, $alertType->identifier());
+    $hostExplanationPath = sprintf('%s/vendor/compass/en/alert-explanations/%s.md', $hostLangPath, $alertType->identifier());
     $hostExplanation = fake()->paragraph();
-    $filesystem->put(
-        sprintf('%s/vendor/compass/en/alert-explanations/%s.md', $hostLangPath, $alertType->identifier()),
-        $hostExplanation,
-        true,
-    );
+    $filesystem = $this->application()->make(Filesystem::class);
+    $filesystem->ensureDirectoryExists(dirname($packageExplanationPath));
+    $filesystem->put($packageExplanationPath, fake()->paragraph());
+    $filesystem->ensureDirectoryExists(dirname($hostExplanationPath));
+    $filesystem->put($hostExplanationPath, $hostExplanation);
 
     $alertExplanations = $this->application()->make(AlertExplanations::class);
     $explanation = $alertExplanations->explanation($alertType);
@@ -56,10 +57,11 @@ test('explanation is the file of the fallback locale when the locale has none', 
     $translator->addNamespace('compass', $packageLangPath);
     $translator->setLocale('nl');
     $translator->setFallback('en');
+    $fallbackExplanationPath = sprintf('%s/en/alert-explanations/%s.md', $packageLangPath, $alertType->identifier());
     $fallbackExplanation = fake()->paragraph();
-    $this->application()
-        ->make(Filesystem::class)
-        ->put(sprintf('%s/en/alert-explanations/%s.md', $packageLangPath, $alertType->identifier()), $fallbackExplanation, true);
+    $filesystem = $this->application()->make(Filesystem::class);
+    $filesystem->ensureDirectoryExists(dirname($fallbackExplanationPath));
+    $filesystem->put($fallbackExplanationPath, $fallbackExplanation);
 
     $alertExplanations = $this->application()->make(AlertExplanations::class);
     $explanation = $alertExplanations->explanation($alertType);

@@ -11,6 +11,7 @@ use Illuminate\Database\Eloquent\HasCollection;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Maarheeze\Compass\Alerts\AlertReason;
 use Maarheeze\Compass\Alerts\AlertStatus;
 use Maarheeze\Compass\Alerts\AlertSubject;
 use Maarheeze\Compass\Alerts\ConditionState;
@@ -18,6 +19,7 @@ use Maarheeze\Compass\Collections\AlertCollection;
 use Maarheeze\Compass\Collections\AlertHistoryEntryCollection;
 use Maarheeze\Compass\Database\Factories\AlertFactory;
 use Maarheeze\Compass\Models\Builders\AlertBuilder;
+use Maarheeze\Compass\Models\Casts\AlertReasonCast;
 use Maarheeze\Compass\Models\Concerns\HasSubject;
 use Maarheeze\Uuid\Laravel\Model\Casts\UuidCast;
 use Maarheeze\Uuid\Laravel\Model\Concerns\HasUuidAsId;
@@ -31,6 +33,7 @@ use Maarheeze\Uuid\Uuid;
  * @property ?CarbonImmutable $done_at
  * @property Uuid $id
  * @property bool $is_muted
+ * @property ?AlertReason $reason
  * @property ?CarbonImmutable $resolved_at
  * @property AlertStatus $status
  * @property Uuid $subject_id
@@ -66,6 +69,7 @@ class Alert extends Model
             'condition',
             'done_at',
             'is_muted',
+            'reason',
             'resolved_at',
             'status',
             'subject_id',
@@ -105,6 +109,7 @@ class Alert extends Model
             'created_at' => 'immutable_datetime',
             'done_at' => 'immutable_datetime',
             'is_muted' => 'boolean',
+            'reason' => AlertReasonCast::class,
             'resolved_at' => 'immutable_datetime',
             'status' => AlertStatus::class,
             'subject_id' => UuidCast::class,

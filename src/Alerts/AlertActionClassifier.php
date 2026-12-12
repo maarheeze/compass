@@ -8,7 +8,7 @@ use Maarheeze\Compass\Models\Alert;
 
 readonly class AlertActionClassifier
 {
-    public function classify(ConditionState $observedCondition, ?Alert $storedAlert): ?AlertAction
+    public function classify(ConditionState $observedCondition, ?AlertReason $observedReason, ?Alert $storedAlert): ?AlertAction
     {
         if ($storedAlert === null) {
             return match ($observedCondition) {
@@ -19,7 +19,9 @@ readonly class AlertActionClassifier
 
         return match ($storedAlert->condition) {
             ConditionState::ACTIVE => match ($observedCondition) {
-                ConditionState::ACTIVE => null,
+                ConditionState::ACTIVE => $this->isReasonChanged($observedReason, $storedAlert->reason)
+                    ? AlertAction::CHANGE_REASON
+                    : null,
                 ConditionState::NOT_APPLICABLE, ConditionState::RESOLVED => AlertAction::RESOLVE,
             },
             ConditionState::NOT_APPLICABLE, ConditionState::RESOLVED => match ($observedCondition) {
@@ -27,5 +29,14 @@ readonly class AlertActionClassifier
                 ConditionState::NOT_APPLICABLE, ConditionState::RESOLVED => null,
             },
         };
+    }
+
+    private function isReasonChanged(?AlertReason $observedReason, ?AlertReason $storedReason): bool
+    {
+        if ($observedReason === null || $storedReason === null) {
+            return $observedReason !== $storedReason;
+        }
+
+        return !$observedReason->equals($storedReason);
     }
 }

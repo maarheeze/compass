@@ -14,6 +14,7 @@ enum AlertHistoryEntryType: string implements LabelledEnum
     case MARKED_DONE = 'marked-done';
     case MUTED = 'muted';
     case OPENED = 'opened';
+    case REASON_CHANGED = 'reason-changed';
     case RECURRED = 'recurred';
     case REOPENED = 'reopened';
     case RESOLVED = 'resolved';

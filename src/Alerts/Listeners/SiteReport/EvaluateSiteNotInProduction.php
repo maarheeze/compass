@@ -37,6 +37,7 @@ readonly class EvaluateSiteNotInProduction implements ShouldQueue
                 new SiteNotInProduction(),
                 $siteReport,
                 $this->observedCondition($siteReport),
+                null,
                 CarbonImmutable::instance($this->clock->now()),
             ),
         ])));

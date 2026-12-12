@@ -4,6 +4,12 @@ What to change when upgrading to the next major version, newest first.
 
 ## 3.x to 4.0
 
+### `reason` added to `ConditionObservation`
+
+An evaluator of your own hands over what caused an active condition, an
+`AlertReason`, or null, as the new argument `reason` of `ConditionObservation`,
+between `condition` and `observedAt`.
+
 ### Notifications subscribed to per level
 
 Users now subscribe to an alert level instead of to alert types, and

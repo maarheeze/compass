@@ -10,6 +10,7 @@ use Illuminate\Database\ConnectionInterface;
 use Illuminate\Support\Testing\Fakes\EventFake;
 use Maarheeze\Compass\Alerts\AlertHistoryEntryType;
 use Maarheeze\Compass\Alerts\AlertLevel;
+use Maarheeze\Compass\Alerts\AlertReason;
 use Maarheeze\Compass\Alerts\AlertStatus;
 use Maarheeze\Compass\Alerts\AlertType;
 use Maarheeze\Compass\Alerts\ConditionObservation;
@@ -33,6 +34,7 @@ test('handle opens an alert for an active condition without an alert', function 
         new SiteEndpointDown(),
         $siteEndpoint,
         ConditionState::ACTIVE,
+        null,
         CarbonImmutable::now(),
     ));
 
@@ -75,6 +77,7 @@ test('handle refuses an observation of an alert type that is not registered', fu
         $unregisteredAlertType,
         SiteEndpoint::factory()->create(),
         ConditionState::ACTIVE,
+        null,
         CarbonImmutable::now(),
     ));
 })->throws(LogicException::class);
@@ -89,6 +92,7 @@ test('handle raises alert opened with the opened alert', function (): void {
         new SiteEndpointDown(),
         $siteEndpoint,
         ConditionState::ACTIVE,
+        null,
         CarbonImmutable::now(),
     ));
 
@@ -110,6 +114,7 @@ test('handle writes an opened history entry for the opened alert', function (): 
         new SiteEndpointDown(),
         $siteEndpoint,
         ConditionState::ACTIVE,
+        null,
         $observedAt,
     ));
 
@@ -136,6 +141,7 @@ test('handle raises no alert opened when its change is rolled back', function ()
         new SiteEndpointDown(),
         $siteEndpoint,
         ConditionState::ACTIVE,
+        null,
         CarbonImmutable::now(),
     ));
     $connection->rollBack();
@@ -154,6 +160,7 @@ test('handle opens an alert for an active condition when another subject has an 
         new SiteEndpointDown(),
         $siteEndpoint,
         ConditionState::ACTIVE,
+        null,
         CarbonImmutable::now(),
     ));
 
@@ -174,6 +181,7 @@ test('handle opens no second alert for an active condition with an active alert'
         new SiteEndpointDown(),
         $siteEndpoint,
         ConditionState::ACTIVE,
+        null,
         CarbonImmutable::now(),
     ));
 
@@ -194,6 +202,7 @@ test('handle opens a new alert for an active condition with only a done alert', 
         new SiteEndpointDown(),
         $siteEndpoint,
         ConditionState::ACTIVE,
+        null,
         CarbonImmutable::now(),
     ));
 
@@ -221,6 +230,7 @@ test('handle opens a new alert for an active condition with an alert marked done
         new SiteEndpointDown(),
         $siteEndpoint,
         ConditionState::ACTIVE,
+        null,
         CarbonImmutable::now(),
     ));
 
@@ -247,6 +257,7 @@ test('handle raises nothing for an active condition with an active alert', funct
         new SiteEndpointDown(),
         $siteEndpoint,
         ConditionState::ACTIVE,
+        null,
         CarbonImmutable::now(),
     ));
 
@@ -267,6 +278,7 @@ test('handle resolves an active alert for a resolved condition', function (): vo
         new SiteEndpointDown(),
         $siteEndpoint,
         ConditionState::RESOLVED,
+        null,
         $observedAt,
     ));
 
@@ -291,6 +303,7 @@ test('handle resolves an active alert for a not applicable condition', function 
         new SiteEndpointDown(),
         $siteEndpoint,
         ConditionState::NOT_APPLICABLE,
+        null,
         $observedAt,
     ));
 
@@ -316,6 +329,7 @@ test('handle raises alert resolved with the resolved alert', function (): void {
         new SiteEndpointDown(),
         $siteEndpoint,
         ConditionState::RESOLVED,
+        null,
         CarbonImmutable::now(),
     ));
 
@@ -338,6 +352,7 @@ test('handle writes a resolved history entry for the resolved alert', function (
         new SiteEndpointDown(),
         $siteEndpoint,
         ConditionState::RESOLVED,
+        null,
         $observedAt,
     ));
 
@@ -365,6 +380,7 @@ test('handle raises no alert resolved when its change is rolled back', function 
         new SiteEndpointDown(),
         $siteEndpoint,
         ConditionState::RESOLVED,
+        null,
         CarbonImmutable::now(),
     ));
     $connection->rollBack();
@@ -382,6 +398,7 @@ test('handle raises nothing for a resolved condition without an alert', function
         new SiteEndpointDown(),
         $siteEndpoint,
         ConditionState::RESOLVED,
+        null,
         CarbonImmutable::now(),
     ));
 
@@ -401,6 +418,7 @@ test('handle recurs a resolved alert for an active condition', function (): void
         new SiteEndpointDown(),
         $siteEndpoint,
         ConditionState::ACTIVE,
+        null,
         CarbonImmutable::now(),
     ));
 
@@ -426,6 +444,7 @@ test('handle raises alert recurred with the recurred alert', function (): void {
         new SiteEndpointDown(),
         $siteEndpoint,
         ConditionState::ACTIVE,
+        null,
         CarbonImmutable::now(),
     ));
 
@@ -448,6 +467,7 @@ test('handle writes a recurred history entry for the recurred alert', function (
         new SiteEndpointDown(),
         $siteEndpoint,
         ConditionState::ACTIVE,
+        null,
         $observedAt,
     ));
 
@@ -475,6 +495,7 @@ test('handle raises no alert recurred when its change is rolled back', function 
         new SiteEndpointDown(),
         $siteEndpoint,
         ConditionState::ACTIVE,
+        null,
         CarbonImmutable::now(),
     ));
     $connection->rollBack();
@@ -505,6 +526,7 @@ test('handle holds the lock of the alert type and subject while it changes the a
         new SiteEndpointDown(),
         $siteEndpoint,
         ConditionState::ACTIVE,
+        null,
         CarbonImmutable::now(),
     ));
 
@@ -536,6 +558,7 @@ test('handle leaves the lock of another subject free', function (): void {
         new SiteEndpointDown(),
         $siteEndpoint,
         ConditionState::ACTIVE,
+        null,
         CarbonImmutable::now(),
     ));
 
@@ -552,6 +575,7 @@ test('handle stores a resolved condition without an alert as an alert check', fu
         new SiteEndpointDown(),
         $siteEndpoint,
         ConditionState::RESOLVED,
+        null,
         $observedAt,
     ));
 
@@ -579,6 +603,7 @@ test('handle stores the observed condition on the existing alert check', functio
         new SiteEndpointDown(),
         $siteEndpoint,
         ConditionState::RESOLVED,
+        null,
         $observedAt,
     ));
 
@@ -600,9 +625,154 @@ test('handle adds no second alert check for an alert type and subject with an al
         new SiteEndpointDown(),
         $siteEndpoint,
         Assert::isInstanceOf(fake()->randomElement(ConditionState::cases()), ConditionState::class),
+        null,
         CarbonImmutable::now(),
     ));
 
     expect($siteEndpoint->alertChecks()->count())
         ->toBe(1);
+});
+
+test('handle stores the observed reason on the opened alert', function (): void {
+    $siteEndpoint = SiteEndpoint::factory()->create();
+    $observedReason = new AlertReason(fake()->word(), fake()->word());
+
+    $observationHandler = $this->application()->make(ObservationHandler::class);
+    $observationHandler->handle(new ConditionObservation(
+        new SiteEndpointDown(),
+        $siteEndpoint,
+        ConditionState::ACTIVE,
+        $observedReason,
+        CarbonImmutable::now(),
+    ));
+
+    $this->assertDatabaseHas(Alert::class, [
+        'subject_id' => $siteEndpoint->id,
+        'reason_key' => $observedReason->translationKey,
+        'reason_value' => $observedReason->value,
+    ]);
+});
+
+test('handle writes the observed reason on the opened history entry', function (): void {
+    $siteEndpoint = SiteEndpoint::factory()->create();
+    $observedReason = new AlertReason(fake()->word(), fake()->word());
+
+    $observationHandler = $this->application()->make(ObservationHandler::class);
+    $observationHandler->handle(new ConditionObservation(
+        new SiteEndpointDown(),
+        $siteEndpoint,
+        ConditionState::ACTIVE,
+        $observedReason,
+        CarbonImmutable::now(),
+    ));
+
+    $this->assertDatabaseHas(AlertHistoryEntry::class, [
+        'type' => AlertHistoryEntryType::OPENED,
+        'reason_key' => $observedReason->translationKey,
+        'reason_value' => $observedReason->value,
+    ]);
+});
+
+test('handle stores the observed reason on the recurred alert', function (): void {
+    $siteEndpoint = SiteEndpoint::factory()->create();
+    $storedAlert = Alert::factory()
+        ->siteEndpointDown()
+        ->resolved()
+        ->for($siteEndpoint, 'subject')
+        ->create(['reason' => new AlertReason(fake()->unique()->word(), fake()->word())]);
+    $observedReason = new AlertReason(fake()->unique()->word(), fake()->word());
+
+    $observationHandler = $this->application()->make(ObservationHandler::class);
+    $observationHandler->handle(new ConditionObservation(
+        new SiteEndpointDown(),
+        $siteEndpoint,
+        ConditionState::ACTIVE,
+        $observedReason,
+        CarbonImmutable::now(),
+    ));
+
+    $this->assertDatabaseHas(Alert::class, [
+        'id' => $storedAlert->id,
+        'reason_key' => $observedReason->translationKey,
+        'reason_value' => $observedReason->value,
+    ]);
+});
+
+test('handle writes the observed reason on the recurred history entry', function (): void {
+    $siteEndpoint = SiteEndpoint::factory()->create();
+    $storedAlert = Alert::factory()
+        ->siteEndpointDown()
+        ->resolved()
+        ->for($siteEndpoint, 'subject')
+        ->create();
+    $observedReason = new AlertReason(fake()->word(), fake()->word());
+
+    $observationHandler = $this->application()->make(ObservationHandler::class);
+    $observationHandler->handle(new ConditionObservation(
+        new SiteEndpointDown(),
+        $siteEndpoint,
+        ConditionState::ACTIVE,
+        $observedReason,
+        CarbonImmutable::now(),
+    ));
+
+    $this->assertDatabaseHas(AlertHistoryEntry::class, [
+        'alert_id' => $storedAlert->id,
+        'type' => AlertHistoryEntryType::RECURRED,
+        'reason_key' => $observedReason->translationKey,
+        'reason_value' => $observedReason->value,
+    ]);
+});
+
+test('handle changes the reason of an active alert to another observed reason', function (): void {
+    $siteEndpoint = SiteEndpoint::factory()->create();
+    $storedAlert = Alert::factory()
+        ->siteEndpointDown()
+        ->active()
+        ->for($siteEndpoint, 'subject')
+        ->create(['reason' => new AlertReason(fake()->unique()->word(), fake()->word())]);
+    $observedReason = new AlertReason(fake()->unique()->word(), fake()->word());
+
+    $observationHandler = $this->application()->make(ObservationHandler::class);
+    $observationHandler->handle(new ConditionObservation(
+        new SiteEndpointDown(),
+        $siteEndpoint,
+        ConditionState::ACTIVE,
+        $observedReason,
+        CarbonImmutable::now(),
+    ));
+
+    $this->assertDatabaseHas(Alert::class, [
+        'id' => $storedAlert->id,
+        'reason_key' => $observedReason->translationKey,
+        'reason_value' => $observedReason->value,
+    ]);
+});
+
+test('handle writes a reason changed history entry with the other observed reason', function (): void {
+    $siteEndpoint = SiteEndpoint::factory()->create();
+    $storedAlert = Alert::factory()
+        ->siteEndpointDown()
+        ->active()
+        ->for($siteEndpoint, 'subject')
+        ->create(['reason' => new AlertReason(fake()->unique()->word(), fake()->word())]);
+    $observedReason = new AlertReason(fake()->unique()->word(), fake()->word());
+    $observedAt = CarbonImmutable::now();
+
+    $observationHandler = $this->application()->make(ObservationHandler::class);
+    $observationHandler->handle(new ConditionObservation(
+        new SiteEndpointDown(),
+        $siteEndpoint,
+        ConditionState::ACTIVE,
+        $observedReason,
+        $observedAt,
+    ));
+
+    $this->assertDatabaseHas(AlertHistoryEntry::class, [
+        'alert_id' => $storedAlert->id,
+        'type' => AlertHistoryEntryType::REASON_CHANGED,
+        'occurred_at' => $observedAt,
+        'reason_key' => $observedReason->translationKey,
+        'reason_value' => $observedReason->value,
+    ]);
 });

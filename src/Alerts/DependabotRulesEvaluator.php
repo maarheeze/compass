@@ -34,6 +34,7 @@ readonly class DependabotRulesEvaluator
                 $this->alertType($packageEcosystem),
                 $repository,
                 $this->observedCondition($repository, $packageEcosystem),
+                null,
                 $observedAt,
             ));
         }

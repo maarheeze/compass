@@ -45,11 +45,11 @@ class AlertOpenedSlackNotification extends Notification implements ShouldQueue
         return ['slack'];
     }
 
-    private function color(): ?string
+    private function color(): string
     {
         return match ($this->alertLevel) {
             AlertLevel::CRITICAL => 'danger',
-            AlertLevel::NOTICE => null,
+            AlertLevel::NOTICE => '#dddddd',
             AlertLevel::WARNING => 'warning',
         };
     }

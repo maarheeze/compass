@@ -26,6 +26,7 @@ readonly class PhpConstraintEvaluator
             new ComposerPhpConstraintBelowSites(),
             $repository,
             $this->observedCondition($repository),
+            null,
             CarbonImmutable::instance($this->clock->now()),
         );
     }

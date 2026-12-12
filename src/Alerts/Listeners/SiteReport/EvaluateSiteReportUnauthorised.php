@@ -33,6 +33,7 @@ readonly class EvaluateSiteReportUnauthorised implements ShouldQueue
                 new SiteReportUnauthorised(),
                 $siteReport,
                 $this->observedCondition($siteReport),
+                null,
                 CarbonImmutable::instance($this->clock->now()),
             ),
         ])));

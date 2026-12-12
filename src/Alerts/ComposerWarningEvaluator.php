@@ -37,6 +37,7 @@ readonly class ComposerWarningEvaluator
                 $this->alertType($composerWarning),
                 $repository,
                 $this->observedCondition($repository, $composerWarning, $detectedComposerWarning),
+                null,
                 $observedAt,
             ));
         }

@@ -40,6 +40,7 @@ readonly class EvaluateSiteSchedulerNotRunning implements ShouldQueue
                 new SiteSchedulerNotRunning(),
                 $siteReport,
                 $observedCondition,
+                null,
                 CarbonImmutable::instance($this->clock->now()),
             ),
         ])));

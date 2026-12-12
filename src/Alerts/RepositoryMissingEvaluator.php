@@ -23,6 +23,7 @@ readonly class RepositoryMissingEvaluator
             new RepositoryMissing(),
             $repository,
             $this->observedCondition($repository),
+            null,
             CarbonImmutable::instance($this->clock->now()),
         );
     }

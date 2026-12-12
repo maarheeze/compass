@@ -20,12 +20,14 @@ test('handle handles each of its condition observations', function (): void {
             new SiteEndpointDown(),
             $firstSiteEndpoint,
             ConditionState::ACTIVE,
+            null,
             CarbonImmutable::now(),
         ),
         new ConditionObservation(
             new SiteEndpointDown(),
             $secondSiteEndpoint,
             ConditionState::ACTIVE,
+            null,
             CarbonImmutable::now(),
         ),
     ]));
