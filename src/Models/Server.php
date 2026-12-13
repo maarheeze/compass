@@ -18,6 +18,7 @@ use Maarheeze\Compass\Collections\ServerCollection;
 use Maarheeze\Compass\Collections\ServerMonitorCollection;
 use Maarheeze\Compass\Collections\SiteCollection;
 use Maarheeze\Compass\Database\Factories\ServerFactory;
+use Maarheeze\Compass\Models\Builders\AlertBuilder;
 use Maarheeze\Compass\Models\Builders\ServerBuilder;
 use Maarheeze\Compass\Models\Concerns\HasAlerts;
 use Maarheeze\Uuid\Laravel\Model\Concerns\HasUuidAsId;
@@ -96,6 +97,11 @@ class Server extends Model implements AlertSubject
     public function sites(): HasMany
     {
         return $this->hasMany(Site::class);
+    }
+
+    public function alertsIncludingChildren(): AlertBuilder
+    {
+        return Alert::query()->ofServer($this);
     }
 
     /**

@@ -11,6 +11,7 @@ use Illuminate\Database\Eloquent\HasCollection;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Maarheeze\Compass\Collections\SiteEndpointCheckCollection;
+use Maarheeze\Compass\Collector\SiteEndpoint\ConnectionFailure;
 use Maarheeze\Compass\Collector\SiteEndpoint\EndpointPath;
 use Maarheeze\Compass\Collector\SiteEndpoint\SiteEndpointState;
 use Maarheeze\Compass\Database\Factories\SiteEndpointCheckFactory;
@@ -21,6 +22,7 @@ use Maarheeze\Uuid\Laravel\Model\Concerns\HasUuidAsId;
 use Maarheeze\Uuid\Uuid;
 
 /**
+ * @property ?ConnectionFailure $connection_failure
  * @property CarbonImmutable $created_at
  * @property Uuid $id
  * @property ?CarbonImmutable $online_since
@@ -52,6 +54,7 @@ class SiteEndpointCheck extends Model
     public function getFillable(): array
     {
         return [
+            'connection_failure',
             'path',
             'site_id',
             'state',
@@ -79,6 +82,7 @@ class SiteEndpointCheck extends Model
     protected function casts(): array
     {
         return [
+            'connection_failure' => ConnectionFailure::class,
             'created_at' => 'immutable_datetime',
             'path' => EndpointPathCast::class,
             'site_id' => UuidCast::class,

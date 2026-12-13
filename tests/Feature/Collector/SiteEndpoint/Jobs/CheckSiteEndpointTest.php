@@ -2,11 +2,17 @@
 
 declare(strict_types=1);
 
+use GuzzleHttp\Exception\ConnectTimeoutException;
+use GuzzleHttp\Exception\NetworkTimeoutException;
+use GuzzleHttp\Promise\Create;
+use GuzzleHttp\Promise\PromiseInterface;
 use Illuminate\Contracts\Events\Dispatcher;
 use Illuminate\Http\Client\Factory as HttpFactory;
+use Illuminate\Http\Client\Request;
 use Illuminate\Log\Context\Repository as Context;
 use Illuminate\Support\Testing\Fakes\EventFake;
 use Maarheeze\Compass\Collector\Events\SiteEndpointChecked;
+use Maarheeze\Compass\Collector\SiteEndpoint\ConnectionFailure;
 use Maarheeze\Compass\Collector\SiteEndpoint\EndpointPath;
 use Maarheeze\Compass\Collector\SiteEndpoint\Jobs\CheckSiteEndpoint;
 use Maarheeze\Compass\Collector\SiteEndpoint\SiteEndpointState;
@@ -92,6 +98,72 @@ test('handle stores no status code for an endpoint that cannot be reached', func
     $this->assertDatabaseHas(SiteEndpointCheck::class, [
         'site_id' => $siteEndpoint->siteReport->site_id,
         'status_code' => null,
+    ]);
+});
+
+test('handle stores no connection for an endpoint that cannot be reached', function (): void {
+    $siteEndpoint = SiteEndpoint::factory()->create();
+    $this->application()
+        ->make(HttpFactory::class)
+        ->fake(['*' => HttpFactory::failedConnection()]);
+
+    $checkSiteEndpoint = new CheckSiteEndpoint($siteEndpoint);
+    $this->application()->call([$checkSiteEndpoint, 'handle']);
+
+    $this->assertDatabaseHas(SiteEndpointCheck::class, [
+        'site_id' => $siteEndpoint->siteReport->site_id,
+        'connection_failure' => ConnectionFailure::NO_CONNECTION,
+    ]);
+});
+
+test('handle stores a timeout for an endpoint that times out while connecting', function (): void {
+    $siteEndpoint = SiteEndpoint::factory()->create();
+    $this->application()
+        ->make(HttpFactory::class)
+        ->fake(['*' => static function (Request $request): PromiseInterface {
+            return Create::rejectionFor(new ConnectTimeoutException(fake()->sentence(), $request->toPsrRequest()));
+        },
+        ]);
+
+    $checkSiteEndpoint = new CheckSiteEndpoint($siteEndpoint);
+    $this->application()->call([$checkSiteEndpoint, 'handle']);
+
+    $this->assertDatabaseHas(SiteEndpointCheck::class, [
+        'site_id' => $siteEndpoint->siteReport->site_id,
+        'connection_failure' => ConnectionFailure::TIMEOUT,
+    ]);
+});
+
+test('handle stores a timeout for an endpoint that times out while waiting for the response', function (): void {
+    $siteEndpoint = SiteEndpoint::factory()->create();
+    $this->application()
+        ->make(HttpFactory::class)
+        ->fake(['*' => static function (Request $request): PromiseInterface {
+            return Create::rejectionFor(new NetworkTimeoutException(fake()->sentence(), $request->toPsrRequest()));
+        },
+        ]);
+
+    $checkSiteEndpoint = new CheckSiteEndpoint($siteEndpoint);
+    $this->application()->call([$checkSiteEndpoint, 'handle']);
+
+    $this->assertDatabaseHas(SiteEndpointCheck::class, [
+        'site_id' => $siteEndpoint->siteReport->site_id,
+        'connection_failure' => ConnectionFailure::TIMEOUT,
+    ]);
+});
+
+test('handle stores no connection failure for an endpoint that responds', function (): void {
+    $siteEndpoint = SiteEndpoint::factory()->create();
+    $this->application()
+        ->make(HttpFactory::class)
+        ->fake(['*' => HttpFactory::response(null, fake()->numberBetween(200, 599))]);
+
+    $checkSiteEndpoint = new CheckSiteEndpoint($siteEndpoint);
+    $this->application()->call([$checkSiteEndpoint, 'handle']);
+
+    $this->assertDatabaseHas(SiteEndpointCheck::class, [
+        'site_id' => $siteEndpoint->siteReport->site_id,
+        'connection_failure' => null,
     ]);
 });
 

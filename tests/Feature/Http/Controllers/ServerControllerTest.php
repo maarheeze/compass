@@ -58,6 +58,22 @@ test('show contains the alerts of the server that are not done', function (): vo
     });
 });
 
+test('show contains the alerts of the monitors of the server that are not done', function (): void {
+    $serverMonitor = ServerMonitor::factory()->create();
+    $serverMonitorAlert = Alert::factory()
+        ->serverMonitorAlert()
+        ->active()
+        ->for($serverMonitor, 'subject')
+        ->create();
+    $this->actingAs(User::factory()->create(), AuthenticationProvider::GUARD);
+
+    $response = $this->get(route(RouteName::SERVER, $serverMonitor->server));
+
+    $response->assertViewHas('alerts', static function (AlertCollection $viewAlerts) use ($serverMonitorAlert): bool {
+        return Assert::isInstanceOf($viewAlerts->sole(), Alert::class)->is($serverMonitorAlert);
+    });
+});
+
 test('show contains the checks of the server that apply', function (): void {
     $server = Server::factory()->create();
     $applicableAlertCheck = AlertCheck::factory()

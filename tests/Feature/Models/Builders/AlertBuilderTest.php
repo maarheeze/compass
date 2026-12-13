@@ -6,6 +6,8 @@ use Carbon\CarbonImmutable;
 use Maarheeze\Compass\Alerts\AlertTypes;
 use Maarheeze\Compass\Alerts\Types\SiteNotInProduction;
 use Maarheeze\Compass\Models\Alert;
+use Maarheeze\Compass\Models\Server;
+use Maarheeze\Compass\Models\ServerMonitor;
 use Maarheeze\Compass\Models\Site;
 use Maarheeze\Compass\Models\SiteEndpoint;
 use Maarheeze\Compass\Models\SiteReport;
@@ -66,6 +68,48 @@ test('of site keeps an alert of an endpoint of the site', function (): void {
 
     expect($siteAlerts->sole()->is($siteEndpointAlert))
         ->toBeTrue();
+});
+
+test('of server keeps an alert of the server', function (): void {
+    $server = Server::factory()->create();
+    $serverAlert = Alert::factory()
+        ->for($server, 'subject')
+        ->create();
+
+    $serverAlerts = Alert::query()
+        ->ofServer($server)
+        ->get();
+
+    expect($serverAlerts->sole()->is($serverAlert))
+        ->toBeTrue();
+});
+
+test('of server keeps an alert of a monitor of the server', function (): void {
+    $serverMonitor = ServerMonitor::factory()->create();
+    $serverMonitorAlert = Alert::factory()
+        ->serverMonitorAlert()
+        ->for($serverMonitor, 'subject')
+        ->create();
+
+    $serverAlerts = Alert::query()
+        ->ofServer($serverMonitor->server)
+        ->get();
+
+    expect($serverAlerts->sole()->is($serverMonitorAlert))
+        ->toBeTrue();
+});
+
+test('of server leaves out an alert of a monitor of another server', function (): void {
+    Alert::factory()
+        ->serverMonitorAlert()
+        ->create();
+
+    $serverAlerts = Alert::query()
+        ->ofServer(Server::factory()->create())
+        ->get();
+
+    expect($serverAlerts)
+        ->toBeEmpty();
 });
 
 test('of site keeps an alert of a report of the site', function (): void {
@@ -271,6 +315,19 @@ test('with subject loads the site of the report of an endpoint subject', functio
         ->sole();
 
     expect(Assert::isInstanceOf($alertWithSubject->subject, SiteEndpoint::class)->siteReport->relationLoaded('site'))
+        ->toBeTrue();
+});
+
+test('with subject loads the server of a server monitor subject', function (): void {
+    Alert::factory()
+        ->serverMonitorAlert()
+        ->create();
+
+    $alertWithSubject = Alert::query()
+        ->withSubject()
+        ->sole();
+
+    expect($alertWithSubject->subject->relationLoaded('server'))
         ->toBeTrue();
 });
 

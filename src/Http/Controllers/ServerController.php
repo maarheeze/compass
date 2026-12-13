@@ -10,6 +10,7 @@ use Illuminate\Contracts\View\View;
 use Maarheeze\Compass\Http\AlertHistoryEntryFilter;
 use Maarheeze\Compass\Http\ItemsPerPage;
 use Maarheeze\Compass\Http\RouteName;
+use Maarheeze\Compass\Models\Alert;
 use Maarheeze\Compass\Models\AlertCheck;
 use Maarheeze\Compass\Models\Server;
 
@@ -35,8 +36,8 @@ readonly class ServerController
 
         return $this->view->make('compass::servers.show', [
             'alertChecks' => AlertCheck::query()->ofSubject($server)->listed(),
-            'alerts' => $server
-                ->alerts()
+            'alerts' => Alert::query()
+                ->ofServer($server)
                 ->notDone()
                 ->listed(),
             'missingRequiredServerMonitors' => $server

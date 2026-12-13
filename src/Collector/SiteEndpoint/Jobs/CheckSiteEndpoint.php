@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Maarheeze\Compass\Collector\SiteEndpoint\Jobs;
 
+use GuzzleHttp\Exception\ConnectTimeoutException;
+use GuzzleHttp\Exception\NetworkTimeoutException;
 use Illuminate\Bus\Batchable;
 use Illuminate\Bus\Queueable;
 use Illuminate\Contracts\Events\Dispatcher;
@@ -19,6 +21,7 @@ use Maarheeze\Compass\Collector\CollectorLogger;
 use Maarheeze\Compass\Collector\Concerns\RetriesWhileLocked;
 use Maarheeze\Compass\Collector\Events\SiteEndpointChecked;
 use Maarheeze\Compass\Collector\HttpExchangeLogger;
+use Maarheeze\Compass\Collector\SiteEndpoint\ConnectionFailure;
 use Maarheeze\Compass\Collector\SiteEndpoint\SiteEndpointState;
 use Maarheeze\Compass\Collector\SubjectJob;
 use Maarheeze\Compass\Models\SiteEndpoint;
@@ -56,13 +59,20 @@ class CheckSiteEndpoint implements SubjectJob
         $context->add('site', $site->name);
         $context->add('path', $this->siteEndpoint->path->toString());
 
-        $response = $this->getResponse($http, $httpExchangeLogger, $url);
+        try {
+            $response = $this->getResponse($http, $httpExchangeLogger, $url);
+            $connectionFailure = null;
+        } catch (ConnectionException $connectionException) {
+            $response = null;
+            $connectionFailure = $this->connectionFailure($connectionException);
+        }
 
         $siteEndpointCheck = SiteEndpointCheck::query()->create([
             'site_id' => $site->id,
             'path' => $this->siteEndpoint->path,
             'url' => $url,
             'status_code' => $response?->status(),
+            'connection_failure' => $connectionFailure,
             'state' => $this->siteEndpointState($response),
         ]);
 
@@ -72,6 +82,7 @@ class CheckSiteEndpoint implements SubjectJob
 
         $collectorLogger->debug('Endpoint checked', [
             'status_code' => $siteEndpointCheck->status_code,
+            'connection_failure' => $siteEndpointCheck->connection_failure?->value,
             'state' => $siteEndpointCheck->state->value,
         ]);
 
@@ -93,17 +104,22 @@ class CheckSiteEndpoint implements SubjectJob
         return $this->siteEndpoint;
     }
 
-    private function getResponse(HttpFactory $http, HttpExchangeLogger $httpExchangeLogger, string $url): ?Response
+    private function connectionFailure(ConnectionException $connectionException): ConnectionFailure
     {
-        try {
-            return $http
-                ->withMiddleware($httpExchangeLogger)
-                ->withoutRedirecting()
-                ->timeout(10)
-                ->get($url);
-        } catch (ConnectionException) {
-            return null;
-        }
+        return match (true) {
+            $connectionException->getPrevious() instanceof ConnectTimeoutException,
+            $connectionException->getPrevious() instanceof NetworkTimeoutException => ConnectionFailure::TIMEOUT,
+            default => ConnectionFailure::NO_CONNECTION,
+        };
+    }
+
+    private function getResponse(HttpFactory $http, HttpExchangeLogger $httpExchangeLogger, string $url): Response
+    {
+        return $http
+            ->withMiddleware($httpExchangeLogger)
+            ->withoutRedirecting()
+            ->timeout(10)
+            ->get($url);
     }
 
     private function siteEndpointState(?Response $response): SiteEndpointState

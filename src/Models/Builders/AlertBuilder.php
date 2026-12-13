@@ -11,6 +11,8 @@ use Maarheeze\Compass\Alerts\AlertStatus;
 use Maarheeze\Compass\Alerts\AlertType;
 use Maarheeze\Compass\Collections\AlertCollection;
 use Maarheeze\Compass\Models\Alert;
+use Maarheeze\Compass\Models\Server;
+use Maarheeze\Compass\Models\ServerMonitor;
 use Maarheeze\Compass\Models\Site;
 use Maarheeze\Compass\Models\SiteEndpoint;
 use Maarheeze\Compass\Models\SiteReport;
@@ -85,6 +87,20 @@ class AlertBuilder extends SubjectBuilder
         return $this->where('alert_type_identifier', $alert->alert_type_identifier);
     }
 
+    public function ofServer(Server $server): self
+    {
+        return $this->where(static function (self $alertQuery) use ($server): void {
+            $alertQuery->ofSubject($server);
+            $alertQuery->orWhereHasMorph(
+                'subject',
+                [ServerMonitor::class],
+                static function (QueryBuilder $serverMonitorQuery) use ($server): void {
+                    $serverMonitorQuery->where('server_id', $server->id);
+                },
+            );
+        });
+    }
+
     public function ofSite(Site $site): self
     {
         return $this->where(static function (self $alertQuery) use ($site): void {
@@ -108,6 +124,7 @@ class AlertBuilder extends SubjectBuilder
     {
         return $this->with(['subject' => static function (MorphTo $subjectRelation): void {
             $subjectRelation->morphWith([
+                ServerMonitor::class => ['server'],
                 SiteEndpoint::class => ['siteReport.site'],
                 SiteReport::class => ['site'],
             ]);

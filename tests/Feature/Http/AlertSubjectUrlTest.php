@@ -7,6 +7,7 @@ use Maarheeze\Compass\Http\EndpointPathRouteParameter;
 use Maarheeze\Compass\Http\RouteName;
 use Maarheeze\Compass\Models\Repository;
 use Maarheeze\Compass\Models\Server;
+use Maarheeze\Compass\Models\ServerMonitor;
 use Maarheeze\Compass\Models\Site;
 use Maarheeze\Compass\Models\SiteEndpoint;
 use Maarheeze\Compass\Models\SiteReport;
@@ -45,6 +46,16 @@ test('url is the check history of a site endpoint', function (): void {
         ]));
 });
 
+test('url is the compass page of the server of a server monitor', function (): void {
+    $serverMonitor = ServerMonitor::factory()->create();
+
+    $alertSubjectUrl = $this->application()->make(AlertSubjectUrl::class);
+    $url = $alertSubjectUrl->url($serverMonitor);
+
+    expect($url)
+        ->toBe(route(RouteName::SERVER, $serverMonitor->server));
+});
+
 test('url is the compass page of the site of a site report', function (): void {
     $siteReport = SiteReport::factory()->create();
 
@@ -73,6 +84,16 @@ test('subject page url is the compass page of a site', function (): void {
 
     expect($subjectPageUrl)
         ->toBe(route(RouteName::SITE, $site));
+});
+
+test('subject page url is the compass page of the server of a server monitor', function (): void {
+    $serverMonitor = ServerMonitor::factory()->create();
+
+    $alertSubjectUrl = $this->application()->make(AlertSubjectUrl::class);
+    $subjectPageUrl = $alertSubjectUrl->subjectPageUrl($serverMonitor);
+
+    expect($subjectPageUrl)
+        ->toBe(route(RouteName::SERVER, $serverMonitor->server));
 });
 
 test('subject page url is the compass page of the site of a site endpoint', function (): void {

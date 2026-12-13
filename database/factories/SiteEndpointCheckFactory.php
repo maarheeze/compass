@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Maarheeze\Compass\Database\Factories;
 
 use Illuminate\Database\Eloquent\Factories\Factory;
+use Maarheeze\Compass\Collector\SiteEndpoint\ConnectionFailure;
 use Maarheeze\Compass\Collector\SiteEndpoint\EndpointPath;
 use Maarheeze\Compass\Collector\SiteEndpoint\SiteEndpointState;
 use Maarheeze\Compass\Models\Site;
@@ -32,6 +33,7 @@ class SiteEndpointCheckFactory extends Factory
             'url' => fake()->url(),
             'state' => fake()->randomElement(SiteEndpointState::cases()),
             'status_code' => fake()->optional()->numberBetween(100, 599),
+            'connection_failure' => fake()->optional()->randomElement(ConnectionFailure::cases()),
         ];
     }
 }

@@ -18,6 +18,7 @@ use Maarheeze\Compass\Alerts\Types\DependabotNpmConfigDiffers;
 use Maarheeze\Compass\Alerts\Types\DependabotNpmMissing;
 use Maarheeze\Compass\Alerts\Types\DependabotUpdateFailed;
 use Maarheeze\Compass\Alerts\Types\RepositoryMissing;
+use Maarheeze\Compass\Alerts\Types\ServerMonitorAlert;
 use Maarheeze\Compass\Alerts\Types\SiteBehind;
 use Maarheeze\Compass\Alerts\Types\SiteDebugEnabled;
 use Maarheeze\Compass\Alerts\Types\SiteDeploymentOverdue;
@@ -28,6 +29,7 @@ use Maarheeze\Compass\Alerts\Types\SiteReportIncorrect;
 use Maarheeze\Compass\Alerts\Types\SiteReportUnauthorised;
 use Maarheeze\Compass\Models\Alert;
 use Maarheeze\Compass\Models\Repository;
+use Maarheeze\Compass\Models\ServerMonitor;
 use Maarheeze\Compass\Models\Site;
 use Maarheeze\Compass\Models\SiteEndpoint;
 use Maarheeze\Compass\Models\SiteReport;
@@ -199,6 +201,13 @@ class AlertFactory extends Factory
             'status' => AlertStatus::OPEN,
             'done_at' => null,
         ]);
+    }
+
+    public function serverMonitorAlert(): static
+    {
+        return $this
+            ->state(['alert_type_identifier' => new ServerMonitorAlert()->identifier()])
+            ->for(ServerMonitor::factory(), 'subject');
     }
 
     public function siteBehind(): static

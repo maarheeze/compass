@@ -14,6 +14,7 @@ use Maarheeze\Compass\Alerts\AlertSubject;
 use Maarheeze\Compass\Http\RouteName;
 use Maarheeze\Compass\Models\Repository;
 use Maarheeze\Compass\Models\Server;
+use Maarheeze\Compass\Models\ServerMonitor;
 use Maarheeze\Compass\Models\Site;
 use Maarheeze\Compass\Models\SiteEndpoint;
 use Maarheeze\Compass\Models\SiteReport;
@@ -47,7 +48,8 @@ class AlertSubjectBreadcrumb extends Component
     {
         return match (true) {
             $alertSubject instanceof Repository => [RouteName::REPOSITORIES, 'compass::navigation.repositories'],
-            $alertSubject instanceof Server => [RouteName::SERVERS, 'compass::navigation.servers'],
+            $alertSubject instanceof Server,
+            $alertSubject instanceof ServerMonitor => [RouteName::SERVERS, 'compass::navigation.servers'],
             $alertSubject instanceof Site,
             $alertSubject instanceof SiteEndpoint,
             $alertSubject instanceof SiteReport => [RouteName::SITES, 'compass::navigation.sites'],

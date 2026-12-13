@@ -10,12 +10,16 @@ use Illuminate\Database\Eloquent\HasBuilder;
 use Illuminate\Database\Eloquent\HasCollection;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Maarheeze\Compass\Alerts\AlertSubject;
+use Maarheeze\Compass\Collections\AlertCheckCollection;
+use Maarheeze\Compass\Collections\AlertCollection;
 use Maarheeze\Compass\Collections\ServerMonitorCollection;
 use Maarheeze\Compass\Collector\ServerMonitors\ServerMonitorOperator;
 use Maarheeze\Compass\Collector\ServerMonitors\ServerMonitorState;
 use Maarheeze\Compass\Collector\ServerMonitors\ServerMonitorType;
 use Maarheeze\Compass\Database\Factories\ServerMonitorFactory;
 use Maarheeze\Compass\Models\Builders\ServerMonitorBuilder;
+use Maarheeze\Compass\Models\Concerns\HasAlerts;
 use Maarheeze\Uuid\Laravel\Model\Casts\UuidCast;
 use Maarheeze\Uuid\Laravel\Model\Concerns\HasUuidAsId;
 use Maarheeze\Uuid\Uuid;
@@ -31,10 +35,13 @@ use Maarheeze\Uuid\Uuid;
  * @property ServerMonitorType $type
  * @property CarbonImmutable $updated_at
  *
+ * @property-read AlertCheckCollection $alertChecks
+ * @property-read AlertCollection $alerts
  * @property-read Server $server
  */
-class ServerMonitor extends Model
+class ServerMonitor extends Model implements AlertSubject
 {
+    use HasAlerts;
     /** @use HasBuilder<ServerMonitorBuilder> */
     use HasBuilder;
     /** @use HasCollection<ServerMonitorCollection> */
