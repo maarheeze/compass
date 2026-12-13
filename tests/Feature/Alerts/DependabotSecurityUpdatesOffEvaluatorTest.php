@@ -10,6 +10,7 @@ use Maarheeze\Compass\Collector\DependabotSecurityUpdates\DependabotSecurityUpda
 use Maarheeze\Compass\Models\Repository;
 use Psr\Clock\ClockInterface;
 use Symfony\Component\Clock\MockClock;
+use Webmozart\Assert\Assert;
 
 test('conditionObservation observes dependabot security updates off now for a repository whose updates are disabled or paused', function (): void {
     $now = CarbonImmutable::parse(fake()->iso8601());
@@ -61,5 +62,33 @@ test('conditionObservation observes nothing for a repository whose dependabot se
     $conditionObservation = $dependabotSecurityUpdatesOffEvaluator->conditionObservation($repository);
 
     expect($conditionObservation)
+        ->toBeNull();
+});
+
+test('conditionObservation gives the state of dependabot security updates that are off as the reason', function (): void {
+    $dependabotSecurityUpdatesState = Assert::isInstanceOf(fake()->randomElement([
+        DependabotSecurityUpdatesState::DISABLED,
+        DependabotSecurityUpdatesState::PAUSED,
+    ]), DependabotSecurityUpdatesState::class);
+    $repository = Repository::factory()->create(['dependabot_security_updates_state' => $dependabotSecurityUpdatesState]);
+
+    $dependabotSecurityUpdatesOffEvaluator = $this->application()->make(DependabotSecurityUpdatesOffEvaluator::class);
+    $conditionObservation = $dependabotSecurityUpdatesOffEvaluator->conditionObservation($repository);
+
+    expect($conditionObservation?->reason?->translationKey)
+        ->toBe($dependabotSecurityUpdatesState->labelKey())
+        ->and($conditionObservation?->reason?->value)
+        ->toBeNull();
+});
+
+test('conditionObservation gives no reason for enabled dependabot security updates', function (): void {
+    $repository = Repository::factory()->create([
+        'dependabot_security_updates_state' => DependabotSecurityUpdatesState::ENABLED,
+    ]);
+
+    $dependabotSecurityUpdatesOffEvaluator = $this->application()->make(DependabotSecurityUpdatesOffEvaluator::class);
+    $conditionObservation = $dependabotSecurityUpdatesOffEvaluator->conditionObservation($repository);
+
+    expect($conditionObservation?->reason)
         ->toBeNull();
 });

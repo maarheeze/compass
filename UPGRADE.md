@@ -47,7 +47,8 @@ Remove `notification-channel-checkbox` from overridden templates. Its class,
 ### Translation keys removed
 
 If you override the package's translations, remove `alert-type-group`, the
-whole file.
+whole file, and `scheduler-health.NOT_RUNNING`, which `NEVER_RAN` and
+`OVERDUE` replace.
 
 ## 2.x to 3.0
 

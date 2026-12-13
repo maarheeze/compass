@@ -7,6 +7,7 @@ namespace Maarheeze\Compass\Alerts\Listeners\SiteReport;
 use Carbon\CarbonImmutable;
 use Illuminate\Contracts\Bus\QueueingDispatcher;
 use Illuminate\Contracts\Queue\ShouldQueue;
+use Maarheeze\Compass\Alerts\AlertReason;
 use Maarheeze\Compass\Alerts\ConditionObservation;
 use Maarheeze\Compass\Alerts\ConditionState;
 use Maarheeze\Compass\Alerts\Jobs\HandleConditionObservations;
@@ -29,7 +30,8 @@ readonly class EvaluateSiteSchedulerNotRunning implements ShouldQueue
     public function handle(SiteInspected $siteInspected): void
     {
         $siteReport = $siteInspected->siteReport;
-        $observedCondition = $this->observedCondition($this->schedulerHealthClassifier->classify($siteReport));
+        $schedulerHealth = $this->schedulerHealthClassifier->classify($siteReport);
+        $observedCondition = $this->observedCondition($schedulerHealth);
 
         if ($observedCondition === null) {
             return;
@@ -40,7 +42,7 @@ readonly class EvaluateSiteSchedulerNotRunning implements ShouldQueue
                 new SiteSchedulerNotRunning(),
                 $siteReport,
                 $observedCondition,
-                null,
+                $this->reason($schedulerHealth, $observedCondition),
                 CarbonImmutable::instance($this->clock->now()),
             ),
         ])));
@@ -49,10 +51,19 @@ readonly class EvaluateSiteSchedulerNotRunning implements ShouldQueue
     private function observedCondition(SchedulerHealth $schedulerHealth): ?ConditionState
     {
         return match ($schedulerHealth) {
-            SchedulerHealth::NOT_RUNNING => ConditionState::ACTIVE,
+            SchedulerHealth::NEVER_RAN, SchedulerHealth::OVERDUE => ConditionState::ACTIVE,
             SchedulerHealth::NO_TASKS => ConditionState::NOT_APPLICABLE,
             SchedulerHealth::RUNNING => ConditionState::RESOLVED,
             SchedulerHealth::UNKNOWN => null,
         };
+    }
+
+    private function reason(SchedulerHealth $schedulerHealth, ConditionState $observedCondition): ?AlertReason
+    {
+        if ($observedCondition !== ConditionState::ACTIVE) {
+            return null;
+        }
+
+        return new AlertReason($schedulerHealth->labelKey(), null);
     }
 }

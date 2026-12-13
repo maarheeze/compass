@@ -10,15 +10,16 @@ use function sprintf;
 
 enum SchedulerHealth implements LabelledEnum
 {
-    case NOT_RUNNING;
+    case NEVER_RAN;
     case NO_TASKS;
+    case OVERDUE;
     case RUNNING;
     case UNKNOWN;
 
     public function isJudged(): bool
     {
         return match ($this) {
-            self::NOT_RUNNING, self::RUNNING => true,
+            self::NEVER_RAN, self::OVERDUE, self::RUNNING => true,
             self::NO_TASKS, self::UNKNOWN => false,
         };
     }

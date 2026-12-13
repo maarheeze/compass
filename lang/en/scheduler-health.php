@@ -3,8 +3,9 @@
 declare(strict_types=1);
 
 return [
-    'NOT_RUNNING' => 'Not running',
+    'NEVER_RAN' => 'Never ran',
     'NO_TASKS' => 'No tasks',
+    'OVERDUE' => 'Overdue',
     'RUNNING' => 'Running',
     'UNKNOWN' => 'Unknown',
 ];

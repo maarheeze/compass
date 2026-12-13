@@ -51,7 +51,7 @@ test('classify is no tasks when the site schedules none', function (): void {
         ->toBe(SchedulerHealth::NO_TASKS);
 });
 
-test('classify is not running when the scheduler of a site with tasks never ran', function (): void {
+test('classify is never ran when the scheduler of a site with tasks never ran', function (): void {
     $siteReport = SiteReport::factory()->create([
         'status' => SiteReportStatus::OK,
         'scheduler_reported' => true,
@@ -64,10 +64,10 @@ test('classify is not running when the scheduler of a site with tasks never ran'
     $schedulerHealth = $schedulerHealthClassifier->classify($siteReport);
 
     expect($schedulerHealth)
-        ->toBe(SchedulerHealth::NOT_RUNNING);
+        ->toBe(SchedulerHealth::NEVER_RAN);
 });
 
-test('classify is not running when the scheduler last ran longer than its grace before the report', function (): void {
+test('classify is overdue when the scheduler last ran longer than its grace before the report', function (): void {
     $collectedAt = CarbonImmutable::instance(fake()->dateTime())->startOfSecond();
     $schedulerGraceMinutes = fake()->numberBetween(1, 60);
     $siteReport = SiteReport::factory()->create([
@@ -83,7 +83,7 @@ test('classify is not running when the scheduler last ran longer than its grace 
     $schedulerHealth = $schedulerHealthClassifier->classify($siteReport);
 
     expect($schedulerHealth)
-        ->toBe(SchedulerHealth::NOT_RUNNING);
+        ->toBe(SchedulerHealth::OVERDUE);
 });
 
 test('classify is running when the scheduler last ran within its grace before the report', function (): void {

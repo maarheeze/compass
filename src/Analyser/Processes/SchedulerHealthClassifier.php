@@ -21,7 +21,7 @@ readonly class SchedulerHealthClassifier
         }
 
         if ($siteReport->scheduler_last_ran_at === null) {
-            return SchedulerHealth::NOT_RUNNING;
+            return SchedulerHealth::NEVER_RAN;
         }
 
         $graceEndsAt = $siteReport->scheduler_last_ran_at->addMinutes(
@@ -29,7 +29,7 @@ readonly class SchedulerHealthClassifier
         );
 
         if ($siteReport->collected_at->isAfter($graceEndsAt)) {
-            return SchedulerHealth::NOT_RUNNING;
+            return SchedulerHealth::OVERDUE;
         }
 
         return SchedulerHealth::RUNNING;

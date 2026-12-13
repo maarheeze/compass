@@ -9,6 +9,7 @@ use Maarheeze\Compass\Alerts\Types\DependabotSecurityUpdatesOff;
 use Maarheeze\Compass\Collector\DependabotSecurityUpdates\DependabotSecurityUpdatesState;
 use Maarheeze\Compass\Models\Repository;
 use Psr\Clock\ClockInterface;
+use Webmozart\Assert\Assert;
 
 readonly class DependabotSecurityUpdatesOffEvaluator
 {
@@ -29,7 +30,7 @@ readonly class DependabotSecurityUpdatesOffEvaluator
             new DependabotSecurityUpdatesOff(),
             $repository,
             $observedCondition,
-            null,
+            $this->reason($repository, $observedCondition),
             CarbonImmutable::instance($this->clock->now()),
         );
     }
@@ -41,5 +42,17 @@ readonly class DependabotSecurityUpdatesOffEvaluator
             DependabotSecurityUpdatesState::ENABLED => ConditionState::RESOLVED,
             null => null,
         };
+    }
+
+    private function reason(Repository $repository, ConditionState $observedCondition): ?AlertReason
+    {
+        if ($observedCondition !== ConditionState::ACTIVE) {
+            return null;
+        }
+
+        return new AlertReason(
+            Assert::isInstanceOf($repository->dependabot_security_updates_state, DependabotSecurityUpdatesState::class)->labelKey(),
+            null,
+        );
     }
 }
