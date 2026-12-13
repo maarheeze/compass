@@ -75,3 +75,35 @@ test('condition observation observes a server monitor missing for a server whose
     expect($conditionObservation->condition)
         ->toBe(ConditionState::ACTIVE);
 });
+
+test('condition observation gives the number of required monitors the server lacks as the reason', function (): void {
+    $server = Server::factory()->create();
+    $requiredServerMonitorMissingCount = fake()->numberBetween(1, 3);
+    RequiredServerMonitor::factory()
+        ->count($requiredServerMonitorMissingCount)
+        ->create(['server_id' => $server->id]);
+
+    $serverMonitorMissingEvaluator = $this->application()->make(ServerMonitorMissingEvaluator::class);
+    $conditionObservation = $serverMonitorMissingEvaluator->conditionObservation($server);
+
+    expect($conditionObservation->reason?->translationKey)
+        ->toBe('compass::alert-reason.monitors_missing')
+        ->and($conditionObservation->reason?->value)
+        ->toBe(sprintf('%d', $requiredServerMonitorMissingCount));
+});
+
+test('condition observation gives no reason for a server with each required monitor', function (): void {
+    $requiredServerMonitor = RequiredServerMonitor::factory()->create();
+    ServerMonitor::factory()->create([
+        'server_id' => $requiredServerMonitor->server_id,
+        'type' => $requiredServerMonitor->type,
+        'operator' => $requiredServerMonitor->operator,
+        'threshold' => $requiredServerMonitor->threshold,
+    ]);
+
+    $serverMonitorMissingEvaluator = $this->application()->make(ServerMonitorMissingEvaluator::class);
+    $conditionObservation = $serverMonitorMissingEvaluator->conditionObservation($requiredServerMonitor->server);
+
+    expect($conditionObservation->reason)
+        ->toBeNull();
+});

@@ -16,6 +16,12 @@ Users now subscribe to an alert level instead of to alert types, and
 `php artisan migrate` removes the existing subscriptions: every user chooses
 again on the settings page.
 
+### Server monitor alerts per monitor
+
+"Server monitor alert" is now raised per Forge monitor instead of per server.
+`php artisan migrate` removes the alerts raised per server; the next monitors
+run raises them again per monitor.
+
 ### `group()` removed from `AlertType`
 
 Remove `group()` from an installation's own alert types. `AlertTypeGroup` is
