@@ -6,9 +6,8 @@ namespace Maarheeze\Compass\Alerts;
 
 use Carbon\CarbonImmutable;
 use Maarheeze\Compass\Alerts\Types\ServerMonitorAlert;
-use Maarheeze\Compass\Collections\ServerMonitorCollection;
 use Maarheeze\Compass\Collector\ServerMonitors\ServerMonitorState;
-use Maarheeze\Compass\Models\Server;
+use Maarheeze\Compass\Models\ServerMonitor;
 use Psr\Clock\ClockInterface;
 
 readonly class ServerMonitorAlertEvaluator
@@ -18,9 +17,9 @@ readonly class ServerMonitorAlertEvaluator
     ) {
     }
 
-    public function conditionObservation(Server $server): ?ConditionObservation
+    public function conditionObservation(ServerMonitor $serverMonitor): ?ConditionObservation
     {
-        $observedCondition = $this->observedCondition($server->monitors);
+        $observedCondition = $this->observedCondition($serverMonitor->state);
 
         if ($observedCondition === null) {
             return null;
@@ -28,20 +27,19 @@ readonly class ServerMonitorAlertEvaluator
 
         return new ConditionObservation(
             new ServerMonitorAlert(),
-            $server,
+            $serverMonitor,
             $observedCondition,
             null,
             CarbonImmutable::instance($this->clock->now()),
         );
     }
 
-    private function observedCondition(ServerMonitorCollection $serverMonitors): ?ConditionState
+    private function observedCondition(ServerMonitorState $serverMonitorState): ?ConditionState
     {
-        return match (true) {
-            $serverMonitors->isEmpty() => ConditionState::NOT_APPLICABLE,
-            $serverMonitors->hasMonitorInState(ServerMonitorState::ALERT) => ConditionState::ACTIVE,
-            $serverMonitors->hasMonitorInState(ServerMonitorState::UNKNOWN) => null,
-            default => ConditionState::RESOLVED,
+        return match ($serverMonitorState) {
+            ServerMonitorState::ALERT => ConditionState::ACTIVE,
+            ServerMonitorState::OK => ConditionState::RESOLVED,
+            ServerMonitorState::UNKNOWN => null,
         };
     }
 }

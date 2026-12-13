@@ -11,6 +11,7 @@ use Maarheeze\Compass\Collector\ServerMonitors\ServerMonitorOperator;
 use Maarheeze\Compass\Collector\ServerMonitors\ServerMonitorState;
 use Maarheeze\Compass\Collector\ServerMonitors\ServerMonitorSynchroniser;
 use Maarheeze\Compass\Collector\ServerMonitors\ServerMonitorType;
+use Maarheeze\Compass\Models\Alert;
 use Maarheeze\Compass\Models\RequiredServerMonitor;
 use Maarheeze\Compass\Models\Server;
 use Maarheeze\Compass\Models\ServerMonitor;
@@ -79,6 +80,23 @@ test('store server monitors deletes a monitor that is no longer collected', func
     );
 
     $this->assertModelMissing($serverMonitor);
+});
+
+test('store server monitors deletes the alerts of a monitor that is no longer collected', function (): void {
+    $serverMonitor = ServerMonitor::factory()->create();
+    $alert = Alert::factory()
+        ->serverMonitorAlert()
+        ->for($serverMonitor, 'subject')
+        ->create();
+
+    $serverMonitorSynchroniser = $this->application()->make(ServerMonitorSynchroniser::class);
+    $serverMonitorSynchroniser->storeServerMonitors(
+        $serverMonitor->server,
+        new CollectedServerMonitorCollection(),
+        new ConfiguredServerMonitorCollection(),
+    );
+
+    $this->assertModelMissing($alert);
 });
 
 test('store server monitors keeps the monitors of another server', function (): void {

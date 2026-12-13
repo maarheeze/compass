@@ -13,13 +13,17 @@ use Maarheeze\Compass\Collector\ServerMonitors\ServerMonitorState;
 use Maarheeze\Compass\Models\Server;
 use Maarheeze\Compass\Models\ServerMonitor;
 
-test('handle observes the server whose monitors were collected', function (): void {
+test('handle observes each monitor of the server whose monitors were collected', function (): void {
     $busFake = new BusFake($this->application()->make(QueueingDispatcher::class));
     $this->application()->instance(QueueingDispatcher::class, $busFake);
     $server = Server::factory()->create();
-    ServerMonitor::factory()->create([
+    $serverMonitorInAlert = ServerMonitor::factory()->create([
         'server_id' => $server->id,
-        'state' => fake()->randomElement([ServerMonitorState::OK, ServerMonitorState::ALERT]),
+        'state' => ServerMonitorState::ALERT,
+    ]);
+    $serverMonitorThatIsOk = ServerMonitor::factory()->create([
+        'server_id' => $server->id,
+        'state' => ServerMonitorState::OK,
     ]);
 
     $evaluateServerMonitorAlertOnServerMonitorsCollected = $this->application()->make(EvaluateServerMonitorAlertOnServerMonitorsCollected::class);
@@ -27,16 +31,22 @@ test('handle observes the server whose monitors were collected', function (): vo
 
     $busFake->assertDispatched(
         HandleConditionObservations::class,
-        static function (HandleConditionObservations $handleConditionObservations) use ($server): bool {
-            return $handleConditionObservations->conditionObservations->contains(static function (ConditionObservation $conditionObservation) use ($server): bool {
+        static function (HandleConditionObservations $handleConditionObservations) use ($serverMonitorInAlert, $serverMonitorThatIsOk): bool {
+            return $handleConditionObservations->conditionObservations->contains(static function (ConditionObservation $conditionObservation) use ($serverMonitorInAlert): bool {
                 return $conditionObservation->alertType instanceof ServerMonitorAlert
-                    && $conditionObservation->subject === $server;
-            });
+                    && $conditionObservation->subject instanceof ServerMonitor
+                    && $conditionObservation->subject->is($serverMonitorInAlert);
+            })
+                && $handleConditionObservations->conditionObservations->contains(static function (ConditionObservation $conditionObservation) use ($serverMonitorThatIsOk): bool {
+                    return $conditionObservation->alertType instanceof ServerMonitorAlert
+                        && $conditionObservation->subject instanceof ServerMonitor
+                        && $conditionObservation->subject->is($serverMonitorThatIsOk);
+                });
         },
     );
 });
 
-test('handle observes nothing for a server with a monitor in an unknown state and none in alert', function (): void {
+test('handle observes nothing for a server whose monitors are all in an unknown state', function (): void {
     $busFake = new BusFake($this->application()->make(QueueingDispatcher::class));
     $this->application()->instance(QueueingDispatcher::class, $busFake);
     $server = Server::factory()->create();

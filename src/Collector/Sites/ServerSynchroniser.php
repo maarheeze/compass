@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Maarheeze\Compass\Collector\Sites;
 
+use Illuminate\Database\ConnectionInterface;
 use Maarheeze\Compass\Collections\CollectedSiteCollection;
 use Maarheeze\Compass\Collector\CollectorLogger;
 use Maarheeze\Compass\Models\Server;
@@ -15,22 +16,31 @@ readonly class ServerSynchroniser
 {
     public function __construct(
         private CollectorLogger $collectorLogger,
+        private ConnectionInterface $connection,
     ) {
     }
 
     public function deleteServersWithoutSites(string $source): void
     {
-        $serverWithoutSitesQuery = Server::query()
+        $serversWithoutSites = Server::query()
             ->where('source', $source)
-            ->whereDoesntHave('sites');
+            ->whereDoesntHave('sites')
+            ->with('monitors')
+            ->get();
+
+        $this->connection->transaction(static function () use ($serversWithoutSites): void {
+            foreach ($serversWithoutSites as $serverWithoutSites) {
+                foreach ($serverWithoutSites->monitors as $serverMonitor) {
+                    $serverMonitor->delete();
+                }
+
+                $serverWithoutSites->delete();
+            }
+        });
 
         $this->collectorLogger->debug('Servers deleted', [
-            'servers' => $serverWithoutSitesQuery->clone()
-                ->pluck('name')
-                ->all(),
+            'servers' => $serversWithoutSites->pluck('name')->all(),
         ]);
-
-        $serverWithoutSitesQuery->delete();
     }
 
     public function storeServers(CollectedSiteCollection $collectedSites, string $source): void

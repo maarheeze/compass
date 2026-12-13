@@ -21,14 +21,22 @@ readonly class EvaluateServerMonitorAlertOnServerMonitorsCollected implements Sh
 
     public function handle(ServerMonitorsCollected $serverMonitorsCollected): void
     {
-        $conditionObservation = $this->serverMonitorAlertEvaluator->conditionObservation($serverMonitorsCollected->server);
+        $conditionObservations = new ConditionObservationCollection();
 
-        if ($conditionObservation === null) {
+        foreach ($serverMonitorsCollected->server->monitors as $serverMonitor) {
+            $conditionObservation = $this->serverMonitorAlertEvaluator->conditionObservation($serverMonitor);
+
+            if ($conditionObservation === null) {
+                continue;
+            }
+
+            $conditionObservations->push($conditionObservation);
+        }
+
+        if ($conditionObservations->isEmpty()) {
             return;
         }
 
-        $this->dispatcher->dispatch(new HandleConditionObservations(new ConditionObservationCollection([
-            $conditionObservation,
-        ])));
+        $this->dispatcher->dispatch(new HandleConditionObservations($conditionObservations));
     }
 }
