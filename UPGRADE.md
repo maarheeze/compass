@@ -4,6 +4,16 @@ What to change when upgrading to the next major version, newest first.
 
 ## 3.x to 4.0
 
+### One Dependabot alert per ecosystem
+
+`DependabotComposerNotAsRequired` and `DependabotNpmNotAsRequired` replace
+`DependabotComposerMissing`, `DependabotComposerConfigDiffers`,
+`DependabotNpmMissing` and `DependabotNpmConfigDiffers`: replace them where
+your own code uses them. `php artisan migrate` carries the open alerts over.
+If you override the package's translations, move the `alert-type` labels and
+explanations of the old identifiers to `dependabot-composer-not-as-required`
+and `dependabot-npm-not-as-required`.
+
 ### `reason` added to `ConditionObservation`
 
 An evaluator of your own hands over what caused an active condition, an

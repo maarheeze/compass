@@ -13,10 +13,8 @@ use Maarheeze\Compass\Alerts\Types\ComposerPhpConstraintBelowSites;
 use Maarheeze\Compass\Alerts\Types\ComposerProjectWithoutLock;
 use Maarheeze\Compass\Alerts\Types\ComposerTypeMissing;
 use Maarheeze\Compass\Alerts\Types\ComposerTypeUnknown;
-use Maarheeze\Compass\Alerts\Types\DependabotComposerConfigDiffers;
-use Maarheeze\Compass\Alerts\Types\DependabotComposerMissing;
-use Maarheeze\Compass\Alerts\Types\DependabotNpmConfigDiffers;
-use Maarheeze\Compass\Alerts\Types\DependabotNpmMissing;
+use Maarheeze\Compass\Alerts\Types\DependabotComposerNotAsRequired;
+use Maarheeze\Compass\Alerts\Types\DependabotNpmNotAsRequired;
 use Maarheeze\Compass\Alerts\Types\RepositoryMissing;
 use Maarheeze\Compass\Alerts\Types\SiteBehind;
 use Maarheeze\Compass\Alerts\Types\SiteDebugEnabled;
@@ -68,10 +66,8 @@ class AlertCheckFactory extends Factory
             new ComposerProjectWithoutLock(),
             new ComposerTypeMissing(),
             new ComposerTypeUnknown(),
-            new DependabotComposerConfigDiffers(),
-            new DependabotComposerMissing(),
-            new DependabotNpmConfigDiffers(),
-            new DependabotNpmMissing(),
+            new DependabotComposerNotAsRequired(),
+            new DependabotNpmNotAsRequired(),
             new RepositoryMissing(),
             new SiteBehind(),
             new SiteDebugEnabled(),

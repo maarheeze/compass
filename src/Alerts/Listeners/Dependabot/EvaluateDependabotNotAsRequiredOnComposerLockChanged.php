@@ -6,14 +6,14 @@ namespace Maarheeze\Compass\Alerts\Listeners\Dependabot;
 
 use Illuminate\Contracts\Bus\QueueingDispatcher;
 use Illuminate\Contracts\Queue\ShouldQueue;
-use Maarheeze\Compass\Alerts\DependabotRulesEvaluator;
+use Maarheeze\Compass\Alerts\DependabotNotAsRequiredEvaluator;
 use Maarheeze\Compass\Alerts\Jobs\HandleConditionObservations;
 use Maarheeze\Compass\Collector\Events\ComposerLockChanged;
 
-readonly class EvaluateDependabotRulesOnComposerLockChanged implements ShouldQueue
+readonly class EvaluateDependabotNotAsRequiredOnComposerLockChanged implements ShouldQueue
 {
     public function __construct(
-        private DependabotRulesEvaluator $dependabotRulesEvaluator,
+        private DependabotNotAsRequiredEvaluator $dependabotNotAsRequiredEvaluator,
         private QueueingDispatcher $dispatcher,
     ) {
     }
@@ -21,7 +21,7 @@ readonly class EvaluateDependabotRulesOnComposerLockChanged implements ShouldQue
     public function handle(ComposerLockChanged $composerLockChanged): void
     {
         $this->dispatcher->dispatch(new HandleConditionObservations(
-            $this->dependabotRulesEvaluator->conditionObservations($composerLockChanged->repository),
+            $this->dependabotNotAsRequiredEvaluator->conditionObservations($composerLockChanged->repository),
         ));
     }
 }

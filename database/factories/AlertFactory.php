@@ -12,10 +12,8 @@ use Maarheeze\Compass\Alerts\Types\ComposerMinimumStabilityUnstable;
 use Maarheeze\Compass\Alerts\Types\ComposerProjectWithoutLock;
 use Maarheeze\Compass\Alerts\Types\ComposerTypeMissing;
 use Maarheeze\Compass\Alerts\Types\ComposerTypeUnknown;
-use Maarheeze\Compass\Alerts\Types\DependabotComposerConfigDiffers;
-use Maarheeze\Compass\Alerts\Types\DependabotComposerMissing;
-use Maarheeze\Compass\Alerts\Types\DependabotNpmConfigDiffers;
-use Maarheeze\Compass\Alerts\Types\DependabotNpmMissing;
+use Maarheeze\Compass\Alerts\Types\DependabotComposerNotAsRequired;
+use Maarheeze\Compass\Alerts\Types\DependabotNpmNotAsRequired;
 use Maarheeze\Compass\Alerts\Types\DependabotUpdateFailed;
 use Maarheeze\Compass\Alerts\Types\RepositoryMissing;
 use Maarheeze\Compass\Alerts\Types\ServerMonitorAlert;
@@ -61,10 +59,8 @@ class AlertFactory extends Factory
             $alertFactoryWithState->composerProjectWithoutLock(),
             $alertFactoryWithState->composerTypeMissing(),
             $alertFactoryWithState->composerTypeUnknown(),
-            $alertFactoryWithState->dependabotComposerConfigDiffers(),
-            $alertFactoryWithState->dependabotComposerMissing(),
-            $alertFactoryWithState->dependabotNpmConfigDiffers(),
-            $alertFactoryWithState->dependabotNpmMissing(),
+            $alertFactoryWithState->dependabotComposerNotAsRequired(),
+            $alertFactoryWithState->dependabotNpmNotAsRequired(),
             $alertFactoryWithState->repositoryMissing(),
             $alertFactoryWithState->siteBehind(),
             $alertFactoryWithState->siteClientIncorrect(),
@@ -136,31 +132,17 @@ class AlertFactory extends Factory
         ];
     }
 
-    public function dependabotComposerConfigDiffers(): static
+    public function dependabotComposerNotAsRequired(): static
     {
         return $this
-            ->state(['alert_type_identifier' => new DependabotComposerConfigDiffers()->identifier()])
+            ->state(['alert_type_identifier' => new DependabotComposerNotAsRequired()->identifier()])
             ->for(Repository::factory(), 'subject');
     }
 
-    public function dependabotComposerMissing(): static
+    public function dependabotNpmNotAsRequired(): static
     {
         return $this
-            ->state(['alert_type_identifier' => new DependabotComposerMissing()->identifier()])
-            ->for(Repository::factory(), 'subject');
-    }
-
-    public function dependabotNpmConfigDiffers(): static
-    {
-        return $this
-            ->state(['alert_type_identifier' => new DependabotNpmConfigDiffers()->identifier()])
-            ->for(Repository::factory(), 'subject');
-    }
-
-    public function dependabotNpmMissing(): static
-    {
-        return $this
-            ->state(['alert_type_identifier' => new DependabotNpmMissing()->identifier()])
+            ->state(['alert_type_identifier' => new DependabotNpmNotAsRequired()->identifier()])
             ->for(Repository::factory(), 'subject');
     }
 

@@ -10,6 +10,7 @@ use Maarheeze\Compass\Alerts\AlertStatus;
 use Maarheeze\Compass\Alerts\ConditionState;
 use Maarheeze\Compass\Alerts\NotificationChannel;
 use Maarheeze\Compass\Analyser\Composer\RepositoryKind;
+use Maarheeze\Compass\Analyser\Dependabot\DependabotNotAsRequiredCause;
 use Maarheeze\Compass\Analyser\Deployment\DeploymentState;
 use Maarheeze\Compass\Analyser\Processes\QueueWorkerHealth;
 use Maarheeze\Compass\Analyser\Processes\SchedulerHealth;
@@ -48,6 +49,7 @@ test('label key has a translation', function (LabelledEnum $labelledEnum): void 
     AlertStatus::cases(),
     CollectorType::cases(),
     ConditionState::cases(),
+    DependabotNotAsRequiredCause::cases(),
     DependabotSecurityUpdatesState::cases(),
     DeploymentState::cases(),
     DeploymentStatus::cases(),

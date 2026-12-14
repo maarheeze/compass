@@ -7,11 +7,11 @@ namespace Maarheeze\Compass\Alerts\Types;
 use Maarheeze\Compass\Alerts\AlertLevel;
 use Maarheeze\Compass\Alerts\AlertType;
 
-readonly class DependabotNpmConfigDiffers implements AlertType
+readonly class DependabotComposerNotAsRequired implements AlertType
 {
     public function identifier(): string
     {
-        return 'dependabot-npm-config-differs';
+        return 'dependabot-composer-not-as-required';
     }
 
     public function level(): AlertLevel
@@ -26,6 +26,6 @@ readonly class DependabotNpmConfigDiffers implements AlertType
 
     public function translationKey(): string
     {
-        return 'compass::alert-type.dependabot-npm-config-differs';
+        return 'compass::alert-type.dependabot-composer-not-as-required';
     }
 }

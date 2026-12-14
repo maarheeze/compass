@@ -6,14 +6,14 @@ namespace Maarheeze\Compass\Alerts\Listeners\Dependabot;
 
 use Illuminate\Contracts\Bus\QueueingDispatcher;
 use Illuminate\Contracts\Queue\ShouldQueue;
-use Maarheeze\Compass\Alerts\DependabotCoverageEvaluator;
+use Maarheeze\Compass\Alerts\DependabotNotAsRequiredEvaluator;
 use Maarheeze\Compass\Alerts\Jobs\HandleConditionObservations;
 use Maarheeze\Compass\Collector\Events\DependabotYmlChanged;
 
-readonly class EvaluateDependabotCoverageOnDependabotYmlChanged implements ShouldQueue
+readonly class EvaluateDependabotNotAsRequiredOnDependabotYmlChanged implements ShouldQueue
 {
     public function __construct(
-        private DependabotCoverageEvaluator $dependabotCoverageEvaluator,
+        private DependabotNotAsRequiredEvaluator $dependabotNotAsRequiredEvaluator,
         private QueueingDispatcher $dispatcher,
     ) {
     }
@@ -21,7 +21,7 @@ readonly class EvaluateDependabotCoverageOnDependabotYmlChanged implements Shoul
     public function handle(DependabotYmlChanged $dependabotYmlChanged): void
     {
         $this->dispatcher->dispatch(new HandleConditionObservations(
-            $this->dependabotCoverageEvaluator->conditionObservations($dependabotYmlChanged->repository),
+            $this->dependabotNotAsRequiredEvaluator->conditionObservations($dependabotYmlChanged->repository),
         ));
     }
 }

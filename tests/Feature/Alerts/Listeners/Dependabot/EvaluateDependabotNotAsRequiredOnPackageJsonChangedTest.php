@@ -6,9 +6,9 @@ use Illuminate\Contracts\Bus\QueueingDispatcher;
 use Illuminate\Support\Testing\Fakes\BusFake;
 use Maarheeze\Compass\Alerts\ConditionObservation;
 use Maarheeze\Compass\Alerts\Jobs\HandleConditionObservations;
-use Maarheeze\Compass\Alerts\Listeners\Dependabot\EvaluateDependabotRulesOnPackageLockChanged;
-use Maarheeze\Compass\Alerts\Types\DependabotNpmConfigDiffers;
-use Maarheeze\Compass\Collector\Events\PackageLockChanged;
+use Maarheeze\Compass\Alerts\Listeners\Dependabot\EvaluateDependabotNotAsRequiredOnPackageJsonChanged;
+use Maarheeze\Compass\Alerts\Types\DependabotComposerNotAsRequired;
+use Maarheeze\Compass\Collector\Events\PackageJsonChanged;
 use Maarheeze\Compass\Models\Repository;
 
 test('handle observes the changed repository', function (): void {
@@ -25,14 +25,14 @@ test('handle observes the changed repository', function (): void {
     ]);
     $repository = Repository::factory()->create(['source' => $source]);
 
-    $evaluateDependabotRulesOnPackageLockChanged = $this->application()->make(EvaluateDependabotRulesOnPackageLockChanged::class);
-    $evaluateDependabotRulesOnPackageLockChanged->handle(new PackageLockChanged($repository));
+    $evaluateDependabotNotAsRequiredOnPackageJsonChanged = $this->application()->make(EvaluateDependabotNotAsRequiredOnPackageJsonChanged::class);
+    $evaluateDependabotNotAsRequiredOnPackageJsonChanged->handle(new PackageJsonChanged($repository));
 
     $busFake->assertDispatched(
         HandleConditionObservations::class,
         static function (HandleConditionObservations $handleConditionObservations) use ($repository): bool {
             return $handleConditionObservations->conditionObservations->contains(static function (ConditionObservation $conditionObservation) use ($repository): bool {
-                return $conditionObservation->alertType instanceof DependabotNpmConfigDiffers
+                return $conditionObservation->alertType instanceof DependabotComposerNotAsRequired
                     && $conditionObservation->subject instanceof Repository
                     && $conditionObservation->subject->is($repository);
             });

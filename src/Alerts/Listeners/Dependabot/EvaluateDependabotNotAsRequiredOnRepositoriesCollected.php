@@ -6,16 +6,16 @@ namespace Maarheeze\Compass\Alerts\Listeners\Dependabot;
 
 use Illuminate\Contracts\Bus\QueueingDispatcher;
 use Illuminate\Contracts\Queue\ShouldQueue;
-use Maarheeze\Compass\Alerts\DependabotRulesEvaluator;
+use Maarheeze\Compass\Alerts\DependabotNotAsRequiredEvaluator;
 use Maarheeze\Compass\Alerts\Jobs\HandleConditionObservations;
 use Maarheeze\Compass\Collections\ConditionObservationCollection;
 use Maarheeze\Compass\Collector\Events\RepositoriesCollected;
 use Maarheeze\Compass\Models\Repository;
 
-readonly class EvaluateDependabotRulesOnRepositoriesCollected implements ShouldQueue
+readonly class EvaluateDependabotNotAsRequiredOnRepositoriesCollected implements ShouldQueue
 {
     public function __construct(
-        private DependabotRulesEvaluator $dependabotRulesEvaluator,
+        private DependabotNotAsRequiredEvaluator $dependabotNotAsRequiredEvaluator,
         private QueueingDispatcher $dispatcher,
     ) {
     }
@@ -32,7 +32,7 @@ readonly class EvaluateDependabotRulesOnRepositoriesCollected implements ShouldQ
 
             foreach ($repositories as $repository) {
                 $conditionObservations = $conditionObservations->merge(
-                    $this->dependabotRulesEvaluator->conditionObservations($repository),
+                    $this->dependabotNotAsRequiredEvaluator->conditionObservations($repository),
                 );
             }
 

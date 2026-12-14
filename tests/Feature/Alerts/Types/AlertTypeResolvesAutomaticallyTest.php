@@ -9,10 +9,8 @@ use Maarheeze\Compass\Alerts\Types\ComposerPhpConstraintBelowSites;
 use Maarheeze\Compass\Alerts\Types\ComposerProjectWithoutLock;
 use Maarheeze\Compass\Alerts\Types\ComposerTypeMissing;
 use Maarheeze\Compass\Alerts\Types\ComposerTypeUnknown;
-use Maarheeze\Compass\Alerts\Types\DependabotComposerConfigDiffers;
-use Maarheeze\Compass\Alerts\Types\DependabotComposerMissing;
-use Maarheeze\Compass\Alerts\Types\DependabotNpmConfigDiffers;
-use Maarheeze\Compass\Alerts\Types\DependabotNpmMissing;
+use Maarheeze\Compass\Alerts\Types\DependabotComposerNotAsRequired;
+use Maarheeze\Compass\Alerts\Types\DependabotNpmNotAsRequired;
 use Maarheeze\Compass\Alerts\Types\DependabotSecurityUpdatesOff;
 use Maarheeze\Compass\Alerts\Types\DependabotUpdateFailed;
 use Maarheeze\Compass\Alerts\Types\NpmWithoutLock;
@@ -47,10 +45,8 @@ test('resolves automatically is true for an alert type whose condition is observ
     [new ComposerProjectWithoutLock()],
     [new ComposerTypeMissing()],
     [new ComposerTypeUnknown()],
-    [new DependabotComposerConfigDiffers()],
-    [new DependabotComposerMissing()],
-    [new DependabotNpmConfigDiffers()],
-    [new DependabotNpmMissing()],
+    [new DependabotComposerNotAsRequired()],
+    [new DependabotNpmNotAsRequired()],
     [new DependabotSecurityUpdatesOff()],
     [new NpmWithoutLock()],
     [new RepositoryMissing()],
