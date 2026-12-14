@@ -25,6 +25,52 @@ test('store stores the dependabot yml of the repository', function (): void {
         'repository_id' => $repository->id,
         'version' => $version,
         'update_entries' => $dependabotUpdateEntries->toJson(),
+        'is_readable' => true,
+    ]);
+});
+
+test('store marks an unreadable dependabot yml of the repository readable', function (): void {
+    $dependabotYml = DependabotYml::factory()->create([
+        'update_entries' => new DependabotUpdateEntryCollection(),
+        'is_readable' => false,
+    ]);
+
+    $dependabotYmlSynchroniser = $this->application()->make(DependabotYmlSynchroniser::class);
+    $dependabotYmlSynchroniser->store($dependabotYml->repository, fake()->sha1(), new DependabotUpdateEntryCollection());
+
+    $this->assertDatabaseHas(DependabotYml::class, [
+        'id' => $dependabotYml->id,
+        'is_readable' => true,
+    ]);
+});
+
+test('store unreadable stores the dependabot yml of the repository without update entries', function (): void {
+    $repository = Repository::factory()->create();
+    $version = fake()->sha1();
+
+    $dependabotYmlSynchroniser = $this->application()->make(DependabotYmlSynchroniser::class);
+    $dependabotYmlSynchroniser->storeUnreadable($repository, $version);
+
+    $this->assertDatabaseHas(DependabotYml::class, [
+        'repository_id' => $repository->id,
+        'version' => $version,
+        'update_entries' => '[]',
+        'is_readable' => false,
+    ]);
+});
+
+test('store unreadable replaces the dependabot yml the repository already has', function (): void {
+    $dependabotYml = DependabotYml::factory()->create();
+    $version = fake()->unique()->sha1();
+
+    $dependabotYmlSynchroniser = $this->application()->make(DependabotYmlSynchroniser::class);
+    $dependabotYmlSynchroniser->storeUnreadable($dependabotYml->repository, $version);
+
+    $this->assertDatabaseHas(DependabotYml::class, [
+        'id' => $dependabotYml->id,
+        'version' => $version,
+        'update_entries' => '[]',
+        'is_readable' => false,
     ]);
 });
 

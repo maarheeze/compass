@@ -96,7 +96,77 @@ test('handle stores the update entries of the dependabot yml with its version', 
                 'directory' => '/',
             ],
         ], JSON_THROW_ON_ERROR),
+        'is_readable' => true,
     ]);
+});
+
+test('handle stores a dependabot yml that is not valid yaml as unreadable with its version', function (): void {
+    $source = fake()->slug();
+    $driverName = fake()->slug();
+    $this->setConfiguration('compass.sources', [
+        $source => [
+            'driver' => $driverName,
+        ],
+    ]);
+    $recordingRepositoryFilesCollector = new RecordingRepositoryFilesCollector('updates: [');
+    $sourceDrivers = $this->application()->make(SourceDrivers::class);
+    $sourceDrivers->extend(
+        $driverName,
+        static function (
+            Container $container,
+            SourceConfig $sourceConfig,
+        ) use ($recordingRepositoryFilesCollector): RecordingRepositoryFilesCollector {
+            return $recordingRepositoryFilesCollector;
+        },
+    );
+    $repository = Repository::factory()->create([
+        'source' => $source,
+        'dependabot_yml_version' => fake()->sha1(),
+    ]);
+
+    $collectDependabotYml = new CollectDependabotYml($repository);
+    $this->application()->call([$collectDependabotYml, 'handle']);
+
+    $this->assertDatabaseHas(DependabotYml::class, [
+        'repository_id' => $repository->id,
+        'version' => $repository->dependabot_yml_version,
+        'update_entries' => '[]',
+        'is_readable' => false,
+    ]);
+});
+
+test('handle raises dependabot yml changed for the repository when its file is not valid yaml', function (): void {
+    $source = fake()->slug();
+    $driverName = fake()->slug();
+    $this->setConfiguration('compass.sources', [
+        $source => [
+            'driver' => $driverName,
+        ],
+    ]);
+    $recordingRepositoryFilesCollector = new RecordingRepositoryFilesCollector('updates: [');
+    $sourceDrivers = $this->application()->make(SourceDrivers::class);
+    $sourceDrivers->extend(
+        $driverName,
+        static function (
+            Container $container,
+            SourceConfig $sourceConfig,
+        ) use ($recordingRepositoryFilesCollector): RecordingRepositoryFilesCollector {
+            return $recordingRepositoryFilesCollector;
+        },
+    );
+    $eventFake = new EventFake($this->application()->make(Dispatcher::class));
+    $this->application()->instance(Dispatcher::class, $eventFake);
+    $repository = Repository::factory()->create([
+        'source' => $source,
+        'dependabot_yml_version' => fake()->sha1(),
+    ]);
+
+    $collectDependabotYml = new CollectDependabotYml($repository);
+    $this->application()->call([$collectDependabotYml, 'handle']);
+
+    $eventFake->assertDispatched(DependabotYmlChanged::class, static function (DependabotYmlChanged $dependabotYmlChanged) use ($repository): bool {
+        return $dependabotYmlChanged->repository->is($repository);
+    });
 });
 
 test('handle removes the dependabot yml when the repository no longer has one', function (): void {

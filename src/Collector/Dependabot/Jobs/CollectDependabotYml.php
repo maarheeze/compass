@@ -40,7 +40,6 @@ class CollectDependabotYml implements SubjectJob
 
     /**
      * @throws CollectingFailed
-     * @throws ParseException
      * @throws RequestBudgetExhausted
      */
     public function handle(
@@ -70,9 +69,22 @@ class CollectDependabotYml implements SubjectJob
             return;
         }
 
-        $dependabotUpdateEntries = $dependabotYmlReader->updateEntries(
-            $dependabotFilesCollector->content($this->repository->name, $version),
-        );
+        $content = $dependabotFilesCollector->content($this->repository->name, $version);
+
+        try {
+            $dependabotUpdateEntries = $dependabotYmlReader->updateEntries($content);
+        } catch (ParseException $parseException) {
+            $dependabotYmlSynchroniser->storeUnreadable($this->repository, $version);
+
+            $collectorLogger->debug('Dependabot yml stored as unreadable, it is not valid YAML', [
+                'message' => $parseException->getMessage(),
+            ]);
+
+            $events->dispatch(new DependabotYmlChanged($this->repository));
+
+            return;
+        }
+
         $dependabotYmlSynchroniser->store($this->repository, $version, $dependabotUpdateEntries);
 
         $collectorLogger->debug('Dependabot yml collected');

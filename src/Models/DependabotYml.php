@@ -20,6 +20,7 @@ use Maarheeze\Uuid\Uuid;
 /**
  * @property CarbonImmutable $created_at
  * @property Uuid $id
+ * @property bool $is_readable
  * @property Uuid $repository_id
  * @property DependabotUpdateEntryCollection $update_entries
  * @property CarbonImmutable $updated_at
@@ -43,6 +44,7 @@ class DependabotYml extends Model
     public function getFillable(): array
     {
         return [
+            'is_readable',
             'repository_id',
             'update_entries',
             'version',
@@ -69,6 +71,7 @@ class DependabotYml extends Model
     {
         return [
             'created_at' => 'immutable_datetime',
+            'is_readable' => 'boolean',
             'repository_id' => UuidCast::class,
             'update_entries' => DependabotUpdateEntriesCast::class,
             'updated_at' => 'immutable_datetime',

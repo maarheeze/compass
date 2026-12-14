@@ -32,6 +32,7 @@ class DependabotYmlFactory extends Factory
             'update_entries' => $this->dependabotUpdateEntries(
                 Assert::string(fake()->randomElement(['composer', 'docker', 'github-actions', 'npm'])),
             ),
+            'is_readable' => true,
         ];
     }
 

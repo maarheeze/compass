@@ -23,6 +23,16 @@ readonly class DependabotYmlSynchroniser
         DependabotYml::query()->updateOrCreate(['repository_id' => $repository->id], [
             'version' => $version,
             'update_entries' => $dependabotUpdateEntries,
+            'is_readable' => true,
+        ]);
+    }
+
+    public function storeUnreadable(Repository $repository, string $version): void
+    {
+        DependabotYml::query()->updateOrCreate(['repository_id' => $repository->id], [
+            'version' => $version,
+            'update_entries' => new DependabotUpdateEntryCollection(),
+            'is_readable' => false,
         ]);
     }
 }
