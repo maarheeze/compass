@@ -16,6 +16,7 @@ use Maarheeze\Compass\Collector\TaskType;
 use Maarheeze\Compass\Models\Alert;
 use Maarheeze\Compass\Models\Run;
 use Maarheeze\Compass\Models\Scopes\RegisteredAlertTypes;
+use Maarheeze\Compass\Models\SecurityAlert;
 use Maarheeze\Compass\Models\SiteEndpointCheck;
 use Psr\Clock\ClockInterface;
 use Webmozart\Assert\Assert;
@@ -46,6 +47,14 @@ class PruneHistory implements LockedJob
             ->done()
             ->doneBefore($prunedBefore)
             ->delete();
+        $closedSecurityAlertsWithoutAnyAlert = SecurityAlert::query()
+            ->closed()
+            ->withoutAnyAlert()
+            ->get();
+
+        foreach ($closedSecurityAlertsWithoutAnyAlert as $closedSecurityAlertWithoutAnyAlert) {
+            $closedSecurityAlertWithoutAnyAlert->delete();
+        }
 
         $collectorLogger->debug('History pruned', [
             'history_days' => $historyDays,
@@ -53,6 +62,7 @@ class PruneHistory implements LockedJob
             'site_endpoint_checks' => Assert::integer($deletedSiteEndpointCheckCount),
             'runs' => Assert::integer($deletedRunCount),
             'alerts' => Assert::integer($deletedAlertCount),
+            'security_alerts' => $closedSecurityAlertsWithoutAnyAlert->count(),
         ]);
     }
 

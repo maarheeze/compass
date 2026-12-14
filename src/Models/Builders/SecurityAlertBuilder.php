@@ -8,6 +8,7 @@ use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Collection;
 use Maarheeze\Compass\Collections\SecurityAlertCollection;
 use Maarheeze\Compass\Collector\SecurityAlerts\SecurityAlertSeverity;
+use Maarheeze\Compass\Models\Scopes\RegisteredAlertTypes;
 use Maarheeze\Compass\Models\SecurityAlert;
 use Maarheeze\Uuid\Uuid;
 use Webmozart\Assert\Assert;
@@ -17,6 +18,11 @@ use Webmozart\Assert\Assert;
  */
 class SecurityAlertBuilder extends Builder
 {
+    public function closed(): self
+    {
+        return $this->whereNotNull('closed_at');
+    }
+
     public function listed(): SecurityAlertCollection
     {
         $listedSecurityAlerts = $this
@@ -53,5 +59,12 @@ class SecurityAlertBuilder extends Builder
     public function open(): self
     {
         return $this->whereNull('closed_at');
+    }
+
+    public function withoutAnyAlert(): self
+    {
+        return $this->whereDoesntHave('alerts', static function (AlertBuilder $alertQuery): void {
+            $alertQuery->withoutGlobalScope(RegisteredAlertTypes::class);
+        });
     }
 }

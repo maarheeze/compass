@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 use Illuminate\Support\Collection;
 use Maarheeze\Compass\Collector\SecurityAlerts\SecurityAlertSeverity;
+use Maarheeze\Compass\Models\Alert;
 use Maarheeze\Compass\Models\Repository;
 use Maarheeze\Compass\Models\SecurityAlert;
 use Maarheeze\Uuid\Uuid;
@@ -163,5 +164,54 @@ test('linked to repository leaves out a security alert without a stored reposito
         ->get();
 
     expect($securityAlertsLinkedToRepository)
+        ->toBeEmpty();
+});
+
+test('closed keeps a closed security alert', function (): void {
+    $securityAlert = SecurityAlert::factory()->create(['closed_at' => fake()->dateTime()]);
+
+    $closedSecurityAlerts = SecurityAlert::query()
+        ->closed()
+        ->get();
+
+    expect($closedSecurityAlerts->sole()->is($securityAlert))
+        ->toBeTrue();
+});
+
+test('closed leaves out an open security alert', function (): void {
+    SecurityAlert::factory()->create();
+
+    $closedSecurityAlerts = SecurityAlert::query()
+        ->closed()
+        ->get();
+
+    expect($closedSecurityAlerts)
+        ->toBeEmpty();
+});
+
+test('without any alert keeps a security alert without alerts', function (): void {
+    $securityAlert = SecurityAlert::factory()->create();
+
+    $securityAlertsWithoutAnyAlert = SecurityAlert::query()
+        ->withoutAnyAlert()
+        ->get();
+
+    expect($securityAlertsWithoutAnyAlert->sole()->is($securityAlert))
+        ->toBeTrue();
+});
+
+test('without any alert leaves out a security alert with an alert of a type that is not registered', function (): void {
+    $securityAlert = SecurityAlert::factory()
+        ->for(Repository::factory())
+        ->create();
+    Alert::factory()
+        ->for($securityAlert, 'subject')
+        ->create(['alert_type_identifier' => fake()->slug()]);
+
+    $securityAlertsWithoutAnyAlert = SecurityAlert::query()
+        ->withoutAnyAlert()
+        ->get();
+
+    expect($securityAlertsWithoutAnyAlert)
         ->toBeEmpty();
 });
