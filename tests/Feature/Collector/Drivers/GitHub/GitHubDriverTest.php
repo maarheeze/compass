@@ -5,6 +5,7 @@ declare(strict_types=1);
 use Carbon\CarbonImmutable;
 use Illuminate\Cache\RateLimiter;
 use Illuminate\Http\Client\Factory as HttpFactory;
+use Maarheeze\Compass\Collections\CollectedDependabotSecurityAlertCollection;
 use Maarheeze\Compass\Collections\CollectedIssueCollection;
 use Maarheeze\Compass\Collections\CollectedPullRequestCollection;
 use Maarheeze\Compass\Collections\CollectedRepositoryCollection;
@@ -262,6 +263,45 @@ test('failed workflow runs throws collecting failed when github fails', function
         new IssueTypeMapping(new SourceConfig(fake()->slug(), [])),
     );
     $gitHubDriver->failedWorkflowRuns(fake()->slug(), CarbonImmutable::parse(fake()->iso8601()));
+})->throws(CollectingFailed::class);
+
+test('dependabot security alerts yields the collected dependabot security alerts of each page', function (): void {
+    $http = $this->application()->make(HttpFactory::class);
+    $http->fake(['*' => HttpFactory::response([])]);
+
+    $gitHubDriver = new GitHubDriver(
+        $this->application()->make(CollectorLogger::class),
+        new GitHubClient(
+            $http,
+            $this->application()->make(HttpExchangeLogger::class),
+            new GitHubPersonalAccessToken(fake()->sha1()),
+            new RequestBudget($this->application()->make(RateLimiter::class), fake()->slug(), fake()->numberBetween(10, 100)),
+        ),
+        fake()->slug(),
+        new IssueTypeMapping(new SourceConfig(fake()->slug(), [])),
+    );
+    $collectedDependabotSecurityAlertsPerPage = iterator_to_array($gitHubDriver->dependabotSecurityAlerts());
+
+    expect($collectedDependabotSecurityAlertsPerPage)
+        ->toEqual([new CollectedDependabotSecurityAlertCollection()]);
+});
+
+test('dependabot security alerts throws collecting failed when github fails', function (): void {
+    $http = $this->application()->make(HttpFactory::class);
+    $http->fake(['*' => HttpFactory::response(null, 500)]);
+
+    $gitHubDriver = new GitHubDriver(
+        $this->application()->make(CollectorLogger::class),
+        new GitHubClient(
+            $http,
+            $this->application()->make(HttpExchangeLogger::class),
+            new GitHubPersonalAccessToken(fake()->sha1()),
+            new RequestBudget($this->application()->make(RateLimiter::class), fake()->slug(), fake()->numberBetween(10, 100)),
+        ),
+        fake()->slug(),
+        new IssueTypeMapping(new SourceConfig(fake()->slug(), [])),
+    );
+    iterator_to_array($gitHubDriver->dependabotSecurityAlerts());
 })->throws(CollectingFailed::class);
 
 test('dependabot security updates are the state github answers for the repository', function (): void {

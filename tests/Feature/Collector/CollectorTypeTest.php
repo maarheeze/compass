@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 use Maarheeze\Compass\Collector\CollectorType;
+use Maarheeze\Compass\Collector\DependabotSecurityAlerts\Jobs\CollectDependabotSecurityAlerts;
 use Maarheeze\Compass\Collector\DependabotSecurityUpdates\Jobs\CollectDependabotSecurityUpdatesOfRepositories;
 use Maarheeze\Compass\Collector\Issues\Jobs\CollectIssues;
 use Maarheeze\Compass\Collector\PullRequests\Jobs\CollectPullRequests;
@@ -23,6 +24,7 @@ test('job is the job that collects the collector type', function (
     expect($job::class)
         ->toBe($jobClass);
 })->with([
+    'dependabot security alerts' => [CollectorType::DEPENDABOT_SECURITY_ALERTS, CollectDependabotSecurityAlerts::class],
     'dependabot security updates' => [
         CollectorType::DEPENDABOT_SECURITY_UPDATES,
         CollectDependabotSecurityUpdatesOfRepositories::class,
@@ -45,6 +47,7 @@ test('scheduled priority is the queue priority of a scheduled run of the collect
     expect($scheduledPriority)
         ->toBe($queuePriority);
 })->with([
+    'dependabot security alerts' => [CollectorType::DEPENDABOT_SECURITY_ALERTS, QueuePriority::LOW],
     'dependabot security updates' => [CollectorType::DEPENDABOT_SECURITY_UPDATES, QueuePriority::LOW],
     'issues' => [CollectorType::ISSUES, QueuePriority::MEDIUM],
     'pull requests' => [CollectorType::PULL_REQUESTS, QueuePriority::MEDIUM],
@@ -68,6 +71,7 @@ test('requires schedule is false for the collector types that do not need one', 
     expect($requiresSchedule)
         ->toBeFalse();
 })->with([
+    'dependabot security alerts' => [CollectorType::DEPENDABOT_SECURITY_ALERTS],
     'dependabot security updates' => [CollectorType::DEPENDABOT_SECURITY_UPDATES],
     'issues' => [CollectorType::ISSUES],
     'pull requests' => [CollectorType::PULL_REQUESTS],

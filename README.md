@@ -104,7 +104,7 @@ Compass collects from the sources listed under `sources` in `config/compass.php`
 
 ### GitHub
 
-Collects the repositories of an organisation, with their latest commit, composer, npm and Dependabot files, open issues and pull requests, the Actions runs that failed, and whether Dependabot security updates are on. Alerts on composer setups that need a look, missing Dependabot coverage, Dependabot entries that break the `dependabot` rules, failed Dependabot updates, Dependabot security updates that are off and repositories that disappeared.
+Collects the repositories of an organisation, with their latest commit, composer, npm and Dependabot files, open issues, pull requests and Dependabot security alerts, the Actions runs that failed, and whether Dependabot security updates are on. Alerts on composer setups that need a look, missing Dependabot coverage, Dependabot entries that break the `dependabot` rules, failed Dependabot updates, Dependabot security updates that are off and repositories that disappeared.
 
 ```php
 'sources' => [
@@ -123,13 +123,14 @@ Collects the repositories of an organisation, with their latest commit, composer
             'issues' => ScheduleFrequency::HOURLY,
             'pull_requests' => ScheduleFrequency::HOURLY,
             'workflow_runs' => ScheduleFrequency::DAILY,
+            'dependabot_security_alerts' => ScheduleFrequency::DAILY,
             'dependabot_security_updates' => ScheduleFrequency::DAILY,
         ],
     ],
 ],
 ```
 
-The source signs in with `token`, a personal access token, or as a GitHub App instead. An App is needed for `dependabot_security_updates`, since GitHub shows that setting only with admin access, which an App gets without any user being an admin. Create the App under the organisation's Settings → Developer settings → GitHub Apps, without a webhook, installable only on the organisation, with read-only repository permissions for Actions, Administration, Contents, Issues, Metadata and Pull requests. Generate a private key, install the App on all repositories, and replace `token` with:
+The source signs in with `token`, a personal access token, or as a GitHub App instead. An App is needed for `dependabot_security_updates`, since GitHub shows that setting only with admin access, which an App gets without any user being an admin. Create the App under the organisation's Settings → Developer settings → GitHub Apps, without a webhook, installable only on the organisation, with read-only repository permissions for Actions, Administration, Contents, Dependabot alerts, Issues, Metadata and Pull requests. Generate a private key, install the App on all repositories, and replace `token` with:
 
 ```php
 'app_id' => env('COMPASS_GITHUB_APP_ID'),
@@ -148,6 +149,8 @@ With `app_id` set, `token` is not used: remove it, and revoke the personal acces
 `workflow_runs` looks at the Actions runs that failed since its previous check: each check covers the interval of its schedule plus an hour, so it has to be in the schedule, and `compass:collect` refuses it without one. A failed Dependabot update raises an alert that stays until someone marks it done, since a later successful run does not prove the failure was fixed. The alert links to the repository's Dependabot updates page on GitHub. For the workflow runs the token needs to read Actions: a classic token's `repo` scope covers it, and a fine-grained token needs the Actions permission, read-only.
 
 `dependabot_security_updates` reads per repository whether Dependabot security updates are enabled, disabled or paused; a repository without Dependabot alerts has them disabled. A repository whose security updates are disabled or paused raises an alert, which resolves once they are enabled. GitHub answers this only with admin access to the repository: sign in as a GitHub App with the Administration permission, read-only. A token works only when its user has admin access to every repository.
+
+`dependabot_security_alerts` reads the open Dependabot security alerts of the whole organisation. GitHub answers this only to a GitHub App with the Dependabot alerts permission, read-only, or to a token with the `security_events` scope whose user is an owner or security manager of the organisation. An App installed before this collector existed asks the organisation to approve the new permission first.
 
 `dependabot` in `config/compass.php` holds the Laravel validation rules each entry of a `dependabot.yml` must pass, per package ecosystem, keyed in dot notation like a form request. It ships empty; an ecosystem left out is not checked. Only the entries that cover the default branch are checked: one without a `target-branch`, or whose `target-branch` is the default branch. The rules are checked for every repository after each repositories run, and whenever a repository's `dependabot.yml` changes. Write each rule as a string, not as a rule object such as `Rule::in()`, so `config:cache` keeps working. A rule on a `*` key holds for every item of the list. For example, to keep npm updates weekly or monthly and never let them touch indirect dependencies:
 

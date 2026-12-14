@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Maarheeze\Compass\Collector;
 
+use Maarheeze\Compass\Collector\DependabotSecurityAlerts\Jobs\CollectDependabotSecurityAlerts;
 use Maarheeze\Compass\Collector\DependabotSecurityUpdates\Jobs\CollectDependabotSecurityUpdatesOfRepositories;
 use Maarheeze\Compass\Collector\Issues\Jobs\CollectIssues;
 use Maarheeze\Compass\Collector\PullRequests\Jobs\CollectPullRequests;
@@ -19,6 +20,7 @@ use function sprintf;
 
 enum CollectorType: string implements LabelledEnum
 {
+    case DEPENDABOT_SECURITY_ALERTS = 'dependabot_security_alerts';
     case DEPENDABOT_SECURITY_UPDATES = 'dependabot_security_updates';
     case ISSUES = 'issues';
     case PULL_REQUESTS = 'pull_requests';
@@ -38,6 +40,7 @@ enum CollectorType: string implements LabelledEnum
             self::ISSUES,
             self::PULL_REQUESTS,
             self::WORKFLOW_RUNS,
+            self::DEPENDABOT_SECURITY_ALERTS,
             self::DEPENDABOT_SECURITY_UPDATES,
             self::SITES,
             self::SITE_PROCESSES,
@@ -48,6 +51,7 @@ enum CollectorType: string implements LabelledEnum
     public function job(Uuid $runId, string $source): LockedJob
     {
         return match ($this) {
+            self::DEPENDABOT_SECURITY_ALERTS => new CollectDependabotSecurityAlerts($runId, $source),
             self::DEPENDABOT_SECURITY_UPDATES => new CollectDependabotSecurityUpdatesOfRepositories($source),
             self::ISSUES => new CollectIssues($runId, $source),
             self::PULL_REQUESTS => new CollectPullRequests($runId, $source),
@@ -72,6 +76,7 @@ enum CollectorType: string implements LabelledEnum
     public function scheduledPriority(): QueuePriority
     {
         return match ($this) {
+            self::DEPENDABOT_SECURITY_ALERTS,
             self::DEPENDABOT_SECURITY_UPDATES,
             self::REPOSITORIES,
             self::SERVER_MONITORS,

@@ -6,6 +6,7 @@ namespace Maarheeze\Compass\Collector\Drivers\GitHub;
 
 use Carbon\CarbonImmutable;
 use Generator;
+use Maarheeze\Compass\Collections\CollectedDependabotSecurityAlertCollection;
 use Maarheeze\Compass\Collections\CollectedIssueCollection;
 use Maarheeze\Compass\Collections\CollectedPullRequestCollection;
 use Maarheeze\Compass\Collections\CollectedRepositoryCollection;
@@ -14,6 +15,7 @@ use Maarheeze\Compass\Collector\CollectingFailed;
 use Maarheeze\Compass\Collector\CollectorLogger;
 use Maarheeze\Compass\Collector\Composer\ComposerFilesCollector;
 use Maarheeze\Compass\Collector\Dependabot\DependabotFilesCollector;
+use Maarheeze\Compass\Collector\DependabotSecurityAlerts\DependabotSecurityAlertsCollector;
 use Maarheeze\Compass\Collector\DependabotSecurityUpdates\CollectedDependabotSecurityUpdates;
 use Maarheeze\Compass\Collector\DependabotSecurityUpdates\DependabotSecurityUpdatesCollector;
 use Maarheeze\Compass\Collector\Issues\IssuesCollector;
@@ -27,6 +29,7 @@ use Maarheeze\Compass\Collector\WorkflowRuns\WorkflowRunsCollector;
 readonly class GitHubDriver implements
     ComposerFilesCollector,
     DependabotFilesCollector,
+    DependabotSecurityAlertsCollector,
     DependabotSecurityUpdatesCollector,
     IssuesCollector,
     NpmFilesCollector,
@@ -52,6 +55,23 @@ readonly class GitHubDriver implements
 
         try {
             return $blobQuery->text($repositoryName, $version);
+        } catch (GitHubQueryFailed $gitHubQueryFailed) {
+            throw CollectingFailed::fromThrowable($gitHubQueryFailed);
+        }
+    }
+
+    /**
+     * @return Generator<int, CollectedDependabotSecurityAlertCollection>
+     *
+     * @throws CollectingFailed
+     * @throws RequestBudgetExhausted
+     */
+    public function dependabotSecurityAlerts(): Generator
+    {
+        $dependabotSecurityAlertsQuery = new DependabotSecurityAlertsQuery($this->gitHubClient, $this->organisation);
+
+        try {
+            yield from $dependabotSecurityAlertsQuery->dependabotSecurityAlerts();
         } catch (GitHubQueryFailed $gitHubQueryFailed) {
             throw CollectingFailed::fromThrowable($gitHubQueryFailed);
         }
