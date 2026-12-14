@@ -115,6 +115,17 @@ readonly class RepositoryController
         ]);
     }
 
+    public function securityAlerts(Repository $repository): View
+    {
+        return $this->view->make('compass::repositories.security-alerts', [
+            'securityAlerts' => $repository
+                ->securityAlerts()
+                ->open()
+                ->listed(),
+            'repository' => $repository,
+        ]);
+    }
+
     public function show(Repository $repository): View
     {
         return $this->view->make('compass::repositories.show', [

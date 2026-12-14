@@ -6,16 +6,15 @@ namespace Maarheeze\Compass\Collector\Drivers\GitHub;
 
 use Carbon\CarbonImmutable;
 use Generator;
-use Maarheeze\Compass\Collections\CollectedDependabotSecurityAlertCollection;
 use Maarheeze\Compass\Collections\CollectedIssueCollection;
 use Maarheeze\Compass\Collections\CollectedPullRequestCollection;
 use Maarheeze\Compass\Collections\CollectedRepositoryCollection;
+use Maarheeze\Compass\Collections\CollectedSecurityAlertCollection;
 use Maarheeze\Compass\Collections\CollectedWorkflowRunCollection;
 use Maarheeze\Compass\Collector\CollectingFailed;
 use Maarheeze\Compass\Collector\CollectorLogger;
 use Maarheeze\Compass\Collector\Composer\ComposerFilesCollector;
 use Maarheeze\Compass\Collector\Dependabot\DependabotFilesCollector;
-use Maarheeze\Compass\Collector\DependabotSecurityAlerts\DependabotSecurityAlertsCollector;
 use Maarheeze\Compass\Collector\DependabotSecurityUpdates\CollectedDependabotSecurityUpdates;
 use Maarheeze\Compass\Collector\DependabotSecurityUpdates\DependabotSecurityUpdatesCollector;
 use Maarheeze\Compass\Collector\Issues\IssuesCollector;
@@ -24,17 +23,18 @@ use Maarheeze\Compass\Collector\Npm\NpmFilesCollector;
 use Maarheeze\Compass\Collector\PullRequests\PullRequestsCollector;
 use Maarheeze\Compass\Collector\Repositories\RepositoriesCollector;
 use Maarheeze\Compass\Collector\RequestBudgetExhausted;
+use Maarheeze\Compass\Collector\SecurityAlerts\SecurityAlertsCollector;
 use Maarheeze\Compass\Collector\WorkflowRuns\WorkflowRunsCollector;
 
 readonly class GitHubDriver implements
     ComposerFilesCollector,
     DependabotFilesCollector,
-    DependabotSecurityAlertsCollector,
     DependabotSecurityUpdatesCollector,
     IssuesCollector,
     NpmFilesCollector,
     PullRequestsCollector,
     RepositoriesCollector,
+    SecurityAlertsCollector,
     WorkflowRunsCollector
 {
     public function __construct(
@@ -55,23 +55,6 @@ readonly class GitHubDriver implements
 
         try {
             return $blobQuery->text($repositoryName, $version);
-        } catch (GitHubQueryFailed $gitHubQueryFailed) {
-            throw CollectingFailed::fromThrowable($gitHubQueryFailed);
-        }
-    }
-
-    /**
-     * @return Generator<int, CollectedDependabotSecurityAlertCollection>
-     *
-     * @throws CollectingFailed
-     * @throws RequestBudgetExhausted
-     */
-    public function dependabotSecurityAlerts(): Generator
-    {
-        $dependabotSecurityAlertsQuery = new DependabotSecurityAlertsQuery($this->gitHubClient, $this->organisation);
-
-        try {
-            yield from $dependabotSecurityAlertsQuery->dependabotSecurityAlerts();
         } catch (GitHubQueryFailed $gitHubQueryFailed) {
             throw CollectingFailed::fromThrowable($gitHubQueryFailed);
         }
@@ -159,6 +142,23 @@ readonly class GitHubDriver implements
             foreach ($repositoriesQuery->pages() as $repositoriesQueryResult) {
                 yield $repositoriesQueryResult->collectedRepositories;
             }
+        } catch (GitHubQueryFailed $gitHubQueryFailed) {
+            throw CollectingFailed::fromThrowable($gitHubQueryFailed);
+        }
+    }
+
+    /**
+     * @return Generator<int, CollectedSecurityAlertCollection>
+     *
+     * @throws CollectingFailed
+     * @throws RequestBudgetExhausted
+     */
+    public function securityAlerts(): Generator
+    {
+        $dependabotSecurityAlertsQuery = new DependabotSecurityAlertsQuery($this->gitHubClient, $this->organisation);
+
+        try {
+            yield from $dependabotSecurityAlertsQuery->securityAlerts();
         } catch (GitHubQueryFailed $gitHubQueryFailed) {
             throw CollectingFailed::fromThrowable($gitHubQueryFailed);
         }

@@ -7,10 +7,10 @@ namespace Maarheeze\Compass\Collector\Drivers\GitHub;
 use Carbon\CarbonImmutable;
 use Generator;
 use Illuminate\Http\Client\Response;
-use Maarheeze\Compass\Collections\CollectedDependabotSecurityAlertCollection;
-use Maarheeze\Compass\Collector\DependabotSecurityAlerts\CollectedDependabotSecurityAlert;
-use Maarheeze\Compass\Collector\DependabotSecurityAlerts\DependabotSecurityAlertSeverity;
+use Maarheeze\Compass\Collections\CollectedSecurityAlertCollection;
 use Maarheeze\Compass\Collector\RequestBudgetExhausted;
+use Maarheeze\Compass\Collector\SecurityAlerts\CollectedSecurityAlert;
+use Maarheeze\Compass\Collector\SecurityAlerts\SecurityAlertSeverity;
 use Webmozart\Assert\Assert;
 
 use function http_build_query;
@@ -28,12 +28,12 @@ readonly class DependabotSecurityAlertsQuery
     }
 
     /**
-     * @return Generator<int, CollectedDependabotSecurityAlertCollection>
+     * @return Generator<int, CollectedSecurityAlertCollection>
      *
      * @throws GitHubQueryFailed
      * @throws RequestBudgetExhausted
      */
-    public function dependabotSecurityAlerts(): Generator
+    public function securityAlerts(): Generator
     {
         $pageUrl = sprintf(
             'orgs/%s/dependabot/alerts?%s',
@@ -43,15 +43,15 @@ readonly class DependabotSecurityAlertsQuery
 
         do {
             $response = $this->gitHubClient->get($pageUrl);
-            $collectedDependabotSecurityAlerts = new CollectedDependabotSecurityAlertCollection();
+            $collectedSecurityAlerts = new CollectedSecurityAlertCollection();
 
             foreach (Assert::isList($response->json()) as $alertResponse) {
-                $collectedDependabotSecurityAlerts->push(
-                    $this->getCollectedDependabotSecurityAlert(Assert::isArray($alertResponse)),
+                $collectedSecurityAlerts->push(
+                    $this->getCollectedSecurityAlert(Assert::isArray($alertResponse)),
                 );
             }
 
-            yield $collectedDependabotSecurityAlerts;
+            yield $collectedSecurityAlerts;
 
             $pageUrl = $this->getNextPageUrl($response);
         } while ($pageUrl !== null);
@@ -60,16 +60,16 @@ readonly class DependabotSecurityAlertsQuery
     /**
      * @param array<mixed> $alertResponse
      */
-    private function getCollectedDependabotSecurityAlert(array $alertResponse): CollectedDependabotSecurityAlert
+    private function getCollectedSecurityAlert(array $alertResponse): CollectedSecurityAlert
     {
         $repositoryFullName = Assert::string(Assert::isArray($alertResponse['repository'])['full_name']);
         $packageResponse = Assert::isArray(Assert::isArray($alertResponse['dependency'])['package']);
         $securityAdvisoryResponse = Assert::isArray($alertResponse['security_advisory']);
 
-        return new CollectedDependabotSecurityAlert(
+        return new CollectedSecurityAlert(
             $repositoryFullName,
             sprintf('%s#%d', $repositoryFullName, Assert::integer($alertResponse['number'])),
-            DependabotSecurityAlertSeverity::from(Assert::string($securityAdvisoryResponse['severity'])),
+            SecurityAlertSeverity::from(Assert::string($securityAdvisoryResponse['severity'])),
             Assert::string($packageResponse['name']),
             Assert::string($packageResponse['ecosystem']),
             Assert::string($securityAdvisoryResponse['summary']),

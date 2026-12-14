@@ -16,6 +16,7 @@ use Maarheeze\Compass\Collections\IssueCollection;
 use Maarheeze\Compass\Collections\PackageJsonPackageCollection;
 use Maarheeze\Compass\Collections\PackageLockPackageCollection;
 use Maarheeze\Compass\Collections\PullRequestCollection;
+use Maarheeze\Compass\Collections\SecurityAlertCollection;
 use Maarheeze\Compass\Collections\SiteCollection;
 use Maarheeze\Compass\Collector\Issues\IssueType;
 use Maarheeze\Compass\Collector\PackageSection;
@@ -36,6 +37,7 @@ use Maarheeze\Compass\Models\PackageJsonPackage;
 use Maarheeze\Compass\Models\PackageLockPackage;
 use Maarheeze\Compass\Models\PullRequest;
 use Maarheeze\Compass\Models\Repository;
+use Maarheeze\Compass\Models\SecurityAlert;
 use Maarheeze\Compass\Models\Site;
 use Maarheeze\Compass\Models\User;
 use Maarheeze\Compass\Providers\AuthenticationProvider;
@@ -382,6 +384,26 @@ test('pull requests contains the pull requests of the repository newest first', 
         static function (PullRequestCollection $viewPullRequests) use ($newerPullRequest, $olderPullRequest): bool {
             return $viewPullRequests->first()?->id->equals($newerPullRequest->id)
                 && $viewPullRequests->last()?->id->equals($olderPullRequest->id);
+        },
+    );
+});
+
+test('security alerts contains the open security alerts of the repository', function (): void {
+    $repository = Repository::factory()->create();
+    $securityAlert = SecurityAlert::factory()->create(['repository_id' => $repository->id]);
+    SecurityAlert::factory()->create(['repository_id' => Repository::factory()]);
+    SecurityAlert::factory()->create([
+        'repository_id' => $repository->id,
+        'closed_at' => fake()->dateTime(),
+    ]);
+    $this->actingAs(User::factory()->create(), AuthenticationProvider::GUARD);
+
+    $response = $this->get(route(RouteName::REPOSITORY_SECURITY_ALERTS, $repository));
+
+    $response->assertViewHas(
+        'securityAlerts',
+        static function (SecurityAlertCollection $viewSecurityAlerts) use ($securityAlert): bool {
+            return $viewSecurityAlerts->sole()->id->equals($securityAlert->id);
         },
     );
 });

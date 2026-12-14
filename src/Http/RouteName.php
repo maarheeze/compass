@@ -37,6 +37,7 @@ enum RouteName: string
     case REPOSITORY_IGNORE = 'compass.repository.ignore';
     case REPOSITORY_ISSUES = 'compass.repository.issues';
     case REPOSITORY_PULL_REQUESTS = 'compass.repository.pull-requests';
+    case REPOSITORY_SECURITY_ALERTS = 'compass.repository.security-alerts';
     case REPOSITORY_SITES = 'compass.repository.sites';
     case RUNS = 'compass.runs';
     case RUNS_RUN = 'compass.runs.run';

@@ -10,7 +10,7 @@ return new class extends Migration
 {
     public function up(): void
     {
-        Schema::create('compass_dependabot_security_alerts', static function (Blueprint $table): void {
+        Schema::create('compass_security_alerts', static function (Blueprint $table): void {
             $table->uuid('id')->primary();
 
             $table->foreignUuid('repository_id')
@@ -30,10 +30,11 @@ return new class extends Migration
             $table->timestamp('opened_at');
             $table->string('run_id');
             $table->timestamp('collected_at');
+            $table->timestamp('closed_at')->nullable();
 
             $table->timestamps();
 
-            $table->unique(['source', 'external_reference'], 'compass_dependabot_security_alerts_reference_unique');
+            $table->unique(['source', 'external_reference']);
         });
     }
 };

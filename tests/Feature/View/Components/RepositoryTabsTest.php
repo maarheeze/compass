@@ -11,6 +11,7 @@ use Maarheeze\Compass\Models\ComposerJson;
 use Maarheeze\Compass\Models\Issue;
 use Maarheeze\Compass\Models\PullRequest;
 use Maarheeze\Compass\Models\Repository;
+use Maarheeze\Compass\Models\SecurityAlert;
 use Maarheeze\Compass\Models\Site;
 use Maarheeze\Compass\View\Components\RepositoryTabs;
 use Maarheeze\Compass\View\NavigationTab;
@@ -52,6 +53,10 @@ test('tabs count the rows of the repository on their page', function (): void {
     PullRequest::factory()
         ->count($pullRequestCount)
         ->create(['repository_id' => $repository->id]);
+    $securityAlertCount = fake()->numberBetween(1, 3);
+    SecurityAlert::factory()
+        ->count($securityAlertCount)
+        ->create(['repository_id' => $repository->id]);
     $siteCount = fake()->numberBetween(1, 3);
     Site::factory()
         ->count($siteCount)
@@ -61,7 +66,7 @@ test('tabs count the rows of the repository on their page', function (): void {
     $repositoryTabs = $this->application()->make(RepositoryTabs::class, ['repository' => $repository]);
 
     expect($repositoryTabs->tabs->pluck('count')->all())
-        ->toBe([$alertCount, $issueCount, $pullRequestCount, $siteCount, 1]);
+        ->toBe([$alertCount, $issueCount, $pullRequestCount, $securityAlertCount, $siteCount, 1]);
 });
 
 test('overview tab leaves out the alerts of the repository that are marked done', function (): void {
@@ -76,5 +81,22 @@ test('overview tab leaves out the alerts of the repository that are marked done'
 
     $overviewTab = Assert::isInstanceOf($repositoryTabs->tabs->firstWhere('url', route(RouteName::REPOSITORY, $repository)), NavigationTab::class);
     expect($overviewTab->count)
+        ->toBe(0);
+});
+
+test('security alerts tab leaves out the closed security alerts of the repository', function (): void {
+    $repository = Repository::factory()->create();
+    SecurityAlert::factory()->create([
+        'repository_id' => $repository->id,
+        'closed_at' => fake()->dateTime(),
+    ]);
+
+    $repositoryTabs = $this->application()->make(RepositoryTabs::class, ['repository' => $repository]);
+
+    $securityAlertsTab = Assert::isInstanceOf(
+        $repositoryTabs->tabs->firstWhere('url', route(RouteName::REPOSITORY_SECURITY_ALERTS, $repository)),
+        NavigationTab::class,
+    );
+    expect($securityAlertsTab->count)
         ->toBe(0);
 });

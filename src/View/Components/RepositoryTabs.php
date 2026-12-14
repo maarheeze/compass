@@ -54,6 +54,15 @@ class RepositoryTabs extends Component
                 $repository->pullRequests()->count(),
             ),
             new NavigationTab(
+                $urlGenerator->route(RouteName::REPOSITORY_SECURITY_ALERTS->value, $repository),
+                Assert::string($translator->get('compass::navigation.security_alerts')),
+                'compass::icons.alert',
+                $request->routeIs(RouteName::REPOSITORY_SECURITY_ALERTS->value),
+                $repository->securityAlerts()
+                    ->open()
+                    ->count(),
+            ),
+            new NavigationTab(
                 $urlGenerator->route(RouteName::REPOSITORY_SITES->value, $repository),
                 Assert::string($translator->get('compass::navigation.sites')),
                 'compass::icons.globe',

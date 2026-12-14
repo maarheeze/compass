@@ -9,15 +9,16 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\HasBuilder;
 use Illuminate\Database\Eloquent\HasCollection;
 use Illuminate\Database\Eloquent\Model;
-use Maarheeze\Compass\Collections\DependabotSecurityAlertCollection;
-use Maarheeze\Compass\Collector\DependabotSecurityAlerts\DependabotSecurityAlertSeverity;
-use Maarheeze\Compass\Database\Factories\DependabotSecurityAlertFactory;
-use Maarheeze\Compass\Models\Builders\DependabotSecurityAlertBuilder;
+use Maarheeze\Compass\Collections\SecurityAlertCollection;
+use Maarheeze\Compass\Collector\SecurityAlerts\SecurityAlertSeverity;
+use Maarheeze\Compass\Database\Factories\SecurityAlertFactory;
+use Maarheeze\Compass\Models\Builders\SecurityAlertBuilder;
 use Maarheeze\Uuid\Laravel\Model\Casts\UuidCast;
 use Maarheeze\Uuid\Laravel\Model\Concerns\HasUuidAsId;
 use Maarheeze\Uuid\Uuid;
 
 /**
+ * @property ?CarbonImmutable $closed_at
  * @property CarbonImmutable $collected_at
  * @property CarbonImmutable $created_at
  * @property string $ecosystem
@@ -28,24 +29,24 @@ use Maarheeze\Uuid\Uuid;
  * @property ?Uuid $repository_id
  * @property string $repository_lookup_key
  * @property Uuid $run_id
- * @property DependabotSecurityAlertSeverity $severity
+ * @property SecurityAlertSeverity $severity
  * @property string $source
  * @property string $source_url
  * @property string $summary
  * @property CarbonImmutable $updated_at
  */
-class DependabotSecurityAlert extends Model
+class SecurityAlert extends Model
 {
-    /** @use HasBuilder<DependabotSecurityAlertBuilder> */
+    /** @use HasBuilder<SecurityAlertBuilder> */
     use HasBuilder;
-    /** @use HasCollection<DependabotSecurityAlertCollection> */
+    /** @use HasCollection<SecurityAlertCollection> */
     use HasCollection;
-    /** @use HasFactory<DependabotSecurityAlertFactory> */
+    /** @use HasFactory<SecurityAlertFactory> */
     use HasFactory;
     use HasUuidAsId;
 
-    protected static string $builder = DependabotSecurityAlertBuilder::class;
-    protected static string $collectionClass = DependabotSecurityAlertCollection::class;
+    protected static string $builder = SecurityAlertBuilder::class;
+    protected static string $collectionClass = SecurityAlertCollection::class;
 
     /**
      * @return list<string>
@@ -53,6 +54,7 @@ class DependabotSecurityAlert extends Model
     public function getFillable(): array
     {
         return [
+            'closed_at',
             'collected_at',
             'ecosystem',
             'external_reference',
@@ -70,7 +72,7 @@ class DependabotSecurityAlert extends Model
 
     public function getTable(): string
     {
-        return 'compass_dependabot_security_alerts';
+        return 'compass_security_alerts';
     }
 
     /**
@@ -79,18 +81,19 @@ class DependabotSecurityAlert extends Model
     protected function casts(): array
     {
         return [
+            'closed_at' => 'immutable_datetime',
             'collected_at' => 'immutable_datetime',
             'created_at' => 'immutable_datetime',
             'opened_at' => 'immutable_datetime',
             'repository_id' => UuidCast::class,
             'run_id' => UuidCast::class,
-            'severity' => DependabotSecurityAlertSeverity::class,
+            'severity' => SecurityAlertSeverity::class,
             'updated_at' => 'immutable_datetime',
         ];
     }
 
-    protected static function newFactory(): DependabotSecurityAlertFactory
+    protected static function newFactory(): SecurityAlertFactory
     {
-        return DependabotSecurityAlertFactory::new();
+        return SecurityAlertFactory::new();
     }
 }

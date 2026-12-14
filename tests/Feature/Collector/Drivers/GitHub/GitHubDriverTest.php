@@ -5,10 +5,10 @@ declare(strict_types=1);
 use Carbon\CarbonImmutable;
 use Illuminate\Cache\RateLimiter;
 use Illuminate\Http\Client\Factory as HttpFactory;
-use Maarheeze\Compass\Collections\CollectedDependabotSecurityAlertCollection;
 use Maarheeze\Compass\Collections\CollectedIssueCollection;
 use Maarheeze\Compass\Collections\CollectedPullRequestCollection;
 use Maarheeze\Compass\Collections\CollectedRepositoryCollection;
+use Maarheeze\Compass\Collections\CollectedSecurityAlertCollection;
 use Maarheeze\Compass\Collector\CollectingFailed;
 use Maarheeze\Compass\Collector\CollectorLogger;
 use Maarheeze\Compass\Collector\DependabotSecurityUpdates\CollectedDependabotSecurityUpdates;
@@ -265,7 +265,7 @@ test('failed workflow runs throws collecting failed when github fails', function
     $gitHubDriver->failedWorkflowRuns(fake()->slug(), CarbonImmutable::parse(fake()->iso8601()));
 })->throws(CollectingFailed::class);
 
-test('dependabot security alerts yields the collected dependabot security alerts of each page', function (): void {
+test('security alerts yields the collected security alerts of each page', function (): void {
     $http = $this->application()->make(HttpFactory::class);
     $http->fake(['*' => HttpFactory::response([])]);
 
@@ -280,13 +280,13 @@ test('dependabot security alerts yields the collected dependabot security alerts
         fake()->slug(),
         new IssueTypeMapping(new SourceConfig(fake()->slug(), [])),
     );
-    $collectedDependabotSecurityAlertsPerPage = iterator_to_array($gitHubDriver->dependabotSecurityAlerts());
+    $collectedSecurityAlertsPerPage = iterator_to_array($gitHubDriver->securityAlerts());
 
-    expect($collectedDependabotSecurityAlertsPerPage)
-        ->toEqual([new CollectedDependabotSecurityAlertCollection()]);
+    expect($collectedSecurityAlertsPerPage)
+        ->toEqual([new CollectedSecurityAlertCollection()]);
 });
 
-test('dependabot security alerts throws collecting failed when github fails', function (): void {
+test('security alerts throws collecting failed when github fails', function (): void {
     $http = $this->application()->make(HttpFactory::class);
     $http->fake(['*' => HttpFactory::response(null, 500)]);
 
@@ -301,7 +301,7 @@ test('dependabot security alerts throws collecting failed when github fails', fu
         fake()->slug(),
         new IssueTypeMapping(new SourceConfig(fake()->slug(), [])),
     );
-    iterator_to_array($gitHubDriver->dependabotSecurityAlerts());
+    iterator_to_array($gitHubDriver->securityAlerts());
 })->throws(CollectingFailed::class);
 
 test('dependabot security updates are the state github answers for the repository', function (): void {

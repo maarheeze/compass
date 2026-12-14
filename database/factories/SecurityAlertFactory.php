@@ -5,21 +5,21 @@ declare(strict_types=1);
 namespace Maarheeze\Compass\Database\Factories;
 
 use Illuminate\Database\Eloquent\Factories\Factory;
-use Maarheeze\Compass\Collector\DependabotSecurityAlerts\DependabotSecurityAlertSeverity;
-use Maarheeze\Compass\Models\DependabotSecurityAlert;
+use Maarheeze\Compass\Collector\SecurityAlerts\SecurityAlertSeverity;
 use Maarheeze\Compass\Models\Repository;
+use Maarheeze\Compass\Models\SecurityAlert;
 use Maarheeze\Uuid\Uuid;
 
 use function fake;
 use function sprintf;
 
 /**
- * @extends Factory<DependabotSecurityAlert>
+ * @extends Factory<SecurityAlert>
  */
-class DependabotSecurityAlertFactory extends Factory
+class SecurityAlertFactory extends Factory
 {
-    /** @var class-string<DependabotSecurityAlert> */
-    protected $model = DependabotSecurityAlert::class;
+    /** @var class-string<SecurityAlert> */
+    protected $model = SecurityAlert::class;
 
     /**
      * @return array<string, mixed>
@@ -36,7 +36,7 @@ class DependabotSecurityAlertFactory extends Factory
                 fake()->slug(),
                 fake()->unique()->numberBetween(1, 9999),
             ),
-            'severity' => fake()->randomElement(DependabotSecurityAlertSeverity::cases()),
+            'severity' => fake()->randomElement(SecurityAlertSeverity::cases()),
             'package_name' => sprintf('%s/%s', fake()->slug(), fake()->slug()),
             'ecosystem' => fake()->randomElement(['composer', 'npm']),
             'summary' => fake()->sentence(),

@@ -59,6 +59,7 @@ Route::middleware('web')
             Route::get('/repositories/{repository}/files/{repositoryFile}', [RepositoryController::class, 'file'])->name(RouteName::REPOSITORY_FILE);
             Route::get('/repositories/{repository}/issues', [RepositoryController::class, 'issues'])->name(RouteName::REPOSITORY_ISSUES);
             Route::get('/repositories/{repository}/pull-requests', [RepositoryController::class, 'pullRequests'])->name(RouteName::REPOSITORY_PULL_REQUESTS);
+            Route::get('/repositories/{repository}/security-alerts', [RepositoryController::class, 'securityAlerts'])->name(RouteName::REPOSITORY_SECURITY_ALERTS);
             Route::get('/repositories/{repository}/sites', [RepositoryController::class, 'sites'])->name(RouteName::REPOSITORY_SITES);
             Route::get('/issues', [IssueController::class, 'index'])->name(RouteName::ISSUES);
             Route::get('/pull-requests', [PullRequestController::class, 'index'])->name(RouteName::PULL_REQUESTS);

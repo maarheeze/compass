@@ -6,16 +6,16 @@ use Carbon\CarbonImmutable;
 use Illuminate\Cache\RateLimiter;
 use Illuminate\Http\Client\Factory as HttpFactory;
 use Illuminate\Http\Client\Request as HttpRequest;
-use Maarheeze\Compass\Collector\DependabotSecurityAlerts\CollectedDependabotSecurityAlert;
-use Maarheeze\Compass\Collector\DependabotSecurityAlerts\DependabotSecurityAlertSeverity;
 use Maarheeze\Compass\Collector\Drivers\GitHub\DependabotSecurityAlertsQuery;
 use Maarheeze\Compass\Collector\Drivers\GitHub\GitHubClient;
 use Maarheeze\Compass\Collector\Drivers\GitHub\GitHubPersonalAccessToken;
 use Maarheeze\Compass\Collector\HttpExchangeLogger;
 use Maarheeze\Compass\Collector\RequestBudget;
+use Maarheeze\Compass\Collector\SecurityAlerts\CollectedSecurityAlert;
+use Maarheeze\Compass\Collector\SecurityAlerts\SecurityAlertSeverity;
 use Webmozart\Assert\Assert;
 
-test('dependabot security alerts ask for the open alerts of the organisation', function (): void {
+test('security alerts ask for the open alerts of the organisation', function (): void {
     $organisation = fake()->slug();
 
     $http = $this->application()->make(HttpFactory::class);
@@ -30,7 +30,7 @@ test('dependabot security alerts ask for the open alerts of the organisation', f
         ),
         $organisation,
     );
-    iterator_to_array($dependabotSecurityAlertsQuery->dependabotSecurityAlerts());
+    iterator_to_array($dependabotSecurityAlertsQuery->securityAlerts());
 
     $http->assertSent(static function (HttpRequest $request) use ($organisation): bool {
         return str_starts_with($request->url(), sprintf('https://api.github.com/orgs/%s/dependabot/alerts?', $organisation))
@@ -39,11 +39,11 @@ test('dependabot security alerts ask for the open alerts of the organisation', f
     });
 });
 
-test('dependabot security alerts are the alerts github answers', function (): void {
+test('security alerts are the alerts github answers', function (): void {
     $repositoryFullName = sprintf('%s/%s', fake()->slug(), fake()->slug());
     $severity = Assert::isInstanceOf(
-        fake()->randomElement(DependabotSecurityAlertSeverity::cases()),
-        DependabotSecurityAlertSeverity::class,
+        fake()->randomElement(SecurityAlertSeverity::cases()),
+        SecurityAlertSeverity::class,
     );
     $alertResponse = [
         'number' => fake()->numberBetween(1, 9999),
@@ -74,10 +74,10 @@ test('dependabot security alerts are the alerts github answers', function (): vo
         ),
         fake()->slug(),
     );
-    $collectedDependabotSecurityAlertsPerPage = iterator_to_array($dependabotSecurityAlertsQuery->dependabotSecurityAlerts());
+    $collectedSecurityAlertsPerPage = iterator_to_array($dependabotSecurityAlertsQuery->securityAlerts());
 
-    expect($collectedDependabotSecurityAlertsPerPage[0]->sole())
-        ->toEqual(new CollectedDependabotSecurityAlert(
+    expect($collectedSecurityAlertsPerPage[0]->sole())
+        ->toEqual(new CollectedSecurityAlert(
             $repositoryFullName,
             sprintf('%s#%d', $repositoryFullName, $alertResponse['number']),
             $severity,
@@ -89,7 +89,7 @@ test('dependabot security alerts are the alerts github answers', function (): vo
         ));
 });
 
-test('dependabot security alerts follow the next page github links to', function (): void {
+test('security alerts follow the next page github links to', function (): void {
     $nextPageUrl = sprintf('https://api.github.com/organizations/%d/dependabot/alerts?after=%s', fake()->randomNumber(), fake()->sha1());
 
     $http = $this->application()->make(HttpFactory::class);
@@ -107,14 +107,14 @@ test('dependabot security alerts follow the next page github links to', function
         ),
         fake()->slug(),
     );
-    iterator_to_array($dependabotSecurityAlertsQuery->dependabotSecurityAlerts());
+    iterator_to_array($dependabotSecurityAlertsQuery->securityAlerts());
 
     $http->assertSent(static function (HttpRequest $request) use ($nextPageUrl): bool {
         return $request->url() === $nextPageUrl;
     });
 });
 
-test('dependabot security alerts stop at a page github links no next page to', function (): void {
+test('security alerts stop at a page github links no next page to', function (): void {
     $http = $this->application()->make(HttpFactory::class);
     $http->fake(['*' => HttpFactory::response([], 200, ['Link' => sprintf('<%s>; rel="prev"', fake()->url())])]);
 
@@ -127,7 +127,7 @@ test('dependabot security alerts stop at a page github links no next page to', f
         ),
         fake()->slug(),
     );
-    iterator_to_array($dependabotSecurityAlertsQuery->dependabotSecurityAlerts());
+    iterator_to_array($dependabotSecurityAlertsQuery->securityAlerts());
 
     $http->assertSentCount(1);
 });

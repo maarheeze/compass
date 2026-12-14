@@ -3,11 +3,11 @@
 declare(strict_types=1);
 
 use Illuminate\Http\Client\Factory as HttpFactory;
-use Maarheeze\Compass\Collector\DependabotSecurityAlerts\Jobs\CollectDependabotSecurityAlerts;
-use Maarheeze\Compass\Models\DependabotSecurityAlert;
+use Maarheeze\Compass\Collector\SecurityAlerts\Jobs\CollectSecurityAlerts;
+use Maarheeze\Compass\Models\SecurityAlert;
 use Maarheeze\Uuid\Uuid;
 
-test('handle stores the dependabot security alerts of the page', function (): void {
+test('handle stores the security alerts of the page', function (): void {
     $source = fake()->slug();
     $this->setConfiguration('compass.sources', [
         $source => [
@@ -35,17 +35,17 @@ test('handle stores the dependabot security alerts of the page', function (): vo
             ]),
         ]);
 
-    $collectDependabotSecurityAlerts = new CollectDependabotSecurityAlerts($runId, $source);
-    $this->application()->call([$collectDependabotSecurityAlerts, 'handle']);
+    $collectSecurityAlerts = new CollectSecurityAlerts($runId, $source);
+    $this->application()->call([$collectSecurityAlerts, 'handle']);
 
-    $this->assertDatabaseHas(DependabotSecurityAlert::class, [
+    $this->assertDatabaseHas(SecurityAlert::class, [
         'source' => $source,
         'external_reference' => sprintf('%s#%d', $repositoryFullName, $alertNumber),
         'run_id' => $runId,
     ]);
 });
 
-test('handle deletes the dependabot security alerts of another run on the last page', function (): void {
+test('handle marks closed the security alerts of another run on the last page', function (): void {
     $source = fake()->slug();
     $this->setConfiguration('compass.sources', [
         $source => [
@@ -55,18 +55,21 @@ test('handle deletes the dependabot security alerts of another run on the last p
             'requests_per_minute' => fake()->numberBetween(10, 100),
         ],
     ]);
-    $dependabotSecurityAlert = DependabotSecurityAlert::factory()->create(['source' => $source]);
+    $securityAlert = SecurityAlert::factory()->create(['source' => $source]);
     $this->application()
         ->make(HttpFactory::class)
         ->fake(['*' => HttpFactory::response([])]);
 
-    $collectDependabotSecurityAlerts = new CollectDependabotSecurityAlerts(Uuid::generate(), $source);
-    $this->application()->call([$collectDependabotSecurityAlerts, 'handle']);
+    $collectSecurityAlerts = new CollectSecurityAlerts(Uuid::generate(), $source);
+    $this->application()->call([$collectSecurityAlerts, 'handle']);
 
-    $this->assertModelMissing($dependabotSecurityAlert);
+    $this->assertDatabaseMissing(SecurityAlert::class, [
+        'id' => $securityAlert->id,
+        'closed_at' => null,
+    ]);
 });
 
-test('handle refuses a source without a dependabot security alerts collector', function (): void {
+test('handle refuses a source without a security alerts collector', function (): void {
     $key = fake()->slug();
     $this->setConfiguration('compass.sources', [
         $key => [
@@ -74,15 +77,15 @@ test('handle refuses a source without a dependabot security alerts collector', f
         ],
     ]);
 
-    $collectDependabotSecurityAlerts = new CollectDependabotSecurityAlerts(Uuid::generate(), $key);
-    $this->application()->call([$collectDependabotSecurityAlerts, 'handle']);
+    $collectSecurityAlerts = new CollectSecurityAlerts(Uuid::generate(), $key);
+    $this->application()->call([$collectSecurityAlerts, 'handle']);
 })->throws(InvalidArgumentException::class);
 
 test('lock key is the source', function (): void {
     $source = fake()->slug();
 
-    $collectDependabotSecurityAlerts = new CollectDependabotSecurityAlerts(Uuid::generate(), $source);
-    $lockKey = $collectDependabotSecurityAlerts->lockKey();
+    $collectSecurityAlerts = new CollectSecurityAlerts(Uuid::generate(), $source);
+    $lockKey = $collectSecurityAlerts->lockKey();
 
     expect($lockKey)
         ->toBe($source);

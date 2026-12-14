@@ -123,7 +123,7 @@ Collects the repositories of an organisation, with their latest commit, composer
             'issues' => ScheduleFrequency::HOURLY,
             'pull_requests' => ScheduleFrequency::HOURLY,
             'workflow_runs' => ScheduleFrequency::DAILY,
-            'dependabot_security_alerts' => ScheduleFrequency::DAILY,
+            'security_alerts' => ScheduleFrequency::DAILY,
             'dependabot_security_updates' => ScheduleFrequency::DAILY,
         ],
     ],
@@ -150,7 +150,7 @@ With `app_id` set, `token` is not used: remove it, and revoke the personal acces
 
 `dependabot_security_updates` reads per repository whether Dependabot security updates are enabled, disabled or paused; a repository without Dependabot alerts has them disabled. A repository whose security updates are disabled or paused raises an alert, which resolves once they are enabled. GitHub answers this only with admin access to the repository: sign in as a GitHub App with the Administration permission, read-only. A token works only when its user has admin access to every repository.
 
-`dependabot_security_alerts` reads the open Dependabot security alerts of the whole organisation. GitHub answers this only to a GitHub App with the Dependabot alerts permission, read-only, or to a token with the `security_events` scope whose user is an owner or security manager of the organisation. An App installed before this collector existed asks the organisation to approve the new permission first.
+`security_alerts` reads the open Dependabot security alerts of the whole organisation. GitHub answers this only to a GitHub App with the Dependabot alerts permission, read-only, or to a token with the `security_events` scope whose user is an owner or security manager of the organisation. An App installed before this collector existed asks the organisation to approve the new permission first.
 
 `dependabot` in `config/compass.php` holds the Laravel validation rules each entry of a `dependabot.yml` must pass, per package ecosystem, keyed in dot notation like a form request. It ships empty; an ecosystem left out is not checked. Only the entries that cover the default branch are checked: one without a `target-branch`, or whose `target-branch` is the default branch. The rules are checked for every repository after each repositories run, and whenever a repository's `dependabot.yml` changes. Write each rule as a string, not as a rule object such as `Rule::in()`, so `config:cache` keeps working. A rule on a `*` key holds for every item of the list. For example, to keep npm updates weekly or monthly and never let them touch indirect dependencies:
 

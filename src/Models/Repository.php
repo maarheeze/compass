@@ -18,6 +18,7 @@ use Maarheeze\Compass\Collections\IssueCollection;
 use Maarheeze\Compass\Collections\PullRequestCollection;
 use Maarheeze\Compass\Collections\RepositoryCollection;
 use Maarheeze\Compass\Collections\RunResultCollection;
+use Maarheeze\Compass\Collections\SecurityAlertCollection;
 use Maarheeze\Compass\Collections\SiteCollection;
 use Maarheeze\Compass\Collector\DependabotSecurityUpdates\DependabotSecurityUpdatesState;
 use Maarheeze\Compass\Collector\Repositories\RepositoryVisibility;
@@ -69,6 +70,7 @@ use function sprintf;
  * @property-read PullRequestCollection $pullRequests
  * @property-read int $pull_requests_count
  * @property-read RunResultCollection $runResults
+ * @property-read SecurityAlertCollection $securityAlerts
  * @property-read SiteCollection $sites
  */
 class Repository extends Model implements AlertSubject
@@ -168,6 +170,14 @@ class Repository extends Model implements AlertSubject
     public function pullRequests(): HasMany
     {
         return $this->hasMany(PullRequest::class)->chaperone();
+    }
+
+    /**
+     * @return HasMany<SecurityAlert, $this>
+     */
+    public function securityAlerts(): HasMany
+    {
+        return $this->hasMany(SecurityAlert::class);
     }
 
     /**
