@@ -4,6 +4,14 @@ What to change when upgrading to the next major version, newest first.
 
 ## 3.x to 4.0
 
+### One site report alert
+
+`SiteReportNotAsRequired` replaces `SiteReportIncorrect` and
+`SiteReportUnauthorised`: replace them where your own code uses them.
+`php artisan migrate` carries the open alerts over. If you override the
+package's translations, move the `alert-type` labels of the old identifiers to
+`site-report-not-as-required`.
+
 ### One Composer alert
 
 `ComposerNotAsRequired` replaces `ComposerLibraryWithLock`,

@@ -20,8 +20,7 @@ use Maarheeze\Compass\Alerts\Types\SiteDeploymentOverdue;
 use Maarheeze\Compass\Alerts\Types\SiteEndpointDown;
 use Maarheeze\Compass\Alerts\Types\SiteMissing;
 use Maarheeze\Compass\Alerts\Types\SiteNotInProduction;
-use Maarheeze\Compass\Alerts\Types\SiteReportIncorrect;
-use Maarheeze\Compass\Alerts\Types\SiteReportUnauthorised;
+use Maarheeze\Compass\Alerts\Types\SiteReportNotAsRequired;
 use Maarheeze\Compass\Models\Alert;
 use Maarheeze\Compass\Models\Repository;
 use Maarheeze\Compass\Models\ServerMonitor;
@@ -57,13 +56,12 @@ class AlertFactory extends Factory
             $alertFactoryWithState->dependabotNpmNotAsRequired(),
             $alertFactoryWithState->repositoryMissing(),
             $alertFactoryWithState->siteBehind(),
-            $alertFactoryWithState->siteClientIncorrect(),
-            $alertFactoryWithState->siteClientUnauthorised(),
             $alertFactoryWithState->siteDebugEnabled(),
             $alertFactoryWithState->siteDeploymentOverdue(),
             $alertFactoryWithState->siteEndpointDown(),
             $alertFactoryWithState->siteMissing(),
             $alertFactoryWithState->siteNotInProduction(),
+            $alertFactoryWithState->siteReportNotAsRequired(),
         ]);
         Assert::isInstanceOf($alertFactoryWithType, static::class);
 
@@ -172,20 +170,6 @@ class AlertFactory extends Factory
             ->for(Site::factory(), 'subject');
     }
 
-    public function siteClientIncorrect(): static
-    {
-        return $this
-            ->state(['alert_type_identifier' => new SiteReportIncorrect()->identifier()])
-            ->for(SiteReport::factory(), 'subject');
-    }
-
-    public function siteClientUnauthorised(): static
-    {
-        return $this
-            ->state(['alert_type_identifier' => new SiteReportUnauthorised()->identifier()])
-            ->for(SiteReport::factory(), 'subject');
-    }
-
     public function siteDebugEnabled(): static
     {
         return $this
@@ -218,6 +202,13 @@ class AlertFactory extends Factory
     {
         return $this
             ->state(['alert_type_identifier' => new SiteNotInProduction()->identifier()])
+            ->for(SiteReport::factory(), 'subject');
+    }
+
+    public function siteReportNotAsRequired(): static
+    {
+        return $this
+            ->state(['alert_type_identifier' => new SiteReportNotAsRequired()->identifier()])
             ->for(SiteReport::factory(), 'subject');
     }
 }

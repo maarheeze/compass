@@ -7,11 +7,11 @@ namespace Maarheeze\Compass\Alerts\Types;
 use Maarheeze\Compass\Alerts\AlertLevel;
 use Maarheeze\Compass\Alerts\AlertType;
 
-readonly class SiteReportIncorrect implements AlertType
+readonly class SiteReportNotAsRequired implements AlertType
 {
     public function identifier(): string
     {
-        return 'site-report-incorrect';
+        return 'site-report-not-as-required';
     }
 
     public function level(): AlertLevel
@@ -26,6 +26,6 @@ readonly class SiteReportIncorrect implements AlertType
 
     public function translationKey(): string
     {
-        return 'compass::alert-type.site-report-incorrect';
+        return 'compass::alert-type.site-report-not-as-required';
     }
 }

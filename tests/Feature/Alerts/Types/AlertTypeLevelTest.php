@@ -27,8 +27,7 @@ use Maarheeze\Compass\Alerts\Types\SiteMissing;
 use Maarheeze\Compass\Alerts\Types\SiteNotInProduction;
 use Maarheeze\Compass\Alerts\Types\SiteOnForgeDomain;
 use Maarheeze\Compass\Alerts\Types\SiteQueueWorkerNotRunning;
-use Maarheeze\Compass\Alerts\Types\SiteReportIncorrect;
-use Maarheeze\Compass\Alerts\Types\SiteReportUnauthorised;
+use Maarheeze\Compass\Alerts\Types\SiteReportNotAsRequired;
 use Maarheeze\Compass\Alerts\Types\SiteSchedulerNotRunning;
 
 test('level is the level of the alert type', function (AlertType $alertType, AlertLevel $alertLevel): void {
@@ -60,7 +59,6 @@ test('level is the level of the alert type', function (AlertType $alertType, Ale
     [new SiteNotInProduction(), AlertLevel::WARNING],
     [new SiteOnForgeDomain(), AlertLevel::CRITICAL],
     [new SiteQueueWorkerNotRunning(), AlertLevel::CRITICAL],
-    [new SiteReportIncorrect(), AlertLevel::WARNING],
-    [new SiteReportUnauthorised(), AlertLevel::WARNING],
+    [new SiteReportNotAsRequired(), AlertLevel::WARNING],
     [new SiteSchedulerNotRunning(), AlertLevel::WARNING],
 ]);

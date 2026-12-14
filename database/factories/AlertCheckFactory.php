@@ -19,8 +19,7 @@ use Maarheeze\Compass\Alerts\Types\SiteDeploymentOverdue;
 use Maarheeze\Compass\Alerts\Types\SiteEndpointDown;
 use Maarheeze\Compass\Alerts\Types\SiteMissing;
 use Maarheeze\Compass\Alerts\Types\SiteNotInProduction;
-use Maarheeze\Compass\Alerts\Types\SiteReportIncorrect;
-use Maarheeze\Compass\Alerts\Types\SiteReportUnauthorised;
+use Maarheeze\Compass\Alerts\Types\SiteReportNotAsRequired;
 use Maarheeze\Compass\Models\AlertCheck;
 use Maarheeze\Compass\Models\Repository;
 use Maarheeze\Compass\Models\Site;
@@ -69,8 +68,7 @@ class AlertCheckFactory extends Factory
             new SiteEndpointDown(),
             new SiteMissing(),
             new SiteNotInProduction(),
-            new SiteReportIncorrect(),
-            new SiteReportUnauthorised(),
+            new SiteReportNotAsRequired(),
         ]);
         Assert::isInstanceOf($alertType, AlertType::class);
 

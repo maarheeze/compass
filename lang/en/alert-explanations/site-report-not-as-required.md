@@ -1,0 +1,1 @@
+Compass cannot use what the site's Compass client answers. When the key is refused, set `COMPASS_CLIENT_KEY` in the site's `.env` to the key in its client settings; otherwise check the site's log and update `maarheeze/compass-client-laravel`.

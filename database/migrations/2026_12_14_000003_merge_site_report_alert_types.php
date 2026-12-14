@@ -1,0 +1,50 @@
+<?php
+
+declare(strict_types=1);
+
+use Illuminate\Database\Migrations\Migration;
+use Illuminate\Database\Query\JoinClause;
+use Illuminate\Support\Facades\DB;
+
+return new class extends Migration
+{
+    public function up(): void
+    {
+        $oldIdentifiers = [
+            'site-report-incorrect',
+            'site-report-unauthorised',
+        ];
+
+        foreach ($oldIdentifiers as $oldIdentifier) {
+            $this->renameAlertTypeIdentifier('compass_alerts', [], $oldIdentifier);
+            $this->renameAlertTypeIdentifier('compass_alert_checks', ['subject_type', 'subject_id'], $oldIdentifier);
+        }
+    }
+
+    /**
+     * @param list<string> $uniqueColumns
+     */
+    private function renameAlertTypeIdentifier(string $table, array $uniqueColumns, string $oldIdentifier): void
+    {
+        if ($uniqueColumns !== []) {
+            $onSameUniqueColumns = static function (JoinClause $join) use ($uniqueColumns): void {
+                foreach ($uniqueColumns as $uniqueColumn) {
+                    $join->on(sprintf('old.%s', $uniqueColumn), '=', sprintf('new.%s', $uniqueColumn));
+                }
+            };
+            $supersededIds = DB::table(sprintf('%s as old', $table))
+                ->join(sprintf('%s as new', $table), $onSameUniqueColumns)
+                ->where('old.alert_type_identifier', $oldIdentifier)
+                ->where('new.alert_type_identifier', 'site-report-not-as-required')
+                ->pluck('old.id');
+
+            DB::table($table)
+                ->whereIn('id', $supersededIds)
+                ->delete();
+        }
+
+        DB::table($table)
+            ->where('alert_type_identifier', $oldIdentifier)
+            ->update(['alert_type_identifier' => 'site-report-not-as-required']);
+    }
+};

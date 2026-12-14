@@ -27,7 +27,6 @@ return [
     'site-not-in-production' => 'Site not in production',
     'site-on-forge-domain' => 'Reachable on a Forge domain',
     'site-queue-worker-not-running' => 'Queue worker not running',
-    'site-report-incorrect' => 'Site report incorrect',
-    'site-report-unauthorised' => 'Site report key refused',
+    'site-report-not-as-required' => 'Site report not as required',
     'site-scheduler-not-running' => 'Scheduler not running',
 ];
