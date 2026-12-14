@@ -6,6 +6,7 @@ use Maarheeze\Compass\Http\AlertSubjectUrl;
 use Maarheeze\Compass\Http\EndpointPathRouteParameter;
 use Maarheeze\Compass\Http\RouteName;
 use Maarheeze\Compass\Models\Repository;
+use Maarheeze\Compass\Models\SecurityAlert;
 use Maarheeze\Compass\Models\Server;
 use Maarheeze\Compass\Models\ServerMonitor;
 use Maarheeze\Compass\Models\Site;
@@ -134,4 +135,30 @@ test('subject page url is the compass page of a server', function (): void {
 
     expect($subjectPageUrl)
         ->toBe(route(RouteName::SERVER, $server));
+});
+
+test('url is the security alerts page of the repository of a security alert', function (): void {
+    $repository = Repository::factory()->create();
+    $securityAlert = SecurityAlert::factory()
+        ->for($repository)
+        ->create();
+
+    $alertSubjectUrl = $this->application()->make(AlertSubjectUrl::class);
+    $url = $alertSubjectUrl->url($securityAlert);
+
+    expect($url)
+        ->toBe(route(RouteName::REPOSITORY_SECURITY_ALERTS, $repository));
+});
+
+test('subject page url is the compass page of the repository of a security alert', function (): void {
+    $repository = Repository::factory()->create();
+    $securityAlert = SecurityAlert::factory()
+        ->for($repository)
+        ->create();
+
+    $alertSubjectUrl = $this->application()->make(AlertSubjectUrl::class);
+    $subjectPageUrl = $alertSubjectUrl->subjectPageUrl($securityAlert);
+
+    expect($subjectPageUrl)
+        ->toBe(route(RouteName::REPOSITORY, $repository));
 });

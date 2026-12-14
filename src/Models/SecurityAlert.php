@@ -9,10 +9,15 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\HasBuilder;
 use Illuminate\Database\Eloquent\HasCollection;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Maarheeze\Compass\Alerts\AlertSubject;
+use Maarheeze\Compass\Collections\AlertCheckCollection;
+use Maarheeze\Compass\Collections\AlertCollection;
 use Maarheeze\Compass\Collections\SecurityAlertCollection;
 use Maarheeze\Compass\Collector\SecurityAlerts\SecurityAlertSeverity;
 use Maarheeze\Compass\Database\Factories\SecurityAlertFactory;
 use Maarheeze\Compass\Models\Builders\SecurityAlertBuilder;
+use Maarheeze\Compass\Models\Concerns\HasAlerts;
 use Maarheeze\Uuid\Laravel\Model\Casts\UuidCast;
 use Maarheeze\Uuid\Laravel\Model\Concerns\HasUuidAsId;
 use Maarheeze\Uuid\Uuid;
@@ -34,9 +39,14 @@ use Maarheeze\Uuid\Uuid;
  * @property string $source_url
  * @property string $summary
  * @property CarbonImmutable $updated_at
+ *
+ * @property-read AlertCheckCollection $alertChecks
+ * @property-read AlertCollection $alerts
+ * @property-read ?Repository $repository
  */
-class SecurityAlert extends Model
+class SecurityAlert extends Model implements AlertSubject
 {
+    use HasAlerts;
     /** @use HasBuilder<SecurityAlertBuilder> */
     use HasBuilder;
     /** @use HasCollection<SecurityAlertCollection> */
@@ -73,6 +83,14 @@ class SecurityAlert extends Model
     public function getTable(): string
     {
         return 'compass_security_alerts';
+    }
+
+    /**
+     * @return BelongsTo<Repository, $this>
+     */
+    public function repository(): BelongsTo
+    {
+        return $this->belongsTo(Repository::class);
     }
 
     /**

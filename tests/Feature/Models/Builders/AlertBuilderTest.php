@@ -6,6 +6,8 @@ use Carbon\CarbonImmutable;
 use Maarheeze\Compass\Alerts\AlertTypes;
 use Maarheeze\Compass\Alerts\Types\SiteNotInProduction;
 use Maarheeze\Compass\Models\Alert;
+use Maarheeze\Compass\Models\Repository;
+use Maarheeze\Compass\Models\SecurityAlert;
 use Maarheeze\Compass\Models\Server;
 use Maarheeze\Compass\Models\ServerMonitor;
 use Maarheeze\Compass\Models\Site;
@@ -68,6 +70,51 @@ test('of site keeps an alert of an endpoint of the site', function (): void {
 
     expect($siteAlerts->sole()->is($siteEndpointAlert))
         ->toBeTrue();
+});
+
+test('of repository keeps an alert of the repository', function (): void {
+    $repository = Repository::factory()->create();
+    $repositoryAlert = Alert::factory()
+        ->repositoryMissing()
+        ->for($repository, 'subject')
+        ->create();
+
+    $repositoryAlerts = Alert::query()
+        ->ofRepository($repository)
+        ->get();
+
+    expect($repositoryAlerts->sole()->is($repositoryAlert))
+        ->toBeTrue();
+});
+
+test('of repository keeps an alert of a security alert of the repository', function (): void {
+    $securityAlert = SecurityAlert::factory()
+        ->for(Repository::factory())
+        ->create();
+    $securityAlertAlert = Alert::factory()
+        ->securityAlertCritical()
+        ->for($securityAlert, 'subject')
+        ->create();
+
+    $repositoryAlerts = Alert::query()
+        ->ofRepository(Assert::isInstanceOf($securityAlert->repository, Repository::class))
+        ->get();
+
+    expect($repositoryAlerts->sole()->is($securityAlertAlert))
+        ->toBeTrue();
+});
+
+test('of repository leaves out an alert of a security alert of another repository', function (): void {
+    Alert::factory()
+        ->securityAlertCritical()
+        ->create();
+
+    $repositoryAlerts = Alert::query()
+        ->ofRepository(Repository::factory()->create())
+        ->get();
+
+    expect($repositoryAlerts)
+        ->toBeEmpty();
 });
 
 test('of server keeps an alert of the server', function (): void {
@@ -315,6 +362,19 @@ test('with subject loads the site of the report of an endpoint subject', functio
         ->sole();
 
     expect(Assert::isInstanceOf($alertWithSubject->subject, SiteEndpoint::class)->siteReport->relationLoaded('site'))
+        ->toBeTrue();
+});
+
+test('with subject loads the repository of a security alert subject', function (): void {
+    Alert::factory()
+        ->securityAlertCritical()
+        ->create();
+
+    $alertWithSubject = Alert::query()
+        ->withSubject()
+        ->sole();
+
+    expect($alertWithSubject->subject->relationLoaded('repository'))
         ->toBeTrue();
 });
 

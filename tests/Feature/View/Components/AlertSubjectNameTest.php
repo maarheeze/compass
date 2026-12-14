@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 use Illuminate\Contracts\Translation\Translator;
 use Maarheeze\Compass\Models\Repository;
+use Maarheeze\Compass\Models\SecurityAlert;
 use Maarheeze\Compass\Models\ServerMonitor;
 use Maarheeze\Compass\Models\Site;
 use Maarheeze\Compass\Models\SiteEndpoint;
@@ -72,4 +73,16 @@ test('plain text is the name without html entities', function (): void {
 
     expect($alertSubjectName->plainText())
         ->toBe($repository->name);
+});
+
+test('plain text is the repository name followed by the package of a security alert', function (): void {
+    $repository = Repository::factory()->create();
+    $securityAlert = SecurityAlert::factory()
+        ->for($repository)
+        ->create();
+
+    $alertSubjectName = $this->application()->make(AlertSubjectName::class, ['alertSubject' => $securityAlert]);
+
+    expect($alertSubjectName->plainText())
+        ->toBe(sprintf('%s · %s', $repository->name, $securityAlert->package_name));
 });

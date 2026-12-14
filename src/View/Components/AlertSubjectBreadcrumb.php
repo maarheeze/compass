@@ -13,6 +13,7 @@ use LogicException;
 use Maarheeze\Compass\Alerts\AlertSubject;
 use Maarheeze\Compass\Http\RouteName;
 use Maarheeze\Compass\Models\Repository;
+use Maarheeze\Compass\Models\SecurityAlert;
 use Maarheeze\Compass\Models\Server;
 use Maarheeze\Compass\Models\ServerMonitor;
 use Maarheeze\Compass\Models\Site;
@@ -47,7 +48,8 @@ class AlertSubjectBreadcrumb extends Component
     private function subjectList(AlertSubject $alertSubject): array
     {
         return match (true) {
-            $alertSubject instanceof Repository => [RouteName::REPOSITORIES, 'compass::navigation.repositories'],
+            $alertSubject instanceof Repository,
+            $alertSubject instanceof SecurityAlert => [RouteName::REPOSITORIES, 'compass::navigation.repositories'],
             $alertSubject instanceof Server,
             $alertSubject instanceof ServerMonitor => [RouteName::SERVERS, 'compass::navigation.servers'],
             $alertSubject instanceof Site,

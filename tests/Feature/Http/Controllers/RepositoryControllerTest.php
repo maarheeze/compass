@@ -229,6 +229,22 @@ test('show contains the alerts of the repository newest first', function (): voi
     });
 });
 
+test('show contains the alerts of the security alerts of the repository', function (): void {
+    $repository = Repository::factory()->create();
+    $securityAlertAlert = Alert::factory()
+        ->active()
+        ->securityAlertCritical()
+        ->for(SecurityAlert::factory()->for($repository), 'subject')
+        ->create();
+    $this->actingAs(User::factory()->create(), AuthenticationProvider::GUARD);
+
+    $response = $this->get(route(RouteName::REPOSITORY, $repository));
+
+    $response->assertViewHas('alerts', static function (AlertCollection $viewAlerts) use ($securityAlertAlert): bool {
+        return $viewAlerts->sole()->id->equals($securityAlertAlert->id);
+    });
+});
+
 test('show leaves out the alerts of the repository that are marked done', function (): void {
     $repository = Repository::factory()->create();
     Alert::factory()

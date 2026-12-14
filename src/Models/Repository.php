@@ -23,6 +23,7 @@ use Maarheeze\Compass\Collections\SiteCollection;
 use Maarheeze\Compass\Collector\DependabotSecurityUpdates\DependabotSecurityUpdatesState;
 use Maarheeze\Compass\Collector\Repositories\RepositoryVisibility;
 use Maarheeze\Compass\Database\Factories\RepositoryFactory;
+use Maarheeze\Compass\Models\Builders\AlertBuilder;
 use Maarheeze\Compass\Models\Builders\RepositoryBuilder;
 use Maarheeze\Compass\Models\Concerns\HasAlerts;
 use Maarheeze\Compass\Models\Concerns\HasMissingState;
@@ -191,6 +192,11 @@ class Repository extends Model implements AlertSubject
     public function getTable(): string
     {
         return 'compass_repositories';
+    }
+
+    public function alertsIncludingChildren(): AlertBuilder
+    {
+        return Alert::query()->ofRepository($this);
     }
 
     public function compareUrl(string $baseCommitHash): ?string

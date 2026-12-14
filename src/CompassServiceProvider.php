@@ -36,6 +36,7 @@ use Maarheeze\Compass\Http\ItemsPerPage;
 use Maarheeze\Compass\Http\RouteName;
 use Maarheeze\Compass\Models\Repository;
 use Maarheeze\Compass\Models\Run;
+use Maarheeze\Compass\Models\SecurityAlert;
 use Maarheeze\Compass\Models\Server;
 use Maarheeze\Compass\Models\ServerMonitor;
 use Maarheeze\Compass\Models\Site;
@@ -159,6 +160,7 @@ class CompassServiceProvider extends ServiceProvider
 
         Relation::morphMap([
             'repository' => Repository::class,
+            'security-alert' => SecurityAlert::class,
             'server' => Server::class,
             'server-monitor' => ServerMonitor::class,
             'site' => Site::class,

@@ -100,3 +100,18 @@ test('security alerts tab leaves out the closed security alerts of the repositor
     expect($securityAlertsTab->count)
         ->toBe(0);
 });
+
+test('overview tab counts the alerts of the security alerts of the repository', function (): void {
+    $repository = Repository::factory()->create();
+    Alert::factory()
+        ->active()
+        ->securityAlertCritical()
+        ->for(SecurityAlert::factory()->for($repository), 'subject')
+        ->create();
+
+    $repositoryTabs = $this->application()->make(RepositoryTabs::class, ['repository' => $repository]);
+
+    $overviewTab = Assert::isInstanceOf($repositoryTabs->tabs->firstWhere('url', route(RouteName::REPOSITORY, $repository)), NavigationTab::class);
+    expect($overviewTab->count)
+        ->toBe(1);
+});

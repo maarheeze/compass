@@ -31,6 +31,7 @@ use Maarheeze\Compass\Alerts\Listeners\Npm\EvaluateNpmWarningOnPackageLockChange
 use Maarheeze\Compass\Alerts\Listeners\PostAlertToSlack;
 use Maarheeze\Compass\Alerts\Listeners\Repository\EvaluateRepositoryMissingOnRepositoriesCollected;
 use Maarheeze\Compass\Alerts\Listeners\Repository\EvaluateRepositoryMissingOnRepositoryMissingIgnored;
+use Maarheeze\Compass\Alerts\Listeners\SecurityAlert\EvaluateSecurityAlerts;
 use Maarheeze\Compass\Alerts\Listeners\SendAlertNotifications;
 use Maarheeze\Compass\Alerts\Listeners\Server\EvaluateServerMonitorAlertOnServerMonitorsCollected;
 use Maarheeze\Compass\Alerts\Listeners\Server\EvaluateServerMonitorMissingOnServerMonitorsCollected;
@@ -59,6 +60,8 @@ use Maarheeze\Compass\Alerts\Types\DependabotSecurityUpdatesOff;
 use Maarheeze\Compass\Alerts\Types\DependabotUpdateFailed;
 use Maarheeze\Compass\Alerts\Types\NpmWithoutLock;
 use Maarheeze\Compass\Alerts\Types\RepositoryMissing;
+use Maarheeze\Compass\Alerts\Types\SecurityAlertCritical;
+use Maarheeze\Compass\Alerts\Types\SecurityAlertWarning;
 use Maarheeze\Compass\Alerts\Types\ServerMonitorAlert;
 use Maarheeze\Compass\Alerts\Types\ServerMonitorMissing;
 use Maarheeze\Compass\Alerts\Types\SiteBehind;
@@ -83,6 +86,7 @@ use Maarheeze\Compass\Collector\Events\PackageJsonChanged;
 use Maarheeze\Compass\Collector\Events\PackageLockChanged;
 use Maarheeze\Compass\Collector\Events\RepositoriesCollected;
 use Maarheeze\Compass\Collector\Events\RepositoryMissingIgnored;
+use Maarheeze\Compass\Collector\Events\SecurityAlertsCollected;
 use Maarheeze\Compass\Collector\Events\ServerMonitorsCollected;
 use Maarheeze\Compass\Collector\Events\SiteEndpointChecked;
 use Maarheeze\Compass\Collector\Events\SiteInspected;
@@ -125,6 +129,8 @@ class AlertProvider extends ServiceProvider
         $alertTypes->register(new SiteLogEntryNotice());
         $alertTypes->register(new ServerMonitorAlert());
         $alertTypes->register(new ServerMonitorMissing());
+        $alertTypes->register(new SecurityAlertCritical());
+        $alertTypes->register(new SecurityAlertWarning());
 
         Alert::addGlobalScope(new RegisteredAlertTypes($alertTypes));
         AlertCheck::addGlobalScope(new RegisteredAlertTypes($alertTypes));
@@ -165,6 +171,7 @@ class AlertProvider extends ServiceProvider
         $events->listen(SiteProcessesCollected::class, EvaluateSiteQueueWorkerNotRunningOnSiteProcessesCollected::class);
         $events->listen(ServerMonitorsCollected::class, EvaluateServerMonitorAlertOnServerMonitorsCollected::class);
         $events->listen(ServerMonitorsCollected::class, EvaluateServerMonitorMissingOnServerMonitorsCollected::class);
+        $events->listen(SecurityAlertsCollected::class, EvaluateSecurityAlerts::class);
 
         if ($configuration->get('compass.slack.webhook_url') !== null && $configuration->get('compass.slack.alert_level') !== null) {
             $events->listen(AlertOpened::class, PostAlertToSlack::class);

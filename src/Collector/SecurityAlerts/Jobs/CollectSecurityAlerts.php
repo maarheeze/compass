@@ -6,10 +6,12 @@ namespace Maarheeze\Compass\Collector\SecurityAlerts\Jobs;
 
 use Illuminate\Bus\Batchable;
 use Illuminate\Bus\Queueable;
+use Illuminate\Contracts\Events\Dispatcher;
 use Illuminate\Queue\InteractsWithQueue;
 use Maarheeze\Compass\Collector\CollectingFailed;
 use Maarheeze\Compass\Collector\CollectorLogger;
 use Maarheeze\Compass\Collector\Concerns\RetriesWhileLocked;
+use Maarheeze\Compass\Collector\Events\SecurityAlertsCollected;
 use Maarheeze\Compass\Collector\LockedJob;
 use Maarheeze\Compass\Collector\RequestBudgetExhausted;
 use Maarheeze\Compass\Collector\SecurityAlerts\SecurityAlertsCollector;
@@ -36,6 +38,7 @@ class CollectSecurityAlerts implements LockedJob
      */
     public function handle(
         CollectorLogger $collectorLogger,
+        Dispatcher $events,
         SecurityAlertSynchroniser $securityAlertSynchroniser,
         SourceDrivers $sourceDrivers,
     ): void {
@@ -59,6 +62,8 @@ class CollectSecurityAlerts implements LockedJob
         }
 
         $securityAlertSynchroniser->markUncollectedClosed($this->source, $this->runId);
+
+        $events->dispatch(new SecurityAlertsCollected($this->source));
 
         $collectorLogger->info('Security alerts collector ended');
     }

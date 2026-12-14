@@ -13,6 +13,8 @@ use Maarheeze\Compass\Alerts\Types\DependabotSecurityUpdatesOff;
 use Maarheeze\Compass\Alerts\Types\DependabotUpdateFailed;
 use Maarheeze\Compass\Alerts\Types\NpmWithoutLock;
 use Maarheeze\Compass\Alerts\Types\RepositoryMissing;
+use Maarheeze\Compass\Alerts\Types\SecurityAlertCritical;
+use Maarheeze\Compass\Alerts\Types\SecurityAlertWarning;
 use Maarheeze\Compass\Alerts\Types\ServerMonitorAlert;
 use Maarheeze\Compass\Alerts\Types\ServerMonitorMissing;
 use Maarheeze\Compass\Alerts\Types\SiteBehind;
@@ -45,6 +47,8 @@ test('level is the level of the alert type', function (AlertType $alertType, Ale
     [new DependabotUpdateFailed(), AlertLevel::WARNING],
     [new NpmWithoutLock(), AlertLevel::WARNING],
     [new RepositoryMissing(), AlertLevel::NOTICE],
+    [new SecurityAlertCritical(), AlertLevel::CRITICAL],
+    [new SecurityAlertWarning(), AlertLevel::WARNING],
     [new ServerMonitorAlert(), AlertLevel::CRITICAL],
     [new ServerMonitorMissing(), AlertLevel::WARNING],
     [new SiteBehind(), AlertLevel::NOTICE],

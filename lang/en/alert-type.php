@@ -13,6 +13,8 @@ return [
     'dependabot-update-failed-provider-page' => 'Dependabot updates',
     'npm-without-lock' => 'package.json without package-lock.json',
     'repository-missing' => 'Repository is missing',
+    'security-alert-critical' => 'Security alert (critical or high)',
+    'security-alert-warning' => 'Security alert (medium or low)',
     'server-monitor-alert' => 'Server monitor alert',
     'server-monitor-missing' => 'Server monitor missing',
     'site-behind' => 'Site behind',

@@ -35,9 +35,14 @@ readonly class MissingRepositoryResolver
         $missingRepository = Repository::query()
             ->whereKey($repository->id)
             ->notCollected()
+            ->with('securityAlerts')
             ->firstOrFail();
 
         $this->connection->transaction(static function () use ($missingRepository): void {
+            foreach ($missingRepository->securityAlerts as $securityAlert) {
+                $securityAlert->delete();
+            }
+
             $missingRepository->delete();
         });
     }

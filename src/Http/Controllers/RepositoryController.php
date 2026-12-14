@@ -19,6 +19,7 @@ use Maarheeze\Compass\Http\IssueTypeOrder;
 use Maarheeze\Compass\Http\ItemsPerPage;
 use Maarheeze\Compass\Http\Requests\RepositoryFilterRequest;
 use Maarheeze\Compass\Http\RouteName;
+use Maarheeze\Compass\Models\Alert;
 use Maarheeze\Compass\Models\AlertCheck;
 use Maarheeze\Compass\Models\ComposerJsonPackage;
 use Maarheeze\Compass\Models\ComposerLockPackage;
@@ -130,8 +131,8 @@ readonly class RepositoryController
     {
         return $this->view->make('compass::repositories.show', [
             'alertChecks' => AlertCheck::query()->ofSubject($repository)->listed(),
-            'alerts' => $repository
-                ->alerts()
+            'alerts' => Alert::query()
+                ->ofRepository($repository)
                 ->notDone()
                 ->listed(),
             'kind' => $this->repositoryKindClassifier->classify($repository),

@@ -5,6 +5,7 @@ declare(strict_types=1);
 use Illuminate\Contracts\Translation\Translator;
 use Maarheeze\Compass\Http\RouteName;
 use Maarheeze\Compass\Models\Repository;
+use Maarheeze\Compass\Models\SecurityAlert;
 use Maarheeze\Compass\Models\Server;
 use Maarheeze\Compass\Models\ServerMonitor;
 use Maarheeze\Compass\Models\Site;
@@ -75,4 +76,15 @@ test('render renders the alert subject breadcrumb view', function (): void {
 
     expect($alertSubjectBreadcrumb->render()->name())
         ->toBe('compass::components.alert-subject-breadcrumb');
+});
+
+test('subject list url is the repository list for a security alert', function (): void {
+    $securityAlert = SecurityAlert::factory()
+        ->for(Repository::factory())
+        ->create();
+
+    $alertSubjectBreadcrumb = $this->application()->make(AlertSubjectBreadcrumb::class, ['alertSubject' => $securityAlert]);
+
+    expect($alertSubjectBreadcrumb->subjectListUrl)
+        ->toBe(route(RouteName::REPOSITORIES));
 });

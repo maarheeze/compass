@@ -10,6 +10,7 @@ use Maarheeze\Compass\Collector\Events\RepositoryMissingIgnored;
 use Maarheeze\Compass\Collector\Repositories\MissingRepositoryResolver;
 use Maarheeze\Compass\Models\Alert;
 use Maarheeze\Compass\Models\Repository;
+use Maarheeze\Compass\Models\SecurityAlert;
 use Psr\Clock\ClockInterface;
 use Symfony\Component\Clock\MockClock;
 
@@ -60,6 +61,31 @@ test('delete deletes the alerts of the missing repository', function (): void {
     $alert = Alert::factory()
         ->repositoryMissing()
         ->for($repository, 'subject')
+        ->create();
+
+    $missingRepositoryResolver = $this->application()->make(MissingRepositoryResolver::class);
+    $missingRepositoryResolver->delete($repository);
+
+    $this->assertModelMissing($alert);
+});
+
+test('delete deletes the security alerts of the missing repository', function (): void {
+    $repository = Repository::factory()->create(['missing_at' => fake()->dateTime()]);
+    $securityAlert = SecurityAlert::factory()
+        ->for($repository)
+        ->create();
+
+    $missingRepositoryResolver = $this->application()->make(MissingRepositoryResolver::class);
+    $missingRepositoryResolver->delete($repository);
+
+    $this->assertModelMissing($securityAlert);
+});
+
+test('delete deletes the alerts of the security alerts of the missing repository', function (): void {
+    $repository = Repository::factory()->create(['missing_at' => fake()->dateTime()]);
+    $alert = Alert::factory()
+        ->securityAlertCritical()
+        ->for(SecurityAlert::factory()->for($repository), 'subject')
         ->create();
 
     $missingRepositoryResolver = $this->application()->make(MissingRepositoryResolver::class);

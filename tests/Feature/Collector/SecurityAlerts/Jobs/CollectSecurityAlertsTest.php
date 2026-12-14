@@ -2,7 +2,10 @@
 
 declare(strict_types=1);
 
+use Illuminate\Contracts\Events\Dispatcher;
 use Illuminate\Http\Client\Factory as HttpFactory;
+use Illuminate\Support\Testing\Fakes\EventFake;
+use Maarheeze\Compass\Collector\Events\SecurityAlertsCollected;
 use Maarheeze\Compass\Collector\SecurityAlerts\Jobs\CollectSecurityAlerts;
 use Maarheeze\Compass\Models\SecurityAlert;
 use Maarheeze\Uuid\Uuid;
@@ -67,6 +70,33 @@ test('handle marks closed the security alerts of another run on the last page', 
         'id' => $securityAlert->id,
         'closed_at' => null,
     ]);
+});
+
+test('handle raises security alerts collected for the source', function (): void {
+    $source = fake()->slug();
+    $this->setConfiguration('compass.sources', [
+        $source => [
+            'driver' => 'github',
+            'organisation' => fake()->slug(),
+            'token' => fake()->sha1(),
+            'requests_per_minute' => fake()->numberBetween(10, 100),
+        ],
+    ]);
+    $eventFake = new EventFake($this->application()->make(Dispatcher::class));
+    $this->application()->instance(Dispatcher::class, $eventFake);
+    $this->application()
+        ->make(HttpFactory::class)
+        ->fake(['*' => HttpFactory::response([])]);
+
+    $collectSecurityAlerts = new CollectSecurityAlerts(Uuid::generate(), $source);
+    $this->application()->call([$collectSecurityAlerts, 'handle']);
+
+    $eventFake->assertDispatched(
+        SecurityAlertsCollected::class,
+        static function (SecurityAlertsCollected $securityAlertsCollected) use ($source): bool {
+            return $securityAlertsCollected->source === $source;
+        },
+    );
 });
 
 test('handle refuses a source without a security alerts collector', function (): void {

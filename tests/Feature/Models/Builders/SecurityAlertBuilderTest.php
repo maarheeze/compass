@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 use Illuminate\Support\Collection;
 use Maarheeze\Compass\Collector\SecurityAlerts\SecurityAlertSeverity;
+use Maarheeze\Compass\Models\Repository;
 use Maarheeze\Compass\Models\SecurityAlert;
 use Maarheeze\Uuid\Uuid;
 use Webmozart\Assert\Assert;
@@ -138,5 +139,29 @@ test('open leaves out a closed security alert', function (): void {
         ->get();
 
     expect($openSecurityAlerts)
+        ->toBeEmpty();
+});
+
+test('linked to repository keeps a security alert of a stored repository', function (): void {
+    $securityAlert = SecurityAlert::factory()
+        ->for(Repository::factory())
+        ->create();
+
+    $securityAlertsLinkedToRepository = SecurityAlert::query()
+        ->linkedToRepository()
+        ->get();
+
+    expect($securityAlertsLinkedToRepository->sole()->is($securityAlert))
+        ->toBeTrue();
+});
+
+test('linked to repository leaves out a security alert without a stored repository', function (): void {
+    SecurityAlert::factory()->create(['repository_id' => null]);
+
+    $securityAlertsLinkedToRepository = SecurityAlert::query()
+        ->linkedToRepository()
+        ->get();
+
+    expect($securityAlertsLinkedToRepository)
         ->toBeEmpty();
 });

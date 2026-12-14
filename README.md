@@ -104,7 +104,7 @@ Compass collects from the sources listed under `sources` in `config/compass.php`
 
 ### GitHub
 
-Collects the repositories of an organisation, with their latest commit, composer, npm and Dependabot files, open issues, pull requests and Dependabot security alerts, the Actions runs that failed, and whether Dependabot security updates are on. Alerts on composer setups that need a look, missing Dependabot coverage, Dependabot entries that break the `dependabot` rules, failed Dependabot updates, Dependabot security updates that are off and repositories that disappeared.
+Collects the repositories of an organisation, with their latest commit, composer, npm and Dependabot files, open issues, pull requests and Dependabot security alerts, the Actions runs that failed, and whether Dependabot security updates are on. Alerts on composer setups that need a look, missing Dependabot coverage, Dependabot entries that break the `dependabot` rules, failed Dependabot updates, Dependabot security updates that are off, open security alerts and repositories that disappeared.
 
 ```php
 'sources' => [

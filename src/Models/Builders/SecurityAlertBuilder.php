@@ -27,6 +27,11 @@ class SecurityAlertBuilder extends Builder
         return Assert::isInstanceOf($listedSecurityAlerts, SecurityAlertCollection::class);
     }
 
+    public function linkedToRepository(): self
+    {
+        return $this->whereNotNull('repository_id');
+    }
+
     public function notReturnedByRun(Uuid $runId): self
     {
         return $this->whereNot('run_id', $runId);

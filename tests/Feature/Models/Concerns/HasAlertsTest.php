@@ -145,26 +145,26 @@ test('deleting a subject keeps the alert checks of another subject', function (M
 ]);
 
 test('alerts including children keeps an alert of the subject', function (): void {
-    $repository = Repository::factory()->create();
-    $repositoryAlert = Alert::factory()
-        ->repositoryMissing()
-        ->for($repository, 'subject')
+    $siteEndpoint = SiteEndpoint::factory()->create();
+    $siteEndpointAlert = Alert::factory()
+        ->siteEndpointDown()
+        ->for($siteEndpoint, 'subject')
         ->create();
 
-    $alertsIncludingChildren = $repository
+    $alertsIncludingChildren = $siteEndpoint
         ->alertsIncludingChildren()
         ->get();
 
-    expect($alertsIncludingChildren->sole()->is($repositoryAlert))
+    expect($alertsIncludingChildren->sole()->is($siteEndpointAlert))
         ->toBeTrue();
 });
 
 test('alerts including children leaves out the alerts of another subject', function (): void {
     Alert::factory()
-        ->repositoryMissing()
+        ->siteEndpointDown()
         ->create();
 
-    $alertsIncludingChildren = Repository::factory()
+    $alertsIncludingChildren = SiteEndpoint::factory()
         ->create()
         ->alertsIncludingChildren()
         ->get();
