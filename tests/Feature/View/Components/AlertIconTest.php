@@ -10,7 +10,7 @@ use Maarheeze\Compass\View\Components\AlertIcon;
 test('should render for a subject with an alert that is not done', function (): void {
     $repository = Repository::factory()->create();
     Alert::factory()
-        ->composerProjectWithoutLock()
+        ->composerNotAsRequired()
         ->active()
         ->for($repository, 'subject')
         ->create();
@@ -38,7 +38,7 @@ test('should render for a site with an alert of its report that is not done', fu
 test('should not render for a subject with only done alerts', function (): void {
     $repository = Repository::factory()->create();
     Alert::factory()
-        ->composerProjectWithoutLock()
+        ->composerNotAsRequired()
         ->done()
         ->for($repository, 'subject')
         ->create();
@@ -52,7 +52,7 @@ test('should not render for a subject with only done alerts', function (): void 
 test('alert level counts count the alerts of the subject that are not muted', function (): void {
     $repository = Repository::factory()->create();
     Alert::factory()
-        ->composerProjectWithoutLock()
+        ->composerNotAsRequired()
         ->active()
         ->for($repository, 'subject')
         ->create();
@@ -72,7 +72,7 @@ test('alert level counts count the alerts of the subject that are not muted', fu
 test('alert level counts are empty for a subject with only muted alerts', function (): void {
     $repository = Repository::factory()->create();
     Alert::factory()
-        ->composerProjectWithoutLock()
+        ->composerNotAsRequired()
         ->active()
         ->muted()
         ->for($repository, 'subject')

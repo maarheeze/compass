@@ -3,7 +3,8 @@
 declare(strict_types=1);
 
 use Maarheeze\Compass\Alerts\ConditionState;
-use Maarheeze\Compass\Alerts\Types\ComposerProjectWithoutLock;
+use Maarheeze\Compass\Alerts\Types\ComposerMinimumStabilityUnstable;
+use Maarheeze\Compass\Alerts\Types\ComposerNotAsRequired;
 use Maarheeze\Compass\Alerts\Types\SiteMissing;
 use Maarheeze\Compass\Models\Alert;
 use Maarheeze\Compass\Models\AlertCheck;
@@ -98,11 +99,11 @@ test('with alert muted is null for a check whose subject has an alert of another
     $alert = Alert::factory()
         ->active()
         ->muted()
-        ->composerLibraryWithLock()
+        ->composerNotAsRequired()
         ->create();
     AlertCheck::factory()
         ->for($alert->subject, 'subject')
-        ->create(['alert_type_identifier' => new ComposerProjectWithoutLock()->identifier()]);
+        ->create(['alert_type_identifier' => new ComposerMinimumStabilityUnstable()->identifier()]);
 
     $alertCheck = AlertCheck::query()
         ->withAlertMuted()
@@ -116,7 +117,7 @@ test('with alert muted is null for a check of a subject other than the alert', f
     $alert = Alert::factory()
         ->active()
         ->muted()
-        ->composerLibraryWithLock()
+        ->composerNotAsRequired()
         ->create();
     AlertCheck::factory()
         ->for(Repository::factory(), 'subject')
@@ -135,13 +136,13 @@ test('listed is the checks ordered by alert type', function (): void {
         'alert_type_identifier' => new SiteMissing()->identifier(),
         'condition' => ConditionState::ACTIVE,
     ]);
-    $projectWithoutLockCheck = AlertCheck::factory()->create([
-        'alert_type_identifier' => new ComposerProjectWithoutLock()->identifier(),
+    $composerNotAsRequiredCheck = AlertCheck::factory()->create([
+        'alert_type_identifier' => new ComposerNotAsRequired()->identifier(),
         'condition' => ConditionState::ACTIVE,
     ]);
 
     $listedAlertChecks = AlertCheck::query()->listed();
 
     expect($listedAlertChecks->modelKeys())
-        ->toEqual([$projectWithoutLockCheck->getKey(), $siteMissingCheck->getKey()]);
+        ->toEqual([$composerNotAsRequiredCheck->getKey(), $siteMissingCheck->getKey()]);
 });

@@ -8,6 +8,7 @@ use Illuminate\Contracts\Bus\QueueingDispatcher;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Maarheeze\Compass\Alerts\ComposerWarningEvaluator;
 use Maarheeze\Compass\Alerts\Jobs\HandleConditionObservations;
+use Maarheeze\Compass\Collections\ConditionObservationCollection;
 use Maarheeze\Compass\Collector\Events\ComposerJsonChanged;
 
 readonly class EvaluateComposerWarningOnComposerJsonChanged implements ShouldQueue
@@ -20,8 +21,8 @@ readonly class EvaluateComposerWarningOnComposerJsonChanged implements ShouldQue
 
     public function handle(ComposerJsonChanged $composerJsonChanged): void
     {
-        $this->dispatcher->dispatch(new HandleConditionObservations(
-            $this->composerWarningEvaluator->conditionObservations($composerJsonChanged->repository),
-        ));
+        $this->dispatcher->dispatch(new HandleConditionObservations(new ConditionObservationCollection([
+            $this->composerWarningEvaluator->conditionObservation($composerJsonChanged->repository),
+        ])));
     }
 }

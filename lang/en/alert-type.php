@@ -3,12 +3,9 @@
 declare(strict_types=1);
 
 return [
-    'composer-library-with-lock' => 'Library with composer.lock',
     'composer-minimum-stability-unstable' => 'Minimum stability not stable',
+    'composer-not-as-required' => 'Composer not as required',
     'composer-php-constraint-below-sites' => 'PHP constraint lower than the sites run',
-    'composer-project-without-lock' => 'Project without composer.lock',
-    'composer-type-missing' => 'Composer type is missing',
-    'composer-type-unknown' => 'Composer type unknown',
     'dependabot-composer-not-as-required' => 'Dependabot not as required for Composer',
     'dependabot-npm-not-as-required' => 'Dependabot not as required for npm',
     'dependabot-security-updates-off' => 'Dependabot security updates off',

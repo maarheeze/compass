@@ -4,12 +4,9 @@ declare(strict_types=1);
 
 use Maarheeze\Compass\Alerts\AlertLevel;
 use Maarheeze\Compass\Alerts\AlertType;
-use Maarheeze\Compass\Alerts\Types\ComposerLibraryWithLock;
 use Maarheeze\Compass\Alerts\Types\ComposerMinimumStabilityUnstable;
+use Maarheeze\Compass\Alerts\Types\ComposerNotAsRequired;
 use Maarheeze\Compass\Alerts\Types\ComposerPhpConstraintBelowSites;
-use Maarheeze\Compass\Alerts\Types\ComposerProjectWithoutLock;
-use Maarheeze\Compass\Alerts\Types\ComposerTypeMissing;
-use Maarheeze\Compass\Alerts\Types\ComposerTypeUnknown;
 use Maarheeze\Compass\Alerts\Types\DependabotComposerNotAsRequired;
 use Maarheeze\Compass\Alerts\Types\DependabotNpmNotAsRequired;
 use Maarheeze\Compass\Alerts\Types\DependabotSecurityUpdatesOff;
@@ -40,12 +37,9 @@ test('level is the level of the alert type', function (AlertType $alertType, Ale
     expect($level)
         ->toBe($alertLevel);
 })->with([
-    [new ComposerLibraryWithLock(), AlertLevel::WARNING],
     [new ComposerMinimumStabilityUnstable(), AlertLevel::WARNING],
+    [new ComposerNotAsRequired(), AlertLevel::WARNING],
     [new ComposerPhpConstraintBelowSites(), AlertLevel::NOTICE],
-    [new ComposerProjectWithoutLock(), AlertLevel::WARNING],
-    [new ComposerTypeMissing(), AlertLevel::WARNING],
-    [new ComposerTypeUnknown(), AlertLevel::WARNING],
     [new DependabotComposerNotAsRequired(), AlertLevel::WARNING],
     [new DependabotNpmNotAsRequired(), AlertLevel::WARNING],
     [new DependabotSecurityUpdatesOff(), AlertLevel::WARNING],

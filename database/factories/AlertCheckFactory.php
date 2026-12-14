@@ -7,12 +7,9 @@ namespace Maarheeze\Compass\Database\Factories;
 use Illuminate\Database\Eloquent\Factories\Factory;
 use Maarheeze\Compass\Alerts\AlertType;
 use Maarheeze\Compass\Alerts\ConditionState;
-use Maarheeze\Compass\Alerts\Types\ComposerLibraryWithLock;
 use Maarheeze\Compass\Alerts\Types\ComposerMinimumStabilityUnstable;
+use Maarheeze\Compass\Alerts\Types\ComposerNotAsRequired;
 use Maarheeze\Compass\Alerts\Types\ComposerPhpConstraintBelowSites;
-use Maarheeze\Compass\Alerts\Types\ComposerProjectWithoutLock;
-use Maarheeze\Compass\Alerts\Types\ComposerTypeMissing;
-use Maarheeze\Compass\Alerts\Types\ComposerTypeUnknown;
 use Maarheeze\Compass\Alerts\Types\DependabotComposerNotAsRequired;
 use Maarheeze\Compass\Alerts\Types\DependabotNpmNotAsRequired;
 use Maarheeze\Compass\Alerts\Types\RepositoryMissing;
@@ -60,12 +57,9 @@ class AlertCheckFactory extends Factory
     public function definition(): array
     {
         $alertType = fake()->randomElement([
-            new ComposerLibraryWithLock(),
             new ComposerMinimumStabilityUnstable(),
+            new ComposerNotAsRequired(),
             new ComposerPhpConstraintBelowSites(),
-            new ComposerProjectWithoutLock(),
-            new ComposerTypeMissing(),
-            new ComposerTypeUnknown(),
             new DependabotComposerNotAsRequired(),
             new DependabotNpmNotAsRequired(),
             new RepositoryMissing(),

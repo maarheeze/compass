@@ -7,11 +7,11 @@ namespace Maarheeze\Compass\Alerts\Types;
 use Maarheeze\Compass\Alerts\AlertLevel;
 use Maarheeze\Compass\Alerts\AlertType;
 
-readonly class ComposerProjectWithoutLock implements AlertType
+readonly class ComposerNotAsRequired implements AlertType
 {
     public function identifier(): string
     {
-        return 'composer-project-without-lock';
+        return 'composer-not-as-required';
     }
 
     public function level(): AlertLevel
@@ -26,6 +26,6 @@ readonly class ComposerProjectWithoutLock implements AlertType
 
     public function translationKey(): string
     {
-        return 'compass::alert-type.composer-project-without-lock';
+        return 'compass::alert-type.composer-not-as-required';
     }
 }

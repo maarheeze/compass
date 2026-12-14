@@ -33,17 +33,9 @@ readonly class ComposerWarningDetector
         };
     }
 
-    public function isApplicable(Repository $repository, ComposerWarning $composerWarning): bool
+    public function isApplicable(Repository $repository): bool
     {
-        if ($repository->composer_json_version === null || $repository->composerJson === null) {
-            return false;
-        }
-
-        return match ($composerWarning) {
-            ComposerWarning::LIBRARY_WITH_LOCK => $this->isRepositoryKind($repository, RepositoryKind::LIBRARY),
-            ComposerWarning::MISSING_TYPE, ComposerWarning::UNKNOWN_TYPE => true,
-            ComposerWarning::PROJECT_WITHOUT_LOCK => $this->isRepositoryKind($repository, RepositoryKind::PROJECT),
-        };
+        return $repository->composer_json_version !== null && $repository->composerJson !== null;
     }
 
     private function detectLibraryWarning(Repository $repository): ?ComposerWarning
@@ -71,10 +63,5 @@ readonly class ComposerWarningDetector
         }
 
         return ComposerWarning::UNKNOWN_TYPE;
-    }
-
-    private function isRepositoryKind(Repository $repository, RepositoryKind $repositoryKind): bool
-    {
-        return $this->repositoryKindClassifier->classify($repository) === $repositoryKind;
     }
 }

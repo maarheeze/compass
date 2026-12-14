@@ -3,19 +3,29 @@
 declare(strict_types=1);
 
 use Carbon\CarbonImmutable;
+use Maarheeze\Compass\Alerts\AlertReason;
 use Maarheeze\Compass\Alerts\ComposerWarningEvaluator;
-use Maarheeze\Compass\Alerts\ConditionObservation;
 use Maarheeze\Compass\Alerts\ConditionState;
-use Maarheeze\Compass\Alerts\Types\ComposerLibraryWithLock;
-use Maarheeze\Compass\Alerts\Types\ComposerProjectWithoutLock;
-use Maarheeze\Compass\Alerts\Types\ComposerTypeMissing;
-use Maarheeze\Compass\Alerts\Types\ComposerTypeUnknown;
+use Maarheeze\Compass\Alerts\Types\ComposerNotAsRequired;
+use Maarheeze\Compass\Analyser\Composer\ComposerWarning;
 use Maarheeze\Compass\Models\ComposerJson;
 use Maarheeze\Compass\Models\Repository;
 use Psr\Clock\ClockInterface;
 use Symfony\Component\Clock\MockClock;
 
-test('conditionObservations observes the detected composer warning active now', function (): void {
+test('conditionObservation observes composer not as required for the repository', function (): void {
+    $repository = Repository::factory()->create();
+
+    $composerWarningEvaluator = $this->application()->make(ComposerWarningEvaluator::class);
+    $conditionObservation = $composerWarningEvaluator->conditionObservation($repository);
+
+    expect($conditionObservation->alertType)
+        ->toBeInstanceOf(ComposerNotAsRequired::class)
+        ->and($conditionObservation->subject)
+        ->toBe($repository);
+});
+
+test('conditionObservation observes a detected composer warning active now with the warning as reason', function (): void {
     $now = CarbonImmutable::parse(fake()->iso8601());
     $this->application()->instance(ClockInterface::class, new MockClock($now));
     $repository = Repository::factory()->create([
@@ -28,24 +38,22 @@ test('conditionObservations observes the detected composer warning active now', 
     ]);
 
     $composerWarningEvaluator = $this->application()->make(ComposerWarningEvaluator::class);
-    $conditionObservations = $composerWarningEvaluator->conditionObservations($repository);
+    $conditionObservation = $composerWarningEvaluator->conditionObservation($repository);
 
-    $hasActiveObservation = $conditionObservations->contains(static function (ConditionObservation $conditionObservation) use ($now, $repository): bool {
-        return $conditionObservation->alertType instanceof ComposerProjectWithoutLock
-            && $conditionObservation->subject === $repository
-            && $conditionObservation->condition === ConditionState::ACTIVE
-            && $conditionObservation->observedAt->equalTo($now);
-    });
-    expect($hasActiveObservation)
+    $isReasonProjectWithoutLock = $conditionObservation->reason instanceof AlertReason
+        && $conditionObservation->reason->equals(new AlertReason(ComposerWarning::PROJECT_WITHOUT_LOCK->labelKey(), null));
+    expect($conditionObservation->condition)
+        ->toBe(ConditionState::ACTIVE)
+        ->and($isReasonProjectWithoutLock)
+        ->toBeTrue()
+        ->and($conditionObservation->observedAt->equalTo($now))
         ->toBeTrue();
 });
 
-test('conditionObservations observes the composer warnings that are not detected resolved now', function (string $alertTypeClass): void {
-    $now = CarbonImmutable::parse(fake()->iso8601());
-    $this->application()->instance(ClockInterface::class, new MockClock($now));
+test('conditionObservation observes a repository without a composer warning resolved without a reason', function (): void {
     $repository = Repository::factory()->create([
         'composer_json_version' => fake()->sha1(),
-        'composer_lock_version' => null,
+        'composer_lock_version' => fake()->sha1(),
     ]);
     ComposerJson::factory()->create([
         'repository_id' => $repository->id,
@@ -53,67 +61,25 @@ test('conditionObservations observes the composer warnings that are not detected
     ]);
 
     $composerWarningEvaluator = $this->application()->make(ComposerWarningEvaluator::class);
-    $conditionObservations = $composerWarningEvaluator->conditionObservations($repository);
+    $conditionObservation = $composerWarningEvaluator->conditionObservation($repository);
 
-    $hasResolvedObservation = $conditionObservations->contains(static function (ConditionObservation $conditionObservation) use ($alertTypeClass, $now, $repository): bool {
-        return $conditionObservation->alertType instanceof $alertTypeClass
-            && $conditionObservation->subject === $repository
-            && $conditionObservation->condition === ConditionState::RESOLVED
-            && $conditionObservation->observedAt->equalTo($now);
-    });
-    expect($hasResolvedObservation)
-        ->toBeTrue();
-})->with([
-    ComposerTypeMissing::class,
-    ComposerTypeUnknown::class,
-]);
-
-test('conditionObservations observes library with lock not applicable now for a project', function (): void {
-    $now = CarbonImmutable::parse(fake()->iso8601());
-    $this->application()->instance(ClockInterface::class, new MockClock($now));
-    $repository = Repository::factory()->create(['composer_json_version' => fake()->sha1()]);
-    ComposerJson::factory()->create([
-        'repository_id' => $repository->id,
-        'type' => 'project',
-    ]);
-
-    $composerWarningEvaluator = $this->application()->make(ComposerWarningEvaluator::class);
-    $conditionObservations = $composerWarningEvaluator->conditionObservations($repository);
-
-    $hasNotApplicableObservation = $conditionObservations->contains(static function (ConditionObservation $conditionObservation) use ($now, $repository): bool {
-        return $conditionObservation->alertType instanceof ComposerLibraryWithLock
-            && $conditionObservation->subject === $repository
-            && $conditionObservation->condition === ConditionState::NOT_APPLICABLE
-            && $conditionObservation->observedAt->equalTo($now);
-    });
-    expect($hasNotApplicableObservation)
-        ->toBeTrue();
+    expect($conditionObservation->condition)
+        ->toBe(ConditionState::RESOLVED)
+        ->and($conditionObservation->reason)
+        ->toBeNull();
 });
 
-test('conditionObservations observes every composer warning not applicable now for a repository without a composer json', function (string $alertTypeClass): void {
-    $now = CarbonImmutable::parse(fake()->iso8601());
-    $this->application()->instance(ClockInterface::class, new MockClock($now));
+test('conditionObservation observes a repository without a composer json not applicable', function (): void {
     $repository = Repository::factory()->create(['composer_json_version' => null]);
 
     $composerWarningEvaluator = $this->application()->make(ComposerWarningEvaluator::class);
-    $conditionObservations = $composerWarningEvaluator->conditionObservations($repository);
+    $conditionObservation = $composerWarningEvaluator->conditionObservation($repository);
 
-    $hasNotApplicableObservation = $conditionObservations->contains(static function (ConditionObservation $conditionObservation) use ($alertTypeClass, $now, $repository): bool {
-        return $conditionObservation->alertType instanceof $alertTypeClass
-            && $conditionObservation->subject === $repository
-            && $conditionObservation->condition === ConditionState::NOT_APPLICABLE
-            && $conditionObservation->observedAt->equalTo($now);
-    });
-    expect($hasNotApplicableObservation)
-        ->toBeTrue();
-})->with([
-    ComposerLibraryWithLock::class,
-    ComposerTypeMissing::class,
-    ComposerProjectWithoutLock::class,
-    ComposerTypeUnknown::class,
-]);
+    expect($conditionObservation->condition)
+        ->toBe(ConditionState::NOT_APPLICABLE);
+});
 
-test('conditionObservations judges the composer json stored now, not one loaded before', function (): void {
+test('conditionObservation judges the composer json stored now, not one loaded before', function (): void {
     $repository = Repository::factory()->create([
         'composer_json_version' => fake()->sha1(),
         'composer_lock_version' => null,
@@ -125,12 +91,8 @@ test('conditionObservations judges the composer json stored now, not one loaded 
     ]);
 
     $composerWarningEvaluator = $this->application()->make(ComposerWarningEvaluator::class);
-    $conditionObservations = $composerWarningEvaluator->conditionObservations($repository);
+    $conditionObservation = $composerWarningEvaluator->conditionObservation($repository);
 
-    $hasActiveObservation = $conditionObservations->contains(static function (ConditionObservation $conditionObservation): bool {
-        return $conditionObservation->alertType instanceof ComposerProjectWithoutLock
-            && $conditionObservation->condition === ConditionState::ACTIVE;
-    });
-    expect($hasActiveObservation)
-        ->toBeTrue();
+    expect($conditionObservation->condition)
+        ->toBe(ConditionState::ACTIVE);
 });

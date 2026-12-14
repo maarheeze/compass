@@ -8,6 +8,7 @@ use Illuminate\Contracts\Bus\QueueingDispatcher;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Maarheeze\Compass\Alerts\ComposerWarningEvaluator;
 use Maarheeze\Compass\Alerts\Jobs\HandleConditionObservations;
+use Maarheeze\Compass\Collections\ConditionObservationCollection;
 use Maarheeze\Compass\Collector\Events\ComposerLockChanged;
 
 readonly class EvaluateComposerWarningOnComposerLockChanged implements ShouldQueue
@@ -20,8 +21,8 @@ readonly class EvaluateComposerWarningOnComposerLockChanged implements ShouldQue
 
     public function handle(ComposerLockChanged $composerLockChanged): void
     {
-        $this->dispatcher->dispatch(new HandleConditionObservations(
-            $this->composerWarningEvaluator->conditionObservations($composerLockChanged->repository),
-        ));
+        $this->dispatcher->dispatch(new HandleConditionObservations(new ConditionObservationCollection([
+            $this->composerWarningEvaluator->conditionObservation($composerLockChanged->repository),
+        ])));
     }
 }

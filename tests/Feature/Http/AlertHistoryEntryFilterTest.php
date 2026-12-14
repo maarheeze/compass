@@ -278,7 +278,7 @@ test('subject filter counts only the entries of the subject of the chosen entry 
     $repository = Repository::factory()->create();
     [$alertHistoryEntryType, $otherAlertHistoryEntryType] = new Collection(AlertHistoryEntryType::cases())->random(2)->all();
     $repositoryAlert = Alert::factory()
-        ->composerProjectWithoutLock()
+        ->composerNotAsRequired()
         ->for($repository, 'subject')
         ->create();
     AlertHistoryEntry::factory()
@@ -300,7 +300,7 @@ test('entry types filter counts only the entries of the subject', function (): v
     $repository = Repository::factory()->create();
     $alertHistoryEntryType = Assert::isInstanceOf(fake()->randomElement(AlertHistoryEntryType::cases()), AlertHistoryEntryType::class);
     $repositoryAlert = Alert::factory()
-        ->composerProjectWithoutLock()
+        ->composerNotAsRequired()
         ->for($repository, 'subject')
         ->create();
     AlertHistoryEntry::factory()

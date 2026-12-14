@@ -41,7 +41,7 @@ test('tabs count the rows of the repository on their page', function (): void {
     Alert::factory()
         ->count($alertCount)
         ->active()
-        ->composerProjectWithoutLock()
+        ->composerNotAsRequired()
         ->for($repository, 'subject')
         ->create();
     $issueCount = fake()->numberBetween(1, 3);
@@ -67,7 +67,7 @@ test('tabs count the rows of the repository on their page', function (): void {
 test('overview tab leaves out the alerts of the repository that are marked done', function (): void {
     $repository = Repository::factory()->create();
     Alert::factory()
-        ->composerProjectWithoutLock()
+        ->composerNotAsRequired()
         ->done()
         ->for($repository, 'subject')
         ->create();

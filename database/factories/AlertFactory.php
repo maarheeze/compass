@@ -7,11 +7,8 @@ namespace Maarheeze\Compass\Database\Factories;
 use Illuminate\Database\Eloquent\Factories\Factory;
 use Maarheeze\Compass\Alerts\AlertStatus;
 use Maarheeze\Compass\Alerts\ConditionState;
-use Maarheeze\Compass\Alerts\Types\ComposerLibraryWithLock;
 use Maarheeze\Compass\Alerts\Types\ComposerMinimumStabilityUnstable;
-use Maarheeze\Compass\Alerts\Types\ComposerProjectWithoutLock;
-use Maarheeze\Compass\Alerts\Types\ComposerTypeMissing;
-use Maarheeze\Compass\Alerts\Types\ComposerTypeUnknown;
+use Maarheeze\Compass\Alerts\Types\ComposerNotAsRequired;
 use Maarheeze\Compass\Alerts\Types\DependabotComposerNotAsRequired;
 use Maarheeze\Compass\Alerts\Types\DependabotNpmNotAsRequired;
 use Maarheeze\Compass\Alerts\Types\DependabotUpdateFailed;
@@ -54,11 +51,8 @@ class AlertFactory extends Factory
         Assert::isInstanceOf($alertFactoryWithState, static::class);
 
         $alertFactoryWithType = fake()->randomElement([
-            $alertFactoryWithState->composerLibraryWithLock(),
             $alertFactoryWithState->composerMinimumStabilityUnstable(),
-            $alertFactoryWithState->composerProjectWithoutLock(),
-            $alertFactoryWithState->composerTypeMissing(),
-            $alertFactoryWithState->composerTypeUnknown(),
+            $alertFactoryWithState->composerNotAsRequired(),
             $alertFactoryWithState->dependabotComposerNotAsRequired(),
             $alertFactoryWithState->dependabotNpmNotAsRequired(),
             $alertFactoryWithState->repositoryMissing(),
@@ -86,13 +80,6 @@ class AlertFactory extends Factory
         ]);
     }
 
-    public function composerLibraryWithLock(): static
-    {
-        return $this
-            ->state(['alert_type_identifier' => new ComposerLibraryWithLock()->identifier()])
-            ->for(Repository::factory(), 'subject');
-    }
-
     public function composerMinimumStabilityUnstable(): static
     {
         return $this
@@ -100,24 +87,10 @@ class AlertFactory extends Factory
             ->for(Repository::factory(), 'subject');
     }
 
-    public function composerProjectWithoutLock(): static
+    public function composerNotAsRequired(): static
     {
         return $this
-            ->state(['alert_type_identifier' => new ComposerProjectWithoutLock()->identifier()])
-            ->for(Repository::factory(), 'subject');
-    }
-
-    public function composerTypeMissing(): static
-    {
-        return $this
-            ->state(['alert_type_identifier' => new ComposerTypeMissing()->identifier()])
-            ->for(Repository::factory(), 'subject');
-    }
-
-    public function composerTypeUnknown(): static
-    {
-        return $this
-            ->state(['alert_type_identifier' => new ComposerTypeUnknown()->identifier()])
+            ->state(['alert_type_identifier' => new ComposerNotAsRequired()->identifier()])
             ->for(Repository::factory(), 'subject');
     }
 

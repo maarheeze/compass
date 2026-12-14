@@ -5,13 +5,9 @@ declare(strict_types=1);
 namespace Maarheeze\Compass\Alerts;
 
 use Carbon\CarbonImmutable;
-use Maarheeze\Compass\Alerts\Types\ComposerLibraryWithLock;
-use Maarheeze\Compass\Alerts\Types\ComposerProjectWithoutLock;
-use Maarheeze\Compass\Alerts\Types\ComposerTypeMissing;
-use Maarheeze\Compass\Alerts\Types\ComposerTypeUnknown;
-use Maarheeze\Compass\Analyser\Composer\ComposerWarning;
+use Maarheeze\Compass\Alerts\Types\ComposerNotAsRequired;
 use Maarheeze\Compass\Analyser\Composer\ComposerWarningDetector;
-use Maarheeze\Compass\Collections\ConditionObservationCollection;
+use Maarheeze\Compass\Collector\CollectorLogger;
 use Maarheeze\Compass\Models\Repository;
 use Psr\Clock\ClockInterface;
 
@@ -19,55 +15,50 @@ readonly class ComposerWarningEvaluator
 {
     public function __construct(
         private ClockInterface $clock,
+        private CollectorLogger $collectorLogger,
         private ComposerWarningDetector $composerWarningDetector,
     ) {
     }
 
-    public function conditionObservations(Repository $repository): ConditionObservationCollection
+    public function conditionObservation(Repository $repository): ConditionObservation
     {
         $repository->load('composerJson');
 
         $observedAt = CarbonImmutable::instance($this->clock->now());
-        $detectedComposerWarning = $this->composerWarningDetector->detect($repository);
 
-        $conditionObservations = new ConditionObservationCollection();
-
-        foreach (ComposerWarning::cases() as $composerWarning) {
-            $conditionObservations->push(new ConditionObservation(
-                $this->alertType($composerWarning),
+        if (!$this->composerWarningDetector->isApplicable($repository)) {
+            return new ConditionObservation(
+                new ComposerNotAsRequired(),
                 $repository,
-                $this->observedCondition($repository, $composerWarning, $detectedComposerWarning),
+                ConditionState::NOT_APPLICABLE,
                 null,
                 $observedAt,
-            ));
+            );
         }
 
-        return $conditionObservations;
-    }
+        $detectedComposerWarning = $this->composerWarningDetector->detect($repository);
 
-    private function alertType(ComposerWarning $composerWarning): AlertType
-    {
-        return match ($composerWarning) {
-            ComposerWarning::LIBRARY_WITH_LOCK => new ComposerLibraryWithLock(),
-            ComposerWarning::MISSING_TYPE => new ComposerTypeMissing(),
-            ComposerWarning::PROJECT_WITHOUT_LOCK => new ComposerProjectWithoutLock(),
-            ComposerWarning::UNKNOWN_TYPE => new ComposerTypeUnknown(),
-        };
-    }
-
-    private function observedCondition(
-        Repository $repository,
-        ComposerWarning $composerWarning,
-        ?ComposerWarning $detectedComposerWarning,
-    ): ConditionState {
-        if (!$this->composerWarningDetector->isApplicable($repository, $composerWarning)) {
-            return ConditionState::NOT_APPLICABLE;
+        if ($detectedComposerWarning === null) {
+            return new ConditionObservation(
+                new ComposerNotAsRequired(),
+                $repository,
+                ConditionState::RESOLVED,
+                null,
+                $observedAt,
+            );
         }
 
-        if ($composerWarning === $detectedComposerWarning) {
-            return ConditionState::ACTIVE;
-        }
+        $this->collectorLogger->debug('Composer not as required', [
+            'repository' => $repository->name,
+            'composer_warning' => $detectedComposerWarning->name,
+        ]);
 
-        return ConditionState::RESOLVED;
+        return new ConditionObservation(
+            new ComposerNotAsRequired(),
+            $repository,
+            ConditionState::ACTIVE,
+            new AlertReason($detectedComposerWarning->labelKey(), null),
+            $observedAt,
+        );
     }
 }

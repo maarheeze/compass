@@ -4,6 +4,14 @@ What to change when upgrading to the next major version, newest first.
 
 ## 3.x to 4.0
 
+### One Composer alert
+
+`ComposerNotAsRequired` replaces `ComposerLibraryWithLock`,
+`ComposerProjectWithoutLock`, `ComposerTypeMissing` and `ComposerTypeUnknown`:
+replace them where your own code uses them. `php artisan migrate` carries the
+open alerts over. If you override the package's translations, move the
+`alert-type` labels of the old identifiers to `composer-not-as-required`.
+
 ### One Dependabot alert per ecosystem
 
 `DependabotComposerNotAsRequired` and `DependabotNpmNotAsRequired` replace

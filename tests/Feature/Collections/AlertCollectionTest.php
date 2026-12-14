@@ -63,7 +63,7 @@ test('sorted by level is the alerts with the highest level first', function (): 
         ->siteEndpointDown()
         ->make();
     $warningAlert = Alert::factory()
-        ->composerTypeMissing()
+        ->composerNotAsRequired()
         ->make();
     $alerts = new AlertCollection([$noticeAlert, $criticalAlert, $warningAlert]);
 

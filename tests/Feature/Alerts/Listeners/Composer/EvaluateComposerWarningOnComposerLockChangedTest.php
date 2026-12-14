@@ -7,7 +7,7 @@ use Illuminate\Support\Testing\Fakes\BusFake;
 use Maarheeze\Compass\Alerts\ConditionObservation;
 use Maarheeze\Compass\Alerts\Jobs\HandleConditionObservations;
 use Maarheeze\Compass\Alerts\Listeners\Composer\EvaluateComposerWarningOnComposerLockChanged;
-use Maarheeze\Compass\Alerts\Types\ComposerProjectWithoutLock;
+use Maarheeze\Compass\Alerts\Types\ComposerNotAsRequired;
 use Maarheeze\Compass\Collector\Events\ComposerLockChanged;
 use Maarheeze\Compass\Models\Repository;
 
@@ -23,7 +23,7 @@ test('handle observes the changed repository', function (): void {
         HandleConditionObservations::class,
         static function (HandleConditionObservations $handleConditionObservations) use ($repository): bool {
             return $handleConditionObservations->conditionObservations->contains(static function (ConditionObservation $conditionObservation) use ($repository): bool {
-                return $conditionObservation->alertType instanceof ComposerProjectWithoutLock
+                return $conditionObservation->alertType instanceof ComposerNotAsRequired
                     && $conditionObservation->subject instanceof Repository
                     && $conditionObservation->subject->is($repository);
             });

@@ -5,8 +5,8 @@ declare(strict_types=1);
 use Carbon\CarbonImmutable;
 use Illuminate\Pagination\LengthAwarePaginator;
 use Maarheeze\Compass\Alerts\ConditionState;
-use Maarheeze\Compass\Alerts\Types\ComposerLibraryWithLock;
-use Maarheeze\Compass\Alerts\Types\ComposerProjectWithoutLock;
+use Maarheeze\Compass\Alerts\Types\ComposerMinimumStabilityUnstable;
+use Maarheeze\Compass\Alerts\Types\ComposerNotAsRequired;
 use Maarheeze\Compass\Analyser\Composer\RepositoryKind;
 use Maarheeze\Compass\Collections\AlertCheckCollection;
 use Maarheeze\Compass\Collections\AlertCollection;
@@ -205,16 +205,16 @@ test('show contains the alerts of the repository newest first', function (): voi
     $repository = Repository::factory()->create();
     $earlierAlert = Alert::factory()
         ->active()
-        ->composerProjectWithoutLock()
+        ->composerNotAsRequired()
         ->for($repository, 'subject')
         ->create(['created_at' => fake()->dateTimeBetween('-2 months', '-1 month')]);
     $laterAlert = Alert::factory()
         ->active()
-        ->composerProjectWithoutLock()
+        ->composerNotAsRequired()
         ->for($repository, 'subject')
         ->create(['created_at' => fake()->dateTimeBetween('-1 month')]);
     Alert::factory()
-        ->composerProjectWithoutLock()
+        ->composerNotAsRequired()
         ->create();
     $this->actingAs(User::factory()->create(), AuthenticationProvider::GUARD);
 
@@ -230,7 +230,7 @@ test('show contains the alerts of the repository newest first', function (): voi
 test('show leaves out the alerts of the repository that are marked done', function (): void {
     $repository = Repository::factory()->create();
     Alert::factory()
-        ->composerProjectWithoutLock()
+        ->composerNotAsRequired()
         ->done()
         ->for($repository, 'subject')
         ->create();
@@ -258,7 +258,7 @@ test('show links to the recent alerts of the repository', function (): void {
 test('show loads the assignee of the alerts of the repository', function (): void {
     $alert = Alert::factory()
         ->active()
-        ->composerProjectWithoutLock()
+        ->composerNotAsRequired()
         ->create();
     $this->actingAs(User::factory()->create(), AuthenticationProvider::GUARD);
 
@@ -274,13 +274,13 @@ test('show contains the checks of the repository that apply', function (): void 
     $applicableAlertCheck = AlertCheck::factory()
         ->for($repository, 'subject')
         ->create([
-            'alert_type_identifier' => new ComposerLibraryWithLock()->identifier(),
+            'alert_type_identifier' => new ComposerNotAsRequired()->identifier(),
             'condition' => fake()->randomElement([ConditionState::ACTIVE, ConditionState::RESOLVED]),
         ]);
     AlertCheck::factory()
         ->for($repository, 'subject')
         ->create([
-            'alert_type_identifier' => new ComposerProjectWithoutLock()->identifier(),
+            'alert_type_identifier' => new ComposerMinimumStabilityUnstable()->identifier(),
             'condition' => ConditionState::NOT_APPLICABLE,
         ]);
     AlertCheck::factory()
@@ -302,7 +302,7 @@ test('show loads whether the alerts of the checks of the repository are muted', 
     $alert = Alert::factory()
         ->active()
         ->muted()
-        ->composerLibraryWithLock()
+        ->composerNotAsRequired()
         ->create();
     AlertCheck::factory()
         ->for($alert->subject, 'subject')

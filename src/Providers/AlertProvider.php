@@ -51,12 +51,9 @@ use Maarheeze\Compass\Alerts\Listeners\SiteReport\EvaluateSiteReportIncorrect;
 use Maarheeze\Compass\Alerts\Listeners\SiteReport\EvaluateSiteReportUnauthorised;
 use Maarheeze\Compass\Alerts\Listeners\SiteReport\EvaluateSiteSchedulerNotRunning;
 use Maarheeze\Compass\Alerts\SiteBehindEvaluator;
-use Maarheeze\Compass\Alerts\Types\ComposerLibraryWithLock;
 use Maarheeze\Compass\Alerts\Types\ComposerMinimumStabilityUnstable;
+use Maarheeze\Compass\Alerts\Types\ComposerNotAsRequired;
 use Maarheeze\Compass\Alerts\Types\ComposerPhpConstraintBelowSites;
-use Maarheeze\Compass\Alerts\Types\ComposerProjectWithoutLock;
-use Maarheeze\Compass\Alerts\Types\ComposerTypeMissing;
-use Maarheeze\Compass\Alerts\Types\ComposerTypeUnknown;
 use Maarheeze\Compass\Alerts\Types\DependabotComposerNotAsRequired;
 use Maarheeze\Compass\Alerts\Types\DependabotNpmNotAsRequired;
 use Maarheeze\Compass\Alerts\Types\DependabotSecurityUpdatesOff;
@@ -106,12 +103,9 @@ class AlertProvider extends ServiceProvider
     public function boot(AlertTypes $alertTypes, ConfigurationRepository $configuration, Dispatcher $events): void
     {
         $alertTypes->register(new RepositoryMissing());
-        $alertTypes->register(new ComposerLibraryWithLock());
         $alertTypes->register(new ComposerMinimumStabilityUnstable());
+        $alertTypes->register(new ComposerNotAsRequired());
         $alertTypes->register(new ComposerPhpConstraintBelowSites());
-        $alertTypes->register(new ComposerProjectWithoutLock());
-        $alertTypes->register(new ComposerTypeMissing());
-        $alertTypes->register(new ComposerTypeUnknown());
         $alertTypes->register(new DependabotComposerNotAsRequired());
         $alertTypes->register(new DependabotNpmNotAsRequired());
         $alertTypes->register(new DependabotUpdateFailed());

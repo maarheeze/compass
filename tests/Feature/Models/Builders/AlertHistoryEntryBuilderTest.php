@@ -88,7 +88,7 @@ test('listed page loads the alert of the entries', function (): void {
 test('of alerts of is the entries of the alerts of the subject', function (): void {
     $repository = Repository::factory()->create();
     $repositoryAlert = Alert::factory()
-        ->composerProjectWithoutLock()
+        ->composerNotAsRequired()
         ->for($repository, 'subject')
         ->create();
     $repositoryAlertHistoryEntry = AlertHistoryEntry::factory()
