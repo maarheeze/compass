@@ -8,7 +8,7 @@ use Maarheeze\Compass\Models\SiteReport;
 test('alerts including children keeps an alert of a report of the site', function (): void {
     $siteReport = SiteReport::factory()->create();
     $siteReportAlert = Alert::factory()
-        ->siteDebugEnabled()
+        ->siteReportNotAsRequired()
         ->for($siteReport, 'subject')
         ->create();
 

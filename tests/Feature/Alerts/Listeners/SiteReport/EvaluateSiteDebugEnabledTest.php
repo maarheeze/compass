@@ -30,7 +30,7 @@ test('handle observes debug enabled now for a site in debug mode', function (): 
         static function (HandleConditionObservations $handleConditionObservations) use ($now, $siteReport): bool {
             return $handleConditionObservations->conditionObservations->contains(static function (ConditionObservation $conditionObservation) use ($now, $siteReport): bool {
                 return $conditionObservation->alertType instanceof SiteDebugEnabled
-                    && $conditionObservation->subject === $siteReport
+                    && $conditionObservation->subject === $siteReport->site
                     && $conditionObservation->condition === ConditionState::ACTIVE
                     && $conditionObservation->observedAt->equalTo($now);
             });
@@ -53,7 +53,7 @@ test('handle observes debug enabled resolved now for a site out of debug mode', 
         static function (HandleConditionObservations $handleConditionObservations) use ($now, $siteReport): bool {
             return $handleConditionObservations->conditionObservations->contains(static function (ConditionObservation $conditionObservation) use ($now, $siteReport): bool {
                 return $conditionObservation->alertType instanceof SiteDebugEnabled
-                    && $conditionObservation->subject === $siteReport
+                    && $conditionObservation->subject === $siteReport->site
                     && $conditionObservation->condition === ConditionState::RESOLVED
                     && $conditionObservation->observedAt->equalTo($now);
             });

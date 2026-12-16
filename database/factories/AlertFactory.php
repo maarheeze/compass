@@ -183,7 +183,7 @@ class AlertFactory extends Factory
     {
         return $this
             ->state(['alert_type_identifier' => new SiteDebugEnabled()->identifier()])
-            ->for(SiteReport::factory(), 'subject');
+            ->for(Site::factory(), 'subject');
     }
 
     public function siteDeploymentOverdue(): static
@@ -211,7 +211,7 @@ class AlertFactory extends Factory
     {
         return $this
             ->state(['alert_type_identifier' => new SiteNotInProduction()->identifier()])
-            ->for(SiteReport::factory(), 'subject');
+            ->for(Site::factory(), 'subject');
     }
 
     public function siteReportNotAsRequired(): static

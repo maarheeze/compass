@@ -73,7 +73,7 @@ test('delete deletes the alerts of the missing site', function (): void {
 test('delete deletes the alerts of the reports of the missing site', function (): void {
     $site = Site::factory()->create(['missing_at' => fake()->dateTime()]);
     $alert = Alert::factory()
-        ->siteDebugEnabled()
+        ->siteReportNotAsRequired()
         ->for(SiteReport::factory()->for($site), 'subject')
         ->create();
 

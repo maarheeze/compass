@@ -148,7 +148,7 @@ test('show contains the alerts of the site and its endpoints, newest first', fun
     $earlierAlert = Alert::factory()
         ->active()
         ->siteDebugEnabled()
-        ->for($siteEndpoint->siteReport, 'subject')
+        ->for($siteEndpoint->siteReport->site, 'subject')
         ->create(['created_at' => fake()->dateTimeBetween('-2 months', '-1 month')]);
     $laterAlert = Alert::factory()
         ->active()

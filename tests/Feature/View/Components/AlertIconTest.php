@@ -24,7 +24,7 @@ test('should render for a subject with an alert that is not done', function (): 
 test('should render for a site with an alert of its report that is not done', function (): void {
     $siteReport = SiteReport::factory()->create();
     Alert::factory()
-        ->siteDebugEnabled()
+        ->siteReportNotAsRequired()
         ->active()
         ->for($siteReport, 'subject')
         ->create();

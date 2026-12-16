@@ -32,7 +32,7 @@ readonly class EvaluateSiteLogEntries implements ShouldQueue
         $this->dispatcher->dispatch(new HandleConditionObservations(new ConditionObservationCollection([
             new ConditionObservation(
                 $this->alertType($siteLogEntryFound->alertLevel),
-                $siteLogEntryFound->siteReport,
+                $siteLogEntryFound->siteReport->site,
                 ConditionState::ACTIVE,
                 null,
                 CarbonImmutable::instance($this->clock->now()),

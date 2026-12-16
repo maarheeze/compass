@@ -161,7 +161,7 @@ test('of server leaves out an alert of a monitor of another server', function ()
 test('of site keeps an alert of a report of the site', function (): void {
     $siteReport = SiteReport::factory()->create();
     $siteReportAlert = Alert::factory()
-        ->siteDebugEnabled()
+        ->siteReportNotAsRequired()
         ->for($siteReport, 'subject')
         ->create();
 
@@ -178,7 +178,7 @@ test('of site leaves out the alerts of another site, its reports and its endpoin
         ->siteMissing()
         ->create();
     Alert::factory()
-        ->siteDebugEnabled()
+        ->siteReportNotAsRequired()
         ->create();
     Alert::factory()
         ->siteEndpointDown()
@@ -336,7 +336,7 @@ test('with subject loads the server of a server monitor subject', function (): v
 
 test('with subject loads the site of a site report subject', function (): void {
     Alert::factory()
-        ->siteDebugEnabled()
+        ->siteReportNotAsRequired()
         ->create();
 
     $alertWithSubject = Alert::query()

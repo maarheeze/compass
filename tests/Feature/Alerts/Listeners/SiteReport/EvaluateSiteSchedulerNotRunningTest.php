@@ -39,7 +39,7 @@ test('handle observes scheduler not running now for a site whose scheduler does 
         static function (HandleConditionObservations $handleConditionObservations) use ($now, $siteReport): bool {
             return $handleConditionObservations->conditionObservations->contains(static function (ConditionObservation $conditionObservation) use ($now, $siteReport): bool {
                 return $conditionObservation->alertType instanceof SiteSchedulerNotRunning
-                    && $conditionObservation->subject === $siteReport
+                    && $conditionObservation->subject === $siteReport->site
                     && $conditionObservation->condition === ConditionState::ACTIVE
                     && $conditionObservation->observedAt->equalTo($now);
             });
@@ -71,7 +71,7 @@ test('handle observes scheduler not running resolved now for a site whose schedu
         static function (HandleConditionObservations $handleConditionObservations) use ($now, $siteReport): bool {
             return $handleConditionObservations->conditionObservations->contains(static function (ConditionObservation $conditionObservation) use ($now, $siteReport): bool {
                 return $conditionObservation->alertType instanceof SiteSchedulerNotRunning
-                    && $conditionObservation->subject === $siteReport
+                    && $conditionObservation->subject === $siteReport->site
                     && $conditionObservation->condition === ConditionState::RESOLVED
                     && $conditionObservation->observedAt->equalTo($now);
             });
@@ -97,7 +97,7 @@ test('handle observes scheduler not running not applicable now for a site withou
         static function (HandleConditionObservations $handleConditionObservations) use ($now, $siteReport): bool {
             return $handleConditionObservations->conditionObservations->contains(static function (ConditionObservation $conditionObservation) use ($now, $siteReport): bool {
                 return $conditionObservation->alertType instanceof SiteSchedulerNotRunning
-                    && $conditionObservation->subject === $siteReport
+                    && $conditionObservation->subject === $siteReport->site
                     && $conditionObservation->condition === ConditionState::NOT_APPLICABLE
                     && $conditionObservation->observedAt->equalTo($now);
             });

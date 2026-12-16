@@ -33,7 +33,7 @@ test('handle observes the site log entry of the level as active now', function (
         static function (HandleConditionObservations $handleConditionObservations) use ($alertTypeClass, $now, $siteReport): bool {
             return $handleConditionObservations->conditionObservations->contains(static function (ConditionObservation $conditionObservation) use ($alertTypeClass, $now, $siteReport): bool {
                 return $conditionObservation->alertType instanceof $alertTypeClass
-                    && $conditionObservation->subject === $siteReport
+                    && $conditionObservation->subject === $siteReport->site
                     && $conditionObservation->condition === ConditionState::ACTIVE
                     && $conditionObservation->observedAt->equalTo($now);
             });

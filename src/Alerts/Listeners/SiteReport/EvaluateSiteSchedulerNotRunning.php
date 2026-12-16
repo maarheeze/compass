@@ -40,7 +40,7 @@ readonly class EvaluateSiteSchedulerNotRunning implements ShouldQueue
         $this->dispatcher->dispatch(new HandleConditionObservations(new ConditionObservationCollection([
             new ConditionObservation(
                 new SiteSchedulerNotRunning(),
-                $siteReport,
+                $siteReport->site,
                 $observedCondition,
                 $this->reason($schedulerHealth, $observedCondition),
                 CarbonImmutable::instance($this->clock->now()),

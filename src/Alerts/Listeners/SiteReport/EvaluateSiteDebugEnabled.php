@@ -35,7 +35,7 @@ readonly class EvaluateSiteDebugEnabled implements ShouldQueue
         $this->dispatcher->dispatch(new HandleConditionObservations(new ConditionObservationCollection([
             new ConditionObservation(
                 new SiteDebugEnabled(),
-                $siteReport,
+                $siteReport->site,
                 $this->observedCondition($siteReport),
                 null,
                 CarbonImmutable::instance($this->clock->now()),

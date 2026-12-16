@@ -30,7 +30,7 @@ test('delete deletes the site report', function (): void {
 test('delete deletes the alerts of the site report', function (): void {
     $siteReport = SiteReport::factory()->create();
     $alert = Alert::factory()
-        ->siteDebugEnabled()
+        ->siteReportNotAsRequired()
         ->for($siteReport, 'subject')
         ->create();
 
