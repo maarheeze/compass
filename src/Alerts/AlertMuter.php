@@ -6,8 +6,8 @@ namespace Maarheeze\Compass\Alerts;
 
 use Carbon\CarbonImmutable;
 use Illuminate\Database\ConnectionInterface;
+use LogicException;
 use Maarheeze\Compass\Models\Alert;
-use Maarheeze\Compass\Models\Builders\AlertBuilder;
 use Maarheeze\Compass\Models\User;
 use Psr\Clock\ClockInterface;
 use Throwable;
@@ -22,12 +22,12 @@ readonly class AlertMuter
 
     public function canMute(Alert $alert): bool
     {
-        return $this->muteableAlertQuery($alert)->exists();
+        return $alert->status !== AlertStatus::DONE && !$alert->is_muted;
     }
 
     public function canUnmute(Alert $alert): bool
     {
-        return $this->unmuteableAlertQuery($alert)->exists();
+        return $alert->is_muted;
     }
 
     /**
@@ -35,7 +35,11 @@ readonly class AlertMuter
      */
     public function mute(Alert $alert, User $user): void
     {
-        $mutedAlert = $this->muted($this->muteableAlertQuery($alert)->firstOrFail());
+        if (!$this->canMute($alert)) {
+            throw new LogicException('alert cannot be muted');
+        }
+
+        $mutedAlert = $this->muted($alert);
         $mutedAt = CarbonImmutable::instance($this->clock->now());
 
         $this->connection->transaction(static function () use ($mutedAlert, $mutedAt, $user): void {
@@ -61,7 +65,11 @@ readonly class AlertMuter
      */
     public function unmute(Alert $alert, User $user): void
     {
-        $unmutedAlert = $this->unmuted($this->unmuteableAlertQuery($alert)->firstOrFail());
+        if (!$this->canUnmute($alert)) {
+            throw new LogicException('alert cannot be unmuted');
+        }
+
+        $unmutedAlert = $this->unmuted($alert);
         $unmutedAt = CarbonImmutable::instance($this->clock->now());
 
         $this->connection->transaction(static function () use ($unmutedAlert, $unmutedAt, $user): void {
@@ -80,20 +88,5 @@ readonly class AlertMuter
         $unmutedAlert->is_muted = false;
 
         return $unmutedAlert;
-    }
-
-    private function muteableAlertQuery(Alert $alert): AlertBuilder
-    {
-        return Alert::query()
-            ->whereKey($alert->id)
-            ->notDone()
-            ->notMuted();
-    }
-
-    private function unmuteableAlertQuery(Alert $alert): AlertBuilder
-    {
-        return Alert::query()
-            ->whereKey($alert->id)
-            ->muted();
     }
 }

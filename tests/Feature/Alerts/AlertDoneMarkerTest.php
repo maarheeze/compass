@@ -3,7 +3,6 @@
 declare(strict_types=1);
 
 use Carbon\CarbonImmutable;
-use Illuminate\Database\Eloquent\ModelNotFoundException;
 use Maarheeze\Compass\Alerts\AlertDoneMarker;
 use Maarheeze\Compass\Alerts\AlertHistoryEntryType;
 use Maarheeze\Compass\Alerts\AlertStatus;
@@ -108,7 +107,7 @@ test('mark done refuses a done alert', function (): void {
 
     $alertDoneMarker = $this->application()->make(AlertDoneMarker::class);
     $alertDoneMarker->markDone($alert, User::factory()->create());
-})->throws(ModelNotFoundException::class);
+})->throws(LogicException::class);
 
 test('mark done makes the check of an alert that does not resolve automatically pass', function (): void {
     $alert = Alert::factory()

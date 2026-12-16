@@ -13,7 +13,6 @@ use Maarheeze\Compass\Models\ServerMonitor;
 use Maarheeze\Compass\Models\Site;
 use Maarheeze\Compass\Models\SiteEndpoint;
 use Maarheeze\Compass\Models\SiteReport;
-use Maarheeze\Compass\Models\User;
 use Webmozart\Assert\Assert;
 
 test('not done keeps an open alert', function (): void {
@@ -193,28 +192,6 @@ test('of site leaves out the alerts of another site, its reports and its endpoin
         ->toBeEmpty();
 });
 
-test('assigned keeps an assigned alert', function (): void {
-    $assignedAlert = Alert::factory()->create(['assignee_id' => User::factory()]);
-
-    $assignedAlerts = Alert::query()
-        ->assigned()
-        ->get();
-
-    expect($assignedAlerts->sole()->is($assignedAlert))
-        ->toBeTrue();
-});
-
-test('assigned leaves out an unassigned alert', function (): void {
-    Alert::factory()->create(['assignee_id' => null]);
-
-    $assignedAlerts = Alert::query()
-        ->assigned()
-        ->get();
-
-    expect($assignedAlerts)
-        ->toBeEmpty();
-});
-
 test('done keeps a done alert', function (): void {
     $doneAlert = Alert::factory()
         ->done()
@@ -238,40 +215,6 @@ test('done leaves out an open alert', function (): void {
         ->get();
 
     expect($doneAlerts)
-        ->toBeEmpty();
-});
-
-test('not assigned to keeps an unassigned alert', function (): void {
-    $unassignedAlert = Alert::factory()->create(['assignee_id' => null]);
-
-    $alertsNotAssignedToUser = Alert::query()
-        ->notAssignedTo(User::factory()->create())
-        ->get();
-
-    expect($alertsNotAssignedToUser->sole()->is($unassignedAlert))
-        ->toBeTrue();
-});
-
-test('not assigned to keeps an alert assigned to another user', function (): void {
-    $alertAssignedToAnotherUser = Alert::factory()->create(['assignee_id' => User::factory()]);
-
-    $alertsNotAssignedToUser = Alert::query()
-        ->notAssignedTo(User::factory()->create())
-        ->get();
-
-    expect($alertsNotAssignedToUser->sole()->is($alertAssignedToAnotherUser))
-        ->toBeTrue();
-});
-
-test('not assigned to leaves out an alert assigned to the user', function (): void {
-    $user = User::factory()->create();
-    Alert::factory()->create(['assignee_id' => $user->id]);
-
-    $alertsNotAssignedToUser = Alert::query()
-        ->notAssignedTo($user)
-        ->get();
-
-    expect($alertsNotAssignedToUser)
         ->toBeEmpty();
 });
 

@@ -2,6 +2,7 @@
 
 declare(strict_types=1);
 
+use Illuminate\Database\Connection;
 use Maarheeze\Compass\Collections\AlertCollection;
 use Maarheeze\Compass\Http\RouteName;
 use Maarheeze\Compass\Models\Alert;
@@ -80,4 +81,29 @@ test('show links to the recent alerts', function (): void {
     $response = $this->get(route(RouteName::DASHBOARD));
 
     $response->assertViewHas('recentAlertsUrl', route(RouteName::ALERTS));
+});
+
+test('show runs no more queries for three alerts than for one', function (): void {
+    Alert::factory()
+        ->active()
+        ->siteEndpointDown()
+        ->for(User::factory(), 'assignee')
+        ->create();
+    $this->actingAs(User::factory()->create(), AuthenticationProvider::GUARD);
+    $connection = $this->application()->make(Connection::class);
+    $connection->enableQueryLog();
+    $this->get(route(RouteName::DASHBOARD));
+    $queryCountForOneAlert = count($connection->getQueryLog());
+    Alert::factory()
+        ->count(2)
+        ->active()
+        ->siteEndpointDown()
+        ->for(User::factory(), 'assignee')
+        ->create();
+    $connection->flushQueryLog();
+
+    $this->get(route(RouteName::DASHBOARD));
+
+    expect(count($connection->getQueryLog()))
+        ->toBeLessThanOrEqual($queryCountForOneAlert);
 });

@@ -18,7 +18,6 @@ use Maarheeze\Compass\Models\ServerMonitor;
 use Maarheeze\Compass\Models\Site;
 use Maarheeze\Compass\Models\SiteEndpoint;
 use Maarheeze\Compass\Models\SiteReport;
-use Maarheeze\Compass\Models\User;
 use Webmozart\Assert\Assert;
 
 /**
@@ -26,11 +25,6 @@ use Webmozart\Assert\Assert;
  */
 class AlertBuilder extends SubjectBuilder
 {
-    public function assigned(): self
-    {
-        return $this->whereNotNull('assignee_id');
-    }
-
     public function done(): self
     {
         return $this->where('status', AlertStatus::DONE);
@@ -51,20 +45,6 @@ class AlertBuilder extends SubjectBuilder
                 ->get(),
             AlertCollection::class,
         );
-    }
-
-    public function muted(): self
-    {
-        return $this->where('is_muted', true);
-    }
-
-    public function notAssignedTo(User $user): self
-    {
-        return $this->where(static function (self $alertQuery) use ($user): void {
-            $alertQuery
-                ->whereNull('assignee_id')
-                ->orWhereNot('assignee_id', $user->id);
-        });
     }
 
     public function notDone(): self

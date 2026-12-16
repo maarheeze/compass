@@ -3,7 +3,6 @@
 declare(strict_types=1);
 
 use Carbon\CarbonImmutable;
-use Illuminate\Database\Eloquent\ModelNotFoundException;
 use Maarheeze\Compass\Alerts\AlertHistoryEntryType;
 use Maarheeze\Compass\Alerts\AlertReopener;
 use Maarheeze\Compass\Alerts\AlertStatus;
@@ -138,7 +137,7 @@ test('reopen refuses an alert that is not done', function (): void {
 
     $alertReopener = $this->application()->make(AlertReopener::class);
     $alertReopener->reopen($alert, User::factory()->create());
-})->throws(ModelNotFoundException::class);
+})->throws(LogicException::class);
 
 test('reopen refuses a done alert whose subject has an alert of that type that is not done', function (): void {
     $site = Site::factory()->create();
@@ -155,7 +154,7 @@ test('reopen refuses a done alert whose subject has an alert of that type that i
 
     $alertReopener = $this->application()->make(AlertReopener::class);
     $alertReopener->reopen($alert, User::factory()->create());
-})->throws(ModelNotFoundException::class);
+})->throws(LogicException::class);
 
 test('reopen makes the check of an alert that does not resolve automatically fail', function (): void {
     $alert = Alert::factory()

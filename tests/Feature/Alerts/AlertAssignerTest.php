@@ -3,7 +3,6 @@
 declare(strict_types=1);
 
 use Carbon\CarbonImmutable;
-use Illuminate\Database\Eloquent\ModelNotFoundException;
 use Maarheeze\Compass\Alerts\AlertAssigner;
 use Maarheeze\Compass\Alerts\AlertHistoryEntryType;
 use Maarheeze\Compass\Models\Alert;
@@ -129,7 +128,7 @@ test('assign to me refuses a done alert', function (): void {
 
     $alertAssigner = $this->application()->make(AlertAssigner::class);
     $alertAssigner->assignToMe($alert, User::factory()->create());
-})->throws(ModelNotFoundException::class);
+})->throws(LogicException::class);
 
 test('assign to me refuses an alert assigned to the user', function (): void {
     $user = User::factory()->create();
@@ -140,7 +139,7 @@ test('assign to me refuses an alert assigned to the user', function (): void {
 
     $alertAssigner = $this->application()->make(AlertAssigner::class);
     $alertAssigner->assignToMe($alert, $user);
-})->throws(ModelNotFoundException::class);
+})->throws(LogicException::class);
 
 test('unassign clears the assignee', function (): void {
     $alert = Alert::factory()
@@ -184,7 +183,7 @@ test('unassign refuses an alert without an assignee', function (): void {
 
     $alertAssigner = $this->application()->make(AlertAssigner::class);
     $alertAssigner->unassign($alert, User::factory()->create());
-})->throws(ModelNotFoundException::class);
+})->throws(LogicException::class);
 
 test('assigned to me is the alert with the user as its assignee', function (): void {
     $alert = Alert::factory()->create(['assignee_id' => null]);

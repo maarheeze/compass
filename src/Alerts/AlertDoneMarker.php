@@ -6,8 +6,8 @@ namespace Maarheeze\Compass\Alerts;
 
 use Carbon\CarbonImmutable;
 use Illuminate\Database\ConnectionInterface;
+use LogicException;
 use Maarheeze\Compass\Models\Alert;
-use Maarheeze\Compass\Models\Builders\AlertBuilder;
 use Maarheeze\Compass\Models\User;
 use Psr\Clock\ClockInterface;
 use Throwable;
@@ -23,7 +23,7 @@ readonly class AlertDoneMarker
 
     public function canMarkDone(Alert $alert): bool
     {
-        return $this->markableAlertQuery($alert)->exists();
+        return $alert->status !== AlertStatus::DONE;
     }
 
     /**
@@ -31,7 +31,11 @@ readonly class AlertDoneMarker
      */
     public function markDone(Alert $alert, User $user): void
     {
-        $doneAlert = $this->markedDone($this->markableAlertQuery($alert)->firstOrFail());
+        if (!$this->canMarkDone($alert)) {
+            throw new LogicException('alert cannot be marked done');
+        }
+
+        $doneAlert = $this->markedDone($alert);
         $manuallyResolvedAlertCheck = $this->manuallyResolvedAlertCheck;
 
         $this->connection->transaction(static function () use ($doneAlert, $manuallyResolvedAlertCheck, $user): void {
@@ -52,12 +56,5 @@ readonly class AlertDoneMarker
         $doneAlert->done_at = CarbonImmutable::instance($this->clock->now());
 
         return $doneAlert;
-    }
-
-    private function markableAlertQuery(Alert $alert): AlertBuilder
-    {
-        return Alert::query()
-            ->whereKey($alert->id)
-            ->notDone();
     }
 }

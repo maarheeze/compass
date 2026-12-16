@@ -6,8 +6,8 @@ namespace Maarheeze\Compass\Alerts;
 
 use Carbon\CarbonImmutable;
 use Illuminate\Database\ConnectionInterface;
+use LogicException;
 use Maarheeze\Compass\Models\Alert;
-use Maarheeze\Compass\Models\Builders\AlertBuilder;
 use Maarheeze\Compass\Models\User;
 use Psr\Clock\ClockInterface;
 use Throwable;
@@ -34,7 +34,11 @@ readonly class AlertAssigner
      */
     public function assignToMe(Alert $alert, User $user): void
     {
-        $assignedAlert = $this->assignedToMe($this->assignableAlertQuery($alert, $user)->firstOrFail(), $user);
+        if (!$this->canAssignToMe($alert, $user)) {
+            throw new LogicException('alert cannot be assigned');
+        }
+
+        $assignedAlert = $this->assignedToMe($alert, $user);
         $assignedAt = CarbonImmutable::instance($this->clock->now());
 
         $this->connection->transaction(static function () use ($assignedAlert, $assignedAt, $user): void {
@@ -49,12 +53,16 @@ readonly class AlertAssigner
 
     public function canAssignToMe(Alert $alert, User $user): bool
     {
-        return $this->assignableAlertQuery($alert, $user)->exists();
+        if ($alert->status === AlertStatus::DONE) {
+            return false;
+        }
+
+        return $alert->assignee_id === null || !$alert->assignee_id->equals($user->id);
     }
 
     public function canUnassign(Alert $alert): bool
     {
-        return $this->unassignableAlertQuery($alert)->exists();
+        return $alert->assignee_id !== null;
     }
 
     /**
@@ -62,7 +70,11 @@ readonly class AlertAssigner
      */
     public function unassign(Alert $alert, User $user): void
     {
-        $unassignedAlert = $this->unassigned($this->unassignableAlertQuery($alert)->firstOrFail());
+        if (!$this->canUnassign($alert)) {
+            throw new LogicException('alert cannot be unassigned');
+        }
+
+        $unassignedAlert = $this->unassigned($alert);
         $unassignedAt = CarbonImmutable::instance($this->clock->now());
 
         $this->connection->transaction(static function () use ($unassignedAlert, $unassignedAt, $user): void {
@@ -82,20 +94,5 @@ readonly class AlertAssigner
         $unassignedAlert->setRelation('assignee', null);
 
         return $unassignedAlert;
-    }
-
-    private function assignableAlertQuery(Alert $alert, User $user): AlertBuilder
-    {
-        return Alert::query()
-            ->whereKey($alert->id)
-            ->notDone()
-            ->notAssignedTo($user);
-    }
-
-    private function unassignableAlertQuery(Alert $alert): AlertBuilder
-    {
-        return Alert::query()
-            ->whereKey($alert->id)
-            ->assigned();
     }
 }

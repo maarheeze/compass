@@ -3,7 +3,6 @@
 declare(strict_types=1);
 
 use Carbon\CarbonImmutable;
-use Illuminate\Database\Eloquent\ModelNotFoundException;
 use Maarheeze\Compass\Alerts\AlertHistoryEntryType;
 use Maarheeze\Compass\Alerts\AlertMuter;
 use Maarheeze\Compass\Models\Alert;
@@ -114,7 +113,7 @@ test('mute refuses a done alert', function (): void {
 
     $alertMuter = $this->application()->make(AlertMuter::class);
     $alertMuter->mute($alert, User::factory()->create());
-})->throws(ModelNotFoundException::class);
+})->throws(LogicException::class);
 
 test('mute refuses a muted alert', function (): void {
     $alert = Alert::factory()
@@ -124,7 +123,7 @@ test('mute refuses a muted alert', function (): void {
 
     $alertMuter = $this->application()->make(AlertMuter::class);
     $alertMuter->mute($alert, User::factory()->create());
-})->throws(ModelNotFoundException::class);
+})->throws(LogicException::class);
 
 test('unmute unmutes the alert', function (): void {
     $alert = Alert::factory()
@@ -168,7 +167,7 @@ test('unmute refuses an alert that is not muted', function (): void {
 
     $alertMuter = $this->application()->make(AlertMuter::class);
     $alertMuter->unmute($alert, User::factory()->create());
-})->throws(ModelNotFoundException::class);
+})->throws(LogicException::class);
 
 test('muted is the alert muted', function (): void {
     $alert = Alert::factory()->create(['is_muted' => false]);

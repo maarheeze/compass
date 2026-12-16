@@ -6,8 +6,8 @@ namespace Maarheeze\Compass\Alerts;
 
 use Carbon\CarbonImmutable;
 use Illuminate\Database\ConnectionInterface;
+use LogicException;
 use Maarheeze\Compass\Models\Alert;
-use Maarheeze\Compass\Models\Builders\AlertBuilder;
 use Maarheeze\Compass\Models\User;
 use Psr\Clock\ClockInterface;
 use Throwable;
@@ -23,7 +23,15 @@ readonly class AlertReopener
 
     public function canReopen(Alert $alert): bool
     {
-        return $this->reopenableAlertQuery($alert)->exists();
+        if ($alert->status !== AlertStatus::DONE) {
+            return false;
+        }
+
+        return !Alert::query()
+            ->ofSameSubjectAs($alert)
+            ->ofSameTypeAs($alert)
+            ->notDone()
+            ->exists();
     }
 
     /**
@@ -31,7 +39,11 @@ readonly class AlertReopener
      */
     public function reopen(Alert $alert, User $user): void
     {
-        $reopenedAlert = $this->reopened($this->reopenableAlertQuery($alert)->firstOrFail());
+        if (!$this->canReopen($alert)) {
+            throw new LogicException('alert cannot be reopened');
+        }
+
+        $reopenedAlert = $this->reopened($alert);
         $reopenedAt = CarbonImmutable::instance($this->clock->now());
         $manuallyResolvedAlertCheck = $this->manuallyResolvedAlertCheck;
 
@@ -53,18 +65,5 @@ readonly class AlertReopener
         $reopenedAlert->done_at = null;
 
         return $reopenedAlert;
-    }
-
-    private function reopenableAlertQuery(Alert $alert): AlertBuilder
-    {
-        return Alert::query()
-            ->whereKey($alert->id)
-            ->done()
-            ->whereNotExists(
-                Alert::query()
-                    ->ofSameSubjectAs($alert)
-                    ->ofSameTypeAs($alert)
-                    ->notDone(),
-            );
     }
 }
