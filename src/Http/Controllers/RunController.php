@@ -11,6 +11,7 @@ use Illuminate\Contracts\View\Factory as ViewFactory;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Response;
+use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Routing\Redirector;
 use Maarheeze\Compass\Http\ItemsPerPage;
 use Maarheeze\Compass\Http\Requests\RunScheduledCommandRequest;
@@ -33,14 +34,21 @@ readonly class RunController
     ) {
     }
 
+    public function history(RunTypeFilterRequest $runTypeFilterRequest): View
+    {
+        return $this->view->make('compass::components.run-history', [
+            'failedJobsUrl' => $this->urlGenerator->route(RouteName::FAILED_JOBS->value),
+            'liveUrl' => $this->runHistoryLiveUrl($runTypeFilterRequest),
+            'runs' => $this->runHistory($runTypeFilterRequest->runTypeFilter()),
+        ]);
+    }
+
     public function index(RunTypeFilterRequest $runTypeFilterRequest): View
     {
         return $this->view->make('compass::runs.index', [
             'failedJobsUrl' => $this->urlGenerator->route(RouteName::FAILED_JOBS->value),
-            'runs' => $runTypeFilterRequest
-                ->runTypeFilter()
-                ->runs(Run::query())
-                ->listed($this->itemsPerPage),
+            'runHistoryLiveUrl' => $this->runHistoryLiveUrl($runTypeFilterRequest),
+            'runs' => $this->runHistory($runTypeFilterRequest->runTypeFilter()),
             'runTypesFilter' => RunTypeFilter::runTypesFilter(
                 Run::query()->runTypeFilterOptions($this->translator),
                 $this->translator,
@@ -58,5 +66,21 @@ readonly class RunController
         }
 
         return $this->redirector->route(RouteName::RUNS);
+    }
+
+    /**
+     * @return LengthAwarePaginator<int, Run>
+     */
+    private function runHistory(RunTypeFilter $runTypeFilter): LengthAwarePaginator
+    {
+        return $runTypeFilter
+            ->runs(Run::query())
+            ->listed($this->itemsPerPage)
+            ->withPath($this->urlGenerator->route(RouteName::RUNS->value));
+    }
+
+    private function runHistoryLiveUrl(RunTypeFilterRequest $runTypeFilterRequest): string
+    {
+        return $this->urlGenerator->route(RouteName::LIVE_RUNS->value, $runTypeFilterRequest->query->all());
     }
 }

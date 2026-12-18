@@ -226,3 +226,68 @@ test('index on a collector type keeps the collector type on the other pages', fu
         ]);
     });
 });
+
+test('index links the run history to its live url with the filter', function (): void {
+    $this->actingAs(User::factory()->create(), AuthenticationProvider::GUARD);
+
+    $response = $this->get(route(RouteName::RUNS, RunTypeFilter::collectorTypeRouteParameters(CollectorType::SITES)));
+
+    $response->assertViewHas('runHistoryLiveUrl', route(RouteName::LIVE_RUNS, RunTypeFilter::collectorTypeRouteParameters(CollectorType::SITES)));
+});
+
+test('history renders the run history', function (): void {
+    $this->actingAs(User::factory()->create(), AuthenticationProvider::GUARD);
+
+    $response = $this->get(route(RouteName::LIVE_RUNS));
+
+    $response->assertViewIs('compass::components.run-history');
+});
+
+test('history on a collector type contains only the runs of that collector', function (): void {
+    $sitesRun = Run::factory()->create(['collector' => CollectorType::SITES]);
+    Run::factory()->create(['collector' => CollectorType::REPOSITORIES]);
+    $this->actingAs(User::factory()->create(), AuthenticationProvider::GUARD);
+
+    $response = $this->get(route(RouteName::LIVE_RUNS, RunTypeFilter::collectorTypeRouteParameters(CollectorType::SITES)));
+
+    $response->assertViewHas('runs', static function (LengthAwarePaginator $viewRuns) use ($sitesRun): bool {
+        return Assert::isInstanceOf($viewRuns->sole(), Run::class)->is($sitesRun);
+    });
+});
+
+test('history links its other pages to the runs page with the filter', function (): void {
+    $this->actingAs(User::factory()->create(), AuthenticationProvider::GUARD);
+
+    $response = $this->get(route(RouteName::LIVE_RUNS, RunTypeFilter::collectorTypeRouteParameters(CollectorType::SITES)));
+
+    $response->assertViewHas('runs', static function (LengthAwarePaginator $viewRuns): bool {
+        return $viewRuns->url(2) === route(RouteName::RUNS, [
+            ...RunTypeFilter::collectorTypeRouteParameters(CollectorType::SITES),
+            'page' => 2,
+        ]);
+    });
+});
+
+test('history links the run history to its live url with the filter', function (): void {
+    $this->actingAs(User::factory()->create(), AuthenticationProvider::GUARD);
+
+    $response = $this->get(route(RouteName::LIVE_RUNS, RunTypeFilter::collectorTypeRouteParameters(CollectorType::SITES)));
+
+    $response->assertViewHas('liveUrl', route(RouteName::LIVE_RUNS, RunTypeFilter::collectorTypeRouteParameters(CollectorType::SITES)));
+});
+
+test('history links the runs to the failed jobs', function (): void {
+    $this->actingAs(User::factory()->create(), AuthenticationProvider::GUARD);
+
+    $response = $this->get(route(RouteName::LIVE_RUNS));
+
+    $response->assertViewHas('failedJobsUrl', route(RouteName::FAILED_JOBS));
+});
+
+test('history refuses an unknown collector type', function (): void {
+    $this->actingAs(User::factory()->create(), AuthenticationProvider::GUARD);
+
+    $response = $this->get(route(RouteName::LIVE_RUNS, [RunTypeFilter::COLLECTOR_PARAMETER => fake()->word()]));
+
+    $response->assertInvalid(RunTypeFilter::COLLECTOR_PARAMETER);
+});

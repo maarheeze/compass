@@ -31,6 +31,7 @@ enum RouteName: string
     case LIVE_NAVIGATION_DATA_TABS = 'compass.live.navigation.data-tabs';
     case LIVE_NAVIGATION_OPERATION_TABS = 'compass.live.navigation.operation-tabs';
     case LIVE_RECENT_ALERTS = 'compass.live.recent-alerts';
+    case LIVE_RUNS = 'compass.live.runs';
     case LIVE_REPOSITORY_ALERTS = 'compass.live.repository.alerts';
     case LIVE_SERVER_ALERTS = 'compass.live.server.alerts';
     case LIVE_SITE_ALERTS = 'compass.live.site.alerts';
