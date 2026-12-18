@@ -48,11 +48,6 @@ class AlertBuilder extends SubjectBuilder
         return $this->whereNot('status', AlertStatus::DONE);
     }
 
-    public function notMuted(): self
-    {
-        return $this->where('is_muted', false);
-    }
-
     public function ofSameSubjectAs(Alert $alert): self
     {
         return $this

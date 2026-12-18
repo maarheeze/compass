@@ -13,6 +13,7 @@ use Illuminate\View\Component;
 use Maarheeze\Compass\Alerts\AlertTypes;
 use Maarheeze\Compass\Authentication\AuthenticatedUser;
 use Maarheeze\Compass\Broadcasting\CompassChannel;
+use Maarheeze\Compass\Collections\AlertCollection;
 use Maarheeze\Compass\Collections\AlertLevelCountCollection;
 use Maarheeze\Compass\Collections\NavigationTabCollection;
 use Maarheeze\Compass\Http\RouteName;
@@ -48,15 +49,14 @@ class Navigation extends Component
         UrlGenerator $urlGenerator,
         private readonly ViewFactory $view,
     ) {
-        $this->alertLevelCounts = Alert::query()
-            ->notDone()
-            ->notMuted()
-            ->get()
+        $alertsNotDone = Assert::isInstanceOf(Alert::query()->notDone()->get(), AlertCollection::class);
+        $this->alertLevelCounts = $alertsNotDone
+            ->unmutedOpen()
             ->levelCounts($alertTypes);
         $this->channelName = CompassChannel::NAME;
         $this->dashboardUrl = $urlGenerator->route(RouteName::DASHBOARD->value);
         $this->dataTabs = $this->dataNavigationTabs($request, $translator, $urlGenerator);
-        $this->hasAlerts = Alert::query()->notDone()->exists();
+        $this->hasAlerts = $alertsNotDone->isNotEmpty();
         $this->logoutUrl = $urlGenerator->route(RouteName::LOGOUT->value);
         $this->operationTabs = $this->operationNavigationTabs($failedJobs, $request, $translator, $urlGenerator);
         $this->settingsUrl = $urlGenerator->route(RouteName::SETTINGS_EDIT->value);
