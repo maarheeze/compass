@@ -11,6 +11,7 @@ use Illuminate\Contracts\View\Factory as ViewFactory;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Response;
+use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Routing\Redirector;
 use Maarheeze\Compass\Alerts\AlertAssigner;
 use Maarheeze\Compass\Alerts\AlertConfirmation;
@@ -20,6 +21,7 @@ use Maarheeze\Compass\Alerts\AlertMuter;
 use Maarheeze\Compass\Alerts\AlertReopener;
 use Maarheeze\Compass\Alerts\AlertTypes;
 use Maarheeze\Compass\Authentication\AuthenticatedUser;
+use Maarheeze\Compass\Http\AlertHistoryEntryFilter;
 use Maarheeze\Compass\Http\ItemsPerPage;
 use Maarheeze\Compass\Http\Requests\AlertActionRequest;
 use Maarheeze\Compass\Http\Requests\AlertHistoryEntryFilterRequest;
@@ -88,15 +90,14 @@ readonly class AlertController
         $alertHistoryEntryFilter = $alertHistoryEntryFilterRequest->alertHistoryEntryFilter($this->alertTypes);
 
         return $this->view->make('compass::alerts.index', [
-            'alertHistoryEntries' => $alertHistoryEntryFilter
-                ->alertHistoryEntries(AlertHistoryEntry::query())
-                ->listedPage($this->itemsPerPage),
+            'alertHistoryEntries' => $this->recentAlertHistoryEntries($alertHistoryEntryFilter),
             'alertTypesFilter' => $alertHistoryEntryFilter->alertTypesFilter(
                 AlertHistoryEntry::query(),
                 $this->alertTypes->alertTypes(),
                 $this->translator,
             ),
             'entryTypesFilter' => $alertHistoryEntryFilter->entryTypesFilter(AlertHistoryEntry::query(), $this->translator),
+            'recentAlertsLiveUrl' => $this->recentAlertsLiveUrl($alertHistoryEntryFilterRequest),
             'subjectFilter' => $alertHistoryEntryFilter->subjectFilter(AlertHistoryEntry::query(), $this->translator),
         ]);
     }
@@ -127,6 +128,16 @@ readonly class AlertController
             AlertHistoryEntryType::MUTED,
             $this->redirector->route(RouteName::ALERT, $alert),
         );
+    }
+
+    public function recent(AlertHistoryEntryFilterRequest $alertHistoryEntryFilterRequest): View
+    {
+        return $this->view->make('compass::components.recent-alerts', [
+            'alertHistoryEntries' => $this->recentAlertHistoryEntries(
+                $alertHistoryEntryFilterRequest->alertHistoryEntryFilter($this->alertTypes),
+            ),
+            'liveUrl' => $this->recentAlertsLiveUrl($alertHistoryEntryFilterRequest),
+        ]);
     }
 
     /**
@@ -195,5 +206,24 @@ readonly class AlertController
         $this->alertConfirmation->flash($performedEntryType);
 
         return $redirectResponse;
+    }
+
+    /**
+     * @return LengthAwarePaginator<int, AlertHistoryEntry>
+     */
+    private function recentAlertHistoryEntries(AlertHistoryEntryFilter $alertHistoryEntryFilter): LengthAwarePaginator
+    {
+        return $alertHistoryEntryFilter
+            ->alertHistoryEntries(AlertHistoryEntry::query())
+            ->listedPage($this->itemsPerPage)
+            ->withPath($this->urlGenerator->route(RouteName::ALERTS->value));
+    }
+
+    private function recentAlertsLiveUrl(AlertHistoryEntryFilterRequest $alertHistoryEntryFilterRequest): string
+    {
+        return $this->urlGenerator->route(
+            RouteName::LIVE_RECENT_ALERTS->value,
+            $alertHistoryEntryFilterRequest->query->all(),
+        );
     }
 }

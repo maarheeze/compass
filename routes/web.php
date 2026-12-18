@@ -43,6 +43,7 @@ Route::middleware('web')
 
             Route::prefix('/live')->group(static function (): void {
                 Route::get('/alerts', [DashboardController::class, 'alerts'])->name(RouteName::LIVE_DASHBOARD_ALERTS);
+                Route::get('/alerts/recent', [AlertController::class, 'recent'])->name(RouteName::LIVE_RECENT_ALERTS);
                 Route::get('/alerts/{alert}/details', [AlertController::class, 'details'])->name(RouteName::LIVE_ALERT_DETAILS);
                 Route::get('/alerts/{alert}/history', [AlertController::class, 'history'])->name(RouteName::LIVE_ALERT_HISTORY);
                 Route::get('/navigation/alert-button', [NavigationController::class, 'alertButton'])->name(RouteName::LIVE_NAVIGATION_ALERT_BUTTON);

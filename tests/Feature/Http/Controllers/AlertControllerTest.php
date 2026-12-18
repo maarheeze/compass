@@ -776,3 +776,70 @@ test('history links the history to its live url', function (): void {
 
     $response->assertViewHas('liveUrl', route(RouteName::LIVE_ALERT_HISTORY, $alert));
 });
+
+test('index links the recent alerts to their live url with the filter', function (): void {
+    $alertHistoryEntryType = Assert::isInstanceOf(fake()->randomElement(AlertHistoryEntryType::cases()), AlertHistoryEntryType::class);
+    $this->actingAs(User::factory()->create(), AuthenticationProvider::GUARD);
+
+    $response = $this->get(route(RouteName::ALERTS, AlertHistoryEntryFilter::entryTypeRouteParameters($alertHistoryEntryType)));
+
+    $response->assertViewHas(
+        'recentAlertsLiveUrl',
+        route(RouteName::LIVE_RECENT_ALERTS, AlertHistoryEntryFilter::entryTypeRouteParameters($alertHistoryEntryType)),
+    );
+});
+
+test('recent renders the recent alerts', function (): void {
+    $this->actingAs(User::factory()->create(), AuthenticationProvider::GUARD);
+
+    $response = $this->get(route(RouteName::LIVE_RECENT_ALERTS));
+
+    $response->assertViewIs('compass::components.recent-alerts');
+});
+
+test('recent on an entry type contains only the entries of that type', function (): void {
+    [$alertHistoryEntryType, $otherAlertHistoryEntryType] = new Collection(AlertHistoryEntryType::cases())->random(2)->all();
+    $alertHistoryEntry = AlertHistoryEntry::factory()->create(['type' => $alertHistoryEntryType]);
+    AlertHistoryEntry::factory()->create(['type' => $otherAlertHistoryEntryType]);
+    $this->actingAs(User::factory()->create(), AuthenticationProvider::GUARD);
+
+    $response = $this->get(route(RouteName::LIVE_RECENT_ALERTS, AlertHistoryEntryFilter::entryTypeRouteParameters($alertHistoryEntryType)));
+
+    $response->assertViewHas('alertHistoryEntries', static function (LengthAwarePaginator $viewAlertHistoryEntries) use ($alertHistoryEntry): bool {
+        return Assert::isInstanceOf($viewAlertHistoryEntries->sole(), AlertHistoryEntry::class)->is($alertHistoryEntry);
+    });
+});
+
+test('recent links its other pages to the alerts page with the filter', function (): void {
+    $alertHistoryEntryType = Assert::isInstanceOf(fake()->randomElement(AlertHistoryEntryType::cases()), AlertHistoryEntryType::class);
+    $this->actingAs(User::factory()->create(), AuthenticationProvider::GUARD);
+
+    $response = $this->get(route(RouteName::LIVE_RECENT_ALERTS, AlertHistoryEntryFilter::entryTypeRouteParameters($alertHistoryEntryType)));
+
+    $response->assertViewHas('alertHistoryEntries', static function (LengthAwarePaginator $viewAlertHistoryEntries) use ($alertHistoryEntryType): bool {
+        return $viewAlertHistoryEntries->url(2) === route(RouteName::ALERTS, [
+            ...AlertHistoryEntryFilter::entryTypeRouteParameters($alertHistoryEntryType),
+            'page' => 2,
+        ]);
+    });
+});
+
+test('recent links the recent alerts to their live url with the filter', function (): void {
+    $alertHistoryEntryType = Assert::isInstanceOf(fake()->randomElement(AlertHistoryEntryType::cases()), AlertHistoryEntryType::class);
+    $this->actingAs(User::factory()->create(), AuthenticationProvider::GUARD);
+
+    $response = $this->get(route(RouteName::LIVE_RECENT_ALERTS, AlertHistoryEntryFilter::entryTypeRouteParameters($alertHistoryEntryType)));
+
+    $response->assertViewHas(
+        'liveUrl',
+        route(RouteName::LIVE_RECENT_ALERTS, AlertHistoryEntryFilter::entryTypeRouteParameters($alertHistoryEntryType)),
+    );
+});
+
+test('recent refuses an unknown entry type', function (): void {
+    $this->actingAs(User::factory()->create(), AuthenticationProvider::GUARD);
+
+    $response = $this->get(route(RouteName::LIVE_RECENT_ALERTS, [AlertHistoryEntryFilter::ENTRY_TYPE_PARAMETER => fake()->word()]));
+
+    $response->assertInvalid(AlertHistoryEntryFilter::ENTRY_TYPE_PARAMETER);
+});
