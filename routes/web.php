@@ -44,6 +44,8 @@ Route::middleware('web')
             Route::prefix('/live')->group(static function (): void {
                 Route::get('/alerts', [DashboardController::class, 'alerts'])->name(RouteName::LIVE_DASHBOARD_ALERTS);
                 Route::get('/navigation/alert-button', [NavigationController::class, 'alertButton'])->name(RouteName::LIVE_NAVIGATION_ALERT_BUTTON);
+                Route::get('/navigation/data-tabs', [NavigationController::class, 'dataTabs'])->name(RouteName::LIVE_NAVIGATION_DATA_TABS);
+                Route::get('/navigation/operation-tabs', [NavigationController::class, 'operationTabs'])->name(RouteName::LIVE_NAVIGATION_OPERATION_TABS);
                 Route::get('/repositories/{repository}/alerts', [RepositoryController::class, 'alerts'])->name(RouteName::LIVE_REPOSITORY_ALERTS);
                 Route::get('/servers/{server}/alerts', [ServerController::class, 'alerts'])->name(RouteName::LIVE_SERVER_ALERTS);
                 Route::get('/sites/{site}/alerts', [SiteController::class, 'alerts'])->name(RouteName::LIVE_SITE_ALERTS);

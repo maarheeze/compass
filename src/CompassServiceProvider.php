@@ -50,6 +50,8 @@ use Maarheeze\Compass\Providers\ScheduleProvider;
 use Maarheeze\Compass\View\Components\Footer;
 use Maarheeze\Compass\View\Composers\NavigationAlertButtonComposer;
 use Maarheeze\Compass\View\Composers\NavigationComposer;
+use Maarheeze\Compass\View\Composers\NavigationDataTabsComposer;
+use Maarheeze\Compass\View\Composers\NavigationOperationTabsComposer;
 use Maarheeze\Compass\View\Composers\RepositoryFileTabsComposer;
 use Maarheeze\Compass\View\Composers\RepositoryTabsComposer;
 use Maarheeze\Compass\View\Composers\ServerTabsComposer;
@@ -169,6 +171,8 @@ class CompassServiceProvider extends ServiceProvider
         $this->loadViewsFrom(__DIR__ . '/../resources/views', 'compass');
         $viewFactory->composer('compass::components.navigation', NavigationComposer::class);
         $viewFactory->composer('compass::components.navigation-alert-button', NavigationAlertButtonComposer::class);
+        $viewFactory->composer('compass::components.navigation-data-tabs', NavigationDataTabsComposer::class);
+        $viewFactory->composer('compass::components.navigation-operation-tabs', NavigationOperationTabsComposer::class);
         $viewFactory->composer('compass::components.repository-file-tabs', RepositoryFileTabsComposer::class);
         $viewFactory->composer('compass::components.repository-tabs', RepositoryTabsComposer::class);
         $viewFactory->composer('compass::components.server-tabs', ServerTabsComposer::class);
