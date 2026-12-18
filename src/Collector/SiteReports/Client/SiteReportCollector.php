@@ -67,7 +67,7 @@ readonly class SiteReportCollector
 
     private function checksClient(Site $site): bool
     {
-        if ($site->clientSettings()->firstOrNew()->check === SiteClientSettingsCheck::ENABLED) {
+        if ($site->clientCheck() === SiteClientSettingsCheck::ENABLED) {
             $this->collectorLogger->debug('Site report asked for a site whose client check is enabled', [
                 'site' => $site->name,
             ]);

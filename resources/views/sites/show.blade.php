@@ -86,19 +86,7 @@
                         <x-compass::site-client-settings-edit-link :site="$site" />
                     </x-slot:action>
 
-                    <div data-compass-live-region="site-reports" class="space-y-3">
-                        @if ($clientCheck === $clientCheck::DISABLED)
-                            <dl>
-                                <x-compass::fact :label="__('compass::site-client-settings.check')">
-                                    <x-compass::enum-label :labelled-enum="$clientCheck" />
-                                </x-compass::fact>
-                            </dl>
-                        @elseif ($site->report !== null)
-                            <x-compass::site-report-details :site-report="$site->report" />
-                        @else
-                            <p>{{ __('compass::site-report.not_checked') }}</p>
-                        @endif
-                    </div>
+                    <x-compass::site-reports :site="$site" :client-check="$clientCheck" :live-url="$reportsLiveUrl" />
                 </x-compass::sidebar-section>
 
                 <p class="text-xs text-foreground-muted">

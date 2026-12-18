@@ -457,3 +457,60 @@ test('alerts links the alerts to their live url', function (): void {
 
     $response->assertViewHas('liveUrl', route(RouteName::LIVE_SITE_ALERTS, $site));
 });
+
+test('show links the reports to their live url', function (): void {
+    $site = Site::factory()->create();
+    $this->actingAs(User::factory()->create(), AuthenticationProvider::GUARD);
+
+    $response = $this->get(route(RouteName::SITE, $site));
+
+    $response->assertViewHas('reportsLiveUrl', route(RouteName::LIVE_SITE_REPORTS, $site));
+});
+
+test('reports renders the site reports', function (): void {
+    $this->actingAs(User::factory()->create(), AuthenticationProvider::GUARD);
+
+    $response = $this->get(route(RouteName::LIVE_SITE_REPORTS, Site::factory()->create()));
+
+    $response->assertViewIs('compass::components.site-reports');
+});
+
+test('reports contains the site', function (): void {
+    $site = Site::factory()->create();
+    $this->actingAs(User::factory()->create(), AuthenticationProvider::GUARD);
+
+    $response = $this->get(route(RouteName::LIVE_SITE_REPORTS, $site));
+
+    $response->assertViewHas('site', static function (Site $viewSite) use ($site): bool {
+        return $viewSite->is($site);
+    });
+});
+
+test('reports loads the report of the site', function (): void {
+    $siteReport = SiteReport::factory()->create();
+    $this->actingAs(User::factory()->create(), AuthenticationProvider::GUARD);
+
+    $response = $this->get(route(RouteName::LIVE_SITE_REPORTS, $siteReport->site));
+
+    $response->assertViewHas('site', static function (Site $viewSite): bool {
+        return $viewSite->relationLoaded('report');
+    });
+});
+
+test('reports contains the client check of the site', function (): void {
+    $siteClientSettings = SiteClientSettings::factory()->create();
+    $this->actingAs(User::factory()->create(), AuthenticationProvider::GUARD);
+
+    $response = $this->get(route(RouteName::LIVE_SITE_REPORTS, $siteClientSettings->site));
+
+    $response->assertViewHas('clientCheck', $siteClientSettings->check);
+});
+
+test('reports links the reports to their live url', function (): void {
+    $site = Site::factory()->create();
+    $this->actingAs(User::factory()->create(), AuthenticationProvider::GUARD);
+
+    $response = $this->get(route(RouteName::LIVE_SITE_REPORTS, $site));
+
+    $response->assertViewHas('liveUrl', route(RouteName::LIVE_SITE_REPORTS, $site));
+});

@@ -125,7 +125,7 @@ class InspectSite implements SubjectJob
 
     private function hasDisabledClientCheck(): bool
     {
-        return $this->site->clientSettings()->firstOrNew()->check === SiteClientSettingsCheck::DISABLED;
+        return $this->site->clientCheck() === SiteClientSettingsCheck::DISABLED;
     }
 
     private function isMissing(): bool

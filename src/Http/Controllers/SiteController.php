@@ -99,6 +99,17 @@ readonly class SiteController
         return $this->redirector->route(RouteName::SITE, $site);
     }
 
+    public function reports(Site $site): View
+    {
+        $site->load('report');
+
+        return $this->view->make('compass::components.site-reports', [
+            'clientCheck' => $site->clientCheck(),
+            'liveUrl' => $this->urlGenerator->route(RouteName::LIVE_SITE_REPORTS->value, $site),
+            'site' => $site,
+        ]);
+    }
+
     public function scheduledTasks(Site $site): View
     {
         return $this->view->make('compass::sites.scheduled-tasks', [
@@ -116,11 +127,12 @@ readonly class SiteController
                 ->ofSubject($site)
                 ->subjectListed(),
             'alertsLiveUrl' => $this->urlGenerator->route(RouteName::LIVE_SITE_ALERTS->value, $site),
-            'clientCheck' => $site->clientSettings()->firstOrNew()->check,
+            'clientCheck' => $site->clientCheck(),
             'recentAlertsUrl' => $this->urlGenerator->route(
                 RouteName::ALERTS->value,
                 AlertHistoryEntryFilter::siteRouteParameters($site),
             ),
+            'reportsLiveUrl' => $this->urlGenerator->route(RouteName::LIVE_SITE_REPORTS->value, $site),
             'site' => $site,
         ]);
     }

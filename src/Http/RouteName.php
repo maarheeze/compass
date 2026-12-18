@@ -33,6 +33,7 @@ enum RouteName: string
     case LIVE_REPOSITORY_ALERTS = 'compass.live.repository.alerts';
     case LIVE_SERVER_ALERTS = 'compass.live.server.alerts';
     case LIVE_SITE_ALERTS = 'compass.live.site.alerts';
+    case LIVE_SITE_REPORTS = 'compass.live.site.reports';
     case LOGIN = 'compass.login';
     case LOGOUT = 'compass.logout';
     case NPM_PACKAGE = 'compass.npm-package';

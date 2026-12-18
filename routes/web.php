@@ -51,6 +51,7 @@ Route::middleware('web')
                 Route::get('/repositories/{repository}/alerts', [RepositoryController::class, 'alerts'])->name(RouteName::LIVE_REPOSITORY_ALERTS);
                 Route::get('/servers/{server}/alerts', [ServerController::class, 'alerts'])->name(RouteName::LIVE_SERVER_ALERTS);
                 Route::get('/sites/{site}/alerts', [SiteController::class, 'alerts'])->name(RouteName::LIVE_SITE_ALERTS);
+                Route::get('/sites/{site}/reports', [SiteController::class, 'reports'])->name(RouteName::LIVE_SITE_REPORTS);
             });
 
             Route::get('/alerts', [AlertController::class, 'index'])->name(RouteName::ALERTS);
