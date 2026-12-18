@@ -136,21 +136,30 @@ class Navigation extends Component
         ]);
     }
 
+    private function failedJobCount(FailedJobs $failedJobs): ?int
+    {
+        if (!$failedJobs->isCountable()) {
+            return null;
+        }
+
+        $failedJobCount = $failedJobs->count();
+
+        return $failedJobCount > 0 ? $failedJobCount : null;
+    }
+
     private function operationNavigationTabs(
         FailedJobs $failedJobs,
         Request $request,
         Translator $translator,
         UrlGenerator $urlGenerator,
     ): NavigationTabCollection {
-        $failedJobCount = $failedJobs->all()->count();
-
         return new NavigationTabCollection([
             new NavigationTab(
                 $urlGenerator->route(RouteName::FAILED_JOBS->value),
                 Assert::string($translator->get('compass::navigation.failed_jobs')),
                 'compass::icons.alert',
                 $request->routeIs(RouteName::FAILED_JOBS->value),
-                $failedJobCount > 0 ? $failedJobCount : null,
+                $this->failedJobCount($failedJobs),
             ),
             new NavigationTab(
                 $urlGenerator->route(RouteName::RUNS->value),

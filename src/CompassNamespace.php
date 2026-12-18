@@ -11,6 +11,11 @@ readonly class CompassNamespace
 {
     public function contains(string $className): bool
     {
-        return str_starts_with($className, sprintf('%s\\', __NAMESPACE__));
+        return str_starts_with($className, sprintf('%s\\', $this->name()));
+    }
+
+    public function name(): string
+    {
+        return __NAMESPACE__;
     }
 }

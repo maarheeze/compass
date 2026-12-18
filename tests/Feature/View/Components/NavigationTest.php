@@ -2,7 +2,9 @@
 
 declare(strict_types=1);
 
+use Illuminate\Database\ConnectionResolverInterface;
 use Illuminate\Http\Request;
+use Illuminate\Queue\Failed\DatabaseUuidFailedJobProvider;
 use Illuminate\Queue\Failed\FileFailedJobProvider;
 use Illuminate\Routing\Route;
 use Illuminate\Routing\Router;
@@ -146,13 +148,20 @@ test('runs tab has no count', function (): void {
         ->toBeNull();
 });
 
-test('failed jobs tab counts the failed jobs of compass', function (): void {
-    $fileFailedJobProvider = new FileFailedJobProvider(sprintf('%s/%s.json', sys_get_temp_dir(), fake()->uuid()));
-    $this->application()->instance('queue.failer', $fileFailedJobProvider);
+test('failed jobs tab counts the failed jobs of compass kept in the database', function (): void {
+    $this->loadLaravelMigrations();
+    $databaseUuidFailedJobProvider = new DatabaseUuidFailedJobProvider(
+        $this->application()->make(ConnectionResolverInterface::class),
+        $this->application()
+            ->make(ConnectionResolverInterface::class)
+            ->getDefaultConnection(),
+        'failed_jobs',
+    );
+    $this->application()->instance('queue.failer', $databaseUuidFailedJobProvider);
     $failedJobCount = fake()->numberBetween(1, 5);
 
     for ($failedJobNumber = 0; $failedJobNumber < $failedJobCount; $failedJobNumber++) {
-        $fileFailedJobProvider->log(
+        $databaseUuidFailedJobProvider->log(
             fake()->word(),
             fake()->word(),
             json_encode(['uuid' => fake()->uuid(), 'displayName' => InspectSite::class], JSON_THROW_ON_ERROR),
@@ -169,7 +178,33 @@ test('failed jobs tab counts the failed jobs of compass', function (): void {
         ->toBe($failedJobCount);
 });
 
+test('failed jobs tab has no count for failed jobs kept in a file', function (): void {
+    $fileFailedJobProvider = new FileFailedJobProvider(sprintf('%s/%s.json', sys_get_temp_dir(), fake()->uuid()));
+    $this->application()->instance('queue.failer', $fileFailedJobProvider);
+    $fileFailedJobProvider->log(
+        fake()->word(),
+        fake()->word(),
+        json_encode(['uuid' => fake()->uuid(), 'displayName' => InspectSite::class], JSON_THROW_ON_ERROR),
+        new RuntimeException(fake()->sentence()),
+    );
+    $this->actingAs(User::factory()->create(), AuthenticationProvider::GUARD);
+
+    $navigation = $this->application()->make(Navigation::class);
+
+    $failedJobsTab = Assert::isInstanceOf($navigation->operationTabs->firstWhere('url', route(RouteName::FAILED_JOBS)), NavigationTab::class);
+    expect($failedJobsTab->count)
+        ->toBeNull();
+});
+
 test('failed jobs tab has no count without failed jobs of compass', function (): void {
+    $this->loadLaravelMigrations();
+    $this->application()->instance('queue.failer', new DatabaseUuidFailedJobProvider(
+        $this->application()->make(ConnectionResolverInterface::class),
+        $this->application()
+            ->make(ConnectionResolverInterface::class)
+            ->getDefaultConnection(),
+        'failed_jobs',
+    ));
     $this->actingAs(User::factory()->create(), AuthenticationProvider::GUARD);
 
     $navigation = $this->application()->make(Navigation::class);

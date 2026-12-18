@@ -3,6 +3,8 @@
 declare(strict_types=1);
 
 use Carbon\CarbonImmutable;
+use Illuminate\Database\ConnectionResolverInterface;
+use Illuminate\Queue\Failed\DatabaseUuidFailedJobProvider;
 use Illuminate\Queue\Failed\FileFailedJobProvider;
 use Illuminate\Queue\Failed\NullFailedJobProvider;
 use Illuminate\Support\Testing\Fakes\QueueFake;
@@ -277,4 +279,82 @@ test('all takes when a failed job failed from a store that hands over a date', f
 
     expect($compassFailedJobs->sole()->failedAt->getTimestamp())
         ->toBe($failedAt->getTimestamp());
+});
+
+test('count counts the failed jobs of compass kept in the database', function (): void {
+    $this->loadLaravelMigrations();
+    $databaseUuidFailedJobProvider = new DatabaseUuidFailedJobProvider(
+        $this->application()->make(ConnectionResolverInterface::class),
+        $this->application()
+            ->make(ConnectionResolverInterface::class)
+            ->getDefaultConnection(),
+        'failed_jobs',
+    );
+    $this->application()->instance('queue.failer', $databaseUuidFailedJobProvider);
+    $failedJobCount = fake()->numberBetween(1, 5);
+
+    for ($failedJobNumber = 0; $failedJobNumber < $failedJobCount; $failedJobNumber++) {
+        $databaseUuidFailedJobProvider->log(
+            fake()->word(),
+            fake()->word(),
+            json_encode(['uuid' => fake()->uuid(), 'displayName' => InspectSite::class], JSON_THROW_ON_ERROR),
+            new RuntimeException(fake()->sentence()),
+        );
+    }
+
+    $failedJobs = $this->application()->make(FailedJobs::class);
+    $compassFailedJobCount = $failedJobs->count();
+
+    expect($compassFailedJobCount)
+        ->toBe($failedJobCount);
+});
+
+test('count leaves out a failed job of the host kept in the database', function (): void {
+    $this->loadLaravelMigrations();
+    $databaseUuidFailedJobProvider = new DatabaseUuidFailedJobProvider(
+        $this->application()->make(ConnectionResolverInterface::class),
+        $this->application()
+            ->make(ConnectionResolverInterface::class)
+            ->getDefaultConnection(),
+        'failed_jobs',
+    );
+    $this->application()->instance('queue.failer', $databaseUuidFailedJobProvider);
+    $databaseUuidFailedJobProvider->log(
+        fake()->word(),
+        fake()->word(),
+        json_encode(['uuid' => fake()->uuid(), 'displayName' => sprintf('App\\Jobs\\%s', ucfirst(fake()->word()))], JSON_THROW_ON_ERROR),
+        new RuntimeException(fake()->sentence()),
+    );
+
+    $failedJobs = $this->application()->make(FailedJobs::class);
+    $compassFailedJobCount = $failedJobs->count();
+
+    expect($compassFailedJobCount)
+        ->toBe(0);
+});
+
+test('is countable for failed jobs kept in the database', function (): void {
+    $this->application()->instance('queue.failer', new DatabaseUuidFailedJobProvider(
+        $this->application()->make(ConnectionResolverInterface::class),
+        $this->application()
+            ->make(ConnectionResolverInterface::class)
+            ->getDefaultConnection(),
+        'failed_jobs',
+    ));
+
+    $failedJobs = $this->application()->make(FailedJobs::class);
+    $isCountable = $failedJobs->isCountable();
+
+    expect($isCountable)
+        ->toBeTrue();
+});
+
+test('is not countable for failed jobs kept in a file', function (): void {
+    $this->application()->instance('queue.failer', new FileFailedJobProvider(sprintf('%s/%s.json', sys_get_temp_dir(), fake()->uuid())));
+
+    $failedJobs = $this->application()->make(FailedJobs::class);
+    $isCountable = $failedJobs->isCountable();
+
+    expect($isCountable)
+        ->toBeFalse();
 });

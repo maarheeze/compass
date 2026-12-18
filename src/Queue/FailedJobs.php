@@ -8,7 +8,10 @@ use Carbon\CarbonImmutable;
 use DateTimeInterface;
 use Illuminate\Contracts\Console\Kernel;
 use Illuminate\Pagination\LengthAwarePaginator;
+use Illuminate\Queue\Failed\DatabaseFailedJobProvider;
+use Illuminate\Queue\Failed\DatabaseUuidFailedJobProvider;
 use Illuminate\Queue\Failed\FailedJobProviderInterface;
+use LogicException;
 use Maarheeze\Compass\Collections\FailedJobCollection;
 use Maarheeze\Compass\CompassNamespace;
 use Maarheeze\Compass\Http\ItemsPerPage;
@@ -20,6 +23,8 @@ use function is_array;
 use function is_int;
 use function is_string;
 use function json_decode;
+use function sprintf;
+use function str_replace;
 use function trim;
 
 readonly class FailedJobs
@@ -48,6 +53,18 @@ readonly class FailedJobs
         return $failedJobs;
     }
 
+    public function count(): int
+    {
+        return match (true) {
+            $this->failedJobProvider instanceof DatabaseFailedJobProvider,
+            $this->failedJobProvider instanceof DatabaseUuidFailedJobProvider => $this->failedJobProvider
+                ->getTable()
+                ->where('payload', 'like', $this->compassPayloadPattern())
+                ->count(),
+            default => throw new LogicException('failed jobs not kept in the database'),
+        };
+    }
+
     public function delete(FailedJob $failedJob): void
     {
         $this->failedJobProvider->forget($failedJob->id);
@@ -62,6 +79,12 @@ readonly class FailedJobs
         }
 
         return $this->compassFailedJob($failedJobRecord);
+    }
+
+    public function isCountable(): bool
+    {
+        return $this->failedJobProvider instanceof DatabaseFailedJobProvider
+            || $this->failedJobProvider instanceof DatabaseUuidFailedJobProvider;
     }
 
     /**
@@ -106,6 +129,12 @@ readonly class FailedJobs
             $exceptionLines[0],
             array_key_exists(1, $exceptionLines) ? trim($exceptionLines[1]) : '',
         );
+    }
+
+    private function compassPayloadPattern(): string
+    {
+        // JSON writes each backslash of a class name as two characters, which LIKE escapes differently per database.
+        return sprintf('%%"displayName":"%s__%%', str_replace('\\', '__', $this->compassNamespace->name()));
     }
 
     private function className(string $payload): ?string
