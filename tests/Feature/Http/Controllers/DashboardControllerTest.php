@@ -4,8 +4,10 @@ declare(strict_types=1);
 
 use Illuminate\Database\Connection;
 use Maarheeze\Compass\Collections\AlertCollection;
+use Maarheeze\Compass\Collections\PackageVersionCountCollection;
 use Maarheeze\Compass\Http\RouteName;
 use Maarheeze\Compass\Models\Alert;
+use Maarheeze\Compass\Models\ComposerLockPackage;
 use Maarheeze\Compass\Models\User;
 use Maarheeze\Compass\Providers\AuthenticationProvider;
 
@@ -146,4 +148,35 @@ test('alerts links the alerts to their live url', function (): void {
     $response = $this->get(route(RouteName::LIVE_DASHBOARD_ALERTS));
 
     $response->assertViewHas('liveUrl', route(RouteName::LIVE_DASHBOARD_ALERTS));
+});
+
+test('show contains the configured dashboard packages', function (): void {
+    $dashboardPackageNames = [sprintf('%s/%s', fake()->slug(), fake()->slug())];
+    $this->setConfiguration('compass.dashboard_packages', $dashboardPackageNames);
+    $this->actingAs(User::factory()->create(), AuthenticationProvider::GUARD);
+
+    $response = $this->get(route(RouteName::DASHBOARD));
+
+    $response->assertViewHas('dashboardPackageNames', $dashboardPackageNames);
+});
+
+test('show refuses a dashboard package that is not a string', function (): void {
+    $this->setConfiguration('compass.dashboard_packages', [fake()->randomNumber()]);
+    $this->actingAs(User::factory()->create(), AuthenticationProvider::GUARD);
+
+    $response = $this->get(route(RouteName::DASHBOARD));
+
+    $response->assertServerError();
+});
+
+test('show contains the version counts of the dashboard packages', function (): void {
+    $lockedPackage = ComposerLockPackage::factory()->create();
+    $this->setConfiguration('compass.dashboard_packages', [$lockedPackage->name]);
+    $this->actingAs(User::factory()->create(), AuthenticationProvider::GUARD);
+
+    $response = $this->get(route(RouteName::DASHBOARD));
+
+    $response->assertViewHas('packageVersionCounts', static function (PackageVersionCountCollection $packageVersionCounts) use ($lockedPackage): bool {
+        return $packageVersionCounts->sole()->packageName === $lockedPackage->name;
+    });
 });

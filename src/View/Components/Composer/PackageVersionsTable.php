@@ -8,7 +8,6 @@ use Illuminate\Contracts\Routing\UrlGenerator;
 use Illuminate\Contracts\View\Factory as ViewFactory;
 use Illuminate\Contracts\View\View;
 use Illuminate\View\Component;
-use Maarheeze\Compass\Analyser\Composer\PackageUsageFinder;
 use Maarheeze\Compass\Collections\PackageVersionCountCollection;
 use Maarheeze\Compass\Http\RouteName;
 
@@ -19,12 +18,12 @@ class PackageVersionsTable extends Component
 
     public function __construct(
         public readonly string $packageName,
-        PackageUsageFinder $packageUsageFinder,
+        PackageVersionCountCollection $packageVersionCounts,
         UrlGenerator $urlGenerator,
         private readonly ViewFactory $view,
     ) {
         $this->url = $urlGenerator->route(RouteName::COMPOSER_PACKAGE->value, $packageName);
-        $this->versionCounts = $packageUsageFinder->findLockedPackages($packageName)->versionCounts();
+        $this->versionCounts = $packageVersionCounts->ofPackage($packageName);
     }
 
     public function render(): View

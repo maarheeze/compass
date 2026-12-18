@@ -10,7 +10,7 @@
             <x-compass::recent-alerts-link :url="$recentAlertsUrl" />
         </div>
 
-        <x-compass::composer.package-versions />
+        <x-compass::composer.package-versions :package-names="$dashboardPackageNames" :package-version-counts="$packageVersionCounts" />
     </main>
 
     <x-compass::footer />

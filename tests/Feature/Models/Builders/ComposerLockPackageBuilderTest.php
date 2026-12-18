@@ -2,6 +2,7 @@
 
 declare(strict_types=1);
 
+use Maarheeze\Compass\Analyser\Composer\PackageVersionCount;
 use Maarheeze\Compass\Models\ComposerLockPackage;
 
 test('named keeps a package with the name', function (): void {
@@ -68,4 +69,23 @@ test('of repository keeps only the packages of the repository', function (): voi
 
     expect($lockedPackagesOfRepository->sole()->is($lockedPackage))
         ->toBeTrue();
+});
+
+test('version counts count the locked packages per package and version', function (): void {
+    $lockedPackage = ComposerLockPackage::factory()->create();
+    ComposerLockPackage::factory()->create(['name' => $lockedPackage->name, 'version' => $lockedPackage->version]);
+
+    $versionCounts = ComposerLockPackage::query()->versionCounts($lockedPackage->name);
+
+    expect($versionCounts->all())
+        ->toEqual([new PackageVersionCount($lockedPackage->name, $lockedPackage->version, 2)]);
+});
+
+test('version counts leave out the packages not asked for', function (): void {
+    ComposerLockPackage::factory()->create();
+
+    $versionCounts = ComposerLockPackage::query()->versionCounts(sprintf('%s/%s', fake()->slug(), fake()->slug()));
+
+    expect($versionCounts)
+        ->toBeEmpty();
 });

@@ -9,7 +9,7 @@
         </thead>
         <tbody class="divide-y divide-border border-t border-border">
             @forelse ($versionCounts as $versionCount)
-                <x-compass::composer.package-version-row :package-name="$packageName" :version-count="$versionCount" />
+                <x-compass::composer.package-version-row :version-count="$versionCount" />
             @empty
                 <tr>
                     <td class="px-4 py-2 text-foreground-muted">{{ __('compass::composer-package.no_locking_repository') }}</td>

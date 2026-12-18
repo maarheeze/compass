@@ -4,24 +4,21 @@ declare(strict_types=1);
 
 namespace Maarheeze\Compass\View\Components\Composer;
 
-use Illuminate\Config\Repository;
 use Illuminate\Contracts\View\Factory as ViewFactory;
 use Illuminate\Contracts\View\View;
 use Illuminate\View\Component;
-use Webmozart\Assert\Assert;
+use Maarheeze\Compass\Collections\PackageVersionCountCollection;
 
 class PackageVersions extends Component
 {
-    /** @var array<array-key, string> */
-    public readonly array $packageNames;
-
+    /**
+     * @param list<string> $packageNames
+     */
     public function __construct(
-        Repository $config,
+        public readonly array $packageNames,
+        public readonly PackageVersionCountCollection $packageVersionCounts,
         private readonly ViewFactory $view,
     ) {
-        $packageNames = $config->array('compass.dashboard_packages');
-        Assert::allString($packageNames);
-        $this->packageNames = $packageNames;
     }
 
     public function render(): View

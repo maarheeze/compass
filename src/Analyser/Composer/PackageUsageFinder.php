@@ -21,11 +21,6 @@ readonly class PackageUsageFinder
         );
     }
 
-    public function findLockedPackages(string $packageName): ComposerLockPackageCollection
-    {
-        return $this->getLockedPackagesInRepositoryOrder($this->getLockedPackageQuery($packageName)->get());
-    }
-
     public function findLockedPackagesOfVersion(string $packageName, string $version): ComposerLockPackageCollection
     {
         $lockedPackages = $this
@@ -34,6 +29,11 @@ readonly class PackageUsageFinder
             ->get();
 
         return $this->getLockedPackagesInRepositoryOrder($lockedPackages);
+    }
+
+    private function findLockedPackages(string $packageName): ComposerLockPackageCollection
+    {
+        return $this->getLockedPackagesInRepositoryOrder($this->getLockedPackageQuery($packageName)->get());
     }
 
     private function getLockedPackageQuery(string $packageName): ComposerLockPackageBuilder

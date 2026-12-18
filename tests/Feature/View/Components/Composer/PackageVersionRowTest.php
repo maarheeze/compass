@@ -8,8 +8,7 @@ use Maarheeze\Compass\View\Components\Composer\PackageVersionRow;
 
 test('render renders the package version row view', function (): void {
     $packageVersionRow = $this->application()->make(PackageVersionRow::class, [
-        'packageName' => sprintf('%s/%s', fake()->slug(), fake()->slug()),
-        'versionCount' => new PackageVersionCount(fake()->semver(), fake()->numberBetween(1, 10)),
+        'versionCount' => new PackageVersionCount(sprintf('%s/%s', fake()->slug(), fake()->slug()), fake()->semver(), fake()->numberBetween(1, 10)),
     ]);
 
     expect($packageVersionRow->render()->name())
@@ -18,10 +17,9 @@ test('render renders the package version row view', function (): void {
 
 test('url is the compass page of the version of the package', function (): void {
     $packageName = sprintf('%s/%s', fake()->slug(), fake()->slug());
-    $versionCount = new PackageVersionCount(fake()->semver(), fake()->numberBetween(1, 10));
+    $versionCount = new PackageVersionCount($packageName, fake()->semver(), fake()->numberBetween(1, 10));
 
     $packageVersionRow = $this->application()->make(PackageVersionRow::class, [
-        'packageName' => $packageName,
         'versionCount' => $versionCount,
     ]);
 

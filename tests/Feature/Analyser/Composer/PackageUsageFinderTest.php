@@ -56,24 +56,7 @@ test('find leaves out other packages', function (): void {
         ->toBeEmpty();
 });
 
-test('find locked packages holds the locked packages of every kind of repository', function (string $type): void {
-    $repository = Repository::factory()->create(['composer_json_version' => fake()->sha1()]);
-    ComposerJson::factory()->create([
-        'repository_id' => $repository->id,
-        'type' => $type,
-    ]);
-    $lockedPackage = ComposerLockPackage::factory()->create([
-        'composer_lock_id' => ComposerLock::factory()->create(['repository_id' => $repository->id])->id,
-    ]);
-
-    $packageUsageFinder = $this->application()->make(PackageUsageFinder::class);
-    $lockedPackages = $packageUsageFinder->findLockedPackages($lockedPackage->name);
-
-    expect($lockedPackages->sole()->is($lockedPackage))
-        ->toBeTrue();
-})->with(['project', 'library']);
-
-test('find locked packages orders the locked packages by the name of their repository', function (): void {
+test('find orders the locked packages by the name of their repository', function (): void {
     $packageName = fake()->slug();
     $laterComposerLock = ComposerLock::factory()->create(['repository_id' => Repository::factory()->create(['name' => 'b'])->id]);
     $laterLockedPackage = ComposerLockPackage::factory()->create([
@@ -87,9 +70,9 @@ test('find locked packages orders the locked packages by the name of their repos
     ]);
 
     $packageUsageFinder = $this->application()->make(PackageUsageFinder::class);
-    $lockedPackages = $packageUsageFinder->findLockedPackages($packageName);
+    $packageUsages = $packageUsageFinder->find($packageName);
 
-    expect($lockedPackages->modelKeys())
+    expect($packageUsages->lockedPackages->modelKeys())
         ->toEqual([$earlierLockedPackage->getKey(), $laterLockedPackage->getKey()]);
 });
 

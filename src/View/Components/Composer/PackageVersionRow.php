@@ -16,13 +16,12 @@ class PackageVersionRow extends Component
     public readonly string $url;
 
     public function __construct(
-        public readonly string $packageName,
         public readonly PackageVersionCount $versionCount,
         UrlGenerator $urlGenerator,
         private readonly ViewFactory $view,
     ) {
         $this->url = $urlGenerator->route(RouteName::COMPOSER_PACKAGE_VERSION->value, [
-            'packageName' => $packageName,
+            'packageName' => $versionCount->packageName,
             'version' => $versionCount->version,
         ]);
     }

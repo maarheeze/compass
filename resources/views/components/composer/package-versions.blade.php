@@ -7,7 +7,7 @@
     </x-compass::section-heading>
     <div class="grid gap-3 md:grid-cols-2 lg:grid-cols-3">
         @foreach ($packageNames as $packageName)
-            <x-compass::composer.package-versions-table :package-name="$packageName" />
+            <x-compass::composer.package-versions-table :package-name="$packageName" :package-version-counts="$packageVersionCounts" />
         @endforeach
     </div>
 </section>
