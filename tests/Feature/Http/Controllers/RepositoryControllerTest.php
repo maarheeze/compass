@@ -626,3 +626,51 @@ test('ignore sends the user back to the dashboard', function (): void {
 
     $response->assertRedirect(route(RouteName::DASHBOARD));
 });
+
+test('show links the alerts to their live url', function (): void {
+    $repository = Repository::factory()->create();
+    $this->actingAs(User::factory()->create(), AuthenticationProvider::GUARD);
+
+    $response = $this->get(route(RouteName::REPOSITORY, $repository));
+
+    $response->assertViewHas('alertsLiveUrl', route(RouteName::LIVE_REPOSITORY_ALERTS, $repository));
+});
+
+test('alerts renders the subject alerts', function (): void {
+    $this->actingAs(User::factory()->create(), AuthenticationProvider::GUARD);
+
+    $response = $this->get(route(RouteName::LIVE_REPOSITORY_ALERTS, Repository::factory()->create()));
+
+    $response->assertViewIs('compass::components.subject-alerts');
+});
+
+test('alerts contains the alerts of the repository that are not done', function (): void {
+    $repository = Repository::factory()->create();
+    $alert = Alert::factory()
+        ->active()
+        ->for($repository, 'subject')
+        ->create();
+    Alert::factory()
+        ->done()
+        ->for($repository, 'subject')
+        ->create();
+    Alert::factory()
+        ->active()
+        ->create();
+    $this->actingAs(User::factory()->create(), AuthenticationProvider::GUARD);
+
+    $response = $this->get(route(RouteName::LIVE_REPOSITORY_ALERTS, $repository));
+
+    $response->assertViewHas('alerts', static function (AlertCollection $viewAlerts) use ($alert): bool {
+        return $viewAlerts->sole()->is($alert);
+    });
+});
+
+test('alerts links the alerts to their live url', function (): void {
+    $repository = Repository::factory()->create();
+    $this->actingAs(User::factory()->create(), AuthenticationProvider::GUARD);
+
+    $response = $this->get(route(RouteName::LIVE_REPOSITORY_ALERTS, $repository));
+
+    $response->assertViewHas('liveUrl', route(RouteName::LIVE_REPOSITORY_ALERTS, $repository));
+});

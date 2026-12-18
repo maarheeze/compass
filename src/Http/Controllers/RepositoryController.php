@@ -44,6 +44,16 @@ readonly class RepositoryController
     ) {
     }
 
+    public function alerts(Repository $repository): View
+    {
+        return $this->view->make('compass::components.subject-alerts', [
+            'alerts' => Alert::query()
+                ->ofSubject($repository)
+                ->subjectListed(),
+            'liveUrl' => $this->urlGenerator->route(RouteName::LIVE_REPOSITORY_ALERTS->value, $repository),
+        ]);
+    }
+
     /**
      * @throws Throwable
      */
@@ -133,8 +143,8 @@ readonly class RepositoryController
             'alertChecks' => AlertCheck::query()->ofSubject($repository)->listed(),
             'alerts' => Alert::query()
                 ->ofSubject($repository)
-                ->notDone()
-                ->listed(),
+                ->subjectListed(),
+            'alertsLiveUrl' => $this->urlGenerator->route(RouteName::LIVE_REPOSITORY_ALERTS->value, $repository),
             'kind' => $this->repositoryKindClassifier->classify($repository),
             'recentAlertsUrl' => $this->urlGenerator->route(
                 RouteName::ALERTS->value,

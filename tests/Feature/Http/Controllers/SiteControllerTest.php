@@ -409,3 +409,51 @@ test('inspect answers a request for json with an empty accepted', function (): v
 
     $response->assertNoContent(Response::HTTP_ACCEPTED);
 });
+
+test('show links the alerts to their live url', function (): void {
+    $site = Site::factory()->create();
+    $this->actingAs(User::factory()->create(), AuthenticationProvider::GUARD);
+
+    $response = $this->get(route(RouteName::SITE, $site));
+
+    $response->assertViewHas('alertsLiveUrl', route(RouteName::LIVE_SITE_ALERTS, $site));
+});
+
+test('alerts renders the subject alerts', function (): void {
+    $this->actingAs(User::factory()->create(), AuthenticationProvider::GUARD);
+
+    $response = $this->get(route(RouteName::LIVE_SITE_ALERTS, Site::factory()->create()));
+
+    $response->assertViewIs('compass::components.subject-alerts');
+});
+
+test('alerts contains the alerts of the site that are not done', function (): void {
+    $site = Site::factory()->create();
+    $alert = Alert::factory()
+        ->active()
+        ->for($site, 'subject')
+        ->create();
+    Alert::factory()
+        ->done()
+        ->for($site, 'subject')
+        ->create();
+    Alert::factory()
+        ->active()
+        ->create();
+    $this->actingAs(User::factory()->create(), AuthenticationProvider::GUARD);
+
+    $response = $this->get(route(RouteName::LIVE_SITE_ALERTS, $site));
+
+    $response->assertViewHas('alerts', static function (AlertCollection $viewAlerts) use ($alert): bool {
+        return $viewAlerts->sole()->is($alert);
+    });
+});
+
+test('alerts links the alerts to their live url', function (): void {
+    $site = Site::factory()->create();
+    $this->actingAs(User::factory()->create(), AuthenticationProvider::GUARD);
+
+    $response = $this->get(route(RouteName::LIVE_SITE_ALERTS, $site));
+
+    $response->assertViewHas('liveUrl', route(RouteName::LIVE_SITE_ALERTS, $site));
+});

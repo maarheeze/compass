@@ -23,6 +23,16 @@ readonly class ServerController
     ) {
     }
 
+    public function alerts(Server $server): View
+    {
+        return $this->view->make('compass::components.subject-alerts', [
+            'alerts' => Alert::query()
+                ->ofSubject($server)
+                ->subjectListed(),
+            'liveUrl' => $this->urlGenerator->route(RouteName::LIVE_SERVER_ALERTS->value, $server),
+        ]);
+    }
+
     public function index(): View
     {
         return $this->view->make('compass::servers.index', [
@@ -38,8 +48,8 @@ readonly class ServerController
             'alertChecks' => AlertCheck::query()->ofSubject($server)->listed(),
             'alerts' => Alert::query()
                 ->ofSubject($server)
-                ->notDone()
-                ->listed(),
+                ->subjectListed(),
+            'alertsLiveUrl' => $this->urlGenerator->route(RouteName::LIVE_SERVER_ALERTS->value, $server),
             'missingRequiredServerMonitors' => $server
                 ->requiredMonitors()
                 ->listed()

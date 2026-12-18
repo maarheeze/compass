@@ -74,6 +74,13 @@ class AlertBuilder extends SubjectBuilder
         return $this->where('alert_type_identifier', $alertType->identifier());
     }
 
+    public function subjectListed(): AlertCollection
+    {
+        return $this
+            ->notDone()
+            ->listed();
+    }
+
     public function withSubject(): self
     {
         return $this->with(['subject' => static function (MorphTo $subjectRelation): void {

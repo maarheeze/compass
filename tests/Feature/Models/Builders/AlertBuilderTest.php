@@ -246,3 +246,25 @@ test('dashboard listed is the alerts that are not done with the highest level fi
     expect($dashboardListedAlerts->modelKeys())
         ->toEqual([$criticalAlert->getKey(), $noticeAlert->getKey()]);
 });
+
+test('subject listed keeps an alert that is not done', function (): void {
+    $alert = Alert::factory()
+        ->active()
+        ->create();
+
+    $subjectListedAlerts = Alert::query()->subjectListed();
+
+    expect($subjectListedAlerts->sole()->is($alert))
+        ->toBeTrue();
+});
+
+test('subject listed leaves out a done alert', function (): void {
+    Alert::factory()
+        ->done()
+        ->create();
+
+    $subjectListedAlerts = Alert::query()->subjectListed();
+
+    expect($subjectListedAlerts)
+        ->toBeEmpty();
+});

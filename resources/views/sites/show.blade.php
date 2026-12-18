@@ -12,7 +12,7 @@
             @endif
 
             <div class="space-y-2">
-                <x-compass::subject-alert-table :alerts="$alerts" data-compass-live-region="alerts" />
+                <x-compass::subject-alerts :alerts="$alerts" :live-url="$alertsLiveUrl" />
                 <x-compass::recent-alerts-link :url="$recentAlertsUrl" />
             </div>
 

@@ -7,7 +7,7 @@
     <main class="mx-auto max-w-7xl space-y-6 px-4 py-6 md:px-6 lg:px-8">
         <x-compass::page-columns>
             <div class="space-y-2">
-                <x-compass::subject-alert-table :alerts="$alerts" data-compass-live-region="alerts" />
+                <x-compass::subject-alerts :alerts="$alerts" :live-url="$alertsLiveUrl" />
                 <x-compass::recent-alerts-link :url="$recentAlertsUrl" />
             </div>
 

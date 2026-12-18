@@ -39,6 +39,16 @@ readonly class SiteController
     ) {
     }
 
+    public function alerts(Site $site): View
+    {
+        return $this->view->make('compass::components.subject-alerts', [
+            'alerts' => Alert::query()
+                ->ofSubject($site)
+                ->subjectListed(),
+            'liveUrl' => $this->urlGenerator->route(RouteName::LIVE_SITE_ALERTS->value, $site),
+        ]);
+    }
+
     /**
      * @throws Throwable
      */
@@ -104,8 +114,8 @@ readonly class SiteController
             'alertChecks' => AlertCheck::query()->ofSubject($site)->listed(),
             'alerts' => Alert::query()
                 ->ofSubject($site)
-                ->notDone()
-                ->listed(),
+                ->subjectListed(),
+            'alertsLiveUrl' => $this->urlGenerator->route(RouteName::LIVE_SITE_ALERTS->value, $site),
             'clientCheck' => $site->clientSettings()->firstOrNew()->check,
             'recentAlertsUrl' => $this->urlGenerator->route(
                 RouteName::ALERTS->value,

@@ -137,3 +137,51 @@ test('show contains the required monitors the server is missing', function (): v
         },
     );
 });
+
+test('show links the alerts to their live url', function (): void {
+    $server = Server::factory()->create();
+    $this->actingAs(User::factory()->create(), AuthenticationProvider::GUARD);
+
+    $response = $this->get(route(RouteName::SERVER, $server));
+
+    $response->assertViewHas('alertsLiveUrl', route(RouteName::LIVE_SERVER_ALERTS, $server));
+});
+
+test('alerts renders the subject alerts', function (): void {
+    $this->actingAs(User::factory()->create(), AuthenticationProvider::GUARD);
+
+    $response = $this->get(route(RouteName::LIVE_SERVER_ALERTS, Server::factory()->create()));
+
+    $response->assertViewIs('compass::components.subject-alerts');
+});
+
+test('alerts contains the alerts of the server that are not done', function (): void {
+    $server = Server::factory()->create();
+    $alert = Alert::factory()
+        ->active()
+        ->for($server, 'subject')
+        ->create();
+    Alert::factory()
+        ->done()
+        ->for($server, 'subject')
+        ->create();
+    Alert::factory()
+        ->active()
+        ->create();
+    $this->actingAs(User::factory()->create(), AuthenticationProvider::GUARD);
+
+    $response = $this->get(route(RouteName::LIVE_SERVER_ALERTS, $server));
+
+    $response->assertViewHas('alerts', static function (AlertCollection $viewAlerts) use ($alert): bool {
+        return $viewAlerts->sole()->is($alert);
+    });
+});
+
+test('alerts links the alerts to their live url', function (): void {
+    $server = Server::factory()->create();
+    $this->actingAs(User::factory()->create(), AuthenticationProvider::GUARD);
+
+    $response = $this->get(route(RouteName::LIVE_SERVER_ALERTS, $server));
+
+    $response->assertViewHas('liveUrl', route(RouteName::LIVE_SERVER_ALERTS, $server));
+});
