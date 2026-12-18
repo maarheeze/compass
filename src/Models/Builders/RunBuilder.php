@@ -11,6 +11,7 @@ use Illuminate\Database\Eloquent\Relations\MorphTo;
 use Illuminate\Pagination\LengthAwarePaginator;
 use Maarheeze\Compass\Collections\FilterOptionCollection;
 use Maarheeze\Compass\Collector\CollectorType;
+use Maarheeze\Compass\Collector\RunStatus;
 use Maarheeze\Compass\Collector\TaskType;
 use Maarheeze\Compass\Http\ItemsPerPage;
 use Maarheeze\Compass\Http\RunTypeFilter;
@@ -56,6 +57,11 @@ class RunBuilder extends Builder
     public function ofTaskType(TaskType $taskType): self
     {
         return $this->where('task', $taskType);
+    }
+
+    public function running(): self
+    {
+        return $this->where('status', RunStatus::RUNNING);
     }
 
     public function runTypeFilterOptions(Translator $translator): FilterOptionCollection

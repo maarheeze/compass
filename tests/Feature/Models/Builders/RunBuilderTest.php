@@ -5,6 +5,7 @@ declare(strict_types=1);
 use Carbon\CarbonImmutable;
 use Illuminate\Contracts\Translation\Translator;
 use Maarheeze\Compass\Collector\CollectorType;
+use Maarheeze\Compass\Collector\RunStatus;
 use Maarheeze\Compass\Collector\TaskType;
 use Maarheeze\Compass\Http\ItemsPerPage;
 use Maarheeze\Compass\Http\RunTypeFilter;
@@ -190,5 +191,29 @@ test('created before leaves out a run created at or after the moment', function 
         ->get();
 
     expect($runsCreatedBefore)
+        ->toBeEmpty();
+});
+
+test('running keeps a run whose status is running', function (): void {
+    $runningRun = Run::factory()->create(['status' => RunStatus::RUNNING]);
+
+    $runningRuns = Run::query()
+        ->running()
+        ->get();
+
+    expect($runningRuns->sole()->is($runningRun))
+        ->toBeTrue();
+});
+
+test('running leaves out a run whose status is not running', function (): void {
+    Run::factory()->create([
+        'status' => fake()->randomElement([RunStatus::QUEUED, RunStatus::SUCCEEDED, RunStatus::FAILED]),
+    ]);
+
+    $runningRuns = Run::query()
+        ->running()
+        ->get();
+
+    expect($runningRuns)
         ->toBeEmpty();
 });
