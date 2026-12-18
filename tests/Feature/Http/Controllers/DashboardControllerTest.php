@@ -107,3 +107,43 @@ test('show runs no more queries for three alerts than for one', function (): voi
     expect(count($connection->getQueryLog()))
         ->toBeLessThanOrEqual($queryCountForOneAlert);
 });
+
+test('show links the alerts to their live url', function (): void {
+    $this->actingAs(User::factory()->create(), AuthenticationProvider::GUARD);
+
+    $response = $this->get(route(RouteName::DASHBOARD));
+
+    $response->assertViewHas('alertsLiveUrl', route(RouteName::LIVE_DASHBOARD_ALERTS));
+});
+
+test('alerts renders the dashboard alerts', function (): void {
+    $this->actingAs(User::factory()->create(), AuthenticationProvider::GUARD);
+
+    $response = $this->get(route(RouteName::LIVE_DASHBOARD_ALERTS));
+
+    $response->assertViewIs('compass::components.dashboard-alerts');
+});
+
+test('alerts contains the alerts that are not done', function (): void {
+    $alert = Alert::factory()
+        ->active()
+        ->create();
+    Alert::factory()
+        ->done()
+        ->create();
+    $this->actingAs(User::factory()->create(), AuthenticationProvider::GUARD);
+
+    $response = $this->get(route(RouteName::LIVE_DASHBOARD_ALERTS));
+
+    $response->assertViewHas('alerts', static function (AlertCollection $alerts) use ($alert): bool {
+        return $alerts->sole()->is($alert);
+    });
+});
+
+test('alerts links the alerts to their live url', function (): void {
+    $this->actingAs(User::factory()->create(), AuthenticationProvider::GUARD);
+
+    $response = $this->get(route(RouteName::LIVE_DASHBOARD_ALERTS));
+
+    $response->assertViewHas('liveUrl', route(RouteName::LIVE_DASHBOARD_ALERTS));
+});

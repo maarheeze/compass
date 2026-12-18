@@ -24,6 +24,7 @@ enum RouteName: string
     case GITHUB_CALLBACK = 'compass.auth.github.callback';
     case GITHUB_REDIRECT = 'compass.auth.github';
     case ISSUES = 'compass.issues';
+    case LIVE_DASHBOARD_ALERTS = 'compass.live.dashboard.alerts';
     case LOGIN = 'compass.login';
     case LOGOUT = 'compass.logout';
     case NPM_PACKAGE = 'compass.npm-package';

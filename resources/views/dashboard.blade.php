@@ -6,7 +6,7 @@
         <x-compass::no-sources-notice />
 
         <div class="space-y-2">
-            <x-compass::alert-table :alerts="$alerts" data-compass-live-region="alerts" />
+            <x-compass::dashboard-alerts :alerts="$alerts" :live-url="$alertsLiveUrl" />
             <x-compass::recent-alerts-link :url="$recentAlertsUrl" />
         </div>
 

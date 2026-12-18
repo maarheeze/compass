@@ -8,6 +8,7 @@ use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Relations\MorphTo;
 use Maarheeze\Compass\Alerts\AlertStatus;
 use Maarheeze\Compass\Alerts\AlertType;
+use Maarheeze\Compass\Alerts\AlertTypes;
 use Maarheeze\Compass\Collections\AlertCollection;
 use Maarheeze\Compass\Models\Alert;
 use Maarheeze\Compass\Models\SecurityAlert;
@@ -21,6 +22,14 @@ use Webmozart\Assert\Assert;
  */
 class AlertBuilder extends SubjectBuilder
 {
+    public function dashboardListed(AlertTypes $alertTypes): AlertCollection
+    {
+        return $this
+            ->notDone()
+            ->listed()
+            ->sortedByLevel($alertTypes);
+    }
+
     public function done(): self
     {
         return $this->where('status', AlertStatus::DONE);

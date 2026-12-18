@@ -40,6 +40,10 @@ Route::middleware('web')
         Route::middleware([Authenticate::class, RenewRememberCookie::class])->group(static function (): void {
             Route::get('/', [DashboardController::class, 'show'])->name(RouteName::DASHBOARD);
 
+            Route::prefix('/live')->group(static function (): void {
+                Route::get('/alerts', [DashboardController::class, 'alerts'])->name(RouteName::LIVE_DASHBOARD_ALERTS);
+            });
+
             Route::get('/alerts', [AlertController::class, 'index'])->name(RouteName::ALERTS);
             Route::prefix('/alerts/{alert}')->group(static function (): void {
                 Route::get('/', [AlertController::class, 'show'])->name(RouteName::ALERT);

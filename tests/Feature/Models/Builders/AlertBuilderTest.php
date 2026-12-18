@@ -227,3 +227,22 @@ test('done before leaves out an alert done at or after the moment', function ():
     expect($alertsDoneBefore)
         ->toBeEmpty();
 });
+
+test('dashboard listed is the alerts that are not done with the highest level first', function (): void {
+    $noticeAlert = Alert::factory()
+        ->active()
+        ->siteBehind()
+        ->create();
+    $criticalAlert = Alert::factory()
+        ->active()
+        ->siteEndpointDown()
+        ->create();
+    Alert::factory()
+        ->done()
+        ->create();
+
+    $dashboardListedAlerts = Alert::query()->dashboardListed($this->application()->make(AlertTypes::class));
+
+    expect($dashboardListedAlerts->modelKeys())
+        ->toEqual([$criticalAlert->getKey(), $noticeAlert->getKey()]);
+});

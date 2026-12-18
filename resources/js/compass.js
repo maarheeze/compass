@@ -66,8 +66,10 @@ function refreshRelativeTimes() {
     });
 }
 
+const liveEventKinds = { 'alert-changed': 'alerts', 'run-status-changed': 'runs' };
+
 let isRefreshing = false;
-let isRefreshPending = false;
+const pendingEventKinds = new Set();
 let sendingActionCount = 0;
 let startedActionCount = 0;
 
@@ -90,23 +92,49 @@ function keepCollapsibleToggles(liveRegion, refreshedLiveRegion) {
     });
 }
 
-function replaceLiveRegions(refreshedDocument) {
-    document.querySelectorAll('[data-compass-live-region]').forEach((liveRegion) => {
-        const liveRegionName = liveRegion.getAttribute('data-compass-live-region');
-        const refreshedLiveRegion = refreshedDocument.querySelector(`[data-compass-live-region="${liveRegionName}"]`);
-
-        if (refreshedLiveRegion !== null) {
-            keepCollapsibleToggles(liveRegion, refreshedLiveRegion);
-            liveRegion.replaceWith(refreshedLiveRegion);
-        }
-    });
-
-    refreshRelativeTimes();
+function liveEventKind(eventName) {
+    return liveEventKinds[eventName.replace(/^\./, '')] ?? null;
 }
 
-async function refreshLiveRegions() {
+function followsAnyEventKind(liveRegion, eventKinds) {
+    const followedEventKinds = (liveRegion.getAttribute('data-compass-live-events') ?? '').split(' ');
+
+    return eventKinds.has(null) || followedEventKinds.some((followedEventKind) => eventKinds.has(followedEventKind));
+}
+
+function replaceLiveRegion(liveRegion, refreshedDocument) {
+    const liveRegionName = liveRegion.getAttribute('data-compass-live-region');
+    const refreshedLiveRegion = refreshedDocument.querySelector(`[data-compass-live-region="${liveRegionName}"]`);
+
+    if (refreshedLiveRegion !== null) {
+        keepCollapsibleToggles(liveRegion, refreshedLiveRegion);
+        liveRegion.replaceWith(refreshedLiveRegion);
+    }
+}
+
+async function fetchDocument(url) {
+    const response = await fetch(url, { headers: { Accept: 'text/html' } });
+
+    return new DOMParser().parseFromString(await response.text(), 'text/html');
+}
+
+function liveRegionRefreshes(eventKinds) {
+    const liveRegions = [...document.querySelectorAll('[data-compass-live-region]')];
+    const liveRegionsOfPage = liveRegions.filter((liveRegion) => !liveRegion.hasAttribute('data-compass-live-url'));
+    const liveRegionRefreshes = liveRegions
+        .filter((liveRegion) => liveRegion.hasAttribute('data-compass-live-url') && followsAnyEventKind(liveRegion, eventKinds))
+        .map((liveRegion) => ({ liveRegions: [liveRegion], url: liveRegion.getAttribute('data-compass-live-url') }));
+
+    if (liveRegionsOfPage.length > 0) {
+        liveRegionRefreshes.push({ liveRegions: liveRegionsOfPage, url: window.location.href });
+    }
+
+    return liveRegionRefreshes;
+}
+
+async function refreshLiveRegions(eventKinds) {
     if (isRefreshing || sendingActionCount > 0) {
-        isRefreshPending = true;
+        eventKinds.forEach((eventKind) => pendingEventKinds.add(eventKind));
 
         return;
     }
@@ -116,13 +144,17 @@ async function refreshLiveRegions() {
     const startedActionCountBeforeFetch = startedActionCount;
 
     try {
-        const response = await fetch(window.location.href, { headers: { Accept: 'text/html' } });
-        const refreshedDocument = new DOMParser().parseFromString(await response.text(), 'text/html');
+        const refreshes = liveRegionRefreshes(eventKinds);
+        const refreshedDocuments = await Promise.all(refreshes.map((refresh) => fetchDocument(refresh.url)));
 
         if (startedActionCount === startedActionCountBeforeFetch) {
-            replaceLiveRegions(refreshedDocument);
+            refreshes.forEach((refresh, index) => {
+                refresh.liveRegions.forEach((liveRegion) => replaceLiveRegion(liveRegion, refreshedDocuments[index]));
+            });
+
+            refreshRelativeTimes();
         } else {
-            isRefreshPending = true;
+            eventKinds.forEach((eventKind) => pendingEventKinds.add(eventKind));
         }
     } finally {
         isRefreshing = false;
@@ -132,10 +164,12 @@ async function refreshLiveRegions() {
 }
 
 async function refreshIfPending() {
-    if (isRefreshPending && !isRefreshing && sendingActionCount === 0) {
-        isRefreshPending = false;
+    if (pendingEventKinds.size > 0 && !isRefreshing && sendingActionCount === 0) {
+        const eventKinds = new Set(pendingEventKinds);
 
-        await refreshLiveRegions();
+        pendingEventKinds.clear();
+
+        await refreshLiveRegions(eventKinds);
     }
 }
 
@@ -173,7 +207,7 @@ async function sendWithoutRefresh(form, toastStack) {
         const response = await fetch(form.action, request);
 
         if (response.ok) {
-            isRefreshPending = true;
+            pendingEventKinds.add(null);
         } else {
             showActionFailedToast(toastStack);
         }
@@ -210,7 +244,7 @@ function listen(toastStack) {
                 showToast(toastStack, eventData.toastHtml);
             }
 
-            refreshLiveRegions();
+            refreshLiveRegions(new Set([liveEventKind(eventName)]));
         });
 }
 

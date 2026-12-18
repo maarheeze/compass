@@ -20,13 +20,19 @@ readonly class DashboardController
     ) {
     }
 
+    public function alerts(): View
+    {
+        return $this->view->make('compass::components.dashboard-alerts', [
+            'alerts' => Alert::query()->dashboardListed($this->alertTypes),
+            'liveUrl' => $this->urlGenerator->route(RouteName::LIVE_DASHBOARD_ALERTS->value),
+        ]);
+    }
+
     public function show(): View
     {
         return $this->view->make('compass::dashboard', [
-            'alerts' => Alert::query()
-                ->notDone()
-                ->listed()
-                ->sortedByLevel($this->alertTypes),
+            'alerts' => Alert::query()->dashboardListed($this->alertTypes),
+            'alertsLiveUrl' => $this->urlGenerator->route(RouteName::LIVE_DASHBOARD_ALERTS->value),
             'recentAlertsUrl' => $this->urlGenerator->route(RouteName::ALERTS->value),
         ]);
     }
