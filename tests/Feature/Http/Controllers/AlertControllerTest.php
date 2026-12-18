@@ -701,3 +701,78 @@ test('index refuses a site and a repository together', function (): void {
 
     $response->assertInvalid(AlertHistoryEntryFilter::SITE_PARAMETER);
 });
+
+test('show links the details to their live url', function (): void {
+    $alert = Alert::factory()->create();
+    $this->actingAs(User::factory()->create(), AuthenticationProvider::GUARD);
+
+    $response = $this->get(route(RouteName::ALERT, $alert));
+
+    $response->assertViewHas('detailsLiveUrl', route(RouteName::LIVE_ALERT_DETAILS, $alert));
+});
+
+test('show links the history to its live url', function (): void {
+    $alert = Alert::factory()->create();
+    $this->actingAs(User::factory()->create(), AuthenticationProvider::GUARD);
+
+    $response = $this->get(route(RouteName::ALERT, $alert));
+
+    $response->assertViewHas('historyLiveUrl', route(RouteName::LIVE_ALERT_HISTORY, $alert));
+});
+
+test('details renders the alert details', function (): void {
+    $this->actingAs(User::factory()->create(), AuthenticationProvider::GUARD);
+
+    $response = $this->get(route(RouteName::LIVE_ALERT_DETAILS, Alert::factory()->create()));
+
+    $response->assertViewIs('compass::components.alert-details');
+});
+
+test('details contains the alert', function (): void {
+    $alert = Alert::factory()->create();
+    $this->actingAs(User::factory()->create(), AuthenticationProvider::GUARD);
+
+    $response = $this->get(route(RouteName::LIVE_ALERT_DETAILS, $alert));
+
+    $response->assertViewHas('alert', static function (Alert $viewAlert) use ($alert): bool {
+        return $viewAlert->is($alert);
+    });
+});
+
+test('details links the details to their live url', function (): void {
+    $alert = Alert::factory()->create();
+    $this->actingAs(User::factory()->create(), AuthenticationProvider::GUARD);
+
+    $response = $this->get(route(RouteName::LIVE_ALERT_DETAILS, $alert));
+
+    $response->assertViewHas('liveUrl', route(RouteName::LIVE_ALERT_DETAILS, $alert));
+});
+
+test('history renders the alert history', function (): void {
+    $this->actingAs(User::factory()->create(), AuthenticationProvider::GUARD);
+
+    $response = $this->get(route(RouteName::LIVE_ALERT_HISTORY, Alert::factory()->create()));
+
+    $response->assertViewIs('compass::components.alert-history');
+});
+
+test('history contains the history entries of the alert', function (): void {
+    $alertHistoryEntry = AlertHistoryEntry::factory()->create();
+    AlertHistoryEntry::factory()->create();
+    $this->actingAs(User::factory()->create(), AuthenticationProvider::GUARD);
+
+    $response = $this->get(route(RouteName::LIVE_ALERT_HISTORY, $alertHistoryEntry->alert));
+
+    $response->assertViewHas('historyEntries', static function (AlertHistoryEntryCollection $historyEntries) use ($alertHistoryEntry): bool {
+        return $historyEntries->sole()->is($alertHistoryEntry);
+    });
+});
+
+test('history links the history to its live url', function (): void {
+    $alert = Alert::factory()->create();
+    $this->actingAs(User::factory()->create(), AuthenticationProvider::GUARD);
+
+    $response = $this->get(route(RouteName::LIVE_ALERT_HISTORY, $alert));
+
+    $response->assertViewHas('liveUrl', route(RouteName::LIVE_ALERT_HISTORY, $alert));
+});

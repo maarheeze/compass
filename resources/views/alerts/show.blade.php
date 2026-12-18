@@ -59,66 +59,12 @@
                     </x-slot:icon>
                     {{ __('compass::alert.history') }}
                 </x-compass::section-heading>
-                <div data-compass-live-region="alert-history" class="overflow-hidden rounded-md border border-border bg-canvas">
-                    <table class="w-full table-fixed text-left text-sm">
-                        <tbody class="divide-y divide-border">
-                            @foreach ($historyEntries as $historyEntry)
-                                <tr>
-                                    <td class="px-4 py-3">
-                                        <span class="text-base font-semibold text-foreground">
-                                            <x-compass::enum-label :labelled-enum="$historyEntry->type" />
-                                        </span>
-                                        @if ($historyEntry->reason !== null)
-                                            <span class="text-sm text-foreground-muted">
-                                                <x-compass::alert-reason-label :alert-reason="$historyEntry->reason" />
-                                            </span>
-                                        @endif
-                                        <div class="mt-1 text-xs text-foreground-muted">
-                                            <x-compass::date-time :time="$historyEntry->occurred_at" />
-                                        </div>
-                                    </td>
-                                    <td class="w-16 px-4 py-3">
-                                        @if ($historyEntry->user)
-                                            <x-compass::avatar
-                                                :name="$historyEntry->user->nickname"
-                                                :image-url="$historyEntry->user->avatar_url"
-                                                :url="null"
-                                                class="ml-auto block size-5"
-                                            />
-                                        @endif
-                                    </td>
-                                </tr>
-                            @endforeach
-                        </tbody>
-                    </table>
-                </div>
+                <x-compass::alert-history :history-entries="$historyEntries" :live-url="$historyLiveUrl" />
             </section>
 
             <x-slot:aside>
                 <x-compass::sidebar-section :title="__('compass::alert.about')">
-                    <dl data-compass-live-region="alert-details" class="space-y-2">
-                        <x-compass::fact :label="__('compass::alert.condition')">
-                            <x-compass::enum-label :labelled-enum="$alert->condition" />
-                        </x-compass::fact>
-                        <x-compass::fact :label="__('compass::alert.open_since')">
-                            <x-compass::date-time :time="$alert->created_at" />
-                        </x-compass::fact>
-                        <x-compass::fact :label="__('compass::alert.status')">
-                            <x-compass::enum-label :labelled-enum="$alert->status" />
-                        </x-compass::fact>
-                        <x-compass::fact :label="__('compass::alert.assigned_to')">
-                            @if ($alert->assignee)
-                                <x-compass::avatar
-                                    :name="$alert->assignee->nickname"
-                                    :image-url="$alert->assignee->avatar_url"
-                                    :url="null"
-                                    class="size-5"
-                                />
-                            @else
-                                {{ __('compass::assignee.unassigned') }}
-                            @endif
-                        </x-compass::fact>
-                    </dl>
+                    <x-compass::alert-details :alert="$alert" :live-url="$detailsLiveUrl" />
                 </x-compass::sidebar-section>
             </x-slot:aside>
         </x-compass::page-columns>

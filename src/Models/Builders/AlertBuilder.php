@@ -74,6 +74,14 @@ class AlertBuilder extends SubjectBuilder
         return $this->where('alert_type_identifier', $alertType->identifier());
     }
 
+    public function shown(Alert $alert): Alert
+    {
+        return $this
+            ->whereKey($alert->id)
+            ->listed()
+            ->sole();
+    }
+
     public function subjectListed(): AlertCollection
     {
         return $this

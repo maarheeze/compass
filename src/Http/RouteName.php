@@ -24,6 +24,8 @@ enum RouteName: string
     case GITHUB_CALLBACK = 'compass.auth.github.callback';
     case GITHUB_REDIRECT = 'compass.auth.github';
     case ISSUES = 'compass.issues';
+    case LIVE_ALERT_DETAILS = 'compass.live.alert.details';
+    case LIVE_ALERT_HISTORY = 'compass.live.alert.history';
     case LIVE_DASHBOARD_ALERTS = 'compass.live.dashboard.alerts';
     case LIVE_NAVIGATION_ALERT_BUTTON = 'compass.live.navigation.alert-button';
     case LIVE_NAVIGATION_DATA_TABS = 'compass.live.navigation.data-tabs';

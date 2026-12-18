@@ -268,3 +268,22 @@ test('subject listed leaves out a done alert', function (): void {
     expect($subjectListedAlerts)
         ->toBeEmpty();
 });
+
+test('shown is the alert', function (): void {
+    $alert = Alert::factory()->create();
+    Alert::factory()->create();
+
+    $shownAlert = Alert::query()->shown($alert);
+
+    expect($shownAlert->is($alert))
+        ->toBeTrue();
+});
+
+test('shown loads the assignee of the alert', function (): void {
+    $alert = Alert::factory()->create();
+
+    $shownAlert = Alert::query()->shown($alert);
+
+    expect($shownAlert->relationLoaded('assignee'))
+        ->toBeTrue();
+});

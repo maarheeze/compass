@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Maarheeze\Compass\Http\Controllers;
 
 use Illuminate\Contracts\Routing\ResponseFactory;
+use Illuminate\Contracts\Routing\UrlGenerator;
 use Illuminate\Contracts\Translation\Translator;
 use Illuminate\Contracts\View\Factory as ViewFactory;
 use Illuminate\Contracts\View\View;
@@ -47,6 +48,7 @@ readonly class AlertController
         private Redirector $redirector,
         private ResponseFactory $responseFactory,
         private Translator $translator,
+        private UrlGenerator $urlGenerator,
         private ViewFactory $view,
     ) {
     }
@@ -63,6 +65,22 @@ readonly class AlertController
             AlertHistoryEntryType::ASSIGNED,
             $this->redirector->route(RouteName::ALERT, $alert),
         );
+    }
+
+    public function details(Alert $alert): View
+    {
+        return $this->view->make('compass::components.alert-details', [
+            'alert' => Alert::query()->shown($alert),
+            'liveUrl' => $this->urlGenerator->route(RouteName::LIVE_ALERT_DETAILS->value, $alert),
+        ]);
+    }
+
+    public function history(Alert $alert): View
+    {
+        return $this->view->make('compass::components.alert-history', [
+            'historyEntries' => $alert->historyEntries()->listed(),
+            'liveUrl' => $this->urlGenerator->route(RouteName::LIVE_ALERT_HISTORY->value, $alert),
+        ]);
     }
 
     public function index(AlertHistoryEntryFilterRequest $alertHistoryEntryFilterRequest): View
@@ -127,14 +145,13 @@ readonly class AlertController
 
     public function show(Alert $alert): View
     {
-        $shownAlert = Alert::query()
-            ->whereKey($alert->id)
-            ->listed()
-            ->sole();
+        $shownAlert = Alert::query()->shown($alert);
 
         return $this->view->make('compass::alerts.show', [
             'alert' => $shownAlert,
+            'detailsLiveUrl' => $this->urlGenerator->route(RouteName::LIVE_ALERT_DETAILS->value, $shownAlert),
             'historyEntries' => $shownAlert->historyEntries()->listed(),
+            'historyLiveUrl' => $this->urlGenerator->route(RouteName::LIVE_ALERT_HISTORY->value, $shownAlert),
         ]);
     }
 
