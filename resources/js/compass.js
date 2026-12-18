@@ -68,6 +68,7 @@ function refreshRelativeTimes() {
 
 const liveEventKinds = { 'alert-changed': 'alerts', 'run-status-changed': 'runs' };
 
+const heldLiveRegions = new WeakMap();
 let isRefreshing = false;
 const pendingEventKinds = new Set();
 let sendingActionCount = 0;
@@ -102,13 +103,48 @@ function followsAnyEventKind(liveRegion, eventKinds) {
     return eventKinds.has(null) || followedEventKinds.some((followedEventKind) => eventKinds.has(followedEventKind));
 }
 
+function isInUse(liveRegion) {
+    return liveRegion.matches(':hover') || liveRegion.contains(document.activeElement);
+}
+
+function swapLiveRegion(liveRegion, refreshedLiveRegion) {
+    keepCollapsibleToggles(liveRegion, refreshedLiveRegion);
+    liveRegion.replaceWith(refreshedLiveRegion);
+}
+
+function releaseHeldLiveRegion(liveRegion) {
+    const heldLiveRegion = heldLiveRegions.get(liveRegion);
+
+    if (heldLiveRegion === undefined || isInUse(liveRegion)) {
+        return;
+    }
+
+    heldLiveRegions.delete(liveRegion);
+    swapLiveRegion(liveRegion, heldLiveRegion);
+    refreshRelativeTimes();
+}
+
+function holdLiveRegion(liveRegion, refreshedLiveRegion) {
+    if (!heldLiveRegions.has(liveRegion)) {
+        liveRegion.addEventListener('mouseleave', () => releaseHeldLiveRegion(liveRegion));
+        liveRegion.addEventListener('focusout', () => setTimeout(() => releaseHeldLiveRegion(liveRegion)));
+    }
+
+    heldLiveRegions.set(liveRegion, refreshedLiveRegion);
+}
+
 function replaceLiveRegion(liveRegion, refreshedDocument) {
     const liveRegionName = liveRegion.getAttribute('data-compass-live-region');
     const refreshedLiveRegion = refreshedDocument.querySelector(`[data-compass-live-region="${liveRegionName}"]`);
 
-    if (refreshedLiveRegion !== null) {
-        keepCollapsibleToggles(liveRegion, refreshedLiveRegion);
-        liveRegion.replaceWith(refreshedLiveRegion);
+    if (refreshedLiveRegion === null) {
+        return;
+    }
+
+    if (isInUse(liveRegion)) {
+        holdLiveRegion(liveRegion, refreshedLiveRegion);
+    } else {
+        swapLiveRegion(liveRegion, refreshedLiveRegion);
     }
 }
 
