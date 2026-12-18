@@ -12,6 +12,7 @@ use Maarheeze\Compass\Http\Controllers\DashboardController;
 use Maarheeze\Compass\Http\Controllers\FailedJobController;
 use Maarheeze\Compass\Http\Controllers\GitHubController;
 use Maarheeze\Compass\Http\Controllers\IssueController;
+use Maarheeze\Compass\Http\Controllers\NavigationController;
 use Maarheeze\Compass\Http\Controllers\NpmPackageController;
 use Maarheeze\Compass\Http\Controllers\NpmPackageVersionController;
 use Maarheeze\Compass\Http\Controllers\PullRequestController;
@@ -42,6 +43,7 @@ Route::middleware('web')
 
             Route::prefix('/live')->group(static function (): void {
                 Route::get('/alerts', [DashboardController::class, 'alerts'])->name(RouteName::LIVE_DASHBOARD_ALERTS);
+                Route::get('/navigation/alert-button', [NavigationController::class, 'alertButton'])->name(RouteName::LIVE_NAVIGATION_ALERT_BUTTON);
                 Route::get('/repositories/{repository}/alerts', [RepositoryController::class, 'alerts'])->name(RouteName::LIVE_REPOSITORY_ALERTS);
                 Route::get('/servers/{server}/alerts', [ServerController::class, 'alerts'])->name(RouteName::LIVE_SERVER_ALERTS);
                 Route::get('/sites/{site}/alerts', [SiteController::class, 'alerts'])->name(RouteName::LIVE_SITE_ALERTS);

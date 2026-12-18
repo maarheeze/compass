@@ -10,7 +10,6 @@ use Illuminate\Queue\Failed\FileFailedJobProvider;
 use Illuminate\Routing\Route;
 use Illuminate\Routing\Router;
 use Maarheeze\Compass\Broadcasting\CompassChannel;
-use Maarheeze\Compass\Collections\AlertLevelCountCollection;
 use Maarheeze\Compass\Collections\NavigationTabCollection;
 use Maarheeze\Compass\Collector\SiteReports\Jobs\InspectSite;
 use Maarheeze\Compass\Http\RouteName;
@@ -385,92 +384,6 @@ test('dashboard url is the url of the dashboard', function (): void {
 
     expect($navigationView->getData()['dashboardUrl'])
         ->toBe(route(RouteName::DASHBOARD));
-});
-
-test('has alerts is true with an alert that is not done', function (): void {
-    $this->actingAs(User::factory()->create(), AuthenticationProvider::GUARD);
-    Alert::factory()
-        ->active()
-        ->create();
-
-    $navigationComposer = $this->application()->make(NavigationComposer::class);
-    $navigationView = $this->application()
-        ->make(ViewFactory::class)
-        ->make('compass::components.navigation');
-    $navigationComposer->compose($navigationView);
-
-    expect($navigationView->getData()['hasAlerts'])
-        ->toBeTrue();
-});
-
-test('has alerts is false with only a done alert', function (): void {
-    $this->actingAs(User::factory()->create(), AuthenticationProvider::GUARD);
-    Alert::factory()
-        ->done()
-        ->create();
-
-    $navigationComposer = $this->application()->make(NavigationComposer::class);
-    $navigationView = $this->application()
-        ->make(ViewFactory::class)
-        ->make('compass::components.navigation');
-    $navigationComposer->compose($navigationView);
-
-    expect($navigationView->getData()['hasAlerts'])
-        ->toBeFalse();
-});
-
-test('has alerts is false without an alert', function (): void {
-    $this->actingAs(User::factory()->create(), AuthenticationProvider::GUARD);
-
-    $navigationComposer = $this->application()->make(NavigationComposer::class);
-    $navigationView = $this->application()
-        ->make(ViewFactory::class)
-        ->make('compass::components.navigation');
-    $navigationComposer->compose($navigationView);
-
-    expect($navigationView->getData()['hasAlerts'])
-        ->toBeFalse();
-});
-
-test('alert level counts count the alerts that are not muted', function (): void {
-    $this->actingAs(User::factory()->create(), AuthenticationProvider::GUARD);
-    Alert::factory()
-        ->siteEndpointDown()
-        ->active()
-        ->create();
-    Alert::factory()
-        ->siteBehind()
-        ->active()
-        ->muted()
-        ->create();
-
-    $navigationComposer = $this->application()->make(NavigationComposer::class);
-    $navigationView = $this->application()
-        ->make(ViewFactory::class)
-        ->make('compass::components.navigation');
-    $navigationComposer->compose($navigationView);
-
-    $alertLevelCounts = Assert::isInstanceOf($navigationView->getData()['alertLevelCounts'], AlertLevelCountCollection::class);
-    expect($alertLevelCounts->sole()->count)
-        ->toBe(1);
-});
-
-test('alert level counts are empty with only a muted alert', function (): void {
-    $this->actingAs(User::factory()->create(), AuthenticationProvider::GUARD);
-    Alert::factory()
-        ->active()
-        ->muted()
-        ->create();
-
-    $navigationComposer = $this->application()->make(NavigationComposer::class);
-    $navigationView = $this->application()
-        ->make(ViewFactory::class)
-        ->make('compass::components.navigation');
-    $navigationComposer->compose($navigationView);
-
-    $alertLevelCounts = Assert::isInstanceOf($navigationView->getData()['alertLevelCounts'], AlertLevelCountCollection::class);
-    expect($alertLevelCounts)
-        ->toBeEmpty();
 });
 
 test('logout url is the url of the logout', function (): void {

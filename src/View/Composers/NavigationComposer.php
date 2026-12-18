@@ -8,13 +8,10 @@ use Illuminate\Contracts\Routing\UrlGenerator;
 use Illuminate\Contracts\Translation\Translator;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\Request;
-use Maarheeze\Compass\Alerts\AlertTypes;
 use Maarheeze\Compass\Authentication\AuthenticatedUser;
 use Maarheeze\Compass\Broadcasting\CompassChannel;
-use Maarheeze\Compass\Collections\AlertCollection;
 use Maarheeze\Compass\Collections\NavigationTabCollection;
 use Maarheeze\Compass\Http\RouteName;
-use Maarheeze\Compass\Models\Alert;
 use Maarheeze\Compass\Models\Issue;
 use Maarheeze\Compass\Models\PullRequest;
 use Maarheeze\Compass\Models\Repository;
@@ -27,7 +24,6 @@ use Webmozart\Assert\Assert;
 readonly class NavigationComposer
 {
     public function __construct(
-        private AlertTypes $alertTypes,
         private AuthenticatedUser $authenticatedUser,
         private FailedJobs $failedJobs,
         private Request $request,
@@ -38,16 +34,10 @@ readonly class NavigationComposer
 
     public function compose(View $view): void
     {
-        $alertsNotDone = Assert::isInstanceOf(Alert::query()->notDone()->get(), AlertCollection::class);
-
         $view->with([
-            'alertLevelCounts' => $alertsNotDone
-                ->unmutedOpen()
-                ->levelCounts($this->alertTypes),
             'channelName' => CompassChannel::NAME,
             'dashboardUrl' => $this->urlGenerator->route(RouteName::DASHBOARD->value),
             'dataTabs' => $this->dataNavigationTabs(),
-            'hasAlerts' => $alertsNotDone->isNotEmpty(),
             'logoutUrl' => $this->urlGenerator->route(RouteName::LOGOUT->value),
             'operationTabs' => $this->operationNavigationTabs(),
             'settingsUrl' => $this->urlGenerator->route(RouteName::SETTINGS_EDIT->value),
