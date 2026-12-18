@@ -21,7 +21,7 @@ test('should render for a subject with an alert that is not done', function (): 
         ->toBeTrue();
 });
 
-test('should render for a site with an alert of its report that is not done', function (): void {
+test('should not render for a site with only an alert of its report', function (): void {
     $siteReport = SiteReport::factory()->create();
     Alert::factory()
         ->siteReportNotAsRequired()
@@ -32,7 +32,7 @@ test('should render for a site with an alert of its report that is not done', fu
     $alertIcon = $this->application()->make(AlertIcon::class, ['alertSubject' => $siteReport->site]);
 
     expect($alertIcon->shouldRender())
-        ->toBeTrue();
+        ->toBeFalse();
 });
 
 test('should not render for a subject with only done alerts', function (): void {

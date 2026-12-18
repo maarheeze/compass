@@ -5,17 +5,13 @@ declare(strict_types=1);
 namespace Maarheeze\Compass\Models\Builders;
 
 use Carbon\CarbonImmutable;
-use Illuminate\Contracts\Database\Eloquent\Builder as QueryBuilder;
 use Illuminate\Database\Eloquent\Relations\MorphTo;
 use Maarheeze\Compass\Alerts\AlertStatus;
 use Maarheeze\Compass\Alerts\AlertType;
 use Maarheeze\Compass\Collections\AlertCollection;
 use Maarheeze\Compass\Models\Alert;
-use Maarheeze\Compass\Models\Repository;
 use Maarheeze\Compass\Models\SecurityAlert;
-use Maarheeze\Compass\Models\Server;
 use Maarheeze\Compass\Models\ServerMonitor;
-use Maarheeze\Compass\Models\Site;
 use Maarheeze\Compass\Models\SiteEndpoint;
 use Maarheeze\Compass\Models\SiteReport;
 use Webmozart\Assert\Assert;
@@ -57,20 +53,6 @@ class AlertBuilder extends SubjectBuilder
         return $this->where('is_muted', false);
     }
 
-    public function ofRepository(Repository $repository): self
-    {
-        return $this->where(static function (self $alertQuery) use ($repository): void {
-            $alertQuery->ofSubject($repository);
-            $alertQuery->orWhereHasMorph(
-                'subject',
-                [SecurityAlert::class],
-                static function (QueryBuilder $securityAlertQuery) use ($repository): void {
-                    $securityAlertQuery->where('repository_id', $repository->id);
-                },
-            );
-        });
-    }
-
     public function ofSameSubjectAs(Alert $alert): self
     {
         return $this
@@ -81,34 +63,6 @@ class AlertBuilder extends SubjectBuilder
     public function ofSameTypeAs(Alert $alert): self
     {
         return $this->where('alert_type_identifier', $alert->alert_type_identifier);
-    }
-
-    public function ofServer(Server $server): self
-    {
-        return $this->where(static function (self $alertQuery) use ($server): void {
-            $alertQuery->ofSubject($server);
-            $alertQuery->orWhereHasMorph(
-                'subject',
-                [ServerMonitor::class],
-                static function (QueryBuilder $serverMonitorQuery) use ($server): void {
-                    $serverMonitorQuery->where('server_id', $server->id);
-                },
-            );
-        });
-    }
-
-    public function ofSite(Site $site): self
-    {
-        return $this->where(static function (self $alertQuery) use ($site): void {
-            $alertQuery->ofSiteOrItsReports($site);
-            $alertQuery->orWhereHasMorph(
-                'subject',
-                [SiteEndpoint::class],
-                static function (QueryBuilder $siteEndpointQuery) use ($site): void {
-                    $siteEndpointQuery->whereRelation('siteReport', 'site_id', $site->id);
-                },
-            );
-        });
     }
 
     public function ofType(AlertType $alertType): self

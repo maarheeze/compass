@@ -35,7 +35,7 @@ class RepositoryTabs extends Component
                 Assert::string($translator->get('compass::repository.overview')),
                 'compass::icons.home',
                 $request->routeIs(RouteName::REPOSITORY->value),
-                $repository->alertsIncludingChildren()
+                $repository->alerts()
                     ->notDone()
                     ->count(),
             ),

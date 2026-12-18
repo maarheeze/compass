@@ -37,7 +37,7 @@ readonly class ServerController
         return $this->view->make('compass::servers.show', [
             'alertChecks' => AlertCheck::query()->ofSubject($server)->listed(),
             'alerts' => Alert::query()
-                ->ofServer($server)
+                ->ofSubject($server)
                 ->notDone()
                 ->listed(),
             'missingRequiredServerMonitors' => $server

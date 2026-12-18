@@ -21,7 +21,6 @@ use Maarheeze\Compass\Collections\SiteDomainCollection;
 use Maarheeze\Compass\Collections\SiteEndpointCheckCollection;
 use Maarheeze\Compass\Collector\SiteProcesses\QueueWorkerState;
 use Maarheeze\Compass\Database\Factories\SiteFactory;
-use Maarheeze\Compass\Models\Builders\AlertBuilder;
 use Maarheeze\Compass\Models\Builders\SiteBuilder;
 use Maarheeze\Compass\Models\Concerns\HasAlerts;
 use Maarheeze\Compass\Models\Concerns\HasMissingState;
@@ -162,11 +161,6 @@ class Site extends Model implements AlertSubject
     public function server(): BelongsTo
     {
         return $this->belongsTo(Server::class);
-    }
-
-    public function alertsIncludingChildren(): AlertBuilder
-    {
-        return Alert::query()->ofSite($this);
     }
 
     /**

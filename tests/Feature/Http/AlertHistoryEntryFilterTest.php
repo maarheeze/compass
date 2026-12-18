@@ -217,7 +217,7 @@ test('server route parameters select the server', function (): void {
         ->toBe([AlertHistoryEntryFilter::SERVER_PARAMETER => $server->id->toString()]);
 });
 
-test('alert history entries of a site are the entries of the alerts of the site and its endpoints', function (): void {
+test('alert history entries of a site are the entries of the alerts of the site', function (): void {
     $siteEndpoint = SiteEndpoint::factory()->create();
     $siteAlert = Alert::factory()
         ->siteMissing()
@@ -230,7 +230,7 @@ test('alert history entries of a site are the entries of the alerts of the site 
     $siteAlertHistoryEntry = AlertHistoryEntry::factory()
         ->for($siteAlert)
         ->create();
-    $siteEndpointAlertHistoryEntry = AlertHistoryEntry::factory()
+    AlertHistoryEntry::factory()
         ->for($siteEndpointAlert)
         ->create();
     AlertHistoryEntry::factory()->create();
@@ -239,7 +239,7 @@ test('alert history entries of a site are the entries of the alerts of the site 
     $filteredAlertHistoryEntries = $alertHistoryEntryFilter->alertHistoryEntries(AlertHistoryEntry::query())->get();
 
     expect($filteredAlertHistoryEntries->modelKeys())
-        ->toEqualCanonicalizing([$siteAlertHistoryEntry->getKey(), $siteEndpointAlertHistoryEntry->getKey()]);
+        ->toEqual([$siteAlertHistoryEntry->getKey()]);
 });
 
 test('subject filter is absent without a subject', function (): void {

@@ -101,9 +101,9 @@ readonly class SiteController
         $site->load(['domains', 'latestDeployment', 'report', 'repository', 'server']);
 
         return $this->view->make('compass::sites.show', [
-            'alertChecks' => AlertCheck::query()->ofSiteOrItsReports($site)->listed(),
+            'alertChecks' => AlertCheck::query()->ofSubject($site)->listed(),
             'alerts' => Alert::query()
-                ->ofSite($site)
+                ->ofSubject($site)
                 ->notDone()
                 ->listed(),
             'clientCheck' => $site->clientSettings()->firstOrNew()->check,

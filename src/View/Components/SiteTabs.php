@@ -13,7 +13,6 @@ use Illuminate\View\Component;
 use Maarheeze\Compass\Analyser\Processes\ScheduledTaskFinder;
 use Maarheeze\Compass\Collections\NavigationTabCollection;
 use Maarheeze\Compass\Http\RouteName;
-use Maarheeze\Compass\Models\Alert;
 use Maarheeze\Compass\Models\Site;
 use Maarheeze\Compass\Models\SiteEndpoint;
 use Maarheeze\Compass\View\NavigationTab;
@@ -37,8 +36,7 @@ class SiteTabs extends Component
                 Assert::string($translator->get('compass::site.overview')),
                 'compass::icons.home',
                 $request->routeIs(RouteName::SITE->value),
-                Alert::query()
-                    ->ofSite($site)
+                $site->alerts()
                     ->notDone()
                     ->count(),
             ),

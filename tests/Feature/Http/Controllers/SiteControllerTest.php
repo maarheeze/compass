@@ -143,26 +143,42 @@ test('show contains the automatic client check for a site without client setting
     $response->assertViewHas('clientCheck', SiteClientSettingsCheck::AUTOMATIC);
 });
 
-test('show contains the alerts of the site and its endpoints, newest first', function (): void {
-    $siteEndpoint = SiteEndpoint::factory()->create();
+test('show contains the alerts of the site, newest first', function (): void {
+    $site = Site::factory()->create();
     $earlierAlert = Alert::factory()
         ->active()
         ->siteDebugEnabled()
-        ->for($siteEndpoint->siteReport->site, 'subject')
+        ->for($site, 'subject')
         ->create(['created_at' => fake()->dateTimeBetween('-2 months', '-1 month')]);
     $laterAlert = Alert::factory()
         ->active()
-        ->siteEndpointDown()
-        ->for($siteEndpoint, 'subject')
+        ->siteMissing()
+        ->for($site, 'subject')
         ->create(['created_at' => fake()->dateTimeBetween('-1 month')]);
     $this->actingAs(User::factory()->create(), AuthenticationProvider::GUARD);
 
-    $response = $this->get(route(RouteName::SITE, $siteEndpoint->siteReport->site));
+    $response = $this->get(route(RouteName::SITE, $site));
 
     $response->assertViewHas('alerts', static function (AlertCollection $alerts) use ($earlierAlert, $laterAlert): bool {
         return $alerts->count() === 2
             && $alerts->first()?->id->equals($laterAlert->id)
             && $alerts->last()?->id->equals($earlierAlert->id);
+    });
+});
+
+test('show leaves out the alerts of the endpoints of the site', function (): void {
+    $siteEndpoint = SiteEndpoint::factory()->create();
+    Alert::factory()
+        ->active()
+        ->siteEndpointDown()
+        ->for($siteEndpoint, 'subject')
+        ->create();
+    $this->actingAs(User::factory()->create(), AuthenticationProvider::GUARD);
+
+    $response = $this->get(route(RouteName::SITE, $siteEndpoint->siteReport->site));
+
+    $response->assertViewHas('alerts', static function (AlertCollection $alerts): bool {
+        return $alerts->isEmpty();
     });
 });
 
@@ -234,9 +250,9 @@ test('show contains the checks of the site that apply', function (): void {
     );
 });
 
-test('show contains the checks of the reports of the site that apply', function (): void {
+test('show leaves out the checks of the reports of the site', function (): void {
     $siteReport = SiteReport::factory()->create();
-    $applicableAlertCheck = AlertCheck::factory()
+    AlertCheck::factory()
         ->for($siteReport, 'subject')
         ->create(['condition' => fake()->randomElement([ConditionState::ACTIVE, ConditionState::RESOLVED])]);
     $this->actingAs(User::factory()->create(), AuthenticationProvider::GUARD);
@@ -245,8 +261,8 @@ test('show contains the checks of the reports of the site that apply', function 
 
     $response->assertViewHas(
         'alertChecks',
-        static function (AlertCheckCollection $viewAlertChecks) use ($applicableAlertCheck): bool {
-            return $viewAlertChecks->sole()->is($applicableAlertCheck);
+        static function (AlertCheckCollection $viewAlertChecks): bool {
+            return $viewAlertChecks->isEmpty();
         },
     );
 });

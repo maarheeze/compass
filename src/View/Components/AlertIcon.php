@@ -22,13 +22,13 @@ class AlertIcon extends Component
         private readonly ViewFactory $view,
     ) {
         $this->alertLevelCounts = $alertSubject
-            ->alertsIncludingChildren()
+            ->alerts()
             ->notDone()
             ->notMuted()
             ->get()
             ->levelCounts($alertTypes);
         $this->hasAlertsNotDone = $alertSubject
-            ->alertsIncludingChildren()
+            ->alerts()
             ->notDone()
             ->exists();
     }

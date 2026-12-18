@@ -7,7 +7,6 @@ namespace Maarheeze\Compass\Models\Concerns;
 use Illuminate\Database\Eloquent\Relations\MorphMany;
 use Maarheeze\Compass\Models\Alert;
 use Maarheeze\Compass\Models\AlertCheck;
-use Maarheeze\Compass\Models\Builders\AlertBuilder;
 use Maarheeze\Compass\Models\Scopes\RegisteredAlertTypes;
 
 trait HasAlerts
@@ -40,10 +39,5 @@ trait HasAlerts
     public function alerts(): MorphMany
     {
         return $this->morphMany(Alert::class, 'subject');
-    }
-
-    public function alertsIncludingChildren(): AlertBuilder
-    {
-        return Alert::query()->ofSubject($this);
     }
 }

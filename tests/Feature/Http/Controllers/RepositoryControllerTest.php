@@ -229,9 +229,9 @@ test('show contains the alerts of the repository newest first', function (): voi
     });
 });
 
-test('show contains the alerts of the security alerts of the repository', function (): void {
+test('show leaves out the alerts of the security alerts of the repository', function (): void {
     $repository = Repository::factory()->create();
-    $securityAlertAlert = Alert::factory()
+    Alert::factory()
         ->active()
         ->securityAlertCritical()
         ->for(SecurityAlert::factory()->for($repository), 'subject')
@@ -240,8 +240,8 @@ test('show contains the alerts of the security alerts of the repository', functi
 
     $response = $this->get(route(RouteName::REPOSITORY, $repository));
 
-    $response->assertViewHas('alerts', static function (AlertCollection $viewAlerts) use ($securityAlertAlert): bool {
-        return $viewAlerts->sole()->id->equals($securityAlertAlert->id);
+    $response->assertViewHas('alerts', static function (AlertCollection $viewAlerts): bool {
+        return $viewAlerts->isEmpty();
     });
 });
 

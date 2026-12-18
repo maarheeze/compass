@@ -132,7 +132,7 @@ readonly class RepositoryController
         return $this->view->make('compass::repositories.show', [
             'alertChecks' => AlertCheck::query()->ofSubject($repository)->listed(),
             'alerts' => Alert::query()
-                ->ofRepository($repository)
+                ->ofSubject($repository)
                 ->notDone()
                 ->listed(),
             'kind' => $this->repositoryKindClassifier->classify($repository),

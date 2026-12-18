@@ -95,7 +95,7 @@ class AlertHistoryEntryBuilder extends Builder
 
     public function ofAlertsOf(AlertSubject $alertSubject): self
     {
-        return $this->whereIn('alert_id', $alertSubject->alertsIncludingChildren()->select('id'));
+        return $this->whereIn('alert_id', $alertSubject->alerts()->select('id'));
     }
 
     public function ofAlertType(AlertType $alertType): self

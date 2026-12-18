@@ -58,9 +58,9 @@ test('show contains the alerts of the server that are not done', function (): vo
     });
 });
 
-test('show contains the alerts of the monitors of the server that are not done', function (): void {
+test('show leaves out the alerts of the monitors of the server', function (): void {
     $serverMonitor = ServerMonitor::factory()->create();
-    $serverMonitorAlert = Alert::factory()
+    Alert::factory()
         ->serverMonitorAlert()
         ->active()
         ->for($serverMonitor, 'subject')
@@ -69,8 +69,8 @@ test('show contains the alerts of the monitors of the server that are not done',
 
     $response = $this->get(route(RouteName::SERVER, $serverMonitor->server));
 
-    $response->assertViewHas('alerts', static function (AlertCollection $viewAlerts) use ($serverMonitorAlert): bool {
-        return Assert::isInstanceOf($viewAlerts->sole(), Alert::class)->is($serverMonitorAlert);
+    $response->assertViewHas('alerts', static function (AlertCollection $viewAlerts): bool {
+        return $viewAlerts->isEmpty();
     });
 });
 
