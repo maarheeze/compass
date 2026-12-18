@@ -155,17 +155,9 @@ async function fetchDocument(url) {
 }
 
 function liveRegionRefreshes(eventKinds) {
-    const liveRegions = [...document.querySelectorAll('[data-compass-live-region]')];
-    const liveRegionsOfPage = liveRegions.filter((liveRegion) => !liveRegion.hasAttribute('data-compass-live-url'));
-    const liveRegionRefreshes = liveRegions
-        .filter((liveRegion) => liveRegion.hasAttribute('data-compass-live-url') && followsAnyEventKind(liveRegion, eventKinds))
-        .map((liveRegion) => ({ liveRegions: [liveRegion], url: liveRegion.getAttribute('data-compass-live-url') }));
-
-    if (liveRegionsOfPage.length > 0) {
-        liveRegionRefreshes.push({ liveRegions: liveRegionsOfPage, url: window.location.href });
-    }
-
-    return liveRegionRefreshes;
+    return [...document.querySelectorAll('[data-compass-live-url]')]
+        .filter((liveRegion) => followsAnyEventKind(liveRegion, eventKinds))
+        .map((liveRegion) => ({ liveRegion, url: liveRegion.getAttribute('data-compass-live-url') }));
 }
 
 async function refreshLiveRegions(eventKinds) {
@@ -184,9 +176,7 @@ async function refreshLiveRegions(eventKinds) {
         const refreshedDocuments = await Promise.all(refreshes.map((refresh) => fetchDocument(refresh.url)));
 
         if (startedActionCount === startedActionCountBeforeFetch) {
-            refreshes.forEach((refresh, index) => {
-                refresh.liveRegions.forEach((liveRegion) => replaceLiveRegion(liveRegion, refreshedDocuments[index]));
-            });
+            refreshes.forEach((refresh, index) => replaceLiveRegion(refresh.liveRegion, refreshedDocuments[index]));
 
             refreshRelativeTimes();
         } else {
