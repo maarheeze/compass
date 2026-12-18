@@ -3,5 +3,4 @@
     @if ($missingState->hasBadge())
         <x-compass::missing-label :missing-state="$missingState" />
     @endif
-    <x-compass::alert-icon :alert-subject="$subject" />
 </div>

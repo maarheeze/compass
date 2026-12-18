@@ -6,7 +6,6 @@ return [
     'about' => 'About',
     'alert_types' => 'Alert types',
     'alerts' => 'Alerts',
-    'all_alerts_muted' => 'All alerts muted',
     'assign_to_me' => 'Assign to me',
     'assigned_to' => 'Assigned to',
     'condition' => 'Condition',
