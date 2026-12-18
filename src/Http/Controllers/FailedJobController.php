@@ -5,11 +5,13 @@ declare(strict_types=1);
 namespace Maarheeze\Compass\Http\Controllers;
 
 use Illuminate\Contracts\Routing\ResponseFactory;
+use Illuminate\Contracts\Routing\UrlGenerator;
 use Illuminate\Contracts\View\Factory as ViewFactory;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
+use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Routing\Redirector;
 use Maarheeze\Compass\Http\ItemsPerPage;
 use Maarheeze\Compass\Http\RouteName;
@@ -23,6 +25,7 @@ readonly class FailedJobController
         private ItemsPerPage $itemsPerPage,
         private Redirector $redirector,
         private ResponseFactory $responseFactory,
+        private UrlGenerator $urlGenerator,
         private ViewFactory $view,
     ) {
     }
@@ -34,10 +37,19 @@ readonly class FailedJobController
         return $this->actionResponse($request);
     }
 
-    public function index(): View
+    public function failedJobs(Request $request): View
+    {
+        return $this->view->make('compass::components.failed-job-list', [
+            'failedJobs' => $this->failedJobsPage(),
+            'liveUrl' => $this->failedJobListLiveUrl($request),
+        ]);
+    }
+
+    public function index(Request $request): View
     {
         return $this->view->make('compass::failed-jobs.index', [
-            'failedJobs' => $this->failedJobs->listed($this->itemsPerPage),
+            'failedJobListLiveUrl' => $this->failedJobListLiveUrl($request),
+            'failedJobs' => $this->failedJobsPage(),
         ]);
     }
 
@@ -55,5 +67,20 @@ readonly class FailedJobController
         }
 
         return $this->redirector->route(RouteName::FAILED_JOBS);
+    }
+
+    private function failedJobListLiveUrl(Request $request): string
+    {
+        return $this->urlGenerator->route(RouteName::LIVE_FAILED_JOBS->value, $request->query->all());
+    }
+
+    /**
+     * @return LengthAwarePaginator<int, FailedJob>
+     */
+    private function failedJobsPage(): LengthAwarePaginator
+    {
+        return $this->failedJobs
+            ->listed($this->itemsPerPage)
+            ->withPath($this->urlGenerator->route(RouteName::FAILED_JOBS->value));
     }
 }

@@ -214,3 +214,58 @@ test('index keeps the query on the other pages', function (): void {
         return $viewFailedJobs->url(2) === route(RouteName::FAILED_JOBS, [...$query, 'page' => 2]);
     });
 });
+
+test('index links the failed job list to its live url with the query', function (): void {
+    $query = [fake()->word() => fake()->word()];
+    $this->actingAs(User::factory()->create(), AuthenticationProvider::GUARD);
+
+    $response = $this->get(route(RouteName::FAILED_JOBS, $query));
+
+    $response->assertViewHas('failedJobListLiveUrl', route(RouteName::LIVE_FAILED_JOBS, $query));
+});
+
+test('failed jobs renders the failed job list', function (): void {
+    $this->actingAs(User::factory()->create(), AuthenticationProvider::GUARD);
+
+    $response = $this->get(route(RouteName::LIVE_FAILED_JOBS));
+
+    $response->assertViewIs('compass::components.failed-job-list');
+});
+
+test('failed jobs lists the failed jobs of compass', function (): void {
+    $fileFailedJobProvider = new FileFailedJobProvider(sprintf('%s/%s.json', sys_get_temp_dir(), fake()->uuid()));
+    $this->application()->instance('queue.failer', $fileFailedJobProvider);
+    $failedJobId = $fileFailedJobProvider->log(
+        fake()->word(),
+        fake()->word(),
+        json_encode(['uuid' => fake()->uuid(), 'displayName' => InspectSite::class], JSON_THROW_ON_ERROR),
+        new RuntimeException(fake()->sentence()),
+    );
+    $this->actingAs(User::factory()->create(), AuthenticationProvider::GUARD);
+
+    $response = $this->get(route(RouteName::LIVE_FAILED_JOBS));
+
+    $response->assertViewHas('failedJobs', static function (LengthAwarePaginator $viewFailedJobs) use ($failedJobId): bool {
+        return Assert::isInstanceOf($viewFailedJobs->sole(), FailedJob::class)->id === $failedJobId;
+    });
+});
+
+test('failed jobs links its other pages to the failed jobs page with the query', function (): void {
+    $query = [fake()->word() => fake()->word()];
+    $this->actingAs(User::factory()->create(), AuthenticationProvider::GUARD);
+
+    $response = $this->get(route(RouteName::LIVE_FAILED_JOBS, $query));
+
+    $response->assertViewHas('failedJobs', static function (LengthAwarePaginator $viewFailedJobs) use ($query): bool {
+        return $viewFailedJobs->url(2) === route(RouteName::FAILED_JOBS, [...$query, 'page' => 2]);
+    });
+});
+
+test('failed jobs links the failed job list to its live url with the query', function (): void {
+    $query = [fake()->word() => fake()->word()];
+    $this->actingAs(User::factory()->create(), AuthenticationProvider::GUARD);
+
+    $response = $this->get(route(RouteName::LIVE_FAILED_JOBS, $query));
+
+    $response->assertViewHas('liveUrl', route(RouteName::LIVE_FAILED_JOBS, $query));
+});
