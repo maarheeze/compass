@@ -13,6 +13,7 @@ use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Config\Repository as ConfigurationRepository;
 use Illuminate\Contracts\Container\Container;
 use Illuminate\Contracts\Events\Dispatcher;
+use Illuminate\Contracts\View\Factory as ViewFactory;
 use Illuminate\Database\Eloquent\Relations\Relation;
 use Illuminate\Foundation\Exceptions\Handler;
 use Illuminate\Http\Request;
@@ -47,6 +48,7 @@ use Maarheeze\Compass\Providers\AuthenticationProvider;
 use Maarheeze\Compass\Providers\CollectorProvider;
 use Maarheeze\Compass\Providers\ScheduleProvider;
 use Maarheeze\Compass\View\Components\Footer;
+use Maarheeze\Compass\View\Composers\NavigationComposer;
 use Psr\Clock\ClockInterface;
 use Throwable;
 use Webmozart\Assert\Assert;
@@ -123,6 +125,7 @@ class CompassServiceProvider extends ServiceProvider
         ErrorPageRenderer $errorPageRenderer,
         RateLimiter $rateLimiter,
         Router $router,
+        ViewFactory $viewFactory,
     ): void {
         $events->listen(RunSaved::class, BroadcastRunStatus::class);
 
@@ -156,6 +159,7 @@ class CompassServiceProvider extends ServiceProvider
         $this->loadTranslationsFrom(sprintf('%s/../lang', __DIR__), 'compass');
         $this->loadRoutesFrom(__DIR__ . '/../routes/web.php');
         $this->loadViewsFrom(__DIR__ . '/../resources/views', 'compass');
+        $viewFactory->composer('compass::components.navigation', NavigationComposer::class);
         $this->loadMigrationsFrom(__DIR__ . '/../database/migrations');
 
         Relation::morphMap([
