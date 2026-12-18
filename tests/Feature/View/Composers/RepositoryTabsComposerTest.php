@@ -3,10 +3,8 @@
 declare(strict_types=1);
 
 use Illuminate\Contracts\View\Factory as ViewFactory;
-use Illuminate\Http\Request;
-use Illuminate\Routing\Route;
-use Illuminate\Routing\Router;
 use Maarheeze\Compass\Collections\NavigationTabCollection;
+use Maarheeze\Compass\Http\Requests\RepositoryNavigationTabsRequest;
 use Maarheeze\Compass\Http\RouteName;
 use Maarheeze\Compass\Models\Alert;
 use Maarheeze\Compass\Models\ComposerJson;
@@ -17,22 +15,16 @@ use Maarheeze\Compass\Models\SecurityAlert;
 use Maarheeze\Compass\Models\Site;
 use Maarheeze\Compass\View\Composers\RepositoryTabsComposer;
 use Maarheeze\Compass\View\NavigationTab;
+use Maarheeze\Compass\View\RepositoryNavigationTab;
 use Webmozart\Assert\Assert;
 
-test('tabs mark the tab of the current page as the only active one', function (): void {
+test('tabs mark the tab of the active repository navigation tab as the only active one', function (): void {
     $repository = Repository::factory()->create();
-    $request = Request::create(route(RouteName::REPOSITORY_FILES, $repository));
-    $request->setRouteResolver(function () use ($request): Route {
-        return $this->application()
-            ->make(Router::class)
-            ->getRoutes()
-            ->match($request);
-    });
 
-    $repositoryTabsComposer = $this->application()->make(RepositoryTabsComposer::class, ['request' => $request]);
+    $repositoryTabsComposer = $this->application()->make(RepositoryTabsComposer::class);
     $repositoryTabsView = $this->application()
         ->make(ViewFactory::class)
-        ->make('compass::components.repository-tabs', ['repository' => $repository]);
+        ->make('compass::components.repository-tabs', ['repository' => $repository, 'activeRepositoryNavigationTab' => RepositoryNavigationTab::FILES]);
     $repositoryTabsComposer->compose($repositoryTabsView);
 
     $tabs = Assert::isInstanceOf($repositoryTabsView->getData()['tabs'], NavigationTabCollection::class);
@@ -70,7 +62,7 @@ test('tabs count the rows of the repository on their page', function (): void {
     $repositoryTabsComposer = $this->application()->make(RepositoryTabsComposer::class);
     $repositoryTabsView = $this->application()
         ->make(ViewFactory::class)
-        ->make('compass::components.repository-tabs', ['repository' => $repository]);
+        ->make('compass::components.repository-tabs', ['repository' => $repository, 'activeRepositoryNavigationTab' => null]);
     $repositoryTabsComposer->compose($repositoryTabsView);
 
     $tabs = Assert::isInstanceOf($repositoryTabsView->getData()['tabs'], NavigationTabCollection::class);
@@ -89,7 +81,7 @@ test('overview tab leaves out the alerts of the repository that are marked done'
     $repositoryTabsComposer = $this->application()->make(RepositoryTabsComposer::class);
     $repositoryTabsView = $this->application()
         ->make(ViewFactory::class)
-        ->make('compass::components.repository-tabs', ['repository' => $repository]);
+        ->make('compass::components.repository-tabs', ['repository' => $repository, 'activeRepositoryNavigationTab' => null]);
     $repositoryTabsComposer->compose($repositoryTabsView);
 
     $tabs = Assert::isInstanceOf($repositoryTabsView->getData()['tabs'], NavigationTabCollection::class);
@@ -108,7 +100,7 @@ test('security alerts tab leaves out the closed security alerts of the repositor
     $repositoryTabsComposer = $this->application()->make(RepositoryTabsComposer::class);
     $repositoryTabsView = $this->application()
         ->make(ViewFactory::class)
-        ->make('compass::components.repository-tabs', ['repository' => $repository]);
+        ->make('compass::components.repository-tabs', ['repository' => $repository, 'activeRepositoryNavigationTab' => null]);
     $repositoryTabsComposer->compose($repositoryTabsView);
 
     $tabs = Assert::isInstanceOf($repositoryTabsView->getData()['tabs'], NavigationTabCollection::class);
@@ -131,11 +123,37 @@ test('overview tab leaves out the alerts of the security alerts of the repositor
     $repositoryTabsComposer = $this->application()->make(RepositoryTabsComposer::class);
     $repositoryTabsView = $this->application()
         ->make(ViewFactory::class)
-        ->make('compass::components.repository-tabs', ['repository' => $repository]);
+        ->make('compass::components.repository-tabs', ['repository' => $repository, 'activeRepositoryNavigationTab' => null]);
     $repositoryTabsComposer->compose($repositoryTabsView);
 
     $tabs = Assert::isInstanceOf($repositoryTabsView->getData()['tabs'], NavigationTabCollection::class);
     $overviewTab = Assert::isInstanceOf($tabs->firstWhere('url', route(RouteName::REPOSITORY, $repository)), NavigationTab::class);
     expect($overviewTab->count)
         ->toBe(0);
+});
+
+test('live url carries the active repository navigation tab', function (): void {
+    $repository = Repository::factory()->create();
+
+    $repositoryTabsComposer = $this->application()->make(RepositoryTabsComposer::class);
+    $repositoryTabsView = $this->application()
+        ->make(ViewFactory::class)
+        ->make('compass::components.repository-tabs', ['repository' => $repository, 'activeRepositoryNavigationTab' => RepositoryNavigationTab::FILES]);
+    $repositoryTabsComposer->compose($repositoryTabsView);
+
+    expect($repositoryTabsView->getData()['liveUrl'])
+        ->toBe(route(RouteName::LIVE_REPOSITORY_TABS, [$repository, RepositoryNavigationTabsRequest::ACTIVE_PARAMETER => RepositoryNavigationTab::FILES->value]));
+});
+
+test('live url carries no active tab without an active repository navigation tab', function (): void {
+    $repository = Repository::factory()->create();
+
+    $repositoryTabsComposer = $this->application()->make(RepositoryTabsComposer::class);
+    $repositoryTabsView = $this->application()
+        ->make(ViewFactory::class)
+        ->make('compass::components.repository-tabs', ['repository' => $repository, 'activeRepositoryNavigationTab' => null]);
+    $repositoryTabsComposer->compose($repositoryTabsView);
+
+    expect($repositoryTabsView->getData()['liveUrl'])
+        ->toBe(route(RouteName::LIVE_REPOSITORY_TABS, $repository));
 });

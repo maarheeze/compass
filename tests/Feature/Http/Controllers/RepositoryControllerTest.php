@@ -24,6 +24,7 @@ use Maarheeze\Compass\Collector\Repositories\RepositoryVisibility;
 use Maarheeze\Compass\Collector\RepositoryFile;
 use Maarheeze\Compass\Http\AlertHistoryEntryFilter;
 use Maarheeze\Compass\Http\RepositoryFilter;
+use Maarheeze\Compass\Http\Requests\RepositoryNavigationTabsRequest;
 use Maarheeze\Compass\Http\RouteName;
 use Maarheeze\Compass\Models\Alert;
 use Maarheeze\Compass\Models\AlertCheck;
@@ -43,6 +44,7 @@ use Maarheeze\Compass\Models\User;
 use Maarheeze\Compass\Providers\AuthenticationProvider;
 use Maarheeze\Compass\View\Filter;
 use Maarheeze\Compass\View\FilterOption;
+use Maarheeze\Compass\View\RepositoryNavigationTab;
 use Webmozart\Assert\Assert;
 
 test('index contains the repositories', function (): void {
@@ -673,4 +675,40 @@ test('alerts links the alerts to their live url', function (): void {
     $response = $this->get(route(RouteName::LIVE_REPOSITORY_ALERTS, $repository));
 
     $response->assertViewHas('liveUrl', route(RouteName::LIVE_REPOSITORY_ALERTS, $repository));
+});
+
+test('tabs render the repository tabs', function (): void {
+    $this->actingAs(User::factory()->create(), AuthenticationProvider::GUARD);
+
+    $response = $this->get(route(RouteName::LIVE_REPOSITORY_TABS, Repository::factory()->create()));
+
+    $response->assertViewIs('compass::components.repository-tabs');
+});
+
+test('tabs hand over the active repository navigation tab of the url', function (): void {
+    $repository = Repository::factory()->create();
+    $activeRepositoryNavigationTab = Assert::isInstanceOf(fake()->randomElement(RepositoryNavigationTab::cases()), RepositoryNavigationTab::class);
+    $this->actingAs(User::factory()->create(), AuthenticationProvider::GUARD);
+
+    $response = $this->get(route(RouteName::LIVE_REPOSITORY_TABS, [$repository, RepositoryNavigationTabsRequest::ACTIVE_PARAMETER => $activeRepositoryNavigationTab->value]));
+
+    $response->assertViewHas('activeRepositoryNavigationTab', $activeRepositoryNavigationTab);
+});
+
+test('tabs hand over no active repository navigation tab without one in the url', function (): void {
+    $this->actingAs(User::factory()->create(), AuthenticationProvider::GUARD);
+
+    $response = $this->get(route(RouteName::LIVE_REPOSITORY_TABS, Repository::factory()->create()));
+
+    $response->assertViewHas('activeRepositoryNavigationTab', static function (?RepositoryNavigationTab $activeRepositoryNavigationTab): bool {
+        return $activeRepositoryNavigationTab === null;
+    });
+});
+
+test('tabs reject an unknown active tab', function (): void {
+    $this->actingAs(User::factory()->create(), AuthenticationProvider::GUARD);
+
+    $response = $this->get(route(RouteName::LIVE_REPOSITORY_TABS, [Repository::factory()->create(), RepositoryNavigationTabsRequest::ACTIVE_PARAMETER => fake()->uuid()]));
+
+    $response->assertInvalid(RepositoryNavigationTabsRequest::ACTIVE_PARAMETER);
 });

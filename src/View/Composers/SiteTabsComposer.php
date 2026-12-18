@@ -7,19 +7,19 @@ namespace Maarheeze\Compass\View\Composers;
 use Illuminate\Contracts\Routing\UrlGenerator;
 use Illuminate\Contracts\Translation\Translator;
 use Illuminate\Contracts\View\View;
-use Illuminate\Http\Request;
 use Maarheeze\Compass\Analyser\Processes\ScheduledTaskFinder;
 use Maarheeze\Compass\Collections\NavigationTabCollection;
+use Maarheeze\Compass\Http\Requests\SiteNavigationTabsRequest;
 use Maarheeze\Compass\Http\RouteName;
 use Maarheeze\Compass\Models\Site;
 use Maarheeze\Compass\Models\SiteEndpoint;
 use Maarheeze\Compass\View\NavigationTab;
+use Maarheeze\Compass\View\SiteNavigationTab;
 use Webmozart\Assert\Assert;
 
 readonly class SiteTabsComposer
 {
     public function __construct(
-        private Request $request,
         private ScheduledTaskFinder $scheduledTaskFinder,
         private Translator $translator,
         private UrlGenerator $urlGenerator,
@@ -29,13 +29,34 @@ readonly class SiteTabsComposer
     public function compose(View $view): void
     {
         $site = Assert::isInstanceOf($view->getData()['site'], Site::class);
+        $activeSiteNavigationTab = Assert::nullOrIsInstanceOf($view->getData()['activeSiteNavigationTab'], SiteNavigationTab::class);
 
-        $view->with('tabs', new NavigationTabCollection([
+        $view->with([
+            'liveUrl' => $this->liveUrl($site, $activeSiteNavigationTab),
+            'tabs' => $this->tabs($site, $activeSiteNavigationTab),
+        ]);
+    }
+
+    private function liveUrl(Site $site, ?SiteNavigationTab $activeSiteNavigationTab): string
+    {
+        if ($activeSiteNavigationTab === null) {
+            return $this->urlGenerator->route(RouteName::LIVE_SITE_TABS->value, $site);
+        }
+
+        return $this->urlGenerator->route(RouteName::LIVE_SITE_TABS->value, [
+            $site,
+            SiteNavigationTabsRequest::ACTIVE_PARAMETER => $activeSiteNavigationTab->value,
+        ]);
+    }
+
+    private function tabs(Site $site, ?SiteNavigationTab $activeSiteNavigationTab): NavigationTabCollection
+    {
+        return new NavigationTabCollection([
             new NavigationTab(
                 $this->urlGenerator->route(RouteName::SITE->value, $site),
                 Assert::string($this->translator->get('compass::site.overview')),
                 'compass::icons.home',
-                $this->request->routeIs(RouteName::SITE->value),
+                $activeSiteNavigationTab === SiteNavigationTab::OVERVIEW,
                 $site->alerts()
                     ->notDone()
                     ->count(),
@@ -44,7 +65,7 @@ readonly class SiteTabsComposer
                 $this->urlGenerator->route(RouteName::SITE_ENDPOINTS->value, $site),
                 Assert::string($this->translator->get('compass::site.endpoints')),
                 'compass::icons.eye',
-                $this->request->routeIs(RouteName::SITE_ENDPOINTS->value, RouteName::SITE_ENDPOINT_CHECKS->value),
+                $activeSiteNavigationTab === SiteNavigationTab::ENDPOINTS,
                 SiteEndpoint::query()->ofSite($site)->count() + $site->endpointChecks()
                     ->inactive()
                     ->count(),
@@ -53,9 +74,9 @@ readonly class SiteTabsComposer
                 $this->urlGenerator->route(RouteName::SITE_SCHEDULED_TASKS->value, $site),
                 Assert::string($this->translator->get('compass::site.scheduled_tasks')),
                 'compass::icons.history',
-                $this->request->routeIs(RouteName::SITE_SCHEDULED_TASKS->value),
+                $activeSiteNavigationTab === SiteNavigationTab::SCHEDULED_TASKS,
                 $this->scheduledTaskFinder->scheduledTasks($site)->count(),
             ),
-        ]));
+        ]);
     }
 }

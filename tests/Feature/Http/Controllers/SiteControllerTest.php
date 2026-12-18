@@ -17,6 +17,7 @@ use Maarheeze\Compass\Collections\SiteEndpointCollection;
 use Maarheeze\Compass\Collector\SiteReports\SiteClientSettingsCheck;
 use Maarheeze\Compass\Collector\TaskType;
 use Maarheeze\Compass\Http\AlertHistoryEntryFilter;
+use Maarheeze\Compass\Http\Requests\SiteNavigationTabsRequest;
 use Maarheeze\Compass\Http\RouteName;
 use Maarheeze\Compass\Http\SiteFilter;
 use Maarheeze\Compass\Models\Alert;
@@ -30,6 +31,7 @@ use Maarheeze\Compass\Models\SiteReport;
 use Maarheeze\Compass\Models\User;
 use Maarheeze\Compass\Providers\AuthenticationProvider;
 use Maarheeze\Compass\View\Filter;
+use Maarheeze\Compass\View\SiteNavigationTab;
 use Webmozart\Assert\Assert;
 
 test('index contains the sites', function (): void {
@@ -513,4 +515,40 @@ test('reports links the reports to their live url', function (): void {
     $response = $this->get(route(RouteName::LIVE_SITE_REPORTS, $site));
 
     $response->assertViewHas('liveUrl', route(RouteName::LIVE_SITE_REPORTS, $site));
+});
+
+test('tabs render the site tabs', function (): void {
+    $this->actingAs(User::factory()->create(), AuthenticationProvider::GUARD);
+
+    $response = $this->get(route(RouteName::LIVE_SITE_TABS, Site::factory()->create()));
+
+    $response->assertViewIs('compass::components.site-tabs');
+});
+
+test('tabs hand over the active site navigation tab of the url', function (): void {
+    $site = Site::factory()->create();
+    $activeSiteNavigationTab = Assert::isInstanceOf(fake()->randomElement(SiteNavigationTab::cases()), SiteNavigationTab::class);
+    $this->actingAs(User::factory()->create(), AuthenticationProvider::GUARD);
+
+    $response = $this->get(route(RouteName::LIVE_SITE_TABS, [$site, SiteNavigationTabsRequest::ACTIVE_PARAMETER => $activeSiteNavigationTab->value]));
+
+    $response->assertViewHas('activeSiteNavigationTab', $activeSiteNavigationTab);
+});
+
+test('tabs hand over no active site navigation tab without one in the url', function (): void {
+    $this->actingAs(User::factory()->create(), AuthenticationProvider::GUARD);
+
+    $response = $this->get(route(RouteName::LIVE_SITE_TABS, Site::factory()->create()));
+
+    $response->assertViewHas('activeSiteNavigationTab', static function (?SiteNavigationTab $activeSiteNavigationTab): bool {
+        return $activeSiteNavigationTab === null;
+    });
+});
+
+test('tabs reject an unknown active tab', function (): void {
+    $this->actingAs(User::factory()->create(), AuthenticationProvider::GUARD);
+
+    $response = $this->get(route(RouteName::LIVE_SITE_TABS, [Site::factory()->create(), SiteNavigationTabsRequest::ACTIVE_PARAMETER => fake()->uuid()]));
+
+    $response->assertInvalid(SiteNavigationTabsRequest::ACTIVE_PARAMETER);
 });

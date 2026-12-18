@@ -51,9 +51,12 @@ Route::middleware('web')
                 Route::get('/navigation/data-tabs', [NavigationController::class, 'dataTabs'])->name(RouteName::LIVE_NAVIGATION_DATA_TABS);
                 Route::get('/navigation/operation-tabs', [NavigationController::class, 'operationTabs'])->name(RouteName::LIVE_NAVIGATION_OPERATION_TABS);
                 Route::get('/repositories/{repository}/alerts', [RepositoryController::class, 'alerts'])->name(RouteName::LIVE_REPOSITORY_ALERTS);
+                Route::get('/repositories/{repository}/tabs', [RepositoryController::class, 'tabs'])->name(RouteName::LIVE_REPOSITORY_TABS);
                 Route::get('/runs', [RunController::class, 'history'])->name(RouteName::LIVE_RUNS);
                 Route::get('/servers/{server}/alerts', [ServerController::class, 'alerts'])->name(RouteName::LIVE_SERVER_ALERTS);
+                Route::get('/servers/{server}/tabs', [ServerController::class, 'tabs'])->name(RouteName::LIVE_SERVER_TABS);
                 Route::get('/sites/{site}/alerts', [SiteController::class, 'alerts'])->name(RouteName::LIVE_SITE_ALERTS);
+                Route::get('/sites/{site}/tabs', [SiteController::class, 'tabs'])->name(RouteName::LIVE_SITE_TABS);
                 Route::get('/sites/{site}/reports', [SiteController::class, 'reports'])->name(RouteName::LIVE_SITE_REPORTS);
             });
 

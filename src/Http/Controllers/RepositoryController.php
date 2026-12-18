@@ -18,6 +18,7 @@ use Maarheeze\Compass\Http\AlertHistoryEntryFilter;
 use Maarheeze\Compass\Http\IssueTypeOrder;
 use Maarheeze\Compass\Http\ItemsPerPage;
 use Maarheeze\Compass\Http\Requests\RepositoryFilterRequest;
+use Maarheeze\Compass\Http\Requests\RepositoryNavigationTabsRequest;
 use Maarheeze\Compass\Http\RouteName;
 use Maarheeze\Compass\Models\Alert;
 use Maarheeze\Compass\Models\AlertCheck;
@@ -159,6 +160,14 @@ readonly class RepositoryController
         return $this->view->make('compass::repositories.sites', [
             'repository' => $repository,
             'sites' => $repository->sites()->listed(),
+        ]);
+    }
+
+    public function tabs(Repository $repository, RepositoryNavigationTabsRequest $repositoryNavigationTabsRequest): View
+    {
+        return $this->view->make('compass::components.repository-tabs', [
+            'activeRepositoryNavigationTab' => $repositoryNavigationTabsRequest->activeRepositoryNavigationTab(),
+            'repository' => $repository,
         ]);
     }
 

@@ -1,1 +1,1 @@
-<x-compass::page-tabs :tabs="$tabs" />
+<x-compass::page-tabs :tabs="$tabs" :live-url="$liveUrl" />

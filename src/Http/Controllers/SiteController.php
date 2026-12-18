@@ -18,6 +18,7 @@ use Maarheeze\Compass\Collector\Sites\MissingSiteResolver;
 use Maarheeze\Compass\Http\AlertHistoryEntryFilter;
 use Maarheeze\Compass\Http\ItemsPerPage;
 use Maarheeze\Compass\Http\Requests\SiteFilterRequest;
+use Maarheeze\Compass\Http\Requests\SiteNavigationTabsRequest;
 use Maarheeze\Compass\Http\RouteName;
 use Maarheeze\Compass\Models\Alert;
 use Maarheeze\Compass\Models\AlertCheck;
@@ -133,6 +134,14 @@ readonly class SiteController
                 AlertHistoryEntryFilter::siteRouteParameters($site),
             ),
             'reportsLiveUrl' => $this->urlGenerator->route(RouteName::LIVE_SITE_REPORTS->value, $site),
+            'site' => $site,
+        ]);
+    }
+
+    public function tabs(Site $site, SiteNavigationTabsRequest $siteNavigationTabsRequest): View
+    {
+        return $this->view->make('compass::components.site-tabs', [
+            'activeSiteNavigationTab' => $siteNavigationTabsRequest->activeSiteNavigationTab(),
             'site' => $site,
         ]);
     }

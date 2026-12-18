@@ -4,34 +4,27 @@ declare(strict_types=1);
 
 use Carbon\CarbonImmutable;
 use Illuminate\Contracts\View\Factory as ViewFactory;
-use Illuminate\Http\Request;
-use Illuminate\Routing\Route;
-use Illuminate\Routing\Router;
 use Maarheeze\Compass\Collections\NavigationTabCollection;
 use Maarheeze\Compass\Collector\SiteReports\SiteReportStatus;
+use Maarheeze\Compass\Http\Requests\SiteNavigationTabsRequest;
 use Maarheeze\Compass\Http\RouteName;
+use Maarheeze\Compass\Models\Site;
 use Maarheeze\Compass\Models\SiteEndpoint;
 use Maarheeze\Compass\Models\SiteEndpointCheck;
 use Maarheeze\Compass\Models\SiteReport;
 use Maarheeze\Compass\Models\SiteScheduledTask;
 use Maarheeze\Compass\View\Composers\SiteTabsComposer;
 use Maarheeze\Compass\View\NavigationTab;
+use Maarheeze\Compass\View\SiteNavigationTab;
 use Webmozart\Assert\Assert;
 
-test('tabs mark the endpoints tab as active on the check history of an endpoint', function (): void {
+test('tabs mark the tab of the active site navigation tab as the only active one', function (): void {
     $siteReport = SiteReport::factory()->create();
-    $request = Request::create(route(RouteName::SITE_ENDPOINT_CHECKS, [$siteReport->site, fake()->slug()]));
-    $request->setRouteResolver(function () use ($request): Route {
-        return $this->application()
-            ->make(Router::class)
-            ->getRoutes()
-            ->match($request);
-    });
 
-    $siteTabsComposer = $this->application()->make(SiteTabsComposer::class, ['request' => $request]);
+    $siteTabsComposer = $this->application()->make(SiteTabsComposer::class);
     $siteTabsView = $this->application()
         ->make(ViewFactory::class)
-        ->make('compass::components.site-tabs', ['site' => $siteReport->site]);
+        ->make('compass::components.site-tabs', ['site' => $siteReport->site, 'activeSiteNavigationTab' => SiteNavigationTab::ENDPOINTS]);
     $siteTabsComposer->compose($siteTabsView);
 
     $tabs = Assert::isInstanceOf($siteTabsView->getData()['tabs'], NavigationTabCollection::class);
@@ -50,7 +43,7 @@ test('endpoints tab counts the reported endpoints and the endpoint paths no long
     $siteTabsComposer = $this->application()->make(SiteTabsComposer::class);
     $siteTabsView = $this->application()
         ->make(ViewFactory::class)
-        ->make('compass::components.site-tabs', ['site' => $siteReport->site]);
+        ->make('compass::components.site-tabs', ['site' => $siteReport->site, 'activeSiteNavigationTab' => null]);
     $siteTabsComposer->compose($siteTabsView);
 
     $tabs = Assert::isInstanceOf($siteTabsView->getData()['tabs'], NavigationTabCollection::class);
@@ -76,11 +69,37 @@ test('scheduled tasks tab counts the scheduled tasks of the site', function (): 
     $siteTabsComposer = $this->application()->make(SiteTabsComposer::class);
     $siteTabsView = $this->application()
         ->make(ViewFactory::class)
-        ->make('compass::components.site-tabs', ['site' => $siteReport->site]);
+        ->make('compass::components.site-tabs', ['site' => $siteReport->site, 'activeSiteNavigationTab' => null]);
     $siteTabsComposer->compose($siteTabsView);
 
     $tabs = Assert::isInstanceOf($siteTabsView->getData()['tabs'], NavigationTabCollection::class);
     $scheduledTasksTab = Assert::isInstanceOf($tabs->firstWhere('url', route(RouteName::SITE_SCHEDULED_TASKS, $siteReport->site)), NavigationTab::class);
     expect($scheduledTasksTab->count)
         ->toBe($siteScheduledTaskCount);
+});
+
+test('live url carries the active site navigation tab', function (): void {
+    $site = Site::factory()->create();
+
+    $siteTabsComposer = $this->application()->make(SiteTabsComposer::class);
+    $siteTabsView = $this->application()
+        ->make(ViewFactory::class)
+        ->make('compass::components.site-tabs', ['site' => $site, 'activeSiteNavigationTab' => SiteNavigationTab::ENDPOINTS]);
+    $siteTabsComposer->compose($siteTabsView);
+
+    expect($siteTabsView->getData()['liveUrl'])
+        ->toBe(route(RouteName::LIVE_SITE_TABS, [$site, SiteNavigationTabsRequest::ACTIVE_PARAMETER => SiteNavigationTab::ENDPOINTS->value]));
+});
+
+test('live url carries no active tab without an active site navigation tab', function (): void {
+    $site = Site::factory()->create();
+
+    $siteTabsComposer = $this->application()->make(SiteTabsComposer::class);
+    $siteTabsView = $this->application()
+        ->make(ViewFactory::class)
+        ->make('compass::components.site-tabs', ['site' => $site, 'activeSiteNavigationTab' => null]);
+    $siteTabsComposer->compose($siteTabsView);
+
+    expect($siteTabsView->getData()['liveUrl'])
+        ->toBe(route(RouteName::LIVE_SITE_TABS, $site));
 });

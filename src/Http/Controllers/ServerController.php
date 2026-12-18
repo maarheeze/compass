@@ -9,6 +9,7 @@ use Illuminate\Contracts\View\Factory as ViewFactory;
 use Illuminate\Contracts\View\View;
 use Maarheeze\Compass\Http\AlertHistoryEntryFilter;
 use Maarheeze\Compass\Http\ItemsPerPage;
+use Maarheeze\Compass\Http\Requests\ServerNavigationTabsRequest;
 use Maarheeze\Compass\Http\RouteName;
 use Maarheeze\Compass\Models\Alert;
 use Maarheeze\Compass\Models\AlertCheck;
@@ -68,6 +69,14 @@ readonly class ServerController
         return $this->view->make('compass::servers.sites', [
             'server' => $server,
             'sites' => $server->sites()->listed(),
+        ]);
+    }
+
+    public function tabs(Server $server, ServerNavigationTabsRequest $serverNavigationTabsRequest): View
+    {
+        return $this->view->make('compass::components.server-tabs', [
+            'activeServerNavigationTab' => $serverNavigationTabsRequest->activeServerNavigationTab(),
+            'server' => $server,
         ]);
     }
 }

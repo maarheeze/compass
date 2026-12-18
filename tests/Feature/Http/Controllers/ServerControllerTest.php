@@ -10,6 +10,7 @@ use Maarheeze\Compass\Collections\RequiredServerMonitorCollection;
 use Maarheeze\Compass\Collections\ServerMonitorCollection;
 use Maarheeze\Compass\Collections\SiteCollection;
 use Maarheeze\Compass\Http\AlertHistoryEntryFilter;
+use Maarheeze\Compass\Http\Requests\ServerNavigationTabsRequest;
 use Maarheeze\Compass\Http\RouteName;
 use Maarheeze\Compass\Models\Alert;
 use Maarheeze\Compass\Models\AlertCheck;
@@ -19,6 +20,7 @@ use Maarheeze\Compass\Models\ServerMonitor;
 use Maarheeze\Compass\Models\Site;
 use Maarheeze\Compass\Models\User;
 use Maarheeze\Compass\Providers\AuthenticationProvider;
+use Maarheeze\Compass\View\ServerNavigationTab;
 use Webmozart\Assert\Assert;
 
 test('index contains the servers', function (): void {
@@ -184,4 +186,40 @@ test('alerts links the alerts to their live url', function (): void {
     $response = $this->get(route(RouteName::LIVE_SERVER_ALERTS, $server));
 
     $response->assertViewHas('liveUrl', route(RouteName::LIVE_SERVER_ALERTS, $server));
+});
+
+test('tabs render the server tabs', function (): void {
+    $this->actingAs(User::factory()->create(), AuthenticationProvider::GUARD);
+
+    $response = $this->get(route(RouteName::LIVE_SERVER_TABS, Server::factory()->create()));
+
+    $response->assertViewIs('compass::components.server-tabs');
+});
+
+test('tabs hand over the active server navigation tab of the url', function (): void {
+    $server = Server::factory()->create();
+    $activeServerNavigationTab = Assert::isInstanceOf(fake()->randomElement(ServerNavigationTab::cases()), ServerNavigationTab::class);
+    $this->actingAs(User::factory()->create(), AuthenticationProvider::GUARD);
+
+    $response = $this->get(route(RouteName::LIVE_SERVER_TABS, [$server, ServerNavigationTabsRequest::ACTIVE_PARAMETER => $activeServerNavigationTab->value]));
+
+    $response->assertViewHas('activeServerNavigationTab', $activeServerNavigationTab);
+});
+
+test('tabs hand over no active server navigation tab without one in the url', function (): void {
+    $this->actingAs(User::factory()->create(), AuthenticationProvider::GUARD);
+
+    $response = $this->get(route(RouteName::LIVE_SERVER_TABS, Server::factory()->create()));
+
+    $response->assertViewHas('activeServerNavigationTab', static function (?ServerNavigationTab $activeServerNavigationTab): bool {
+        return $activeServerNavigationTab === null;
+    });
+});
+
+test('tabs reject an unknown active tab', function (): void {
+    $this->actingAs(User::factory()->create(), AuthenticationProvider::GUARD);
+
+    $response = $this->get(route(RouteName::LIVE_SERVER_TABS, [Server::factory()->create(), ServerNavigationTabsRequest::ACTIVE_PARAMETER => fake()->uuid()]));
+
+    $response->assertInvalid(ServerNavigationTabsRequest::ACTIVE_PARAMETER);
 });
