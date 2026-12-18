@@ -7,22 +7,14 @@ namespace Maarheeze\Compass\View\Components;
 use Illuminate\Contracts\View\Factory as ViewFactory;
 use Illuminate\Contracts\View\View;
 use Illuminate\View\Component;
-use Maarheeze\Compass\Analyser\Processes\SchedulerHealth;
-use Maarheeze\Compass\Analyser\Processes\SchedulerHealthClassifier;
 use Maarheeze\Compass\Models\SiteReport;
 
 class SiteSchedulerFact extends Component
 {
-    public readonly ?int $scheduledTaskCount;
-    public readonly SchedulerHealth $schedulerHealth;
-
     public function __construct(
         public readonly SiteReport $siteReport,
-        SchedulerHealthClassifier $schedulerHealthClassifier,
         private readonly ViewFactory $view,
     ) {
-        $this->schedulerHealth = $schedulerHealthClassifier->classify($siteReport);
-        $this->scheduledTaskCount = $this->schedulerHealth->isJudged() ? $siteReport->scheduledTasks->count() : null;
     }
 
     public function render(): View

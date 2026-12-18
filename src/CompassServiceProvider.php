@@ -53,6 +53,7 @@ use Maarheeze\Compass\View\Composers\RepositoryFileTabsComposer;
 use Maarheeze\Compass\View\Composers\RepositoryTabsComposer;
 use Maarheeze\Compass\View\Composers\ServerTabsComposer;
 use Maarheeze\Compass\View\Composers\SiteClientKeyNoticeComposer;
+use Maarheeze\Compass\View\Composers\SiteSchedulerFactComposer;
 use Maarheeze\Compass\View\Composers\SiteTabsComposer;
 use Maarheeze\Compass\View\Composers\ToastStackComposer;
 use Psr\Clock\ClockInterface;
@@ -170,6 +171,7 @@ class CompassServiceProvider extends ServiceProvider
         $viewFactory->composer('compass::components.repository-tabs', RepositoryTabsComposer::class);
         $viewFactory->composer('compass::components.server-tabs', ServerTabsComposer::class);
         $viewFactory->composer('compass::components.site-client-key-notice', SiteClientKeyNoticeComposer::class);
+        $viewFactory->composer('compass::components.site-scheduler-fact', SiteSchedulerFactComposer::class);
         $viewFactory->composer('compass::components.site-tabs', SiteTabsComposer::class);
         $viewFactory->composer('compass::components.toast-stack', ToastStackComposer::class);
         $this->loadMigrationsFrom(__DIR__ . '/../database/migrations');
