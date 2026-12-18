@@ -5,8 +5,6 @@
     <main class="mx-auto max-w-7xl space-y-6 px-4 py-6 md:px-6 lg:px-8">
         <h1 class="text-lg font-semibold text-foreground">{{ $packageName }}</h1>
 
-        <x-compass::npm.package-locks :locked-packages="$packageUsages->lockedPackages" />
-
         <section class="space-y-3">
             <x-compass::section-heading>
                 <x-slot:icon>
@@ -33,6 +31,8 @@
                 </div>
             @endif
         </section>
+
+        <x-compass::npm.package-locks :locked-packages="$packageUsages->lockedPackages" />
     </main>
 
     <x-compass::footer />
