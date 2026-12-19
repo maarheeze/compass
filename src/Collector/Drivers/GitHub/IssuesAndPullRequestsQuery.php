@@ -10,6 +10,7 @@ use Maarheeze\Compass\Collections\CollectedAssigneeCollection;
 use Maarheeze\Compass\Collections\CollectedIssueCollection;
 use Maarheeze\Compass\Collections\CollectedPullRequestCollection;
 use Maarheeze\Compass\Collector\CollectedAssignee;
+use Maarheeze\Compass\Collector\CollectorLogger;
 use Maarheeze\Compass\Collector\Issues\CollectedIssue;
 use Maarheeze\Compass\Collector\Issues\IssuePriority;
 use Maarheeze\Compass\Collector\Issues\IssuePriorityMapping;
@@ -32,6 +33,7 @@ readonly class IssuesAndPullRequestsQuery
     private const int PAGE_SIZE = 100;
 
     public function __construct(
+        private CollectorLogger $collectorLogger,
         private GitHubClient $gitHubClient,
         private string $organisation,
     ) {
@@ -117,7 +119,7 @@ readonly class IssuesAndPullRequestsQuery
             $this->getExternalReference($itemResponse),
             Assert::string($itemResponse['title']),
             $issueTypeMapping->issueType($this->getIssueTypeName($itemResponse['type'])),
-            $this->getIssuePriority($itemResponse['issue_field_values'], $issuePriorityMapping),
+            $this->getIssuePriority($itemResponse, $issuePriorityMapping),
             Assert::string($itemResponse['html_url']),
             $this->getAuthorLogin($itemResponse['user']),
             CarbonImmutable::parse(Assert::string($itemResponse['created_at'])),
@@ -155,9 +157,17 @@ readonly class IssuesAndPullRequestsQuery
         );
     }
 
-    private function getIssuePriority(mixed $issueFieldValuesResponse, IssuePriorityMapping $issuePriorityMapping): ?IssuePriority
+    /**
+     * @param array<mixed> $itemResponse
+     */
+    private function getIssuePriority(array $itemResponse, IssuePriorityMapping $issuePriorityMapping): ?IssuePriority
     {
-        foreach (Assert::isList($issueFieldValuesResponse) as $issueFieldValueResponse) {
+        $this->collectorLogger->debug('Issue field values read', [
+            'issue' => $this->getExternalReference($itemResponse),
+            'issue_field_values' => $itemResponse['issue_field_values'],
+        ]);
+
+        foreach (Assert::isList($itemResponse['issue_field_values']) as $issueFieldValueResponse) {
             $issuePriority = $this->getIssuePriorityOfFieldValue(
                 Assert::isArray($issueFieldValueResponse),
                 $issuePriorityMapping,
@@ -178,7 +188,7 @@ readonly class IssuesAndPullRequestsQuery
         array $issueFieldValueAttributes,
         IssuePriorityMapping $issuePriorityMapping,
     ): ?IssuePriority {
-        if ($issueFieldValueAttributes['single_select_option'] === null) {
+        if ($issueFieldValueAttributes['data_type'] !== 'single_select') {
             return null;
         }
 

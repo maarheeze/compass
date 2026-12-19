@@ -4,8 +4,11 @@ declare(strict_types=1);
 
 use Illuminate\Database\Connection;
 use Illuminate\Pagination\LengthAwarePaginator;
+use Illuminate\Support\Collection;
+use Maarheeze\Compass\Collector\Issues\IssuePriority;
 use Maarheeze\Compass\Collector\Issues\IssueType;
 use Maarheeze\Compass\Http\AssigneeFilter;
+use Maarheeze\Compass\Http\IssuePriorityFilter;
 use Maarheeze\Compass\Http\IssueTypeFilter;
 use Maarheeze\Compass\Http\RouteName;
 use Maarheeze\Compass\Models\Issue;
@@ -189,6 +192,66 @@ test('index refuses an untyped value other than true', function (): void {
     $response = $this->get(route(RouteName::ISSUES, [IssueTypeFilter::UNTYPED_PARAMETER => fake()->word()]));
 
     $response->assertInvalid(IssueTypeFilter::UNTYPED_PARAMETER);
+});
+
+test('index on an issue priority contains only the issues of that priority', function (): void {
+    [$issuePriority, $otherIssuePriority] = new Collection(IssuePriority::cases())->random(2)->all();
+    $issueOfPriority = Issue::factory()->create(['priority' => $issuePriority]);
+    Issue::factory()->create(['priority' => fake()->randomElement([$otherIssuePriority, null])]);
+    $this->actingAs(User::factory()->create(), AuthenticationProvider::GUARD);
+
+    $response = $this->get(route(RouteName::ISSUES, IssuePriorityFilter::issuePriorityRouteParameters($issuePriority)));
+
+    $response->assertViewHas('issues', static function (LengthAwarePaginator $viewIssues) use ($issueOfPriority): bool {
+        return Assert::isInstanceOf($viewIssues->sole(), Issue::class)->is($issueOfPriority);
+    });
+});
+
+test('index on unprioritised contains only the issues without a priority', function (): void {
+    $unprioritisedIssue = Issue::factory()->create(['priority' => null]);
+    Issue::factory()->create(['priority' => Assert::isInstanceOf(fake()->randomElement(IssuePriority::cases()), IssuePriority::class)]);
+    $this->actingAs(User::factory()->create(), AuthenticationProvider::GUARD);
+
+    $response = $this->get(route(RouteName::ISSUES, IssuePriorityFilter::unprioritisedRouteParameters()));
+
+    $response->assertViewHas('issues', static function (LengthAwarePaginator $viewIssues) use ($unprioritisedIssue): bool {
+        return Assert::isInstanceOf($viewIssues->sole(), Issue::class)->is($unprioritisedIssue);
+    });
+});
+
+test('index on an issue priority contains an issue priorities filter counting all open issues', function (): void {
+    [$issuePriority, $otherIssuePriority] = new Collection(IssuePriority::cases())->random(2)->all();
+    Issue::factory()->create(['priority' => $otherIssuePriority]);
+    $this->actingAs(User::factory()->create(), AuthenticationProvider::GUARD);
+
+    $response = $this->get(route(RouteName::ISSUES, IssuePriorityFilter::issuePriorityRouteParameters($issuePriority)));
+
+    $response->assertViewHas('issuePrioritiesFilter', static function (Filter $viewIssuePrioritiesFilter) use ($otherIssuePriority): bool {
+        $otherIssuePriorityQueryParameters = IssuePriorityFilter::issuePriorityRouteParameters($otherIssuePriority);
+        $otherIssuePriorityOption = $viewIssuePrioritiesFilter->options->firstOrFail(
+            static function (FilterOption $filterOption) use ($otherIssuePriorityQueryParameters): bool {
+                return $filterOption->queryParameters === $otherIssuePriorityQueryParameters;
+            },
+        );
+
+        return $otherIssuePriorityOption->count === 1;
+    });
+});
+
+test('index refuses an unknown issue priority', function (): void {
+    $this->actingAs(User::factory()->create(), AuthenticationProvider::GUARD);
+
+    $response = $this->get(route(RouteName::ISSUES, [IssuePriorityFilter::PRIORITY_PARAMETER => fake()->word()]));
+
+    $response->assertInvalid(IssuePriorityFilter::PRIORITY_PARAMETER);
+});
+
+test('index refuses an unprioritised value other than true', function (): void {
+    $this->actingAs(User::factory()->create(), AuthenticationProvider::GUARD);
+
+    $response = $this->get(route(RouteName::ISSUES, [IssuePriorityFilter::UNPRIORITISED_PARAMETER => fake()->word()]));
+
+    $response->assertInvalid(IssuePriorityFilter::UNPRIORITISED_PARAMETER);
 });
 
 test('index runs no more queries for three issues than for one', function (): void {

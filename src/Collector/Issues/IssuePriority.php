@@ -15,6 +15,19 @@ enum IssuePriority: string implements LabelledEnum
     case MEDIUM = 'medium';
     case URGENT = 'urgent';
 
+    /**
+     * @return list<self>
+     */
+    public static function displayOrder(): array
+    {
+        return [
+            self::URGENT,
+            self::HIGH,
+            self::MEDIUM,
+            self::LOW,
+        ];
+    }
+
     public function labelKey(): string
     {
         return sprintf('compass::issue-priority.%s', $this->name);

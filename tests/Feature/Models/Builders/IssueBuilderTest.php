@@ -4,9 +4,11 @@ declare(strict_types=1);
 
 use Illuminate\Contracts\Translation\Translator;
 use Illuminate\Support\Collection;
+use Maarheeze\Compass\Collector\Issues\IssuePriority;
 use Maarheeze\Compass\Collector\Issues\IssueType;
 use Maarheeze\Compass\Http\Assignee;
 use Maarheeze\Compass\Http\AssigneeFilter;
+use Maarheeze\Compass\Http\IssuePriorityFilter;
 use Maarheeze\Compass\Http\IssueTypeFilter;
 use Maarheeze\Compass\Http\IssueTypeOrder;
 use Maarheeze\Compass\Http\ItemsPerPage;
@@ -329,5 +331,71 @@ test('issue type filter options count the issues per type in display order, then
             new FilterOption('Feature', 2, IssueTypeFilter::issueTypeRouteParameters(IssueType::FEATURE), null),
             new FilterOption('Task', 0, IssueTypeFilter::issueTypeRouteParameters(IssueType::TASK), null),
             new FilterOption('No type', 1, IssueTypeFilter::untypedRouteParameters(), null),
+        ]);
+});
+
+test('of issue priority keeps an issue of the priority', function (): void {
+    $issuePriority = Assert::isInstanceOf(fake()->randomElement(IssuePriority::cases()), IssuePriority::class);
+    $issueOfPriority = Issue::factory()->create(['priority' => $issuePriority]);
+
+    $issuesOfPriority = Issue::query()
+        ->ofIssuePriority($issuePriority)
+        ->get();
+
+    expect($issuesOfPriority->sole()->is($issueOfPriority))
+        ->toBeTrue();
+});
+
+test('of issue priority leaves out an issue of another priority or without one', function (?IssuePriority $otherIssuePriority): void {
+    Issue::factory()->create(['priority' => $otherIssuePriority]);
+
+    $issuesOfPriority = Issue::query()
+        ->ofIssuePriority(IssuePriority::URGENT)
+        ->get();
+
+    expect($issuesOfPriority)
+        ->toBeEmpty();
+})->with([
+    'another priority' => [IssuePriority::LOW],
+    'no priority' => [null],
+]);
+
+test('unprioritised keeps an issue without a priority', function (): void {
+    $unprioritisedIssue = Issue::factory()->create(['priority' => null]);
+
+    $unprioritisedIssues = Issue::query()
+        ->unprioritised()
+        ->get();
+
+    expect($unprioritisedIssues->sole()->is($unprioritisedIssue))
+        ->toBeTrue();
+});
+
+test('unprioritised leaves out an issue with a priority', function (): void {
+    Issue::factory()->create(['priority' => Assert::isInstanceOf(fake()->randomElement(IssuePriority::cases()), IssuePriority::class)]);
+
+    $unprioritisedIssues = Issue::query()
+        ->unprioritised()
+        ->get();
+
+    expect($unprioritisedIssues)
+        ->toBeEmpty();
+});
+
+test('issue priority filter options count the issues per priority in display order, then those without one', function (): void {
+    Issue::factory()
+        ->count(2)
+        ->create(['priority' => IssuePriority::HIGH]);
+    Issue::factory()->create(['priority' => null]);
+
+    $issuePriorityFilterOptions = Issue::query()->issuePriorityFilterOptions($this->application()->make(Translator::class));
+
+    expect($issuePriorityFilterOptions->all())
+        ->toEqual([
+            new FilterOption('Urgent', 0, IssuePriorityFilter::issuePriorityRouteParameters(IssuePriority::URGENT), null),
+            new FilterOption('High', 2, IssuePriorityFilter::issuePriorityRouteParameters(IssuePriority::HIGH), null),
+            new FilterOption('Medium', 0, IssuePriorityFilter::issuePriorityRouteParameters(IssuePriority::MEDIUM), null),
+            new FilterOption('Low', 0, IssuePriorityFilter::issuePriorityRouteParameters(IssuePriority::LOW), null),
+            new FilterOption('No priority', 1, IssuePriorityFilter::unprioritisedRouteParameters(), null),
         ]);
 });

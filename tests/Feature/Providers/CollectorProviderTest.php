@@ -168,6 +168,8 @@ test('a github source maps the issue priorities of its config', function (): voi
                         'issue_field_values' => [
                             [
                                 'issue_field_name' => $issueFieldName,
+                                'data_type' => 'single_select',
+                                'value' => fake()->randomNumber(),
                                 'single_select_option' => ['name' => $optionName],
                             ],
                         ],

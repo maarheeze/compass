@@ -13,29 +13,42 @@ readonly class IssueFilter
     public function __construct(
         private AssigneeFilter $assigneeFilter,
         private IssueTypeFilter $issueTypeFilter,
+        private IssuePriorityFilter $issuePriorityFilter,
     ) {
     }
 
     public function assigneesFilter(IssueBuilder $issues, Translator $translator): Filter
     {
         return AssigneeFilter::assigneesFilter(
-            $this->issueTypeFilter
-                ->issues($issues)
+            $this->issuePriorityFilter
+                ->issues($this->issueTypeFilter->issues($issues))
                 ->assigneeFilterOptions($translator),
+            $translator,
+        );
+    }
+
+    public function issuePrioritiesFilter(IssueBuilder $issues, Translator $translator): Filter
+    {
+        return IssuePriorityFilter::issuePrioritiesFilter(
+            $this->issueTypeFilter
+                ->issues($this->assigneeFilter->issues($issues))
+                ->issuePriorityFilterOptions($translator),
             $translator,
         );
     }
 
     public function issues(IssueBuilder $issues): IssueBuilder
     {
-        return $this->issueTypeFilter->issues($this->assigneeFilter->issues($issues));
+        return $this->issuePriorityFilter->issues(
+            $this->issueTypeFilter->issues($this->assigneeFilter->issues($issues)),
+        );
     }
 
     public function issueTypesFilter(IssueBuilder $issues, Translator $translator): Filter
     {
         return IssueTypeFilter::issueTypesFilter(
-            $this->assigneeFilter
-                ->issues($issues)
+            $this->issuePriorityFilter
+                ->issues($this->assigneeFilter->issues($issues))
                 ->issueTypeFilterOptions($translator),
             $translator,
         );

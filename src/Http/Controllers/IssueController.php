@@ -11,6 +11,7 @@ use Maarheeze\Compass\Http\IssueFilter;
 use Maarheeze\Compass\Http\IssueTypeOrder;
 use Maarheeze\Compass\Http\ItemsPerPage;
 use Maarheeze\Compass\Http\Requests\AssigneeFilterRequest;
+use Maarheeze\Compass\Http\Requests\IssuePriorityFilterRequest;
 use Maarheeze\Compass\Http\Requests\IssueTypeFilterRequest;
 use Maarheeze\Compass\Models\Issue;
 
@@ -27,11 +28,17 @@ readonly class IssueController
     public function index(
         AssigneeFilterRequest $assigneeFilterRequest,
         IssueTypeFilterRequest $issueTypeFilterRequest,
+        IssuePriorityFilterRequest $issuePriorityFilterRequest,
     ): View {
-        $issueFilter = new IssueFilter($assigneeFilterRequest->assigneeFilter(), $issueTypeFilterRequest->issueTypeFilter());
+        $issueFilter = new IssueFilter(
+            $assigneeFilterRequest->assigneeFilter(),
+            $issueTypeFilterRequest->issueTypeFilter(),
+            $issuePriorityFilterRequest->issuePriorityFilter(),
+        );
 
         return $this->view->make('compass::issues.index', [
             'assigneesFilter' => $issueFilter->assigneesFilter(Issue::query(), $this->translator),
+            'issuePrioritiesFilter' => $issueFilter->issuePrioritiesFilter(Issue::query(), $this->translator),
             'issueTypesFilter' => $issueFilter->issueTypesFilter(Issue::query(), $this->translator),
             'issues' => $issueFilter
                 ->issues(Issue::query())

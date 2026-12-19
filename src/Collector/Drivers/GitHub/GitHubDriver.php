@@ -104,7 +104,7 @@ readonly class GitHubDriver implements
      */
     public function issues(): Generator
     {
-        $issuesAndPullRequestsQuery = new IssuesAndPullRequestsQuery($this->gitHubClient, $this->organisation);
+        $issuesAndPullRequestsQuery = new IssuesAndPullRequestsQuery($this->collectorLogger, $this->gitHubClient, $this->organisation);
 
         try {
             yield from $issuesAndPullRequestsQuery->issues($this->issueTypeMapping, $this->issuePriorityMapping);
@@ -121,7 +121,7 @@ readonly class GitHubDriver implements
      */
     public function pullRequests(): Generator
     {
-        $issuesAndPullRequestsQuery = new IssuesAndPullRequestsQuery($this->gitHubClient, $this->organisation);
+        $issuesAndPullRequestsQuery = new IssuesAndPullRequestsQuery($this->collectorLogger, $this->gitHubClient, $this->organisation);
 
         try {
             yield from $issuesAndPullRequestsQuery->pullRequests();

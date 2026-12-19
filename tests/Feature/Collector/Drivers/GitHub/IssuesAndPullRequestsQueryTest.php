@@ -7,6 +7,7 @@ use Illuminate\Http\Client\Factory as HttpFactory;
 use Illuminate\Http\Client\Request as HttpRequest;
 use Maarheeze\Compass\Collections\CollectedIssueCollection;
 use Maarheeze\Compass\Collections\CollectedPullRequestCollection;
+use Maarheeze\Compass\Collector\CollectorLogger;
 use Maarheeze\Compass\Collector\Drivers\GitHub\GitHubClient;
 use Maarheeze\Compass\Collector\Drivers\GitHub\GitHubPersonalAccessToken;
 use Maarheeze\Compass\Collector\Drivers\GitHub\GitHubQueryFailed;
@@ -34,6 +35,7 @@ test('issues search the open issues of the unarchived repositories, oldest first
     $issueTypeMapping = new IssueTypeMapping(new SourceConfig(fake()->slug(), []));
     $issuePriorityMapping = new IssuePriorityMapping(new SourceConfig(fake()->slug(), []));
     $issuesAndPullRequestsQuery = new IssuesAndPullRequestsQuery(
+        $this->application()->make(CollectorLogger::class),
         new GitHubClient(
             $http,
             $this->application()->make(HttpExchangeLogger::class),
@@ -60,6 +62,7 @@ test('pull requests search the open pull requests of the unarchived repositories
     $http->fake(['*' => HttpFactory::response(['incomplete_results' => false, 'items' => []])]);
 
     $issuesAndPullRequestsQuery = new IssuesAndPullRequestsQuery(
+        $this->application()->make(CollectorLogger::class),
         new GitHubClient(
             $http,
             $this->application()->make(HttpExchangeLogger::class),
@@ -106,6 +109,7 @@ test('issues continue a full page from the creation date of its last issue', fun
     $issueTypeMapping = new IssueTypeMapping(new SourceConfig(fake()->slug(), []));
     $issuePriorityMapping = new IssuePriorityMapping(new SourceConfig(fake()->slug(), []));
     $issuesAndPullRequestsQuery = new IssuesAndPullRequestsQuery(
+        $this->application()->make(CollectorLogger::class),
         new GitHubClient(
             $http,
             $this->application()->make(HttpExchangeLogger::class),
@@ -163,6 +167,7 @@ test('issues leave out the issues already collected at the date they continue fr
     $issueTypeMapping = new IssueTypeMapping(new SourceConfig(fake()->slug(), []));
     $issuePriorityMapping = new IssuePriorityMapping(new SourceConfig(fake()->slug(), []));
     $issuesAndPullRequestsQuery = new IssuesAndPullRequestsQuery(
+        $this->application()->make(CollectorLogger::class),
         new GitHubClient(
             $http,
             $this->application()->make(HttpExchangeLogger::class),
@@ -235,6 +240,7 @@ test('issues keep leaving out the issues seen at the date they continue from acr
     $issueTypeMapping = new IssueTypeMapping(new SourceConfig(fake()->slug(), []));
     $issuePriorityMapping = new IssuePriorityMapping(new SourceConfig(fake()->slug(), []));
     $issuesAndPullRequestsQuery = new IssuesAndPullRequestsQuery(
+        $this->application()->make(CollectorLogger::class),
         new GitHubClient(
             $http,
             $this->application()->make(HttpExchangeLogger::class),
@@ -256,6 +262,7 @@ test('issues end with a page that is not full', function (): void {
     $issueTypeMapping = new IssueTypeMapping(new SourceConfig(fake()->slug(), []));
     $issuePriorityMapping = new IssuePriorityMapping(new SourceConfig(fake()->slug(), []));
     $issuesAndPullRequestsQuery = new IssuesAndPullRequestsQuery(
+        $this->application()->make(CollectorLogger::class),
         new GitHubClient(
             $http,
             $this->application()->make(HttpExchangeLogger::class),
@@ -293,6 +300,8 @@ test('issues hold the collected issues in the response', function (): void {
                         'issue_field_values' => [
                             [
                                 'issue_field_name' => $issueFieldName,
+                                'data_type' => 'single_select',
+                                'value' => fake()->randomNumber(),
                                 'single_select_option' => ['name' => $optionName],
                             ],
                         ],
@@ -322,6 +331,7 @@ test('issues hold the collected issues in the response', function (): void {
         ],
     ]));
     $issuesAndPullRequestsQuery = new IssuesAndPullRequestsQuery(
+        $this->application()->make(CollectorLogger::class),
         new GitHubClient(
             $this->application()->make(HttpFactory::class),
             $this->application()->make(HttpExchangeLogger::class),
@@ -384,6 +394,7 @@ test('pull requests hold the collected pull requests in the response', function 
         ]);
 
     $issuesAndPullRequestsQuery = new IssuesAndPullRequestsQuery(
+        $this->application()->make(CollectorLogger::class),
         new GitHubClient(
             $this->application()->make(HttpFactory::class),
             $this->application()->make(HttpExchangeLogger::class),
@@ -436,6 +447,7 @@ test('issues hold no author login for an issue without a user', function (): voi
     $issueTypeMapping = new IssueTypeMapping(new SourceConfig(fake()->slug(), []));
     $issuePriorityMapping = new IssuePriorityMapping(new SourceConfig(fake()->slug(), []));
     $issuesAndPullRequestsQuery = new IssuesAndPullRequestsQuery(
+        $this->application()->make(CollectorLogger::class),
         new GitHubClient(
             $this->application()->make(HttpFactory::class),
             $this->application()->make(HttpExchangeLogger::class),
@@ -478,6 +490,7 @@ test('issues hold no type for an issue without a type', function (): void {
     ]));
     $issuePriorityMapping = new IssuePriorityMapping(new SourceConfig(fake()->slug(), []));
     $issuesAndPullRequestsQuery = new IssuesAndPullRequestsQuery(
+        $this->application()->make(CollectorLogger::class),
         new GitHubClient(
             $this->application()->make(HttpFactory::class),
             $this->application()->make(HttpExchangeLogger::class),
@@ -511,10 +524,14 @@ test('issues hold the priority of the priority field among the field values of t
                         'issue_field_values' => [
                             [
                                 'issue_field_name' => fake()->unique()->word(),
+                                'data_type' => 'single_select',
+                                'value' => fake()->randomNumber(),
                                 'single_select_option' => ['name' => $optionName],
                             ],
                             [
                                 'issue_field_name' => $issueFieldName,
+                                'data_type' => 'single_select',
+                                'value' => fake()->randomNumber(),
                                 'single_select_option' => ['name' => $optionName],
                             ],
                         ],
@@ -535,6 +552,7 @@ test('issues hold the priority of the priority field among the field values of t
         ],
     ]));
     $issuesAndPullRequestsQuery = new IssuesAndPullRequestsQuery(
+        $this->application()->make(CollectorLogger::class),
         new GitHubClient(
             $this->application()->make(HttpFactory::class),
             $this->application()->make(HttpExchangeLogger::class),
@@ -549,8 +567,9 @@ test('issues hold the priority of the priority field among the field values of t
         ->toBe($issuePriority);
 });
 
-test('issues hold no priority for an issue whose priority field has no option set', function (): void {
+test('issues hold no priority for a value of the priority field that is not a single select', function (): void {
     $issueFieldName = fake()->word();
+    $optionName = fake()->word();
     $this->application()
         ->make(HttpFactory::class)
         ->fake([
@@ -566,7 +585,8 @@ test('issues hold no priority for an issue whose priority field has no option se
                         'issue_field_values' => [
                             [
                                 'issue_field_name' => $issueFieldName,
-                                'single_select_option' => null,
+                                'data_type' => fake()->randomElement(['text', 'multi_select', 'number', 'date']),
+                                'value' => $optionName,
                             ],
                         ],
                         'html_url' => fake()->url(),
@@ -582,10 +602,11 @@ test('issues hold no priority for an issue whose priority field has no option se
     $issuePriorityMapping = new IssuePriorityMapping(new SourceConfig(fake()->slug(), [
         'issue_priorities' => [
             'field' => $issueFieldName,
-            'options' => [fake()->word() => Assert::isInstanceOf(fake()->randomElement(IssuePriority::cases()), IssuePriority::class)],
+            'options' => [$optionName => Assert::isInstanceOf(fake()->randomElement(IssuePriority::cases()), IssuePriority::class)],
         ],
     ]));
     $issuesAndPullRequestsQuery = new IssuesAndPullRequestsQuery(
+        $this->application()->make(CollectorLogger::class),
         new GitHubClient(
             $this->application()->make(HttpFactory::class),
             $this->application()->make(HttpExchangeLogger::class),
@@ -610,6 +631,7 @@ test('issues throw with github search incomplete behind it when github could not
     $issueTypeMapping = new IssueTypeMapping(new SourceConfig(fake()->slug(), []));
     $issuePriorityMapping = new IssuePriorityMapping(new SourceConfig(fake()->slug(), []));
     $issuesAndPullRequestsQuery = new IssuesAndPullRequestsQuery(
+        $this->application()->make(CollectorLogger::class),
         new GitHubClient(
             $this->application()->make(HttpFactory::class),
             $this->application()->make(HttpExchangeLogger::class),
@@ -635,6 +657,7 @@ test('issues throw when github refuses the request', function (): void {
     $issueTypeMapping = new IssueTypeMapping(new SourceConfig(fake()->slug(), []));
     $issuePriorityMapping = new IssuePriorityMapping(new SourceConfig(fake()->slug(), []));
     $issuesAndPullRequestsQuery = new IssuesAndPullRequestsQuery(
+        $this->application()->make(CollectorLogger::class),
         new GitHubClient(
             $this->application()->make(HttpFactory::class),
             $this->application()->make(HttpExchangeLogger::class),

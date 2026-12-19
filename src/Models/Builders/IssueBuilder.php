@@ -10,9 +10,11 @@ use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Collection;
 use Maarheeze\Compass\Collections\FilterOptionCollection;
 use Maarheeze\Compass\Collections\IssueCollection;
+use Maarheeze\Compass\Collector\Issues\IssuePriority;
 use Maarheeze\Compass\Collector\Issues\IssueType;
 use Maarheeze\Compass\Http\Assignee;
 use Maarheeze\Compass\Http\AssigneeFilter;
+use Maarheeze\Compass\Http\IssuePriorityFilter;
 use Maarheeze\Compass\Http\IssueTypeFilter;
 use Maarheeze\Compass\Http\IssueTypeOrder;
 use Maarheeze\Compass\Http\ItemsPerPage;
@@ -60,6 +62,35 @@ class IssueBuilder extends Builder
                 AssigneeFilter::unassignedRouteParameters(),
                 null,
             ));
+    }
+
+    public function issuePriorityFilterOptions(Translator $translator): FilterOptionCollection
+    {
+        $unprioritisedIssueCount = $this
+            ->clone()
+            ->unprioritised()
+            ->count();
+        $issuePriorityFilterOptions = new FilterOptionCollection();
+
+        foreach (IssuePriority::displayOrder() as $issuePriority) {
+            $issueCountOfPriority = $this
+                ->clone()
+                ->ofIssuePriority($issuePriority)
+                ->count();
+            $issuePriorityFilterOptions->push(new FilterOption(
+                Assert::string($translator->get($issuePriority->labelKey())),
+                $issueCountOfPriority,
+                IssuePriorityFilter::issuePriorityRouteParameters($issuePriority),
+                null,
+            ));
+        }
+
+        return $issuePriorityFilterOptions->push(new FilterOption(
+            Assert::string($translator->get('compass::issue.unprioritised')),
+            $unprioritisedIssueCount,
+            IssuePriorityFilter::unprioritisedRouteParameters(),
+            null,
+        ));
     }
 
     public function issueTypeFilterOptions(Translator $translator): FilterOptionCollection
@@ -121,6 +152,11 @@ class IssueBuilder extends Builder
         return $this->whereIn('external_id', $externalIds);
     }
 
+    public function ofIssuePriority(IssuePriority $issuePriority): self
+    {
+        return $this->where('priority', $issuePriority);
+    }
+
     public function ofIssueType(IssueType $issueType): self
     {
         return $this->where('type', $issueType);
@@ -139,6 +175,11 @@ class IssueBuilder extends Builder
     public function unassigned(): self
     {
         return $this->whereDoesntHave('assignees');
+    }
+
+    public function unprioritised(): self
+    {
+        return $this->whereNull('priority');
     }
 
     public function untyped(): self
