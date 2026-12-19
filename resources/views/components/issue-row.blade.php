@@ -8,6 +8,9 @@
                     @if ($issue->type !== null)
                         <x-compass::issue-type-badge :issue-type="$issue->type" />
                     @endif
+                    @if ($issue->priority !== null)
+                        <x-compass::issue-priority-badge :issue-priority="$issue->priority" />
+                    @endif
                 </div>
                 <div class="mt-0.5 text-xs text-foreground-muted">
                     <x-compass::issue-reference :external-reference="$issue->external_reference" :repository="$issue->repository" />
