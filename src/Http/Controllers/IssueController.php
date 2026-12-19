@@ -13,6 +13,7 @@ use Maarheeze\Compass\Http\ItemsPerPage;
 use Maarheeze\Compass\Http\Requests\AssigneeFilterRequest;
 use Maarheeze\Compass\Http\Requests\IssuePriorityFilterRequest;
 use Maarheeze\Compass\Http\Requests\IssueTypeFilterRequest;
+use Maarheeze\Compass\Http\Requests\LinkedRepositoryFilterRequest;
 use Maarheeze\Compass\Models\Issue;
 
 readonly class IssueController
@@ -29,11 +30,13 @@ readonly class IssueController
         AssigneeFilterRequest $assigneeFilterRequest,
         IssueTypeFilterRequest $issueTypeFilterRequest,
         IssuePriorityFilterRequest $issuePriorityFilterRequest,
+        LinkedRepositoryFilterRequest $linkedRepositoryFilterRequest,
     ): View {
         $issueFilter = new IssueFilter(
             $assigneeFilterRequest->assigneeFilter(),
             $issueTypeFilterRequest->issueTypeFilter(),
             $issuePriorityFilterRequest->issuePriorityFilter(),
+            $linkedRepositoryFilterRequest->linkedRepositoryFilter(),
         );
 
         return $this->view->make('compass::issues.index', [
@@ -43,6 +46,7 @@ readonly class IssueController
             'issues' => $issueFilter
                 ->issues(Issue::query())
                 ->listedPage($this->itemsPerPage, $this->issueTypeOrder),
+            'repositoriesFilter' => $issueFilter->repositoriesFilter(Issue::query(), $this->translator),
         ]);
     }
 }

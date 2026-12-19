@@ -14,6 +14,7 @@
                 <x-compass::filter-section :filter="$assigneesFilter" />
                 <x-compass::filter-section :filter="$issueTypesFilter" />
                 <x-compass::filter-section :filter="$issuePrioritiesFilter" />
+                <x-compass::filter-section :filter="$repositoriesFilter" />
             </x-slot:aside>
         </x-compass::page-columns>
     </main>

@@ -14,14 +14,15 @@ readonly class IssueFilter
         private AssigneeFilter $assigneeFilter,
         private IssueTypeFilter $issueTypeFilter,
         private IssuePriorityFilter $issuePriorityFilter,
+        private LinkedRepositoryFilter $linkedRepositoryFilter,
     ) {
     }
 
     public function assigneesFilter(IssueBuilder $issues, Translator $translator): Filter
     {
         return AssigneeFilter::assigneesFilter(
-            $this->issuePriorityFilter
-                ->issues($this->issueTypeFilter->issues($issues))
+            $this->linkedRepositoryFilter
+                ->issues($this->issuePriorityFilter->issues($this->issueTypeFilter->issues($issues)))
                 ->assigneeFilterOptions($translator),
             $translator,
         );
@@ -30,8 +31,8 @@ readonly class IssueFilter
     public function issuePrioritiesFilter(IssueBuilder $issues, Translator $translator): Filter
     {
         return IssuePriorityFilter::issuePrioritiesFilter(
-            $this->issueTypeFilter
-                ->issues($this->assigneeFilter->issues($issues))
+            $this->linkedRepositoryFilter
+                ->issues($this->issueTypeFilter->issues($this->assigneeFilter->issues($issues)))
                 ->issuePriorityFilterOptions($translator),
             $translator,
         );
@@ -39,17 +40,27 @@ readonly class IssueFilter
 
     public function issues(IssueBuilder $issues): IssueBuilder
     {
-        return $this->issuePriorityFilter->issues(
-            $this->issueTypeFilter->issues($this->assigneeFilter->issues($issues)),
+        return $this->linkedRepositoryFilter->issues(
+            $this->issuePriorityFilter->issues($this->issueTypeFilter->issues($this->assigneeFilter->issues($issues))),
         );
     }
 
     public function issueTypesFilter(IssueBuilder $issues, Translator $translator): Filter
     {
         return IssueTypeFilter::issueTypesFilter(
-            $this->issuePriorityFilter
-                ->issues($this->assigneeFilter->issues($issues))
+            $this->linkedRepositoryFilter
+                ->issues($this->issuePriorityFilter->issues($this->assigneeFilter->issues($issues)))
                 ->issueTypeFilterOptions($translator),
+            $translator,
+        );
+    }
+
+    public function repositoriesFilter(IssueBuilder $issues, Translator $translator): Filter
+    {
+        return LinkedRepositoryFilter::repositoriesFilter(
+            $this->issuePriorityFilter
+                ->issues($this->issueTypeFilter->issues($this->assigneeFilter->issues($issues)))
+                ->repositoryFilterOptions($translator),
             $translator,
         );
     }

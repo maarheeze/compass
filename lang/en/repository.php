@@ -13,7 +13,9 @@ return [
     'none' => 'No repositories.',
     'overview' => 'Overview',
     'php' => 'PHP',
+    'repositories' => 'Repositories',
     'unknown' => 'Unknown',
     'updated' => 'updated',
     'visibility' => 'Visibility',
+    'without_repository' => 'No repository',
 ];

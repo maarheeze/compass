@@ -12,8 +12,10 @@ use Maarheeze\Compass\Http\IssuePriorityFilter;
 use Maarheeze\Compass\Http\IssueTypeFilter;
 use Maarheeze\Compass\Http\IssueTypeOrder;
 use Maarheeze\Compass\Http\ItemsPerPage;
+use Maarheeze\Compass\Http\LinkedRepositoryFilter;
 use Maarheeze\Compass\Models\Issue;
 use Maarheeze\Compass\Models\IssueAssignee;
+use Maarheeze\Compass\Models\Repository;
 use Maarheeze\Compass\View\FilterOption;
 use Maarheeze\Uuid\Uuid;
 use Webmozart\Assert\Assert;
@@ -397,5 +399,93 @@ test('issue priority filter options count the issues per priority in display ord
             new FilterOption('Medium', 0, IssuePriorityFilter::issuePriorityRouteParameters(IssuePriority::MEDIUM), null),
             new FilterOption('Low', 0, IssuePriorityFilter::issuePriorityRouteParameters(IssuePriority::LOW), null),
             new FilterOption('No priority', 1, IssuePriorityFilter::unprioritisedRouteParameters(), null),
+        ]);
+});
+
+test('of repository keeps an issue of the repository', function (): void {
+    $repository = Repository::factory()->create();
+    $issueOfRepository = Issue::factory()->create(['repository_id' => $repository->id]);
+
+    $issuesOfRepository = Issue::query()
+        ->ofRepository($repository)
+        ->get();
+
+    expect($issuesOfRepository->sole()->is($issueOfRepository))
+        ->toBeTrue();
+});
+
+test('of repository leaves out an issue of another repository', function (): void {
+    Issue::factory()->create(['repository_id' => Repository::factory()]);
+
+    $issuesOfRepository = Issue::query()
+        ->ofRepository(Repository::factory()->create())
+        ->get();
+
+    expect($issuesOfRepository)
+        ->toBeEmpty();
+});
+
+test('of repository leaves out an issue without a repository', function (): void {
+    Issue::factory()->create(['repository_id' => null]);
+
+    $issuesOfRepository = Issue::query()
+        ->ofRepository(Repository::factory()->create())
+        ->get();
+
+    expect($issuesOfRepository)
+        ->toBeEmpty();
+});
+
+test('without repository keeps an issue not linked to a repository', function (): void {
+    $issueWithoutRepository = Issue::factory()->create(['repository_id' => null]);
+
+    $issuesWithoutRepository = Issue::query()
+        ->withoutRepository()
+        ->get();
+
+    expect($issuesWithoutRepository->sole()->is($issueWithoutRepository))
+        ->toBeTrue();
+});
+
+test('without repository leaves out an issue linked to a repository', function (): void {
+    Issue::factory()->create(['repository_id' => Repository::factory()]);
+
+    $issuesWithoutRepository = Issue::query()
+        ->withoutRepository()
+        ->get();
+
+    expect($issuesWithoutRepository)
+        ->toBeEmpty();
+});
+
+test('repository filter options count the issues without a repository, then those per repository by name', function (): void {
+    $repository = Repository::factory()->create(['name' => 'beta']);
+    $otherRepository = Repository::factory()->create(['name' => 'alpha']);
+    Issue::factory()
+        ->count(2)
+        ->create(['repository_id' => $repository->id]);
+    Issue::factory()->create(['repository_id' => $otherRepository->id]);
+    Issue::factory()->create(['repository_id' => null]);
+
+    $repositoryFilterOptions = Issue::query()->repositoryFilterOptions($this->application()->make(Translator::class));
+
+    expect($repositoryFilterOptions->all())
+        ->toEqual([
+            new FilterOption('No repository', 1, LinkedRepositoryFilter::withoutRepositoryRouteParameters(), null),
+            new FilterOption('alpha', 1, LinkedRepositoryFilter::repositoryRouteParameters($otherRepository), null),
+            new FilterOption('beta', 2, LinkedRepositoryFilter::repositoryRouteParameters($repository), null),
+        ]);
+});
+
+test('repository filter options leave out without repository and the repositories without issues', function (): void {
+    $repository = Repository::factory()->create();
+    Issue::factory()->create(['repository_id' => $repository->id]);
+    Repository::factory()->create();
+
+    $repositoryFilterOptions = Issue::query()->repositoryFilterOptions($this->application()->make(Translator::class));
+
+    expect($repositoryFilterOptions->all())
+        ->toEqual([
+            new FilterOption($repository->name, 1, LinkedRepositoryFilter::repositoryRouteParameters($repository), null),
         ]);
 });

@@ -7,8 +7,10 @@ use Illuminate\Support\Collection;
 use Maarheeze\Compass\Http\Assignee;
 use Maarheeze\Compass\Http\AssigneeFilter;
 use Maarheeze\Compass\Http\ItemsPerPage;
+use Maarheeze\Compass\Http\LinkedRepositoryFilter;
 use Maarheeze\Compass\Models\PullRequest;
 use Maarheeze\Compass\Models\PullRequestAssignee;
+use Maarheeze\Compass\Models\Repository;
 use Maarheeze\Compass\View\FilterOption;
 use Maarheeze\Uuid\Uuid;
 
@@ -203,4 +205,92 @@ test('assignee filter options start with the pull requests without an assignee',
 
     expect($assigneeFilterOptions->first())
         ->toEqual(new FilterOption('Unassigned', 1, AssigneeFilter::unassignedRouteParameters(), null));
+});
+
+test('of repository keeps a pull request of the repository', function (): void {
+    $repository = Repository::factory()->create();
+    $pullRequestOfRepository = PullRequest::factory()->create(['repository_id' => $repository->id]);
+
+    $pullRequestsOfRepository = PullRequest::query()
+        ->ofRepository($repository)
+        ->get();
+
+    expect($pullRequestsOfRepository->sole()->is($pullRequestOfRepository))
+        ->toBeTrue();
+});
+
+test('of repository leaves out a pull request of another repository', function (): void {
+    PullRequest::factory()->create(['repository_id' => Repository::factory()]);
+
+    $pullRequestsOfRepository = PullRequest::query()
+        ->ofRepository(Repository::factory()->create())
+        ->get();
+
+    expect($pullRequestsOfRepository)
+        ->toBeEmpty();
+});
+
+test('of repository leaves out a pull request without a repository', function (): void {
+    PullRequest::factory()->create(['repository_id' => null]);
+
+    $pullRequestsOfRepository = PullRequest::query()
+        ->ofRepository(Repository::factory()->create())
+        ->get();
+
+    expect($pullRequestsOfRepository)
+        ->toBeEmpty();
+});
+
+test('without repository keeps a pull request not linked to a repository', function (): void {
+    $pullRequestWithoutRepository = PullRequest::factory()->create(['repository_id' => null]);
+
+    $pullRequestsWithoutRepository = PullRequest::query()
+        ->withoutRepository()
+        ->get();
+
+    expect($pullRequestsWithoutRepository->sole()->is($pullRequestWithoutRepository))
+        ->toBeTrue();
+});
+
+test('without repository leaves out a pull request linked to a repository', function (): void {
+    PullRequest::factory()->create(['repository_id' => Repository::factory()]);
+
+    $pullRequestsWithoutRepository = PullRequest::query()
+        ->withoutRepository()
+        ->get();
+
+    expect($pullRequestsWithoutRepository)
+        ->toBeEmpty();
+});
+
+test('repository filter options count the pull requests without a repository, then those per repository by name', function (): void {
+    $repository = Repository::factory()->create(['name' => 'beta']);
+    $otherRepository = Repository::factory()->create(['name' => 'alpha']);
+    PullRequest::factory()
+        ->count(2)
+        ->create(['repository_id' => $repository->id]);
+    PullRequest::factory()->create(['repository_id' => $otherRepository->id]);
+    PullRequest::factory()->create(['repository_id' => null]);
+
+    $repositoryFilterOptions = PullRequest::query()->repositoryFilterOptions($this->application()->make(Translator::class));
+
+    expect($repositoryFilterOptions->all())
+        ->toEqual([
+            new FilterOption('No repository', 1, LinkedRepositoryFilter::withoutRepositoryRouteParameters(), null),
+            new FilterOption('alpha', 1, LinkedRepositoryFilter::repositoryRouteParameters($otherRepository), null),
+            new FilterOption('beta', 2, LinkedRepositoryFilter::repositoryRouteParameters($repository), null),
+        ]);
+});
+
+test('repository filter options leave out without repository and the repositories without pull requests', function (): void {
+    $repository = Repository::factory()->create();
+    PullRequest::factory()->create(['repository_id' => $repository->id]);
+    Repository::factory()->create();
+
+    $repositoryFilterOptions = PullRequest::query()->repositoryFilterOptions($this->application()->make(Translator::class));
+
+    expect($repositoryFilterOptions->all())
+        ->toEqual([
+            new FilterOption($repository->name, 1, LinkedRepositoryFilter::repositoryRouteParameters($repository), null),
+        ]);
 });

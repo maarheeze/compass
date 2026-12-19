@@ -18,8 +18,10 @@ use Maarheeze\Compass\Http\IssuePriorityFilter;
 use Maarheeze\Compass\Http\IssueTypeFilter;
 use Maarheeze\Compass\Http\IssueTypeOrder;
 use Maarheeze\Compass\Http\ItemsPerPage;
+use Maarheeze\Compass\Http\LinkedRepositoryFilter;
 use Maarheeze\Compass\Models\Issue;
 use Maarheeze\Compass\Models\IssueAssignee;
+use Maarheeze\Compass\Models\Repository;
 use Maarheeze\Compass\View\FilterOption;
 use Maarheeze\Uuid\Uuid;
 use Webmozart\Assert\Assert;
@@ -162,6 +164,11 @@ class IssueBuilder extends Builder
         return $this->where('type', $issueType);
     }
 
+    public function ofRepository(Repository $repository): self
+    {
+        return $this->where('repository_id', $repository->getKey());
+    }
+
     public function ofSource(string $source): self
     {
         return $this->where('source', $source);
@@ -170,6 +177,26 @@ class IssueBuilder extends Builder
     public function oldestOpened(): self
     {
         return $this->oldest('opened_at');
+    }
+
+    public function repositoryFilterOptions(Translator $translator): FilterOptionCollection
+    {
+        $repositoryFilterOptions = $this->repositoryFilterOptionsOfRepositoriesWithIssues();
+        $issueCountWithoutRepository = $this
+            ->clone()
+            ->withoutRepository()
+            ->count();
+
+        if ($issueCountWithoutRepository === 0) {
+            return $repositoryFilterOptions;
+        }
+
+        return $repositoryFilterOptions->prepend(new FilterOption(
+            Assert::string($translator->get('compass::repository.without_repository')),
+            $issueCountWithoutRepository,
+            LinkedRepositoryFilter::withoutRepositoryRouteParameters(),
+            null,
+        ));
     }
 
     public function unassigned(): self
@@ -185,6 +212,11 @@ class IssueBuilder extends Builder
     public function untyped(): self
     {
         return $this->whereNull('type');
+    }
+
+    public function withoutRepository(): self
+    {
+        return $this->whereNull('repository_id');
     }
 
     private function assigneeFilterOptionsOfSource(string $source): FilterOptionCollection
@@ -218,5 +250,29 @@ class IssueBuilder extends Builder
             ->with(['assignees', 'repository'])
             ->inOrderOf('type', $issueTypeOrder->issueTypes)
             ->oldestOpened();
+    }
+
+    private function repositoryFilterOptionsOfRepositoriesWithIssues(): FilterOptionCollection
+    {
+        $matchingIssues = $this;
+        $issuesOfRepository = static function (self $repositoryIssues) use ($matchingIssues): void {
+            $repositoryIssues->mergeConstraintsFrom($matchingIssues);
+        };
+        $repositoriesWithIssues = Repository::query()
+            ->whereHas('issues', $issuesOfRepository)
+            ->withCount(['issues' => $issuesOfRepository])
+            ->get();
+        $repositoryFilterOptions = new FilterOptionCollection();
+
+        foreach ($repositoriesWithIssues as $repositoryWithIssues) {
+            $repositoryFilterOptions->push(new FilterOption(
+                $repositoryWithIssues->name,
+                $repositoryWithIssues->issues_count,
+                LinkedRepositoryFilter::repositoryRouteParameters($repositoryWithIssues),
+                null,
+            ));
+        }
+
+        return $repositoryFilterOptions->sortedByLabel();
     }
 }
