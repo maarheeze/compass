@@ -9,6 +9,7 @@ use Illuminate\Support\Arr;
 use Maarheeze\Compass\Collector\Composer\ComposerFilesCollector;
 use Maarheeze\Compass\Collector\Dependabot\DependabotFilesCollector;
 use Maarheeze\Compass\Collector\DependabotSecurityUpdates\DependabotSecurityUpdatesCollector;
+use Maarheeze\Compass\Collector\Issues\IssuePriority;
 use Maarheeze\Compass\Collector\Issues\IssuesCollector;
 use Maarheeze\Compass\Collector\Issues\IssueType;
 use Maarheeze\Compass\Collector\PullRequests\PullRequestsCollector;
@@ -116,6 +117,7 @@ test('a github source maps the issue types of its config', function (): void {
                         'number' => fake()->numberBetween(1, 9999),
                         'title' => fake()->sentence(),
                         'type' => ['name' => $issueTypeName],
+                        'issue_field_values' => [],
                         'html_url' => fake()->url(),
                         'user' => null,
                         'created_at' => fake()->iso8601(),
@@ -132,6 +134,59 @@ test('a github source maps the issue types of its config', function (): void {
 
     expect($collectedIssues->sole()->type)
         ->toBe($issueType);
+});
+
+test('a github source maps the issue priorities of its config', function (): void {
+    $source = fake()->slug();
+    $issueFieldName = fake()->word();
+    $optionName = fake()->word();
+    $issuePriority = Assert::isInstanceOf(fake()->randomElement(IssuePriority::cases()), IssuePriority::class);
+    $this->setConfiguration('compass.sources', [
+        $source => [
+            'driver' => 'github',
+            'organisation' => fake()->slug(),
+            'token' => fake()->sha1(),
+            'requests_per_minute' => fake()->numberBetween(10, 100),
+            'issue_priorities' => [
+                'field' => $issueFieldName,
+                'options' => [$optionName => $issuePriority],
+            ],
+        ],
+    ]);
+    $this->application()
+        ->make(HttpFactory::class)
+        ->fake([
+            '*' => HttpFactory::response([
+                'incomplete_results' => false,
+                'items' => [
+                    [
+                        'node_id' => fake()->sha1(),
+                        'repository_url' => fake()->url(),
+                        'number' => fake()->numberBetween(1, 9999),
+                        'title' => fake()->sentence(),
+                        'type' => null,
+                        'issue_field_values' => [
+                            [
+                                'issue_field_name' => $issueFieldName,
+                                'single_select_option' => ['name' => $optionName],
+                            ],
+                        ],
+                        'html_url' => fake()->url(),
+                        'user' => null,
+                        'created_at' => fake()->iso8601(),
+                        'assignees' => [],
+                    ],
+                ],
+            ]),
+        ]);
+
+    $sourceDrivers = $this->application()->make(SourceDrivers::class);
+    $collectedIssues = $sourceDrivers->collector($source, IssuesCollector::class)
+        ->issues()
+        ->current();
+
+    expect($collectedIssues->sole()->priority)
+        ->toBe($issuePriority);
 });
 
 test('a github source collects the pull requests of its organisation with its token', function (): void {

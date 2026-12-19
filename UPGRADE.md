@@ -53,6 +53,12 @@ run raises them again per monitor.
 Remove `group()` from an installation's own alert types. `AlertTypeGroup` is
 removed with it.
 
+### `priority` added to `CollectedIssue`
+
+A driver of your own that collects issues hands over the issue's priority, an
+`IssuePriority`, or null, as the new argument `priority` of `CollectedIssue`,
+between `type` and `sourceUrl`.
+
 ### `serverOperatingSystem` added to `CollectedSite`
 
 A driver of your own that collects sites hands over the operating system of

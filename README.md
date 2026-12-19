@@ -122,6 +122,15 @@ Collects the repositories of an organisation, with their latest commit, composer
             'Feature' => IssueType::FEATURE,
             'Task' => IssueType::TASK,
         ],
+        'issue_priorities' => [
+            'field' => 'Priority',
+            'options' => [
+                'Urgent' => IssuePriority::URGENT,
+                'High' => IssuePriority::HIGH,
+                'Medium' => IssuePriority::MEDIUM,
+                'Low' => IssuePriority::LOW,
+            ],
+        ],
         'schedule' => [
             'repositories' => ScheduleFrequency::HOURLY,
             'issues' => ScheduleFrequency::HOURLY,
@@ -147,6 +156,8 @@ With `app_id` set, `token` is not used: remove it, and revoke the personal acces
 `private_key` holds the key itself: in `.env` between double quotes, or read from the `.pem` file with `file_get_contents()`. The installation ID is the number at the end of the installation's page address. Compass asks GitHub for a token of the installation, which lasts an hour, and keeps it in the cache until shortly before it expires.
 
 `issue_types` maps the names of the organisation's issue types onto Compass's types: `IssueType::BUG`, `IssueType::FEATURE` and `IssueType::TASK`. An issue whose type is not listed, or that has no type, has no type in Compass. Left out, no issue has a type.
+
+`issue_priorities` names the organisation's priority issue field, `Priority` unless it was renamed, and maps its options onto Compass's priorities: `IssuePriority::URGENT`, `IssuePriority::HIGH`, `IssuePriority::MEDIUM` and `IssuePriority::LOW`. An issue whose option is not listed, or that has none, has no priority in Compass. Left out, no issue has a priority.
 
 `requests_per_minute` caps the requests Compass sends to GitHub a minute, REST and GraphQL together. A job that would go over waits until the minute has room, and so does a job GitHub answers with its rate limit, for as long as GitHub asks.
 

@@ -61,6 +61,7 @@ readonly class IssueSynchroniser
                 'external_reference' => $collectedIssue->externalReference,
                 'title' => $collectedIssue->title,
                 'type' => $collectedIssue->type,
+                'priority' => $collectedIssue->priority,
                 'source_url' => $collectedIssue->sourceUrl,
                 'author_login' => $collectedIssue->authorLogin,
                 'opened_at' => $collectedIssue->openedAt,

@@ -20,6 +20,7 @@ use Maarheeze\Compass\Collector\Drivers\GitHub\GitHubInstallationToken;
 use Maarheeze\Compass\Collector\Drivers\GitHub\GitHubPersonalAccessToken;
 use Maarheeze\Compass\Collector\Drivers\GitHub\GitHubToken;
 use Maarheeze\Compass\Collector\HttpExchangeLogger;
+use Maarheeze\Compass\Collector\Issues\IssuePriorityMapping;
 use Maarheeze\Compass\Collector\Issues\IssueTypeMapping;
 use Maarheeze\Compass\Collector\JobLock;
 use Maarheeze\Compass\Collector\RequestBudgets;
@@ -116,6 +117,7 @@ class CollectorProvider extends ServiceProvider
                 ),
                 $sourceConfig->setting('organisation'),
                 new IssueTypeMapping($sourceConfig),
+                new IssuePriorityMapping($sourceConfig),
             );
         };
     }

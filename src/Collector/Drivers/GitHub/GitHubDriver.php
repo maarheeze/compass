@@ -17,6 +17,7 @@ use Maarheeze\Compass\Collector\Composer\ComposerFilesCollector;
 use Maarheeze\Compass\Collector\Dependabot\DependabotFilesCollector;
 use Maarheeze\Compass\Collector\DependabotSecurityUpdates\CollectedDependabotSecurityUpdates;
 use Maarheeze\Compass\Collector\DependabotSecurityUpdates\DependabotSecurityUpdatesCollector;
+use Maarheeze\Compass\Collector\Issues\IssuePriorityMapping;
 use Maarheeze\Compass\Collector\Issues\IssuesCollector;
 use Maarheeze\Compass\Collector\Issues\IssueTypeMapping;
 use Maarheeze\Compass\Collector\Npm\NpmFilesCollector;
@@ -42,6 +43,7 @@ readonly class GitHubDriver implements
         private GitHubClient $gitHubClient,
         private string $organisation,
         private IssueTypeMapping $issueTypeMapping,
+        private IssuePriorityMapping $issuePriorityMapping,
     ) {
     }
 
@@ -105,7 +107,7 @@ readonly class GitHubDriver implements
         $issuesAndPullRequestsQuery = new IssuesAndPullRequestsQuery($this->gitHubClient, $this->organisation);
 
         try {
-            yield from $issuesAndPullRequestsQuery->issues($this->issueTypeMapping);
+            yield from $issuesAndPullRequestsQuery->issues($this->issueTypeMapping, $this->issuePriorityMapping);
         } catch (GitHubQueryFailed $gitHubQueryFailed) {
             throw CollectingFailed::fromThrowable($gitHubQueryFailed);
         }

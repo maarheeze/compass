@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Maarheeze\Compass\Database\Factories;
 
 use Illuminate\Database\Eloquent\Factories\Factory;
+use Maarheeze\Compass\Collector\Issues\IssuePriority;
 use Maarheeze\Compass\Collector\Issues\IssueType;
 use Maarheeze\Compass\Models\Issue;
 use Maarheeze\Compass\Models\Repository;
@@ -34,6 +35,7 @@ class IssueFactory extends Factory
             'external_reference' => sprintf('#%d', fake()->numberBetween(1, 9999)),
             'title' => fake()->sentence(),
             'type' => fake()->optional()->randomElement(IssueType::cases()),
+            'priority' => fake()->optional()->randomElement(IssuePriority::cases()),
             'source_url' => fake()->optional()->url(),
             'author_login' => fake()->optional()->userName(),
             'opened_at' => fake()->dateTime(),

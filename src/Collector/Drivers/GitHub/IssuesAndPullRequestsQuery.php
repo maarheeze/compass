@@ -11,6 +11,8 @@ use Maarheeze\Compass\Collections\CollectedIssueCollection;
 use Maarheeze\Compass\Collections\CollectedPullRequestCollection;
 use Maarheeze\Compass\Collector\CollectedAssignee;
 use Maarheeze\Compass\Collector\Issues\CollectedIssue;
+use Maarheeze\Compass\Collector\Issues\IssuePriority;
+use Maarheeze\Compass\Collector\Issues\IssuePriorityMapping;
 use Maarheeze\Compass\Collector\Issues\IssueTypeMapping;
 use Maarheeze\Compass\Collector\PullRequests\CollectedPullRequest;
 use Maarheeze\Compass\Collector\RequestBudgetExhausted;
@@ -41,13 +43,13 @@ readonly class IssuesAndPullRequestsQuery
      * @throws GitHubQueryFailed
      * @throws RequestBudgetExhausted
      */
-    public function issues(IssueTypeMapping $issueTypeMapping): Generator
+    public function issues(IssueTypeMapping $issueTypeMapping, IssuePriorityMapping $issuePriorityMapping): Generator
     {
         foreach ($this->searchPages('is:issue') as $itemResponses) {
             $collectedIssues = new CollectedIssueCollection();
 
             foreach ($itemResponses as $itemResponse) {
-                $collectedIssues->push($this->getCollectedIssue($itemResponse, $issueTypeMapping));
+                $collectedIssues->push($this->getCollectedIssue($itemResponse, $issueTypeMapping, $issuePriorityMapping));
             }
 
             yield $collectedIssues;
@@ -104,14 +106,18 @@ readonly class IssuesAndPullRequestsQuery
     /**
      * @param array<mixed> $itemResponse
      */
-    private function getCollectedIssue(array $itemResponse, IssueTypeMapping $issueTypeMapping): CollectedIssue
-    {
+    private function getCollectedIssue(
+        array $itemResponse,
+        IssueTypeMapping $issueTypeMapping,
+        IssuePriorityMapping $issuePriorityMapping,
+    ): CollectedIssue {
         return new CollectedIssue(
             Assert::string($itemResponse['node_id']),
             $this->getRepositoryFullName($itemResponse),
             $this->getExternalReference($itemResponse),
             Assert::string($itemResponse['title']),
             $issueTypeMapping->issueType($this->getIssueTypeName($itemResponse['type'])),
+            $this->getIssuePriority($itemResponse['issue_field_values'], $issuePriorityMapping),
             Assert::string($itemResponse['html_url']),
             $this->getAuthorLogin($itemResponse['user']),
             CarbonImmutable::parse(Assert::string($itemResponse['created_at'])),
@@ -146,6 +152,39 @@ readonly class IssuesAndPullRequestsQuery
             '%s#%d',
             $this->getRepositoryFullName($itemResponse),
             Assert::integer($itemResponse['number']),
+        );
+    }
+
+    private function getIssuePriority(mixed $issueFieldValuesResponse, IssuePriorityMapping $issuePriorityMapping): ?IssuePriority
+    {
+        foreach (Assert::isList($issueFieldValuesResponse) as $issueFieldValueResponse) {
+            $issuePriority = $this->getIssuePriorityOfFieldValue(
+                Assert::isArray($issueFieldValueResponse),
+                $issuePriorityMapping,
+            );
+
+            if ($issuePriority !== null) {
+                return $issuePriority;
+            }
+        }
+
+        return null;
+    }
+
+    /**
+     * @param array<mixed> $issueFieldValueAttributes
+     */
+    private function getIssuePriorityOfFieldValue(
+        array $issueFieldValueAttributes,
+        IssuePriorityMapping $issuePriorityMapping,
+    ): ?IssuePriority {
+        if ($issueFieldValueAttributes['single_select_option'] === null) {
+            return null;
+        }
+
+        return $issuePriorityMapping->issuePriority(
+            Assert::string($issueFieldValueAttributes['issue_field_name']),
+            Assert::string(Assert::isArray($issueFieldValueAttributes['single_select_option'])['name']),
         );
     }
 

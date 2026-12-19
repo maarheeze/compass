@@ -15,6 +15,7 @@ readonly class CollectedIssue
         public string $externalReference,
         public string $title,
         public ?IssueType $type,
+        public ?IssuePriority $priority,
         public ?string $sourceUrl,
         public ?string $authorLogin,
         public CarbonImmutable $openedAt,

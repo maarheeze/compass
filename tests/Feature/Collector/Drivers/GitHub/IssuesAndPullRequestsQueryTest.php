@@ -14,6 +14,8 @@ use Maarheeze\Compass\Collector\Drivers\GitHub\GitHubSearchIncomplete;
 use Maarheeze\Compass\Collector\Drivers\GitHub\IssuesAndPullRequestsQuery;
 use Maarheeze\Compass\Collector\HttpExchangeLogger;
 use Maarheeze\Compass\Collector\Issues\CollectedIssue;
+use Maarheeze\Compass\Collector\Issues\IssuePriority;
+use Maarheeze\Compass\Collector\Issues\IssuePriorityMapping;
 use Maarheeze\Compass\Collector\Issues\IssueType;
 use Maarheeze\Compass\Collector\Issues\IssueTypeMapping;
 use Maarheeze\Compass\Collector\PullRequests\CollectedPullRequest;
@@ -30,6 +32,7 @@ test('issues search the open issues of the unarchived repositories, oldest first
     $http->fake(['*' => HttpFactory::response(['incomplete_results' => false, 'items' => []])]);
 
     $issueTypeMapping = new IssueTypeMapping(new SourceConfig(fake()->slug(), []));
+    $issuePriorityMapping = new IssuePriorityMapping(new SourceConfig(fake()->slug(), []));
     $issuesAndPullRequestsQuery = new IssuesAndPullRequestsQuery(
         new GitHubClient(
             $http,
@@ -39,7 +42,7 @@ test('issues search the open issues of the unarchived repositories, oldest first
         ),
         $organisation,
     );
-    iterator_to_array($issuesAndPullRequestsQuery->issues($issueTypeMapping));
+    iterator_to_array($issuesAndPullRequestsQuery->issues($issueTypeMapping, $issuePriorityMapping));
 
     $http->assertSent(static function (HttpRequest $request) use ($organisation): bool {
         return str_starts_with($request->url(), 'https://api.github.com/search/issues?')
@@ -86,6 +89,7 @@ test('issues continue a full page from the creation date of its last issue', fun
             'number' => fake()->numberBetween(1, 9999),
             'title' => fake()->sentence(),
             'type' => null,
+            'issue_field_values' => [],
             'html_url' => fake()->url(),
             'user' => null,
             'created_at' => fake()->iso8601(),
@@ -100,6 +104,7 @@ test('issues continue a full page from the creation date of its last issue', fun
     $http->fake(['*' => $responseSequence]);
 
     $issueTypeMapping = new IssueTypeMapping(new SourceConfig(fake()->slug(), []));
+    $issuePriorityMapping = new IssuePriorityMapping(new SourceConfig(fake()->slug(), []));
     $issuesAndPullRequestsQuery = new IssuesAndPullRequestsQuery(
         new GitHubClient(
             $http,
@@ -109,7 +114,7 @@ test('issues continue a full page from the creation date of its last issue', fun
         ),
         fake()->slug(),
     );
-    iterator_to_array($issuesAndPullRequestsQuery->issues($issueTypeMapping));
+    iterator_to_array($issuesAndPullRequestsQuery->issues($issueTypeMapping, $issuePriorityMapping));
 
     $lastCreatedAt = $itemResponses[99]['created_at'];
     $http->assertSent(static function (HttpRequest $request) use ($lastCreatedAt): bool {
@@ -128,6 +133,7 @@ test('issues leave out the issues already collected at the date they continue fr
             'number' => fake()->numberBetween(1, 9999),
             'title' => fake()->sentence(),
             'type' => null,
+            'issue_field_values' => [],
             'html_url' => fake()->url(),
             'user' => null,
             'created_at' => $lastCreatedAt,
@@ -141,6 +147,7 @@ test('issues leave out the issues already collected at the date they continue fr
         'number' => fake()->numberBetween(1, 9999),
         'title' => fake()->sentence(),
         'type' => null,
+        'issue_field_values' => [],
         'html_url' => fake()->url(),
         'user' => null,
         'created_at' => $lastCreatedAt,
@@ -154,6 +161,7 @@ test('issues leave out the issues already collected at the date they continue fr
     $http->fake(['*' => $responseSequence]);
 
     $issueTypeMapping = new IssueTypeMapping(new SourceConfig(fake()->slug(), []));
+    $issuePriorityMapping = new IssuePriorityMapping(new SourceConfig(fake()->slug(), []));
     $issuesAndPullRequestsQuery = new IssuesAndPullRequestsQuery(
         new GitHubClient(
             $http,
@@ -163,7 +171,7 @@ test('issues leave out the issues already collected at the date they continue fr
         ),
         fake()->slug(),
     );
-    $collectedIssuesPerPage = iterator_to_array($issuesAndPullRequestsQuery->issues($issueTypeMapping));
+    $collectedIssuesPerPage = iterator_to_array($issuesAndPullRequestsQuery->issues($issueTypeMapping, $issuePriorityMapping));
 
     expect($collectedIssuesPerPage[1]->sole()->externalId)
         ->toBe($unseenItemResponse['node_id']);
@@ -181,6 +189,7 @@ test('issues keep leaving out the issues seen at the date they continue from acr
             'number' => fake()->numberBetween(1, 9999),
             'title' => fake()->sentence(),
             'type' => null,
+            'issue_field_values' => [],
             'html_url' => fake()->url(),
             'user' => null,
             'created_at' => $lastCreatedAt,
@@ -192,6 +201,7 @@ test('issues keep leaving out the issues seen at the date they continue from acr
             'number' => fake()->numberBetween(1, 9999),
             'title' => fake()->sentence(),
             'type' => null,
+            'issue_field_values' => [],
             'html_url' => fake()->url(),
             'user' => null,
             'created_at' => $lastCreatedAt,
@@ -205,6 +215,7 @@ test('issues keep leaving out the issues seen at the date they continue from acr
         'number' => fake()->numberBetween(1, 9999),
         'title' => fake()->sentence(),
         'type' => null,
+        'issue_field_values' => [],
         'html_url' => fake()->url(),
         'user' => null,
         'created_at' => $lastCreatedAt,
@@ -222,6 +233,7 @@ test('issues keep leaving out the issues seen at the date they continue from acr
     $http->fake(['*' => $responseSequence]);
 
     $issueTypeMapping = new IssueTypeMapping(new SourceConfig(fake()->slug(), []));
+    $issuePriorityMapping = new IssuePriorityMapping(new SourceConfig(fake()->slug(), []));
     $issuesAndPullRequestsQuery = new IssuesAndPullRequestsQuery(
         new GitHubClient(
             $http,
@@ -231,7 +243,7 @@ test('issues keep leaving out the issues seen at the date they continue from acr
         ),
         fake()->slug(),
     );
-    $collectedIssuesPerPage = iterator_to_array($issuesAndPullRequestsQuery->issues($issueTypeMapping));
+    $collectedIssuesPerPage = iterator_to_array($issuesAndPullRequestsQuery->issues($issueTypeMapping, $issuePriorityMapping));
 
     expect($collectedIssuesPerPage[2]->sole()->externalId)
         ->toBe($unseenItemResponse['node_id']);
@@ -242,6 +254,7 @@ test('issues end with a page that is not full', function (): void {
     $http->fake(['*' => HttpFactory::response(['incomplete_results' => false, 'items' => []])]);
 
     $issueTypeMapping = new IssueTypeMapping(new SourceConfig(fake()->slug(), []));
+    $issuePriorityMapping = new IssuePriorityMapping(new SourceConfig(fake()->slug(), []));
     $issuesAndPullRequestsQuery = new IssuesAndPullRequestsQuery(
         new GitHubClient(
             $http,
@@ -251,7 +264,7 @@ test('issues end with a page that is not full', function (): void {
         ),
         fake()->slug(),
     );
-    iterator_to_array($issuesAndPullRequestsQuery->issues($issueTypeMapping));
+    iterator_to_array($issuesAndPullRequestsQuery->issues($issueTypeMapping, $issuePriorityMapping));
 
     $http->assertSentCount(1);
 });
@@ -259,6 +272,8 @@ test('issues end with a page that is not full', function (): void {
 test('issues hold the collected issues in the response', function (): void {
     $collectedIssue = CollectedIssueFactory::make();
     $issueTypeName = fake()->word();
+    $issueFieldName = fake()->word();
+    $optionName = fake()->word();
     $number = fake()->numberBetween(1, 9999);
     $this->application()
         ->make(HttpFactory::class)
@@ -275,6 +290,12 @@ test('issues hold the collected issues in the response', function (): void {
                         'number' => $number,
                         'title' => $collectedIssue->title,
                         'type' => ['name' => $issueTypeName],
+                        'issue_field_values' => [
+                            [
+                                'issue_field_name' => $issueFieldName,
+                                'single_select_option' => ['name' => $optionName],
+                            ],
+                        ],
                         'html_url' => $collectedIssue->sourceUrl,
                         'user' => [
                             'login' => $collectedIssue->authorLogin,
@@ -294,6 +315,12 @@ test('issues hold the collected issues in the response', function (): void {
     $issueTypeMapping = new IssueTypeMapping(new SourceConfig(fake()->slug(), [
         'issue_types' => [$issueTypeName => $collectedIssue->type],
     ]));
+    $issuePriorityMapping = new IssuePriorityMapping(new SourceConfig(fake()->slug(), [
+        'issue_priorities' => [
+            'field' => $issueFieldName,
+            'options' => [$optionName => $collectedIssue->priority],
+        ],
+    ]));
     $issuesAndPullRequestsQuery = new IssuesAndPullRequestsQuery(
         new GitHubClient(
             $this->application()->make(HttpFactory::class),
@@ -303,7 +330,7 @@ test('issues hold the collected issues in the response', function (): void {
         ),
         fake()->slug(),
     );
-    $collectedIssues = $issuesAndPullRequestsQuery->issues($issueTypeMapping)->current();
+    $collectedIssues = $issuesAndPullRequestsQuery->issues($issueTypeMapping, $issuePriorityMapping)->current();
 
     expect($collectedIssues)
         ->toEqual(new CollectedIssueCollection([
@@ -313,6 +340,7 @@ test('issues hold the collected issues in the response', function (): void {
                 sprintf('%s#%d', $collectedIssue->repositoryLookupKey, $number),
                 $collectedIssue->title,
                 $collectedIssue->type,
+                $collectedIssue->priority,
                 $collectedIssue->sourceUrl,
                 $collectedIssue->authorLogin,
                 $collectedIssue->openedAt,
@@ -395,6 +423,7 @@ test('issues hold no author login for an issue without a user', function (): voi
                         'number' => fake()->numberBetween(1, 9999),
                         'title' => fake()->sentence(),
                         'type' => null,
+                        'issue_field_values' => [],
                         'html_url' => fake()->url(),
                         'user' => null,
                         'created_at' => fake()->iso8601(),
@@ -405,6 +434,7 @@ test('issues hold no author login for an issue without a user', function (): voi
         ]);
 
     $issueTypeMapping = new IssueTypeMapping(new SourceConfig(fake()->slug(), []));
+    $issuePriorityMapping = new IssuePriorityMapping(new SourceConfig(fake()->slug(), []));
     $issuesAndPullRequestsQuery = new IssuesAndPullRequestsQuery(
         new GitHubClient(
             $this->application()->make(HttpFactory::class),
@@ -414,7 +444,7 @@ test('issues hold no author login for an issue without a user', function (): voi
         ),
         fake()->slug(),
     );
-    $collectedIssues = $issuesAndPullRequestsQuery->issues($issueTypeMapping)->current();
+    $collectedIssues = $issuesAndPullRequestsQuery->issues($issueTypeMapping, $issuePriorityMapping)->current();
 
     expect($collectedIssues->sole()->authorLogin)
         ->toBeNull();
@@ -433,6 +463,7 @@ test('issues hold no type for an issue without a type', function (): void {
                         'number' => fake()->numberBetween(1, 9999),
                         'title' => fake()->sentence(),
                         'type' => null,
+                        'issue_field_values' => [],
                         'html_url' => fake()->url(),
                         'user' => null,
                         'created_at' => fake()->iso8601(),
@@ -445,6 +476,7 @@ test('issues hold no type for an issue without a type', function (): void {
     $issueTypeMapping = new IssueTypeMapping(new SourceConfig(fake()->slug(), [
         'issue_types' => [fake()->word() => Assert::isInstanceOf(fake()->randomElement(IssueType::cases()), IssueType::class)],
     ]));
+    $issuePriorityMapping = new IssuePriorityMapping(new SourceConfig(fake()->slug(), []));
     $issuesAndPullRequestsQuery = new IssuesAndPullRequestsQuery(
         new GitHubClient(
             $this->application()->make(HttpFactory::class),
@@ -454,9 +486,117 @@ test('issues hold no type for an issue without a type', function (): void {
         ),
         fake()->slug(),
     );
-    $collectedIssues = $issuesAndPullRequestsQuery->issues($issueTypeMapping)->current();
+    $collectedIssues = $issuesAndPullRequestsQuery->issues($issueTypeMapping, $issuePriorityMapping)->current();
 
     expect($collectedIssues->sole()->type)
+        ->toBeNull();
+});
+
+test('issues hold the priority of the priority field among the field values of the issue', function (): void {
+    $issueFieldName = fake()->unique()->word();
+    $optionName = fake()->word();
+    $issuePriority = Assert::isInstanceOf(fake()->randomElement(IssuePriority::cases()), IssuePriority::class);
+    $this->application()
+        ->make(HttpFactory::class)
+        ->fake([
+            '*' => HttpFactory::response([
+                'incomplete_results' => false,
+                'items' => [
+                    [
+                        'node_id' => fake()->sha1(),
+                        'repository_url' => fake()->url(),
+                        'number' => fake()->numberBetween(1, 9999),
+                        'title' => fake()->sentence(),
+                        'type' => null,
+                        'issue_field_values' => [
+                            [
+                                'issue_field_name' => fake()->unique()->word(),
+                                'single_select_option' => ['name' => $optionName],
+                            ],
+                            [
+                                'issue_field_name' => $issueFieldName,
+                                'single_select_option' => ['name' => $optionName],
+                            ],
+                        ],
+                        'html_url' => fake()->url(),
+                        'user' => null,
+                        'created_at' => fake()->iso8601(),
+                        'assignees' => [],
+                    ],
+                ],
+            ]),
+        ]);
+
+    $issueTypeMapping = new IssueTypeMapping(new SourceConfig(fake()->slug(), []));
+    $issuePriorityMapping = new IssuePriorityMapping(new SourceConfig(fake()->slug(), [
+        'issue_priorities' => [
+            'field' => $issueFieldName,
+            'options' => [$optionName => $issuePriority],
+        ],
+    ]));
+    $issuesAndPullRequestsQuery = new IssuesAndPullRequestsQuery(
+        new GitHubClient(
+            $this->application()->make(HttpFactory::class),
+            $this->application()->make(HttpExchangeLogger::class),
+            new GitHubPersonalAccessToken(fake()->sha1()),
+            new RequestBudget($this->application()->make(RateLimiter::class), fake()->slug(), fake()->numberBetween(10, 100)),
+        ),
+        fake()->slug(),
+    );
+    $collectedIssues = $issuesAndPullRequestsQuery->issues($issueTypeMapping, $issuePriorityMapping)->current();
+
+    expect($collectedIssues->sole()->priority)
+        ->toBe($issuePriority);
+});
+
+test('issues hold no priority for an issue whose priority field has no option set', function (): void {
+    $issueFieldName = fake()->word();
+    $this->application()
+        ->make(HttpFactory::class)
+        ->fake([
+            '*' => HttpFactory::response([
+                'incomplete_results' => false,
+                'items' => [
+                    [
+                        'node_id' => fake()->sha1(),
+                        'repository_url' => fake()->url(),
+                        'number' => fake()->numberBetween(1, 9999),
+                        'title' => fake()->sentence(),
+                        'type' => null,
+                        'issue_field_values' => [
+                            [
+                                'issue_field_name' => $issueFieldName,
+                                'single_select_option' => null,
+                            ],
+                        ],
+                        'html_url' => fake()->url(),
+                        'user' => null,
+                        'created_at' => fake()->iso8601(),
+                        'assignees' => [],
+                    ],
+                ],
+            ]),
+        ]);
+
+    $issueTypeMapping = new IssueTypeMapping(new SourceConfig(fake()->slug(), []));
+    $issuePriorityMapping = new IssuePriorityMapping(new SourceConfig(fake()->slug(), [
+        'issue_priorities' => [
+            'field' => $issueFieldName,
+            'options' => [fake()->word() => Assert::isInstanceOf(fake()->randomElement(IssuePriority::cases()), IssuePriority::class)],
+        ],
+    ]));
+    $issuesAndPullRequestsQuery = new IssuesAndPullRequestsQuery(
+        new GitHubClient(
+            $this->application()->make(HttpFactory::class),
+            $this->application()->make(HttpExchangeLogger::class),
+            new GitHubPersonalAccessToken(fake()->sha1()),
+            new RequestBudget($this->application()->make(RateLimiter::class), fake()->slug(), fake()->numberBetween(10, 100)),
+        ),
+        fake()->slug(),
+    );
+    $collectedIssues = $issuesAndPullRequestsQuery->issues($issueTypeMapping, $issuePriorityMapping)->current();
+
+    expect($collectedIssues->sole()->priority)
         ->toBeNull();
 });
 
@@ -468,6 +608,7 @@ test('issues throw with github search incomplete behind it when github could not
         ]);
 
     $issueTypeMapping = new IssueTypeMapping(new SourceConfig(fake()->slug(), []));
+    $issuePriorityMapping = new IssuePriorityMapping(new SourceConfig(fake()->slug(), []));
     $issuesAndPullRequestsQuery = new IssuesAndPullRequestsQuery(
         new GitHubClient(
             $this->application()->make(HttpFactory::class),
@@ -478,8 +619,8 @@ test('issues throw with github search incomplete behind it when github could not
         fake()->slug(),
     );
 
-    expect(static function () use ($issuesAndPullRequestsQuery, $issueTypeMapping): void {
-        $issuesAndPullRequestsQuery->issues($issueTypeMapping)->current();
+    expect(static function () use ($issuesAndPullRequestsQuery, $issueTypeMapping, $issuePriorityMapping): void {
+        $issuesAndPullRequestsQuery->issues($issueTypeMapping, $issuePriorityMapping)->current();
     })->toThrow(static function (GitHubQueryFailed $gitHubQueryFailed): void {
         expect($gitHubQueryFailed->getPrevious())
             ->toBeInstanceOf(GitHubSearchIncomplete::class);
@@ -492,6 +633,7 @@ test('issues throw when github refuses the request', function (): void {
         ->fake(['*' => HttpFactory::response(null, 401)]);
 
     $issueTypeMapping = new IssueTypeMapping(new SourceConfig(fake()->slug(), []));
+    $issuePriorityMapping = new IssuePriorityMapping(new SourceConfig(fake()->slug(), []));
     $issuesAndPullRequestsQuery = new IssuesAndPullRequestsQuery(
         new GitHubClient(
             $this->application()->make(HttpFactory::class),
@@ -501,5 +643,5 @@ test('issues throw when github refuses the request', function (): void {
         ),
         fake()->slug(),
     );
-    $issuesAndPullRequestsQuery->issues($issueTypeMapping)->current();
+    $issuesAndPullRequestsQuery->issues($issueTypeMapping, $issuePriorityMapping)->current();
 })->throws(GitHubQueryFailed::class);
