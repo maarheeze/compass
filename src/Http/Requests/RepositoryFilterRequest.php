@@ -15,7 +15,7 @@ class RepositoryFilterRequest extends FormRequest
 {
     public function repositoryFilter(): RepositoryFilter
     {
-        return new RepositoryFilter($this->kind(), $this->visibility());
+        return new RepositoryFilter($this->kind(), $this->visibility(), $this->phpConstraint());
     }
 
     /**
@@ -27,6 +27,10 @@ class RepositoryFilterRequest extends FormRequest
             RepositoryFilter::KIND_PARAMETER => [
                 'nullable',
                 Rule::enum(RepositoryKind::class),
+            ],
+            RepositoryFilter::PHP_CONSTRAINT_PARAMETER => [
+                'nullable',
+                'string',
             ],
             RepositoryFilter::VISIBILITY_PARAMETER => [
                 'nullable',
@@ -44,6 +48,17 @@ class RepositoryFilterRequest extends FormRequest
         }
 
         return RepositoryKind::from(Assert::string($kindValue));
+    }
+
+    private function phpConstraint(): ?string
+    {
+        $phpConstraint = $this->validated(RepositoryFilter::PHP_CONSTRAINT_PARAMETER);
+
+        if ($phpConstraint === null) {
+            return null;
+        }
+
+        return Assert::string($phpConstraint);
     }
 
     private function visibility(): ?RepositoryVisibility

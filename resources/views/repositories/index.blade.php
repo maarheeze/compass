@@ -13,6 +13,7 @@
             <x-slot:aside>
                 <x-compass::filter-section :filter="$kindFilter" />
                 <x-compass::filter-section :filter="$visibilityFilter" />
+                <x-compass::filter-section :filter="$phpConstraintFilter" />
             </x-slot:aside>
         </x-compass::page-columns>
     </main>

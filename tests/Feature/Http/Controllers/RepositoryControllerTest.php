@@ -111,6 +111,21 @@ test('index on a visibility contains only the repositories of that visibility', 
     });
 });
 
+test('index on a php constraint contains only the repositories of that php constraint', function (): void {
+    $phpConstraint = fake()->unique()->numerify('^#.#');
+    $repository = Repository::factory()->create(['composer_json_version' => fake()->sha1()]);
+    ComposerJson::factory()->create(['repository_id' => $repository->id, 'php_constraint' => $phpConstraint]);
+    $otherRepository = Repository::factory()->create(['composer_json_version' => fake()->sha1()]);
+    ComposerJson::factory()->create(['repository_id' => $otherRepository->id, 'php_constraint' => fake()->unique()->numerify('^#.#')]);
+    $this->actingAs(User::factory()->create(), AuthenticationProvider::GUARD);
+
+    $response = $this->get(route(RouteName::REPOSITORIES, [RepositoryFilter::PHP_CONSTRAINT_PARAMETER => $phpConstraint]));
+
+    $response->assertViewHas('repositories', static function (LengthAwarePaginator $viewRepositories) use ($repository): bool {
+        return Assert::isInstanceOf($viewRepositories->sole(), Repository::class)->is($repository);
+    });
+});
+
 test('index runs no more queries for three repositories than for one', function (): void {
     Repository::factory()->create();
     $this->actingAs(User::factory()->create(), AuthenticationProvider::GUARD);
@@ -182,6 +197,31 @@ test('index contains the visibility filter of the repository filter', function (
 
         return $publicOption->count === 1;
     });
+});
+
+test('index contains the php constraint filter of the repository filter', function (): void {
+    $otherPhpConstraint = fake()->unique()->numerify('^#.#');
+    $otherRepository = Repository::factory()->create(['composer_json_version' => fake()->sha1()]);
+    ComposerJson::factory()->create(['repository_id' => $otherRepository->id, 'php_constraint' => $otherPhpConstraint]);
+    $this->actingAs(User::factory()->create(), AuthenticationProvider::GUARD);
+
+    $response = $this->get(route(RouteName::REPOSITORIES, [RepositoryFilter::PHP_CONSTRAINT_PARAMETER => fake()->unique()->numerify('^#.#')]));
+
+    $response->assertViewHas('phpConstraintFilter', static function (Filter $viewPhpConstraintFilter) use ($otherPhpConstraint): bool {
+        $otherPhpConstraintOption = $viewPhpConstraintFilter->options->firstOrFail(static function (FilterOption $filterOption) use ($otherPhpConstraint): bool {
+            return $filterOption->queryParameters === [RepositoryFilter::PHP_CONSTRAINT_PARAMETER => $otherPhpConstraint];
+        });
+
+        return $otherPhpConstraintOption->count === 1;
+    });
+});
+
+test('index refuses a php constraint that is not a string', function (): void {
+    $this->actingAs(User::factory()->create(), AuthenticationProvider::GUARD);
+
+    $response = $this->get(route(RouteName::REPOSITORIES, [RepositoryFilter::PHP_CONSTRAINT_PARAMETER => [fake()->numerify('^#.#')]]));
+
+    $response->assertInvalid(RepositoryFilter::PHP_CONSTRAINT_PARAMETER);
 });
 
 test('index refuses an unknown kind', function (): void {

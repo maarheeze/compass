@@ -15,6 +15,7 @@ use Maarheeze\Compass\Collector\Composer\ComposerType;
 use Maarheeze\Compass\Collector\Repositories\RepositoryVisibility;
 use Maarheeze\Compass\Http\ItemsPerPage;
 use Maarheeze\Compass\Http\RepositoryFilter;
+use Maarheeze\Compass\Models\ComposerJson;
 use Maarheeze\Compass\Models\Repository;
 use Maarheeze\Compass\View\FilterOption;
 use Maarheeze\Uuid\Uuid;
@@ -129,6 +130,13 @@ class RepositoryBuilder extends Builder
         return $this->ofComposerTypes([$composerType]);
     }
 
+    public function ofPhpConstraint(string $phpConstraint): self
+    {
+        return $this
+            ->whereNotNull('composer_json_version')
+            ->whereRelation('composerJson', 'php_constraint', $phpConstraint);
+    }
+
     public function ofSource(string $source): self
     {
         return $this->where('source', $source);
@@ -147,6 +155,36 @@ class RepositoryBuilder extends Builder
     public function packageLockOutOfDate(): self
     {
         return $this->storedFileOutOfDate('package_lock_version', 'packageLock');
+    }
+
+    public function phpConstraintFilterOptions(): FilterOptionCollection
+    {
+        $repositoryIdsWithComposerJson = $this
+            ->clone()
+            ->whereNotNull('composer_json_version')
+            ->select('id');
+        $phpConstraints = ComposerJson::query()
+            ->whereIn('repository_id', $repositoryIdsWithComposerJson)
+            ->whereNotNull('php_constraint')
+            ->distinct()
+            ->pluck('php_constraint');
+        $phpConstraintFilterOptions = new FilterOptionCollection();
+
+        foreach ($phpConstraints as $phpConstraint) {
+            $knownPhpConstraint = Assert::string($phpConstraint);
+            $repositoryCountOfPhpConstraint = $this
+                ->clone()
+                ->ofPhpConstraint($knownPhpConstraint)
+                ->count();
+            $phpConstraintFilterOptions->push(new FilterOption(
+                $knownPhpConstraint,
+                $repositoryCountOfPhpConstraint,
+                [RepositoryFilter::PHP_CONSTRAINT_PARAMETER => $knownPhpConstraint],
+                null,
+            ));
+        }
+
+        return $phpConstraintFilterOptions->sortedByLabelDescending();
     }
 
     public function returnedByRun(Uuid $runId): self

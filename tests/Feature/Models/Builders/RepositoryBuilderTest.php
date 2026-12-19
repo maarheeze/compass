@@ -689,3 +689,79 @@ test('kind filter options count the repositories per kind in display order', fun
             new FilterOption('Other', 1, [RepositoryFilter::KIND_PARAMETER => RepositoryKind::OTHER->value], null),
         ]);
 });
+
+test('of php constraint keeps a repository whose composer.json requires the php constraint', function (): void {
+    $phpConstraint = fake()->numerify('^#.#');
+    $repository = Repository::factory()->create(['composer_json_version' => fake()->sha1()]);
+    ComposerJson::factory()->create(['repository_id' => $repository->id, 'php_constraint' => $phpConstraint]);
+
+    $repositoriesOfPhpConstraint = Repository::query()
+        ->ofPhpConstraint($phpConstraint)
+        ->get();
+
+    expect($repositoriesOfPhpConstraint->sole()->is($repository))
+        ->toBeTrue();
+});
+
+test('of php constraint leaves out a repository whose composer.json requires another php constraint', function (): void {
+    $phpConstraint = fake()->unique()->numerify('^#.#');
+    $repository = Repository::factory()->create(['composer_json_version' => fake()->sha1()]);
+    ComposerJson::factory()->create(['repository_id' => $repository->id, 'php_constraint' => fake()->unique()->numerify('^#.#')]);
+
+    $repositoriesOfPhpConstraint = Repository::query()
+        ->ofPhpConstraint($phpConstraint)
+        ->get();
+
+    expect($repositoriesOfPhpConstraint)
+        ->toBeEmpty();
+});
+
+test('of php constraint leaves out a repository whose composer.json was removed', function (): void {
+    $phpConstraint = fake()->numerify('^#.#');
+    $repository = Repository::factory()->create(['composer_json_version' => null]);
+    ComposerJson::factory()->create(['repository_id' => $repository->id, 'php_constraint' => $phpConstraint]);
+
+    $repositoriesOfPhpConstraint = Repository::query()
+        ->ofPhpConstraint($phpConstraint)
+        ->get();
+
+    expect($repositoriesOfPhpConstraint)
+        ->toBeEmpty();
+});
+
+test('php constraint filter options count the repositories per php constraint, highest first', function (): void {
+    $repository = Repository::factory()->create(['composer_json_version' => fake()->sha1()]);
+    ComposerJson::factory()->create(['repository_id' => $repository->id, 'php_constraint' => '^8.3']);
+    $otherRepository = Repository::factory()->create(['composer_json_version' => fake()->sha1()]);
+    ComposerJson::factory()->create(['repository_id' => $otherRepository->id, 'php_constraint' => '^8.3']);
+    $newerRepository = Repository::factory()->create(['composer_json_version' => fake()->sha1()]);
+    ComposerJson::factory()->create(['repository_id' => $newerRepository->id, 'php_constraint' => '^8.4']);
+
+    $phpConstraintFilterOptions = Repository::query()->phpConstraintFilterOptions();
+
+    expect($phpConstraintFilterOptions->all())
+        ->toEqual([
+            new FilterOption('^8.4', 1, [RepositoryFilter::PHP_CONSTRAINT_PARAMETER => '^8.4'], null),
+            new FilterOption('^8.3', 2, [RepositoryFilter::PHP_CONSTRAINT_PARAMETER => '^8.3'], null),
+        ]);
+});
+
+test('php constraint filter options leave out a composer.json without a php constraint', function (): void {
+    $repository = Repository::factory()->create(['composer_json_version' => fake()->sha1()]);
+    ComposerJson::factory()->create(['repository_id' => $repository->id, 'php_constraint' => null]);
+
+    $phpConstraintFilterOptions = Repository::query()->phpConstraintFilterOptions();
+
+    expect($phpConstraintFilterOptions)
+        ->toBeEmpty();
+});
+
+test('php constraint filter options leave out a composer.json that was removed', function (): void {
+    $repository = Repository::factory()->create(['composer_json_version' => null]);
+    ComposerJson::factory()->create(['repository_id' => $repository->id, 'php_constraint' => fake()->numerify('^#.#')]);
+
+    $phpConstraintFilterOptions = Repository::query()->phpConstraintFilterOptions();
+
+    expect($phpConstraintFilterOptions)
+        ->toBeEmpty();
+});
