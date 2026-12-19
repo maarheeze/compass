@@ -16,6 +16,7 @@ test('badge type follows the site endpoint state', function (SiteEndpointState $
         ->toBe($badgeType);
 })->with([
     'down' => [SiteEndpointState::DOWN, BadgeType::DANGER],
+    'down not alerted' => [SiteEndpointState::DOWN_NOT_ALERTED, BadgeType::WARNING],
     'maintenance' => [SiteEndpointState::MAINTENANCE, BadgeType::NEUTRAL],
     'up' => [SiteEndpointState::UP, BadgeType::SUCCESS],
 ]);

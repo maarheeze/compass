@@ -30,6 +30,11 @@ readonly class EvaluateSiteEndpointDown implements ShouldQueue
         $siteEndpoint = $siteEndpointChecked->siteEndpoint;
         $siteEndpointCheck = $siteEndpointChecked->siteEndpointCheck;
         $observedCondition = $this->observedCondition($siteEndpointCheck);
+
+        if ($observedCondition === null) {
+            return;
+        }
+
         $conditionObservation = new ConditionObservation(
             new SiteEndpointDown(),
             $siteEndpoint,
@@ -44,10 +49,11 @@ readonly class EvaluateSiteEndpointDown implements ShouldQueue
         $this->dispatcher->dispatch(new HandleConditionObservations($conditionObservations));
     }
 
-    private function observedCondition(SiteEndpointCheck $siteEndpointCheck): ConditionState
+    private function observedCondition(SiteEndpointCheck $siteEndpointCheck): ?ConditionState
     {
         return match ($siteEndpointCheck->state) {
             SiteEndpointState::DOWN => ConditionState::ACTIVE,
+            SiteEndpointState::DOWN_NOT_ALERTED => null,
             SiteEndpointState::MAINTENANCE,
             SiteEndpointState::UP => ConditionState::RESOLVED,
         };

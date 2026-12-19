@@ -202,6 +202,7 @@ test('handle records a check of an endpoint that responds with a 2xx status code
 });
 
 test('handle records a check of an endpoint that responds with another status code as down', function (): void {
+    $this->setConfiguration('compass.endpoint_down_checks', 1);
     $siteEndpoint = SiteEndpoint::factory()
         ->for(SiteReport::factory()->state(['maintenance_mode' => false]))
         ->create();
@@ -238,6 +239,7 @@ test('handle records a check of an endpoint that responds with service unavailab
 });
 
 test('handle records a check of an endpoint that responds with another failed status code during maintenance mode as down', function (): void {
+    $this->setConfiguration('compass.endpoint_down_checks', 1);
     $siteEndpoint = SiteEndpoint::factory()
         ->for(SiteReport::factory()->state(['maintenance_mode' => true]))
         ->create();
@@ -256,6 +258,7 @@ test('handle records a check of an endpoint that responds with another failed st
 });
 
 test('handle records a check of an endpoint that cannot be reached as down', function (): void {
+    $this->setConfiguration('compass.endpoint_down_checks', 1);
     $siteEndpoint = SiteEndpoint::factory()->create();
     $this->application()
         ->make(HttpFactory::class)
@@ -268,6 +271,97 @@ test('handle records a check of an endpoint that cannot be reached as down', fun
         'site_id' => $siteEndpoint->siteReport->site_id,
         'path' => $siteEndpoint->path,
         'state' => SiteEndpointState::DOWN,
+    ]);
+});
+
+test('handle records a failed check below the endpoint down checks as down not alerted', function (): void {
+    $this->setConfiguration('compass.endpoint_down_checks', fake()->numberBetween(2, 5));
+    $siteEndpoint = SiteEndpoint::factory()->create();
+    $this->application()
+        ->make(HttpFactory::class)
+        ->fake(['*' => HttpFactory::failedConnection()]);
+
+    $checkSiteEndpoint = new CheckSiteEndpoint($siteEndpoint);
+    $this->application()->call([$checkSiteEndpoint, 'handle']);
+
+    $this->assertDatabaseHas(SiteEndpointCheck::class, [
+        'site_id' => $siteEndpoint->siteReport->site_id,
+        'path' => $siteEndpoint->path,
+        'state' => SiteEndpointState::DOWN_NOT_ALERTED,
+    ]);
+});
+
+test('handle records the failed check that reaches the endpoint down checks as down', function (): void {
+    $endpointDownChecks = fake()->numberBetween(2, 5);
+    $this->setConfiguration('compass.endpoint_down_checks', $endpointDownChecks);
+    $siteEndpoint = SiteEndpoint::factory()->create();
+    SiteEndpointCheck::factory()
+        ->count($endpointDownChecks - 1)
+        ->create([
+            'site_id' => $siteEndpoint->siteReport->site_id,
+            'path' => $siteEndpoint->path,
+            'state' => SiteEndpointState::DOWN_NOT_ALERTED,
+        ]);
+    $this->application()
+        ->make(HttpFactory::class)
+        ->fake(['*' => HttpFactory::failedConnection()]);
+
+    $checkSiteEndpoint = new CheckSiteEndpoint($siteEndpoint);
+    $this->application()->call([$checkSiteEndpoint, 'handle']);
+
+    $this->assertDatabaseHas(SiteEndpointCheck::class, [
+        'site_id' => $siteEndpoint->siteReport->site_id,
+        'path' => $siteEndpoint->path,
+        'state' => SiteEndpointState::DOWN,
+    ]);
+});
+
+test('handle counts the failures in a row from the latest check that did not fail', function (): void {
+    $endpointDownChecks = fake()->numberBetween(2, 5);
+    $this->setConfiguration('compass.endpoint_down_checks', $endpointDownChecks);
+    $siteEndpoint = SiteEndpoint::factory()->create();
+    SiteEndpointCheck::factory()
+        ->count($endpointDownChecks - 1)
+        ->create([
+            'site_id' => $siteEndpoint->siteReport->site_id,
+            'path' => $siteEndpoint->path,
+            'state' => SiteEndpointState::DOWN,
+        ]);
+    SiteEndpointCheck::factory()->create([
+        'site_id' => $siteEndpoint->siteReport->site_id,
+        'path' => $siteEndpoint->path,
+        'state' => fake()->randomElement([SiteEndpointState::MAINTENANCE, SiteEndpointState::UP]),
+    ]);
+    $this->application()
+        ->make(HttpFactory::class)
+        ->fake(['*' => HttpFactory::failedConnection()]);
+
+    $checkSiteEndpoint = new CheckSiteEndpoint($siteEndpoint);
+    $this->application()->call([$checkSiteEndpoint, 'handle']);
+
+    $this->assertDatabaseHas(SiteEndpointCheck::class, [
+        'site_id' => $siteEndpoint->siteReport->site_id,
+        'path' => $siteEndpoint->path,
+        'state' => SiteEndpointState::DOWN_NOT_ALERTED,
+    ]);
+});
+
+test('handle makes the endpoint due its recheck minutes after a failed check below the endpoint down checks', function (): void {
+    $this->setConfiguration('compass.endpoint_down_checks', fake()->numberBetween(2, 5));
+    $endpointRecheckMinutes = fake()->numberBetween(1, 10);
+    $this->setConfiguration('compass.endpoint_recheck_minutes', $endpointRecheckMinutes);
+    $siteEndpoint = SiteEndpoint::factory()->create();
+    $this->application()
+        ->make(HttpFactory::class)
+        ->fake(['*' => HttpFactory::failedConnection()]);
+
+    $checkSiteEndpoint = new CheckSiteEndpoint($siteEndpoint);
+    $this->application()->call([$checkSiteEndpoint, 'handle']);
+
+    $siteEndpointCheck = SiteEndpointCheck::query()->sole();
+    $this->assertDatabaseHas(SiteEndpoint::class, [
+        'id' => $siteEndpoint->id,
+        'due_at' => $siteEndpointCheck->created_at->addMinutes($endpointRecheckMinutes),
     ]);
 });
 

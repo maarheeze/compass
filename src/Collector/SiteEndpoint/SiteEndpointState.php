@@ -11,8 +11,19 @@ use function sprintf;
 enum SiteEndpointState: string implements LabelledEnum
 {
     case DOWN = 'down';
+    case DOWN_NOT_ALERTED = 'down_not_alerted';
     case MAINTENANCE = 'maintenance';
     case UP = 'up';
+
+    public function isFailure(): bool
+    {
+        return match ($this) {
+            self::DOWN,
+            self::DOWN_NOT_ALERTED => true,
+            self::MAINTENANCE,
+            self::UP => false,
+        };
+    }
 
     public function labelKey(): string
     {

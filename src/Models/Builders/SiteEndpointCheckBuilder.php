@@ -14,6 +14,9 @@ use Maarheeze\Compass\Models\SiteEndpoint;
 use Maarheeze\Compass\Models\SiteEndpointCheck;
 use Webmozart\Assert\Assert;
 
+use function array_filter;
+use function array_values;
+
 /**
  * @extends Builder<SiteEndpointCheck>
  */
@@ -27,6 +30,20 @@ class SiteEndpointCheckBuilder extends Builder
     public function down(): self
     {
         return $this->where('state', SiteEndpointState::DOWN);
+    }
+
+    public function failuresInARow(): self
+    {
+        return $this
+            ->whereIn('state', $this->failedSiteEndpointStates())
+            ->whereNotExists(
+                SiteEndpointCheck::query()
+                    ->from('compass_site_endpoint_checks', 'later_site_endpoint_checks')
+                    ->whereColumn('later_site_endpoint_checks.site_id', 'compass_site_endpoint_checks.site_id')
+                    ->whereColumn('later_site_endpoint_checks.path', 'compass_site_endpoint_checks.path')
+                    ->whereNotIn('later_site_endpoint_checks.state', $this->failedSiteEndpointStates())
+                    ->whereColumn('later_site_endpoint_checks.id', '>', 'compass_site_endpoint_checks.id'),
+            );
     }
 
     public function inactive(): self
@@ -87,6 +104,19 @@ class SiteEndpointCheckBuilder extends Builder
             ->whereColumn('not_up_site_endpoint_checks.path', 'successful_site_endpoint_checks.path')
             ->whereNot('not_up_site_endpoint_checks.state', SiteEndpointState::UP)
             ->whereColumn('not_up_site_endpoint_checks.id', '>', 'successful_site_endpoint_checks.id');
+    }
+
+    /**
+     * @return array<int, SiteEndpointState>
+     */
+    private function failedSiteEndpointStates(): array
+    {
+        return array_values(array_filter(
+            SiteEndpointState::cases(),
+            static function (SiteEndpointState $siteEndpointState): bool {
+                return $siteEndpointState->isFailure();
+            },
+        ));
     }
 
     /**

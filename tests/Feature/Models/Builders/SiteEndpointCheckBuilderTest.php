@@ -31,6 +31,29 @@ test('down leaves out an up check', function (): void {
         ->toBeEmpty();
 });
 
+test('failures in a row is the failed checks after the latest check of their path that did not fail', function (): void {
+    $earlierFailedSiteEndpointCheck = SiteEndpointCheck::factory()->create([
+        'state' => SiteEndpointState::DOWN,
+    ]);
+    SiteEndpointCheck::factory()->create([
+        'site_id' => $earlierFailedSiteEndpointCheck->site_id,
+        'path' => $earlierFailedSiteEndpointCheck->path,
+        'state' => SiteEndpointState::UP,
+    ]);
+    $laterFailedSiteEndpointCheck = SiteEndpointCheck::factory()->create([
+        'site_id' => $earlierFailedSiteEndpointCheck->site_id,
+        'path' => $earlierFailedSiteEndpointCheck->path,
+        'state' => SiteEndpointState::DOWN_NOT_ALERTED,
+    ]);
+
+    $failedSiteEndpointChecksInARow = SiteEndpointCheck::query()
+        ->failuresInARow()
+        ->get();
+
+    expect($failedSiteEndpointChecksInARow->sole()->is($laterFailedSiteEndpointCheck))
+        ->toBeTrue();
+});
+
 test('inactive keeps the latest check of a path no longer reported', function (): void {
     $site = Site::factory()->create();
     $path = new EndpointPath(sprintf('/%s', fake()->slug()));

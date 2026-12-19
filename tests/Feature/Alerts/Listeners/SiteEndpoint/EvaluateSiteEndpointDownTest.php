@@ -38,6 +38,18 @@ test('handle observes the endpoint down at the check for a failed check', functi
     );
 });
 
+test('handle observes nothing for a failed check that does not raise the alert', function (): void {
+    $busFake = new BusFake($this->application()->make(QueueingDispatcher::class));
+    $this->application()->instance(QueueingDispatcher::class, $busFake);
+    $siteEndpoint = SiteEndpoint::factory()->create();
+    $siteEndpointCheck = SiteEndpointCheck::factory()->create(['state' => SiteEndpointState::DOWN_NOT_ALERTED]);
+
+    $evaluateDownSiteEndpoint = $this->application()->make(EvaluateSiteEndpointDown::class);
+    $evaluateDownSiteEndpoint->handle(new SiteEndpointChecked($siteEndpoint, $siteEndpointCheck));
+
+    $busFake->assertNotDispatched(HandleConditionObservations::class);
+});
+
 test('handle observes the endpoint no longer down at the check for a maintenance check', function (): void {
     $busFake = new BusFake($this->application()->make(QueueingDispatcher::class));
     $this->application()->instance(QueueingDispatcher::class, $busFake);

@@ -75,6 +75,10 @@ Without broadcasting, Compass works the same without live updates. Its events st
 
 Compass keeps the endpoint checks, the runs and the alerts marked done for `COMPASS_HISTORY_DAYS` days, 30 by default. Once a day, `compass:history-prune` removes what is older; an alert that is not done stays, however old. An endpoint's "online since" reaches back no further than that.
 
+## Endpoint down
+
+An endpoint raises "Endpoint down" only once `COMPASS_ENDPOINT_DOWN_CHECKS` checks in a row have failed, 2 by default. After a failed check below that number, the endpoint is checked again `COMPASS_ENDPOINT_RECHECK_MINUTES` later, 1 by default, instead of at its own frequency, so a single connection hiccup is recorded without raising the alert. A 503 while the site reports maintenance mode is not a failure, and the failures in a row start again after it.
+
 ## Site behind
 
 A site whose deployed commit is behind its repository's latest commit raises "Site behind" only once that commit is older than `COMPASS_BEHIND_GRACE_MINUTES`, 60 by default. Every new commit restarts the grace, so merging a series of pull requests raises the alert once the merging stops.

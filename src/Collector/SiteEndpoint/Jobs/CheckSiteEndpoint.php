@@ -8,6 +8,7 @@ use GuzzleHttp\Exception\ConnectTimeoutException;
 use GuzzleHttp\Exception\NetworkTimeoutException;
 use Illuminate\Bus\Batchable;
 use Illuminate\Bus\Queueable;
+use Illuminate\Config\Repository as ConfigurationRepository;
 use Illuminate\Contracts\Events\Dispatcher;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Http\Client\ConnectionException;
@@ -49,6 +50,7 @@ class CheckSiteEndpoint implements SubjectJob
 
     public function handle(
         CollectorLogger $collectorLogger,
+        ConfigurationRepository $config,
         Context $context,
         Dispatcher $events,
         HttpFactory $http,
@@ -56,6 +58,7 @@ class CheckSiteEndpoint implements SubjectJob
     ): void {
         $site = $this->siteEndpoint->siteReport->site;
         $url = sprintf('%s/%s', rtrim($site->url, '/'), ltrim($this->siteEndpoint->path->toString(), '/'));
+        $endpointDownChecks = $config->integer('compass.endpoint_down_checks');
 
         $context->add('site', $site->name);
         $context->add('path', $this->siteEndpoint->path->toString());
@@ -74,17 +77,20 @@ class CheckSiteEndpoint implements SubjectJob
             'url' => $url,
             'status_code' => $response?->status(),
             'connection_failure' => $connectionFailure,
-            'state' => $this->siteEndpointState($response),
+            'state' => $this->siteEndpointState($response, $endpointDownChecks),
         ]);
 
         $this->siteEndpoint->update([
-            'due_at' => $siteEndpointCheck->created_at->addMinutes($this->siteEndpoint->frequency_minutes),
+            'due_at' => $siteEndpointCheck->created_at->addMinutes(
+                $this->minutesUntilNextCheck($siteEndpointCheck->state, $config),
+            ),
         ]);
 
         $collectorLogger->debug('Endpoint checked', [
             'status_code' => $siteEndpointCheck->status_code,
             'connection_failure' => $siteEndpointCheck->connection_failure?->value,
             'state' => $siteEndpointCheck->state->value,
+            'endpoint_down_checks' => $endpointDownChecks,
         ]);
 
         $events->dispatch(new SiteEndpointChecked($this->siteEndpoint, $siteEndpointCheck));
@@ -123,13 +129,35 @@ class CheckSiteEndpoint implements SubjectJob
             ->get($url);
     }
 
-    private function siteEndpointState(?Response $response): SiteEndpointState
+    private function minutesUntilNextCheck(SiteEndpointState $siteEndpointState, ConfigurationRepository $config): int
+    {
+        return match ($siteEndpointState) {
+            SiteEndpointState::DOWN_NOT_ALERTED => $config->integer('compass.endpoint_recheck_minutes'),
+            SiteEndpointState::DOWN,
+            SiteEndpointState::MAINTENANCE,
+            SiteEndpointState::UP => $this->siteEndpoint->frequency_minutes,
+        };
+    }
+
+    private function previousFailuresInARow(): int
+    {
+        return $this->siteEndpoint
+            ->siteReport
+            ->site
+            ->endpointChecks()
+            ->ofPath($this->siteEndpoint->path)
+            ->failuresInARow()
+            ->count();
+    }
+
+    private function siteEndpointState(?Response $response, int $endpointDownChecks): SiteEndpointState
     {
         return match (true) {
             $response?->successful() === true => SiteEndpointState::UP,
             $this->siteEndpoint->siteReport->maintenance_mode === true
                 && $response?->status() === HttpResponse::HTTP_SERVICE_UNAVAILABLE => SiteEndpointState::MAINTENANCE,
-            default => SiteEndpointState::DOWN,
+            $this->previousFailuresInARow() + 1 >= $endpointDownChecks => SiteEndpointState::DOWN,
+            default => SiteEndpointState::DOWN_NOT_ALERTED,
         };
     }
 }

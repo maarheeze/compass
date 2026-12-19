@@ -153,6 +153,22 @@ return [
 
     /*
     |--------------------------------------------------------------------------
+    | Endpoint down
+    |--------------------------------------------------------------------------
+    |
+    | The number of failed checks in a row before "Endpoint down" is raised,
+    | and the minutes after a failed check below that number before the
+    | endpoint is checked again. A 503 during maintenance mode is not a
+    | failure, and the failures in a row start again after it.
+    |
+    */
+
+    'endpoint_down_checks' => (int) Assert::integerish(env('COMPASS_ENDPOINT_DOWN_CHECKS', 2)),
+
+    'endpoint_recheck_minutes' => (int) Assert::integerish(env('COMPASS_ENDPOINT_RECHECK_MINUTES', 1)),
+
+    /*
+    |--------------------------------------------------------------------------
     | Job locks
     |--------------------------------------------------------------------------
     |

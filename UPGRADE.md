@@ -71,6 +71,12 @@ A driver of your own that collects sites hands over the `phpVersion` of
 The new "Site log entry" alerts need `maarheeze/compass-client-laravel` 5.0: a
 site with an older client reports no log entries and raises none of them.
 
+### Endpoint down after two failed checks
+
+"Endpoint down" now opens once an endpoint has failed `endpoint_down_checks`
+checks in a row, 2 by default, instead of at its first failed check. Set
+`COMPASS_ENDPOINT_DOWN_CHECKS=1` to keep raising it at the first one.
+
 ### Component removed
 
 Remove `notification-channel-checkbox` from overridden templates. Its class,

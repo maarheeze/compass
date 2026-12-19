@@ -21,6 +21,7 @@ class StatusLabel extends Component
     ) {
         $this->badgeType = match ($siteEndpointCheck->state) {
             SiteEndpointState::DOWN => BadgeType::DANGER,
+            SiteEndpointState::DOWN_NOT_ALERTED => BadgeType::WARNING,
             SiteEndpointState::MAINTENANCE => BadgeType::NEUTRAL,
             SiteEndpointState::UP => BadgeType::SUCCESS,
         };
