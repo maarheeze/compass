@@ -12,6 +12,7 @@ use Illuminate\View\Component;
 use Maarheeze\Compass\Alerts\AlertStatus;
 use Maarheeze\Compass\Alerts\ConditionState;
 use Maarheeze\Compass\Http\AlertSubjectUrl;
+use Maarheeze\Compass\Http\Requests\AlertRowRequest;
 use Maarheeze\Compass\Http\RouteName;
 use Maarheeze\Compass\Models\Alert;
 use Maarheeze\Compass\View\AlertRowTarget;
@@ -19,6 +20,7 @@ use Webmozart\Assert\Assert;
 
 class AlertRow extends Component
 {
+    public readonly string $liveUrl;
     public readonly string $url;
 
     public function __construct(
@@ -28,6 +30,10 @@ class AlertRow extends Component
         UrlGenerator $urlGenerator,
         private readonly ViewFactory $view,
     ) {
+        $this->liveUrl = $urlGenerator->route(RouteName::LIVE_ALERT_ROW->value, [
+            $alert,
+            AlertRowRequest::TARGET_PARAMETER => $alertRowTarget->value,
+        ]);
         $this->url = match ($alertRowTarget) {
             AlertRowTarget::ALERT => $urlGenerator->route(RouteName::ALERT->value, $alert),
             AlertRowTarget::SUBJECT => $alertSubjectUrl->subjectPageUrl($alert->subject),

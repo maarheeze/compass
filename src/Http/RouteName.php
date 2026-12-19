@@ -26,6 +26,7 @@ enum RouteName: string
     case ISSUES = 'compass.issues';
     case LIVE_ALERT_DETAILS = 'compass.live.alert.details';
     case LIVE_ALERT_HISTORY = 'compass.live.alert.history';
+    case LIVE_ALERT_ROW = 'compass.live.alert.row';
     case LIVE_DASHBOARD_ALERTS = 'compass.live.dashboard.alerts';
     case LIVE_FAILED_JOBS = 'compass.live.failed-jobs';
     case LIVE_NAVIGATION_ALERT_BUTTON = 'compass.live.navigation.alert-button';

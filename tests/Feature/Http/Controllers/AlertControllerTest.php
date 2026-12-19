@@ -9,6 +9,7 @@ use Maarheeze\Compass\Alerts\AlertHistoryEntryType;
 use Maarheeze\Compass\Alerts\AlertTypes;
 use Maarheeze\Compass\Collections\AlertHistoryEntryCollection;
 use Maarheeze\Compass\Http\AlertHistoryEntryFilter;
+use Maarheeze\Compass\Http\Requests\AlertRowRequest;
 use Maarheeze\Compass\Http\RouteName;
 use Maarheeze\Compass\Models\Alert;
 use Maarheeze\Compass\Models\AlertHistoryEntry;
@@ -17,6 +18,7 @@ use Maarheeze\Compass\Models\Server;
 use Maarheeze\Compass\Models\Site;
 use Maarheeze\Compass\Models\User;
 use Maarheeze\Compass\Providers\AuthenticationProvider;
+use Maarheeze\Compass\View\AlertRowTarget;
 use Maarheeze\Compass\View\Filter;
 use Webmozart\Assert\Assert;
 
@@ -842,4 +844,79 @@ test('recent refuses an unknown entry type', function (): void {
     $response = $this->get(route(RouteName::LIVE_RECENT_ALERTS, [AlertHistoryEntryFilter::ENTRY_TYPE_PARAMETER => fake()->word()]));
 
     $response->assertInvalid(AlertHistoryEntryFilter::ENTRY_TYPE_PARAMETER);
+});
+
+test('row renders the alert action row', function (): void {
+    $alertRowTarget = Assert::isInstanceOf(fake()->randomElement(AlertRowTarget::cases()), AlertRowTarget::class);
+    $this->actingAs(User::factory()->create(), AuthenticationProvider::GUARD);
+
+    $response = $this->get(route(RouteName::LIVE_ALERT_ROW, [
+        Alert::factory()->create(),
+        AlertRowRequest::TARGET_PARAMETER => $alertRowTarget->value,
+    ]));
+
+    $response->assertViewIs('compass::components.alert-action-row');
+});
+
+test('row contains the alert', function (): void {
+    $alert = Alert::factory()->create();
+    $alertRowTarget = Assert::isInstanceOf(fake()->randomElement(AlertRowTarget::cases()), AlertRowTarget::class);
+    $this->actingAs(User::factory()->create(), AuthenticationProvider::GUARD);
+
+    $response = $this->get(route(RouteName::LIVE_ALERT_ROW, [
+        $alert,
+        AlertRowRequest::TARGET_PARAMETER => $alertRowTarget->value,
+    ]));
+
+    $response->assertViewHas('alert', static function (Alert $viewAlert) use ($alert): bool {
+        return $viewAlert->is($alert);
+    });
+});
+
+test('row loads the assignee of the alert', function (): void {
+    $alert = Alert::factory()
+        ->for(User::factory(), 'assignee')
+        ->create();
+    $alertRowTarget = Assert::isInstanceOf(fake()->randomElement(AlertRowTarget::cases()), AlertRowTarget::class);
+    $this->actingAs(User::factory()->create(), AuthenticationProvider::GUARD);
+
+    $response = $this->get(route(RouteName::LIVE_ALERT_ROW, [
+        $alert,
+        AlertRowRequest::TARGET_PARAMETER => $alertRowTarget->value,
+    ]));
+
+    $response->assertViewHas('alert', static function (Alert $viewAlert): bool {
+        return $viewAlert->relationLoaded('assignee');
+    });
+});
+
+test('row hands over the target of the url', function (): void {
+    $alertRowTarget = Assert::isInstanceOf(fake()->randomElement(AlertRowTarget::cases()), AlertRowTarget::class);
+    $this->actingAs(User::factory()->create(), AuthenticationProvider::GUARD);
+
+    $response = $this->get(route(RouteName::LIVE_ALERT_ROW, [
+        Alert::factory()->create(),
+        AlertRowRequest::TARGET_PARAMETER => $alertRowTarget->value,
+    ]));
+
+    $response->assertViewHas('alertRowTarget', $alertRowTarget);
+});
+
+test('row rejects an unknown target', function (): void {
+    $this->actingAs(User::factory()->create(), AuthenticationProvider::GUARD);
+
+    $response = $this->get(route(RouteName::LIVE_ALERT_ROW, [
+        Alert::factory()->create(),
+        AlertRowRequest::TARGET_PARAMETER => fake()->uuid(),
+    ]));
+
+    $response->assertInvalid(AlertRowRequest::TARGET_PARAMETER);
+});
+
+test('row rejects a missing target', function (): void {
+    $this->actingAs(User::factory()->create(), AuthenticationProvider::GUARD);
+
+    $response = $this->get(route(RouteName::LIVE_ALERT_ROW, Alert::factory()->create()));
+
+    $response->assertInvalid(AlertRowRequest::TARGET_PARAMETER);
 });

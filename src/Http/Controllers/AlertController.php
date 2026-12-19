@@ -25,6 +25,7 @@ use Maarheeze\Compass\Http\AlertHistoryEntryFilter;
 use Maarheeze\Compass\Http\ItemsPerPage;
 use Maarheeze\Compass\Http\Requests\AlertActionRequest;
 use Maarheeze\Compass\Http\Requests\AlertHistoryEntryFilterRequest;
+use Maarheeze\Compass\Http\Requests\AlertRowRequest;
 use Maarheeze\Compass\Http\Requests\AssignAlertRequest;
 use Maarheeze\Compass\Http\Requests\MarkAlertDoneRequest;
 use Maarheeze\Compass\Http\Requests\MuteAlertRequest;
@@ -152,6 +153,14 @@ readonly class AlertController
             AlertHistoryEntryType::REOPENED,
             $this->redirector->route(RouteName::ALERT, $alert),
         );
+    }
+
+    public function row(Alert $alert, AlertRowRequest $alertRowRequest): View
+    {
+        return $this->view->make('compass::components.alert-action-row', [
+            'alert' => Alert::query()->shown($alert),
+            'alertRowTarget' => $alertRowRequest->alertRowTarget(),
+        ]);
     }
 
     public function show(Alert $alert): View

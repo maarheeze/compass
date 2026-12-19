@@ -17,20 +17,12 @@
     </x-slot:counts>
     <x-slot:rows>
         @foreach ($unmutedOpenAlerts as $unmutedOpenAlert)
-            <x-compass::alert-row :alert="$unmutedOpenAlert" :alert-row-target="$alertRowTarget">
-                <x-slot:actions>
-                    <x-compass::alert-row-actions :alert="$unmutedOpenAlert" :alert-row-target="$alertRowTarget" />
-                </x-slot:actions>
-            </x-compass::alert-row>
+            <x-compass::alert-action-row :alert="$unmutedOpenAlert" :alert-row-target="$alertRowTarget" />
         @endforeach
     </x-slot:rows>
     <x-slot:more-rows>
         @foreach ($mutedOrDoneAlerts as $mutedOrDoneAlert)
-            <x-compass::alert-row :alert="$mutedOrDoneAlert" :alert-row-target="$alertRowTarget">
-                <x-slot:actions>
-                    <x-compass::alert-row-actions :alert="$mutedOrDoneAlert" :alert-row-target="$alertRowTarget" />
-                </x-slot:actions>
-            </x-compass::alert-row>
+            <x-compass::alert-action-row :alert="$mutedOrDoneAlert" :alert-row-target="$alertRowTarget" />
         @endforeach
     </x-slot:more-rows>
 </x-compass::list>

@@ -19,15 +19,15 @@ function closeLater(toast) {
     setTimeout(() => toast.remove(), toastLifetimeInMilliseconds);
 }
 
-function toastFromHtml(toastHtml) {
+function elementFromHtml(html) {
     const template = document.createElement('template');
-    template.innerHTML = toastHtml.trim();
+    template.innerHTML = html.trim();
 
     return template.content.firstElementChild;
 }
 
 function showToast(toastStack, toastHtml) {
-    const toast = toastFromHtml(toastHtml);
+    const toast = elementFromHtml(toastHtml);
     const toastId = toast.getAttribute('data-compass-toast-id');
     const shownToast = toastId === null
         ? null
@@ -199,16 +199,52 @@ async function refreshIfPending() {
     }
 }
 
-function applyEffect(form) {
+function markActionRowBusy(actionRow) {
+    actionRow.setAttribute('aria-busy', 'true');
+    actionRow.inert = true;
+}
+
+function releaseBusyActionRow(busyActionRow) {
+    busyActionRow.removeAttribute('aria-busy');
+    busyActionRow.inert = false;
+}
+
+function startEffect(form) {
     const effect = form.getAttribute('data-compass-sends-without-refresh');
     const actionRow = form.closest('[data-compass-action-row]');
 
     if (effect === 'remove') {
         actionRow.remove();
     } else if (effect === 'replace') {
-        actionRow.replaceWith(form.querySelector('[data-compass-replacement-row]').content.cloneNode(true));
-        refreshRelativeTimes();
+        markActionRowBusy(actionRow);
+
+        return actionRow;
     }
+
+    return null;
+}
+
+async function replaceBusyActionRow(busyActionRow) {
+    try {
+        const response = await fetch(busyActionRow.getAttribute('data-compass-action-row-url'), { headers: { Accept: 'text/html' } });
+
+        if (response.ok) {
+            busyActionRow.replaceWith(elementFromHtml(await response.text()));
+            refreshRelativeTimes();
+        } else {
+            releaseBusyActionRow(busyActionRow);
+        }
+    } catch {
+        releaseBusyActionRow(busyActionRow);
+    }
+}
+
+function failAction(busyActionRow, toastStack) {
+    if (busyActionRow !== null) {
+        releaseBusyActionRow(busyActionRow);
+    }
+
+    showActionFailedToast(toastStack);
 }
 
 function showActionFailedToast(toastStack) {
@@ -224,7 +260,7 @@ async function sendWithoutRefresh(form, toastStack) {
         headers: { Accept: 'application/json' },
     };
 
-    applyEffect(form);
+    const busyActionRow = startEffect(form);
 
     startedActionCount += 1;
     sendingActionCount += 1;
@@ -234,11 +270,15 @@ async function sendWithoutRefresh(form, toastStack) {
 
         if (response.ok) {
             pendingEventKinds.add(null);
+
+            if (busyActionRow !== null) {
+                await replaceBusyActionRow(busyActionRow);
+            }
         } else {
-            showActionFailedToast(toastStack);
+            failAction(busyActionRow, toastStack);
         }
     } catch {
-        showActionFailedToast(toastStack);
+        failAction(busyActionRow, toastStack);
     } finally {
         sendingActionCount -= 1;
     }

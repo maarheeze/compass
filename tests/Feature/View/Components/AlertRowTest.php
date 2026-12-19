@@ -4,10 +4,12 @@ declare(strict_types=1);
 
 use Maarheeze\Compass\Alerts\ConditionState;
 use Maarheeze\Compass\Http\AlertSubjectUrl;
+use Maarheeze\Compass\Http\Requests\AlertRowRequest;
 use Maarheeze\Compass\Http\RouteName;
 use Maarheeze\Compass\Models\Alert;
 use Maarheeze\Compass\View\AlertRowTarget;
 use Maarheeze\Compass\View\Components\AlertRow;
+use Webmozart\Assert\Assert;
 
 test('render renders the alert row view', function (): void {
     $alert = Alert::factory()->create();
@@ -19,6 +21,19 @@ test('render renders the alert row view', function (): void {
 
     expect($alertRow->render()->name())
         ->toBe('compass::components.alert-row');
+});
+
+test('live url is the row url of the alert for its target', function (): void {
+    $alert = Alert::factory()->create();
+    $alertRowTarget = Assert::isInstanceOf(fake()->randomElement(AlertRowTarget::cases()), AlertRowTarget::class);
+
+    $alertRow = $this->application()->make(AlertRow::class, [
+        'alert' => $alert,
+        'alertRowTarget' => $alertRowTarget,
+    ]);
+
+    expect($alertRow->liveUrl)
+        ->toBe(route(RouteName::LIVE_ALERT_ROW, [$alert, AlertRowRequest::TARGET_PARAMETER => $alertRowTarget->value]));
 });
 
 test('url is the compass page of the alert for a row that opens the alert', function (): void {

@@ -1,4 +1,4 @@
-<tr data-compass-action-row class="group relative isolate focus-within:z-10 hover:z-10">
+<tr data-compass-action-row data-compass-action-row-url="{{ $liveUrl }}" class="group relative isolate focus-within:z-10 hover:z-10 aria-busy:opacity-50">
     <td class="px-4 py-2">
         <div class="text-xs text-foreground-muted">
             <x-compass::alert-subject-link :alert-subject="$alert->subject" class="relative" />

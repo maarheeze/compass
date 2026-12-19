@@ -6,11 +6,7 @@
     <x-slot:empty>{{ __('compass::alert.none') }}</x-slot:empty>
     <x-slot:rows>
         @foreach ($alerts as $alert)
-            <x-compass::alert-row :alert="$alert" :alert-row-target="$alertRowTarget">
-                <x-slot:actions>
-                    <x-compass::alert-row-actions :alert="$alert" :alert-row-target="$alertRowTarget" />
-                </x-slot:actions>
-            </x-compass::alert-row>
+            <x-compass::alert-action-row :alert="$alert" :alert-row-target="$alertRowTarget" />
         @endforeach
     </x-slot:rows>
 </x-compass::list>

@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Maarheeze\Compass\View;
 
-enum AlertRowTarget
+enum AlertRowTarget: string
 {
-    case ALERT;
-    case SUBJECT;
+    case ALERT = 'alert';
+    case SUBJECT = 'subject';
 }
