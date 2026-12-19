@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 use Carbon\CarbonImmutable;
+use Illuminate\Database\Connection;
 use Illuminate\Pagination\LengthAwarePaginator;
 use Maarheeze\Compass\Alerts\ConditionState;
 use Maarheeze\Compass\Alerts\Types\ComposerMinimumStabilityUnstable;
@@ -108,6 +109,24 @@ test('index on a visibility contains only the repositories of that visibility', 
     $response->assertViewHas('repositories', static function (LengthAwarePaginator $viewRepositories) use ($repository): bool {
         return Assert::isInstanceOf($viewRepositories->sole(), Repository::class)->is($repository);
     });
+});
+
+test('index runs no more queries for three repositories than for one', function (): void {
+    Repository::factory()->create();
+    $this->actingAs(User::factory()->create(), AuthenticationProvider::GUARD);
+    $connection = $this->application()->make(Connection::class);
+    $connection->enableQueryLog();
+    $this->get(route(RouteName::REPOSITORIES));
+    $queryCountForOneRepository = count($connection->getQueryLog());
+    Repository::factory()
+        ->count(2)
+        ->create();
+    $connection->flushQueryLog();
+
+    $this->get(route(RouteName::REPOSITORIES));
+
+    expect(count($connection->getQueryLog()))
+        ->toBeLessThanOrEqual($queryCountForOneRepository);
 });
 
 test('index shows the configured number of repositories per page', function (): void {

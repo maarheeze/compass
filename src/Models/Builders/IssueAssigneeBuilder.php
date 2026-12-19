@@ -17,4 +17,11 @@ class IssueAssigneeBuilder extends Builder
     {
         return $this->whereIn('issue_id', $issues->modelKeys());
     }
+
+    public function ofIssuesMatching(IssueBuilder $issues): self
+    {
+        return $this->whereIn('issue_id', $issues
+            ->clone()
+            ->select($issues->getModel()->getQualifiedKeyName()));
+    }
 }

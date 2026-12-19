@@ -2,11 +2,14 @@
 
 declare(strict_types=1);
 
+use Illuminate\Contracts\Translation\Translator;
 use Illuminate\Support\Collection;
 use Maarheeze\Compass\Http\Assignee;
+use Maarheeze\Compass\Http\AssigneeFilter;
 use Maarheeze\Compass\Http\ItemsPerPage;
 use Maarheeze\Compass\Models\PullRequest;
 use Maarheeze\Compass\Models\PullRequestAssignee;
+use Maarheeze\Compass\View\FilterOption;
 use Maarheeze\Uuid\Uuid;
 
 test('not returned by run keeps a pullRequest returned by another run', function (): void {
@@ -172,4 +175,32 @@ test('listed page has the given number of pull requests per page', function (): 
 
     expect($listedPullRequestsPage->perPage())
         ->toBe($itemsPerPage);
+});
+
+test('assignee filter options count the pull requests per assignee', function (): void {
+    $source = fake()->slug();
+    $login = fake()->userName();
+    $avatarUrl = fake()->imageUrl();
+    $pullRequest = PullRequest::factory()->create(['source' => $source]);
+    $otherPullRequest = PullRequest::factory()->create(['source' => $source]);
+    PullRequestAssignee::factory()->create(['pull_request_id' => $pullRequest->id, 'login' => $login, 'avatar_url' => $avatarUrl]);
+    PullRequestAssignee::factory()->create(['pull_request_id' => $otherPullRequest->id, 'login' => $login, 'avatar_url' => $avatarUrl]);
+
+    $assigneeFilterOptions = PullRequest::query()->assigneeFilterOptions($this->application()->make(Translator::class));
+
+    expect($assigneeFilterOptions->all())
+        ->toEqual([
+            new FilterOption('Unassigned', 0, AssigneeFilter::unassignedRouteParameters(), null),
+            new FilterOption($login, 2, new Assignee($source, $login)->routeParameters(), $avatarUrl),
+        ]);
+});
+
+test('assignee filter options start with the pull requests without an assignee', function (): void {
+    PullRequestAssignee::factory()->create();
+    PullRequest::factory()->create();
+
+    $assigneeFilterOptions = PullRequest::query()->assigneeFilterOptions($this->application()->make(Translator::class));
+
+    expect($assigneeFilterOptions->first())
+        ->toEqual(new FilterOption('Unassigned', 1, AssigneeFilter::unassignedRouteParameters(), null));
 });

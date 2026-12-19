@@ -4,15 +4,21 @@ declare(strict_types=1);
 
 namespace Maarheeze\Compass\Models\Builders;
 
+use Illuminate\Contracts\Translation\Translator;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Collection;
+use Maarheeze\Compass\Collections\FilterOptionCollection;
 use Maarheeze\Compass\Collections\IssueCollection;
 use Maarheeze\Compass\Collector\Issues\IssueType;
 use Maarheeze\Compass\Http\Assignee;
+use Maarheeze\Compass\Http\AssigneeFilter;
+use Maarheeze\Compass\Http\IssueTypeFilter;
 use Maarheeze\Compass\Http\IssueTypeOrder;
 use Maarheeze\Compass\Http\ItemsPerPage;
 use Maarheeze\Compass\Models\Issue;
+use Maarheeze\Compass\Models\IssueAssignee;
+use Maarheeze\Compass\View\FilterOption;
 use Maarheeze\Uuid\Uuid;
 use Webmozart\Assert\Assert;
 
@@ -28,6 +34,61 @@ class IssueBuilder extends Builder
             ->whereHas('assignees', static function (IssueAssigneeBuilder $issueAssignees) use ($assignee): void {
                 $issueAssignees->where('login', $assignee->login);
             });
+    }
+
+    public function assigneeFilterOptions(Translator $translator): FilterOptionCollection
+    {
+        $unassignedIssueCount = $this
+            ->clone()
+            ->unassigned()
+            ->count();
+        $sources = $this
+            ->clone()
+            ->distinct()
+            ->pluck('source');
+        $assigneeFilterOptions = new FilterOptionCollection();
+
+        foreach ($sources as $source) {
+            $assigneeFilterOptions = $assigneeFilterOptions->merge($this->assigneeFilterOptionsOfSource(Assert::string($source)));
+        }
+
+        return $assigneeFilterOptions
+            ->sortedByLabel()
+            ->prepend(new FilterOption(
+                Assert::string($translator->get('compass::assignee.unassigned')),
+                $unassignedIssueCount,
+                AssigneeFilter::unassignedRouteParameters(),
+                null,
+            ));
+    }
+
+    public function issueTypeFilterOptions(Translator $translator): FilterOptionCollection
+    {
+        $untypedIssueCount = $this
+            ->clone()
+            ->untyped()
+            ->count();
+        $issueTypeFilterOptions = new FilterOptionCollection();
+
+        foreach (IssueType::displayOrder() as $issueType) {
+            $issueCountOfType = $this
+                ->clone()
+                ->ofIssueType($issueType)
+                ->count();
+            $issueTypeFilterOptions->push(new FilterOption(
+                Assert::string($translator->get($issueType->labelKey())),
+                $issueCountOfType,
+                IssueTypeFilter::issueTypeRouteParameters($issueType),
+                null,
+            ));
+        }
+
+        return $issueTypeFilterOptions->push(new FilterOption(
+            Assert::string($translator->get('compass::issue.untyped')),
+            $untypedIssueCount,
+            IssueTypeFilter::untypedRouteParameters(),
+            null,
+        ));
     }
 
     public function listed(IssueTypeOrder $issueTypeOrder): IssueCollection
@@ -83,6 +144,31 @@ class IssueBuilder extends Builder
     public function untyped(): self
     {
         return $this->whereNull('type');
+    }
+
+    private function assigneeFilterOptionsOfSource(string $source): FilterOptionCollection
+    {
+        $issueAssigneesOfSource = IssueAssignee::query()
+            ->ofIssuesMatching($this->clone()->ofSource($source))
+            ->distinct()
+            ->get(['login', 'avatar_url']);
+        $assigneeFilterOptions = new FilterOptionCollection();
+
+        foreach ($issueAssigneesOfSource as $issueAssignee) {
+            $assignee = new Assignee($source, $issueAssignee->login);
+            $issueCountOfAssignee = $this
+                ->clone()
+                ->assignedTo($assignee)
+                ->count();
+            $assigneeFilterOptions->push(new FilterOption(
+                $issueAssignee->login,
+                $issueCountOfAssignee,
+                $assignee->routeParameters(),
+                $issueAssignee->avatar_url,
+            ));
+        }
+
+        return $assigneeFilterOptions;
     }
 
     private function inListedOrder(IssueTypeOrder $issueTypeOrder): self

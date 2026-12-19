@@ -7,9 +7,12 @@ namespace Maarheeze\Compass\Models\Builders;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Collection;
+use Maarheeze\Compass\Collections\FilterOptionCollection;
 use Maarheeze\Compass\Collections\SiteCollection;
 use Maarheeze\Compass\Http\ItemsPerPage;
+use Maarheeze\Compass\Http\SiteFilter;
 use Maarheeze\Compass\Models\Site;
+use Maarheeze\Compass\View\FilterOption;
 use Maarheeze\Uuid\Uuid;
 use Webmozart\Assert\Assert;
 
@@ -84,6 +87,32 @@ class SiteBuilder extends Builder
     public function ofSource(string $source): self
     {
         return $this->where('source', $source);
+    }
+
+    public function phpVersionFilterOptions(): FilterOptionCollection
+    {
+        $phpVersions = $this
+            ->clone()
+            ->whereNotNull('php_version')
+            ->distinct()
+            ->pluck('php_version');
+        $phpVersionFilterOptions = new FilterOptionCollection();
+
+        foreach ($phpVersions as $phpVersion) {
+            $knownPhpVersion = Assert::string($phpVersion);
+            $siteCountOfPhpVersion = $this
+                ->clone()
+                ->ofPhpVersion($knownPhpVersion)
+                ->count();
+            $phpVersionFilterOptions->push(new FilterOption(
+                $knownPhpVersion,
+                $siteCountOfPhpVersion,
+                [SiteFilter::PHP_VERSION_PARAMETER => $knownPhpVersion],
+                null,
+            ));
+        }
+
+        return $phpVersionFilterOptions->sortedByLabelDescending();
     }
 
     public function returnedByRun(Uuid $runId): self

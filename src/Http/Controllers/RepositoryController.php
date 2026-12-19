@@ -103,7 +103,7 @@ readonly class RepositoryController
         $repositoryFilter = $repositoryFilterRequest->repositoryFilter();
 
         return $this->view->make('compass::repositories.index', [
-            'kindFilter' => $repositoryFilter->kindFilter(Repository::query(), $this->repositoryKindClassifier, $this->translator),
+            'kindFilter' => $repositoryFilter->kindFilter(Repository::query(), $this->translator),
             'repositories' => $repositoryFilter
                 ->repositories(Repository::query())
                 ->listedPage($this->itemsPerPage),

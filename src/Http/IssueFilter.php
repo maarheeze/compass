@@ -16,12 +16,11 @@ readonly class IssueFilter
     ) {
     }
 
-    public function assigneesFilter(IssueBuilder $issues, IssueTypeOrder $issueTypeOrder, Translator $translator): Filter
+    public function assigneesFilter(IssueBuilder $issues, Translator $translator): Filter
     {
         return AssigneeFilter::assigneesFilter(
             $this->issueTypeFilter
                 ->issues($issues)
-                ->listed($issueTypeOrder)
                 ->assigneeFilterOptions($translator),
             $translator,
         );
@@ -32,12 +31,11 @@ readonly class IssueFilter
         return $this->issueTypeFilter->issues($this->assigneeFilter->issues($issues));
     }
 
-    public function issueTypesFilter(IssueBuilder $issues, IssueTypeOrder $issueTypeOrder, Translator $translator): Filter
+    public function issueTypesFilter(IssueBuilder $issues, Translator $translator): Filter
     {
         return IssueTypeFilter::issueTypesFilter(
             $this->assigneeFilter
                 ->issues($issues)
-                ->listed($issueTypeOrder)
                 ->issueTypeFilterOptions($translator),
             $translator,
         );

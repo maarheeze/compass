@@ -28,3 +28,26 @@ test('of pull requests leaves out an assignee of another pull request', function
     expect($pullRequestAssigneesOfPullRequests)
         ->toBeEmpty();
 });
+
+test('of pull requests matching keeps an assignee of a matching pull request', function (): void {
+    $pullRequest = PullRequest::factory()->create();
+    $pullRequestAssignee = PullRequestAssignee::factory()->create(['pull_request_id' => $pullRequest->id]);
+
+    $pullRequestAssigneesOfMatchingPullRequests = PullRequestAssignee::query()
+        ->ofPullRequestsMatching(PullRequest::query()->ofSource($pullRequest->source))
+        ->get();
+
+    expect($pullRequestAssigneesOfMatchingPullRequests->sole()->is($pullRequestAssignee))
+        ->toBeTrue();
+});
+
+test('of pull requests matching leaves out an assignee of a pull request that does not match', function (): void {
+    PullRequestAssignee::factory()->create();
+
+    $pullRequestAssigneesOfMatchingPullRequests = PullRequestAssignee::query()
+        ->ofPullRequestsMatching(PullRequest::query()->ofSource(fake()->unique()->slug()))
+        ->get();
+
+    expect($pullRequestAssigneesOfMatchingPullRequests)
+        ->toBeEmpty();
+});

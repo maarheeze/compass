@@ -31,8 +31,8 @@ readonly class IssueController
         $issueFilter = new IssueFilter($assigneeFilterRequest->assigneeFilter(), $issueTypeFilterRequest->issueTypeFilter());
 
         return $this->view->make('compass::issues.index', [
-            'assigneesFilter' => $issueFilter->assigneesFilter(Issue::query(), $this->issueTypeOrder, $this->translator),
-            'issueTypesFilter' => $issueFilter->issueTypesFilter(Issue::query(), $this->issueTypeOrder, $this->translator),
+            'assigneesFilter' => $issueFilter->assigneesFilter(Issue::query(), $this->translator),
+            'issueTypesFilter' => $issueFilter->issueTypesFilter(Issue::query(), $this->translator),
             'issues' => $issueFilter
                 ->issues(Issue::query())
                 ->listedPage($this->itemsPerPage, $this->issueTypeOrder),

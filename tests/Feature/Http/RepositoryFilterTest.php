@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 use Illuminate\Contracts\Translation\Translator;
 use Maarheeze\Compass\Analyser\Composer\RepositoryKind;
-use Maarheeze\Compass\Analyser\Composer\RepositoryKindClassifier;
 use Maarheeze\Compass\Collector\Repositories\RepositoryVisibility;
 use Maarheeze\Compass\Http\RepositoryFilter;
 use Maarheeze\Compass\Models\ComposerJson;
@@ -51,11 +50,7 @@ test('repositories on a kind and a visibility are the repositories of both', fun
 test('kind filter is filtered on the kind', function (): void {
     $repositoryFilter = new RepositoryFilter(null, null);
 
-    $kindFilter = $repositoryFilter->kindFilter(
-        Repository::query(),
-        $this->application()->make(RepositoryKindClassifier::class),
-        $this->application()->make(Translator::class),
-    );
+    $kindFilter = $repositoryFilter->kindFilter(Repository::query(), $this->application()->make(Translator::class));
 
     expect($kindFilter->parameterNames)
         ->toBe([RepositoryFilter::KIND_PARAMETER]);
@@ -72,11 +67,7 @@ test('kind filter counts only the repositories of the chosen visibility', functi
     ]);
     $repositoryFilter = new RepositoryFilter(null, RepositoryVisibility::PRIVATE);
 
-    $kindFilter = $repositoryFilter->kindFilter(
-        Repository::query(),
-        $this->application()->make(RepositoryKindClassifier::class),
-        $this->application()->make(Translator::class),
-    );
+    $kindFilter = $repositoryFilter->kindFilter(Repository::query(), $this->application()->make(Translator::class));
 
     $otherOption = $kindFilter->options->firstOrFail(static function (FilterOption $filterOption): bool {
         return $filterOption->queryParameters === [RepositoryFilter::KIND_PARAMETER => RepositoryKind::OTHER->value];
@@ -89,11 +80,7 @@ test('kind filter counts the repositories of every kind on a chosen kind', funct
     Repository::factory()->create(['composer_json_version' => null]);
     $repositoryFilter = new RepositoryFilter(RepositoryKind::PROJECT, null);
 
-    $kindFilter = $repositoryFilter->kindFilter(
-        Repository::query(),
-        $this->application()->make(RepositoryKindClassifier::class),
-        $this->application()->make(Translator::class),
-    );
+    $kindFilter = $repositoryFilter->kindFilter(Repository::query(), $this->application()->make(Translator::class));
 
     $otherOption = $kindFilter->options->firstOrFail(static function (FilterOption $filterOption): bool {
         return $filterOption->queryParameters === [RepositoryFilter::KIND_PARAMETER => RepositoryKind::OTHER->value];

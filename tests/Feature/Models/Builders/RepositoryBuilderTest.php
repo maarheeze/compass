@@ -2,10 +2,12 @@
 
 declare(strict_types=1);
 
+use Illuminate\Contracts\Translation\Translator;
 use Illuminate\Support\Collection;
 use Maarheeze\Compass\Analyser\Composer\RepositoryKind;
 use Maarheeze\Compass\Collector\Repositories\RepositoryVisibility;
 use Maarheeze\Compass\Http\ItemsPerPage;
+use Maarheeze\Compass\Http\RepositoryFilter;
 use Maarheeze\Compass\Models\ComposerJson;
 use Maarheeze\Compass\Models\ComposerLock;
 use Maarheeze\Compass\Models\DependabotYml;
@@ -13,6 +15,7 @@ use Maarheeze\Compass\Models\PackageJson;
 use Maarheeze\Compass\Models\PackageLock;
 use Maarheeze\Compass\Models\Repository;
 use Maarheeze\Compass\Models\Site;
+use Maarheeze\Compass\View\FilterOption;
 use Maarheeze\Uuid\Uuid;
 
 test('collected keeps a collected repository', function (): void {
@@ -652,4 +655,37 @@ test('with sites of source leaves out a repository with only sites of another so
 
     expect($repositoriesWithSitesOfSource)
         ->toBeEmpty();
+});
+
+test('visibility filter options count the repositories per visibility in display order', function (): void {
+    Repository::factory()->create(['visibility' => RepositoryVisibility::INTERNAL]);
+    Repository::factory()
+        ->count(2)
+        ->create(['visibility' => RepositoryVisibility::PUBLIC]);
+
+    $visibilityFilterOptions = Repository::query()->visibilityFilterOptions($this->application()->make(Translator::class));
+
+    expect($visibilityFilterOptions->all())
+        ->toEqual([
+            new FilterOption('Public', 2, [RepositoryFilter::VISIBILITY_PARAMETER => RepositoryVisibility::PUBLIC->value], null),
+            new FilterOption('Private', 0, [RepositoryFilter::VISIBILITY_PARAMETER => RepositoryVisibility::PRIVATE->value], null),
+            new FilterOption('Internal', 1, [RepositoryFilter::VISIBILITY_PARAMETER => RepositoryVisibility::INTERNAL->value], null),
+        ]);
+});
+
+test('kind filter options count the repositories per kind in display order', function (): void {
+    Repository::factory()->create(['composer_json_version' => null]);
+    $projectRepository = Repository::factory()->create(['composer_json_version' => fake()->sha1()]);
+    ComposerJson::factory()->create(['repository_id' => $projectRepository->id, 'type' => 'project']);
+    $otherProjectRepository = Repository::factory()->create(['composer_json_version' => fake()->sha1()]);
+    ComposerJson::factory()->create(['repository_id' => $otherProjectRepository->id, 'type' => 'project']);
+
+    $kindFilterOptions = Repository::query()->kindFilterOptions($this->application()->make(Translator::class));
+
+    expect($kindFilterOptions->all())
+        ->toEqual([
+            new FilterOption('Project', 2, [RepositoryFilter::KIND_PARAMETER => RepositoryKind::PROJECT->value], null),
+            new FilterOption('Library', 0, [RepositoryFilter::KIND_PARAMETER => RepositoryKind::LIBRARY->value], null),
+            new FilterOption('Other', 1, [RepositoryFilter::KIND_PARAMETER => RepositoryKind::OTHER->value], null),
+        ]);
 });

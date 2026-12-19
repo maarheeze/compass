@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 use Carbon\CarbonImmutable;
 use Illuminate\Contracts\Bus\QueueingDispatcher;
+use Illuminate\Database\Connection;
 use Illuminate\Http\Response;
 use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Testing\Fakes\BusFake;
@@ -115,6 +116,25 @@ test('index on a server keeps the server on the other pages', function (): void 
             'page' => 2,
         ]);
     });
+});
+
+test('index runs no more queries for three sites than for one', function (): void {
+    $phpVersion = fake()->numerify('8.#');
+    Site::factory()->create(['php_version' => $phpVersion, 'repository_url' => fake()->url()]);
+    $this->actingAs(User::factory()->create(), AuthenticationProvider::GUARD);
+    $connection = $this->application()->make(Connection::class);
+    $connection->enableQueryLog();
+    $this->get(route(RouteName::SITES));
+    $queryCountForOneSite = count($connection->getQueryLog());
+    Site::factory()
+        ->count(2)
+        ->create(['php_version' => $phpVersion, 'repository_url' => fake()->url()]);
+    $connection->flushQueryLog();
+
+    $this->get(route(RouteName::SITES));
+
+    expect(count($connection->getQueryLog()))
+        ->toBeLessThanOrEqual($queryCountForOneSite);
 });
 
 test('show contains the site', function (): void {

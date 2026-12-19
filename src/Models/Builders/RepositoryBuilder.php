@@ -4,15 +4,19 @@ declare(strict_types=1);
 
 namespace Maarheeze\Compass\Models\Builders;
 
+use Illuminate\Contracts\Translation\Translator;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Collection;
 use Maarheeze\Compass\Analyser\Composer\RepositoryKind;
+use Maarheeze\Compass\Collections\FilterOptionCollection;
 use Maarheeze\Compass\Collections\RepositoryCollection;
 use Maarheeze\Compass\Collector\Composer\ComposerType;
 use Maarheeze\Compass\Collector\Repositories\RepositoryVisibility;
 use Maarheeze\Compass\Http\ItemsPerPage;
+use Maarheeze\Compass\Http\RepositoryFilter;
 use Maarheeze\Compass\Models\Repository;
+use Maarheeze\Compass\View\FilterOption;
 use Maarheeze\Uuid\Uuid;
 use Webmozart\Assert\Assert;
 
@@ -41,6 +45,26 @@ class RepositoryBuilder extends Builder
     public function dependabotYmlOutOfDate(): self
     {
         return $this->storedFileOutOfDate('dependabot_yml_version', 'dependabotYml');
+    }
+
+    public function kindFilterOptions(Translator $translator): FilterOptionCollection
+    {
+        $kindFilterOptions = new FilterOptionCollection();
+
+        foreach (RepositoryKind::displayOrder() as $kind) {
+            $repositoryCountOfKind = $this
+                ->clone()
+                ->ofKind($kind)
+                ->count();
+            $kindFilterOptions->push(new FilterOption(
+                Assert::string($translator->get($kind->labelKey())),
+                $repositoryCountOfKind,
+                [RepositoryFilter::KIND_PARAMETER => $kind->value],
+                null,
+            ));
+        }
+
+        return $kindFilterOptions;
     }
 
     public function listed(): RepositoryCollection
@@ -128,6 +152,26 @@ class RepositoryBuilder extends Builder
     public function returnedByRun(Uuid $runId): self
     {
         return $this->where('run_id', $runId);
+    }
+
+    public function visibilityFilterOptions(Translator $translator): FilterOptionCollection
+    {
+        $visibilityFilterOptions = new FilterOptionCollection();
+
+        foreach (RepositoryVisibility::displayOrder() as $visibility) {
+            $repositoryCountOfVisibility = $this
+                ->clone()
+                ->ofVisibility($visibility)
+                ->count();
+            $visibilityFilterOptions->push(new FilterOption(
+                Assert::string($translator->get($visibility->labelKey())),
+                $repositoryCountOfVisibility,
+                [RepositoryFilter::VISIBILITY_PARAMETER => $visibility->value],
+                null,
+            ));
+        }
+
+        return $visibilityFilterOptions;
     }
 
     public function withSitesOfSource(string $source): self

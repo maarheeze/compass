@@ -2,13 +2,17 @@
 
 declare(strict_types=1);
 
+use Illuminate\Contracts\Translation\Translator;
 use Illuminate\Support\Collection;
 use Maarheeze\Compass\Collector\Issues\IssueType;
 use Maarheeze\Compass\Http\Assignee;
+use Maarheeze\Compass\Http\AssigneeFilter;
+use Maarheeze\Compass\Http\IssueTypeFilter;
 use Maarheeze\Compass\Http\IssueTypeOrder;
 use Maarheeze\Compass\Http\ItemsPerPage;
 use Maarheeze\Compass\Models\Issue;
 use Maarheeze\Compass\Models\IssueAssignee;
+use Maarheeze\Compass\View\FilterOption;
 use Maarheeze\Uuid\Uuid;
 use Webmozart\Assert\Assert;
 
@@ -281,4 +285,49 @@ test('untyped leaves out an issue with a type', function (): void {
 
     expect($untypedIssues)
         ->toBeEmpty();
+});
+
+test('assignee filter options count the issues per assignee', function (): void {
+    $source = fake()->slug();
+    $login = fake()->userName();
+    $avatarUrl = fake()->imageUrl();
+    $issue = Issue::factory()->create(['source' => $source]);
+    $otherIssue = Issue::factory()->create(['source' => $source]);
+    IssueAssignee::factory()->create(['issue_id' => $issue->id, 'login' => $login, 'avatar_url' => $avatarUrl]);
+    IssueAssignee::factory()->create(['issue_id' => $otherIssue->id, 'login' => $login, 'avatar_url' => $avatarUrl]);
+
+    $assigneeFilterOptions = Issue::query()->assigneeFilterOptions($this->application()->make(Translator::class));
+
+    expect($assigneeFilterOptions->all())
+        ->toEqual([
+            new FilterOption('Unassigned', 0, AssigneeFilter::unassignedRouteParameters(), null),
+            new FilterOption($login, 2, new Assignee($source, $login)->routeParameters(), $avatarUrl),
+        ]);
+});
+
+test('assignee filter options start with the issues without an assignee', function (): void {
+    IssueAssignee::factory()->create();
+    Issue::factory()->create();
+
+    $assigneeFilterOptions = Issue::query()->assigneeFilterOptions($this->application()->make(Translator::class));
+
+    expect($assigneeFilterOptions->first())
+        ->toEqual(new FilterOption('Unassigned', 1, AssigneeFilter::unassignedRouteParameters(), null));
+});
+
+test('issue type filter options count the issues per type in display order, then those without one', function (): void {
+    Issue::factory()
+        ->count(2)
+        ->create(['type' => IssueType::FEATURE]);
+    Issue::factory()->create(['type' => null]);
+
+    $issueTypeFilterOptions = Issue::query()->issueTypeFilterOptions($this->application()->make(Translator::class));
+
+    expect($issueTypeFilterOptions->all())
+        ->toEqual([
+            new FilterOption('Bug', 0, IssueTypeFilter::issueTypeRouteParameters(IssueType::BUG), null),
+            new FilterOption('Feature', 2, IssueTypeFilter::issueTypeRouteParameters(IssueType::FEATURE), null),
+            new FilterOption('Task', 0, IssueTypeFilter::issueTypeRouteParameters(IssueType::TASK), null),
+            new FilterOption('No type', 1, IssueTypeFilter::untypedRouteParameters(), null),
+        ]);
 });

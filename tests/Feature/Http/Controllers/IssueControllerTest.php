@@ -2,6 +2,7 @@
 
 declare(strict_types=1);
 
+use Illuminate\Database\Connection;
 use Illuminate\Pagination\LengthAwarePaginator;
 use Maarheeze\Compass\Collector\Issues\IssueType;
 use Maarheeze\Compass\Http\AssigneeFilter;
@@ -9,6 +10,7 @@ use Maarheeze\Compass\Http\IssueTypeFilter;
 use Maarheeze\Compass\Http\RouteName;
 use Maarheeze\Compass\Models\Issue;
 use Maarheeze\Compass\Models\IssueAssignee;
+use Maarheeze\Compass\Models\Repository;
 use Maarheeze\Compass\Models\User;
 use Maarheeze\Compass\Providers\AuthenticationProvider;
 use Maarheeze\Compass\View\Filter;
@@ -187,6 +189,25 @@ test('index refuses an untyped value other than true', function (): void {
     $response = $this->get(route(RouteName::ISSUES, [IssueTypeFilter::UNTYPED_PARAMETER => fake()->word()]));
 
     $response->assertInvalid(IssueTypeFilter::UNTYPED_PARAMETER);
+});
+
+test('index runs no more queries for three issues than for one', function (): void {
+    $source = fake()->slug();
+    Issue::factory()->create(['source' => $source, 'repository_id' => Repository::factory()]);
+    $this->actingAs(User::factory()->create(), AuthenticationProvider::GUARD);
+    $connection = $this->application()->make(Connection::class);
+    $connection->enableQueryLog();
+    $this->get(route(RouteName::ISSUES));
+    $queryCountForOneIssue = count($connection->getQueryLog());
+    Issue::factory()
+        ->count(2)
+        ->create(['source' => $source, 'repository_id' => Repository::factory()]);
+    $connection->flushQueryLog();
+
+    $this->get(route(RouteName::ISSUES));
+
+    expect(count($connection->getQueryLog()))
+        ->toBeLessThanOrEqual($queryCountForOneIssue);
 });
 
 test('index shows the configured number of issues per page', function (): void {

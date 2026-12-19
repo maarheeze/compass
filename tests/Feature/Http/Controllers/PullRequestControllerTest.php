@@ -2,11 +2,13 @@
 
 declare(strict_types=1);
 
+use Illuminate\Database\Connection;
 use Illuminate\Pagination\LengthAwarePaginator;
 use Maarheeze\Compass\Http\AssigneeFilter;
 use Maarheeze\Compass\Http\RouteName;
 use Maarheeze\Compass\Models\PullRequest;
 use Maarheeze\Compass\Models\PullRequestAssignee;
+use Maarheeze\Compass\Models\Repository;
 use Maarheeze\Compass\Models\User;
 use Maarheeze\Compass\Providers\AuthenticationProvider;
 use Maarheeze\Compass\View\Filter;
@@ -87,6 +89,25 @@ test('index refuses an assignee without a source', function (): void {
     $response = $this->get(route(RouteName::PULL_REQUESTS, ['assignee' => fake()->userName()]));
 
     $response->assertInvalid('source');
+});
+
+test('index runs no more queries for three pull requests than for one', function (): void {
+    $source = fake()->slug();
+    PullRequest::factory()->create(['source' => $source, 'repository_id' => Repository::factory()]);
+    $this->actingAs(User::factory()->create(), AuthenticationProvider::GUARD);
+    $connection = $this->application()->make(Connection::class);
+    $connection->enableQueryLog();
+    $this->get(route(RouteName::PULL_REQUESTS));
+    $queryCountForOnePullRequest = count($connection->getQueryLog());
+    PullRequest::factory()
+        ->count(2)
+        ->create(['source' => $source, 'repository_id' => Repository::factory()]);
+    $connection->flushQueryLog();
+
+    $this->get(route(RouteName::PULL_REQUESTS));
+
+    expect(count($connection->getQueryLog()))
+        ->toBeLessThanOrEqual($queryCountForOnePullRequest);
 });
 
 test('index shows the configured number of pull requests per page', function (): void {

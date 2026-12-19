@@ -17,4 +17,11 @@ class PullRequestAssigneeBuilder extends Builder
     {
         return $this->whereIn('pull_request_id', $pullRequests->modelKeys());
     }
+
+    public function ofPullRequestsMatching(PullRequestBuilder $pullRequests): self
+    {
+        return $this->whereIn('pull_request_id', $pullRequests
+            ->clone()
+            ->select($pullRequests->getModel()->getQualifiedKeyName()));
+    }
 }

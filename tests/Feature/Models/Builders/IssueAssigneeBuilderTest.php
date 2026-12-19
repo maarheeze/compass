@@ -28,3 +28,26 @@ test('of issues leaves out an assignee of another issue', function (): void {
     expect($issueAssigneesOfIssues)
         ->toBeEmpty();
 });
+
+test('of issues matching keeps an assignee of a matching issue', function (): void {
+    $issue = Issue::factory()->create();
+    $issueAssignee = IssueAssignee::factory()->create(['issue_id' => $issue->id]);
+
+    $issueAssigneesOfMatchingIssues = IssueAssignee::query()
+        ->ofIssuesMatching(Issue::query()->ofSource($issue->source))
+        ->get();
+
+    expect($issueAssigneesOfMatchingIssues->sole()->is($issueAssignee))
+        ->toBeTrue();
+});
+
+test('of issues matching leaves out an assignee of a issue that does not match', function (): void {
+    IssueAssignee::factory()->create();
+
+    $issueAssigneesOfMatchingIssues = IssueAssignee::query()
+        ->ofIssuesMatching(Issue::query()->ofSource(fake()->unique()->slug()))
+        ->get();
+
+    expect($issueAssigneesOfMatchingIssues)
+        ->toBeEmpty();
+});

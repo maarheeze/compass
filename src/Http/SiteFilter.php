@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Maarheeze\Compass\Http;
 
 use Illuminate\Contracts\Translation\Translator;
+use Maarheeze\Compass\Models\Builders\ServerBuilder;
 use Maarheeze\Compass\Models\Builders\SiteBuilder;
 use Maarheeze\Compass\View\Filter;
 use Webmozart\Assert\Assert;
@@ -27,20 +28,16 @@ readonly class SiteFilter
             [self::PHP_VERSION_PARAMETER],
             $this
                 ->sitesOfServer($sites)
-                ->listed()
                 ->phpVersionFilterOptions(),
         );
     }
 
-    public function serverFilter(SiteBuilder $sites, Translator $translator): Filter
+    public function serverFilter(SiteBuilder $sites, ServerBuilder $servers, Translator $translator): Filter
     {
         return new Filter(
             Assert::string($translator->get('compass::site.server')),
             [self::SERVER_PARAMETER],
-            $this
-                ->sitesOfPhpVersion($sites)
-                ->listed()
-                ->serverFilterOptions(),
+            $servers->serverFilterOptions($this->sitesOfPhpVersion($sites)),
         );
     }
 

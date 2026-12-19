@@ -22,6 +22,7 @@ use Maarheeze\Compass\Http\Requests\SiteNavigationTabsRequest;
 use Maarheeze\Compass\Http\RouteName;
 use Maarheeze\Compass\Models\Alert;
 use Maarheeze\Compass\Models\AlertCheck;
+use Maarheeze\Compass\Models\Server;
 use Maarheeze\Compass\Models\Site;
 use Maarheeze\Compass\Models\SiteEndpoint;
 use Throwable;
@@ -82,7 +83,7 @@ readonly class SiteController
 
         return $this->view->make('compass::sites.index', [
             'phpVersionFilter' => $siteFilter->phpVersionFilter(Site::query(), $this->translator),
-            'serverFilter' => $siteFilter->serverFilter(Site::query(), $this->translator),
+            'serverFilter' => $siteFilter->serverFilter(Site::query(), Server::query(), $this->translator),
             'sites' => $siteFilter
                 ->sites(Site::query())
                 ->listedPage($this->itemsPerPage),

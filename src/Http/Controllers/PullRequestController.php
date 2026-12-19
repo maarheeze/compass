@@ -23,10 +23,8 @@ readonly class PullRequestController
 
     public function index(AssigneeFilterRequest $assigneeFilterRequest): View
     {
-        $pullRequests = PullRequest::query()->listed();
-
         return $this->view->make('compass::pull-requests.index', [
-            'assigneesFilter' => AssigneeFilter::assigneesFilter($pullRequests->assigneeFilterOptions($this->translator), $this->translator),
+            'assigneesFilter' => AssigneeFilter::assigneesFilter(PullRequest::query()->assigneeFilterOptions($this->translator), $this->translator),
             'pullRequests' => $assigneeFilterRequest
                 ->assigneeFilter()
                 ->pullRequests(PullRequest::query())

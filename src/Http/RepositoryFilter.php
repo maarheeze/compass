@@ -6,7 +6,6 @@ namespace Maarheeze\Compass\Http;
 
 use Illuminate\Contracts\Translation\Translator;
 use Maarheeze\Compass\Analyser\Composer\RepositoryKind;
-use Maarheeze\Compass\Analyser\Composer\RepositoryKindClassifier;
 use Maarheeze\Compass\Collector\Repositories\RepositoryVisibility;
 use Maarheeze\Compass\Models\Builders\RepositoryBuilder;
 use Maarheeze\Compass\View\Filter;
@@ -23,18 +22,14 @@ readonly class RepositoryFilter
     ) {
     }
 
-    public function kindFilter(
-        RepositoryBuilder $repositories,
-        RepositoryKindClassifier $repositoryKindClassifier,
-        Translator $translator,
-    ): Filter {
+    public function kindFilter(RepositoryBuilder $repositories, Translator $translator): Filter
+    {
         return new Filter(
             Assert::string($translator->get('compass::repository.kind')),
             [self::KIND_PARAMETER],
             $this
                 ->repositoriesOfVisibility($repositories)
-                ->listed()
-                ->kindFilterOptions($repositoryKindClassifier, $translator),
+                ->kindFilterOptions($translator),
         );
     }
 
@@ -50,7 +45,6 @@ readonly class RepositoryFilter
             [self::VISIBILITY_PARAMETER],
             $this
                 ->repositoriesOfKind($repositories)
-                ->listed()
                 ->visibilityFilterOptions($translator),
         );
     }

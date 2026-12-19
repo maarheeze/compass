@@ -9,7 +9,6 @@ use Maarheeze\Compass\Http\Assignee;
 use Maarheeze\Compass\Http\AssigneeFilter;
 use Maarheeze\Compass\Http\IssueFilter;
 use Maarheeze\Compass\Http\IssueTypeFilter;
-use Maarheeze\Compass\Http\IssueTypeOrder;
 use Maarheeze\Compass\Models\Issue;
 use Maarheeze\Compass\Models\IssueAssignee;
 use Maarheeze\Compass\View\FilterOption;
@@ -55,7 +54,6 @@ test('assignees filter counts only the issues of the chosen type', function (): 
 
     $assigneesFilter = $issueFilter->assigneesFilter(
         Issue::query(),
-        $this->application()->make(IssueTypeOrder::class),
         $this->application()->make(Translator::class),
     );
 
@@ -77,7 +75,6 @@ test('assignees filter counts the issues of every assignee on a chosen assignee'
 
     $assigneesFilter = $issueFilter->assigneesFilter(
         Issue::query(),
-        $this->application()->make(IssueTypeOrder::class),
         $this->application()->make(Translator::class),
     );
 
@@ -101,7 +98,6 @@ test('issue types filter counts only the issues of the chosen assignee', functio
 
     $issueTypesFilter = $issueFilter->issueTypesFilter(
         Issue::query(),
-        $this->application()->make(IssueTypeOrder::class),
         $this->application()->make(Translator::class),
     );
 
@@ -119,7 +115,6 @@ test('issue types filter counts the issues of every type on a chosen type', func
 
     $issueTypesFilter = $issueFilter->issueTypesFilter(
         Issue::query(),
-        $this->application()->make(IssueTypeOrder::class),
         $this->application()->make(Translator::class),
     );
 

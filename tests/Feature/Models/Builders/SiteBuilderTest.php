@@ -4,8 +4,10 @@ declare(strict_types=1);
 
 use Illuminate\Support\Collection;
 use Maarheeze\Compass\Http\ItemsPerPage;
+use Maarheeze\Compass\Http\SiteFilter;
 use Maarheeze\Compass\Models\Repository;
 use Maarheeze\Compass\Models\Site;
+use Maarheeze\Compass\View\FilterOption;
 use Maarheeze\Uuid\Uuid;
 
 test('collected keeps a collected site', function (): void {
@@ -272,4 +274,28 @@ test('listed page has the given number of sites per page', function (): void {
 
     expect($listedSitesPage->perPage())
         ->toBe($itemsPerPage);
+});
+
+test('php version filter options count the sites per php version, newest first', function (): void {
+    Site::factory()->create(['php_version' => '8.3']);
+    Site::factory()
+        ->count(2)
+        ->create(['php_version' => '8.4']);
+
+    $phpVersionFilterOptions = Site::query()->phpVersionFilterOptions();
+
+    expect($phpVersionFilterOptions->all())
+        ->toEqual([
+            new FilterOption('8.4', 2, [SiteFilter::PHP_VERSION_PARAMETER => '8.4'], null),
+            new FilterOption('8.3', 1, [SiteFilter::PHP_VERSION_PARAMETER => '8.3'], null),
+        ]);
+});
+
+test('php version filter options leave out the sites without a known php version', function (): void {
+    Site::factory()->create(['php_version' => null]);
+
+    $phpVersionFilterOptions = Site::query()->phpVersionFilterOptions();
+
+    expect($phpVersionFilterOptions)
+        ->toBeEmpty();
 });
