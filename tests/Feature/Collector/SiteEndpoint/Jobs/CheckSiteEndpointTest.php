@@ -9,6 +9,7 @@ use GuzzleHttp\Promise\PromiseInterface;
 use Illuminate\Contracts\Events\Dispatcher;
 use Illuminate\Http\Client\Factory as HttpFactory;
 use Illuminate\Http\Client\Request;
+use Illuminate\Http\Response;
 use Illuminate\Log\Context\Repository as Context;
 use Illuminate\Support\Testing\Fakes\EventFake;
 use Maarheeze\Compass\Collector\Events\SiteEndpointChecked;
@@ -201,10 +202,48 @@ test('handle records a check of an endpoint that responds with a 2xx status code
 });
 
 test('handle records a check of an endpoint that responds with another status code as down', function (): void {
-    $siteEndpoint = SiteEndpoint::factory()->create();
+    $siteEndpoint = SiteEndpoint::factory()
+        ->for(SiteReport::factory()->state(['maintenance_mode' => false]))
+        ->create();
     $this->application()
         ->make(HttpFactory::class)
         ->fake(['*' => HttpFactory::response(null, fake()->numberBetween(300, 599))]);
+
+    $checkSiteEndpoint = new CheckSiteEndpoint($siteEndpoint);
+    $this->application()->call([$checkSiteEndpoint, 'handle']);
+
+    $this->assertDatabaseHas(SiteEndpointCheck::class, [
+        'site_id' => $siteEndpoint->siteReport->site_id,
+        'path' => $siteEndpoint->path,
+        'state' => SiteEndpointState::DOWN,
+    ]);
+});
+
+test('handle records a check of an endpoint that responds with service unavailable during maintenance mode as maintenance', function (): void {
+    $siteEndpoint = SiteEndpoint::factory()
+        ->for(SiteReport::factory()->state(['maintenance_mode' => true]))
+        ->create();
+    $this->application()
+        ->make(HttpFactory::class)
+        ->fake(['*' => HttpFactory::response(null, Response::HTTP_SERVICE_UNAVAILABLE)]);
+
+    $checkSiteEndpoint = new CheckSiteEndpoint($siteEndpoint);
+    $this->application()->call([$checkSiteEndpoint, 'handle']);
+
+    $this->assertDatabaseHas(SiteEndpointCheck::class, [
+        'site_id' => $siteEndpoint->siteReport->site_id,
+        'path' => $siteEndpoint->path,
+        'state' => SiteEndpointState::MAINTENANCE,
+    ]);
+});
+
+test('handle records a check of an endpoint that responds with another failed status code during maintenance mode as down', function (): void {
+    $siteEndpoint = SiteEndpoint::factory()
+        ->for(SiteReport::factory()->state(['maintenance_mode' => true]))
+        ->create();
+    $this->application()
+        ->make(HttpFactory::class)
+        ->fake(['*' => HttpFactory::response(null, Response::HTTP_INTERNAL_SERVER_ERROR)]);
 
     $checkSiteEndpoint = new CheckSiteEndpoint($siteEndpoint);
     $this->application()->call([$checkSiteEndpoint, 'handle']);

@@ -11,6 +11,7 @@ use function sprintf;
 enum SiteEndpointState: string implements LabelledEnum
 {
     case DOWN = 'down';
+    case MAINTENANCE = 'maintenance';
     case UP = 'up';
 
     public function labelKey(): string

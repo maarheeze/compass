@@ -241,6 +241,23 @@ test('with online since is empty while the path is down', function (): void {
         ->toBeNull();
 });
 
+test('with online since is empty while the path is in maintenance', function (): void {
+    $successfulSiteEndpointCheck = SiteEndpointCheck::factory()->create(['state' => SiteEndpointState::UP]);
+    $maintenanceSiteEndpointCheck = SiteEndpointCheck::factory()->create([
+        'site_id' => $successfulSiteEndpointCheck->site_id,
+        'path' => $successfulSiteEndpointCheck->path,
+        'state' => SiteEndpointState::MAINTENANCE,
+    ]);
+
+    $siteEndpointCheckWithOnlineSince = SiteEndpointCheck::query()
+        ->withOnlineSince()
+        ->whereKey($maintenanceSiteEndpointCheck->id)
+        ->sole();
+
+    expect($siteEndpointCheckWithOnlineSince->online_since)
+        ->toBeNull();
+});
+
 test('listed is the checks ordered by path', function (): void {
     $laterSiteEndpointCheck = SiteEndpointCheck::factory()->create([
         'path' => new EndpointPath(sprintf('/b%s', fake()->slug())),

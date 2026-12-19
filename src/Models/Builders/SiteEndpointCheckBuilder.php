@@ -79,14 +79,14 @@ class SiteEndpointCheckBuilder extends Builder
     /**
      * @return Builder<SiteEndpointCheck>
      */
-    private function failedChecksAfterSuccessfulCheck(): Builder
+    private function checksNotUpAfterSuccessfulCheck(): Builder
     {
         return SiteEndpointCheck::query()
-            ->from('compass_site_endpoint_checks', 'failed_site_endpoint_checks')
-            ->whereColumn('failed_site_endpoint_checks.site_id', 'successful_site_endpoint_checks.site_id')
-            ->whereColumn('failed_site_endpoint_checks.path', 'successful_site_endpoint_checks.path')
-            ->where('failed_site_endpoint_checks.state', SiteEndpointState::DOWN)
-            ->whereColumn('failed_site_endpoint_checks.id', '>', 'successful_site_endpoint_checks.id');
+            ->from('compass_site_endpoint_checks', 'not_up_site_endpoint_checks')
+            ->whereColumn('not_up_site_endpoint_checks.site_id', 'successful_site_endpoint_checks.site_id')
+            ->whereColumn('not_up_site_endpoint_checks.path', 'successful_site_endpoint_checks.path')
+            ->whereNot('not_up_site_endpoint_checks.state', SiteEndpointState::UP)
+            ->whereColumn('not_up_site_endpoint_checks.id', '>', 'successful_site_endpoint_checks.id');
     }
 
     /**
@@ -100,7 +100,7 @@ class SiteEndpointCheckBuilder extends Builder
             ->whereColumn('successful_site_endpoint_checks.site_id', 'compass_site_endpoint_checks.site_id')
             ->whereColumn('successful_site_endpoint_checks.path', 'compass_site_endpoint_checks.path')
             ->where('successful_site_endpoint_checks.state', SiteEndpointState::UP)
-            ->whereNotExists($this->failedChecksAfterSuccessfulCheck())
+            ->whereNotExists($this->checksNotUpAfterSuccessfulCheck())
             ->orderBy('successful_site_endpoint_checks.id')
             ->limit(1);
     }

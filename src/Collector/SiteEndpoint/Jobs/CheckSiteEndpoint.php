@@ -13,6 +13,7 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Http\Client\ConnectionException;
 use Illuminate\Http\Client\Factory as HttpFactory;
 use Illuminate\Http\Client\Response;
+use Illuminate\Http\Response as HttpResponse;
 use Illuminate\Log\Context\Repository as Context;
 use Illuminate\Queue\InteractsWithQueue;
 use Illuminate\Queue\SerializesModels;
@@ -124,10 +125,11 @@ class CheckSiteEndpoint implements SubjectJob
 
     private function siteEndpointState(?Response $response): SiteEndpointState
     {
-        if ($response?->successful() === true) {
-            return SiteEndpointState::UP;
-        }
-
-        return SiteEndpointState::DOWN;
+        return match (true) {
+            $response?->successful() === true => SiteEndpointState::UP,
+            $this->siteEndpoint->siteReport->maintenance_mode === true
+                && $response?->status() === HttpResponse::HTTP_SERVICE_UNAVAILABLE => SiteEndpointState::MAINTENANCE,
+            default => SiteEndpointState::DOWN,
+        };
     }
 }
